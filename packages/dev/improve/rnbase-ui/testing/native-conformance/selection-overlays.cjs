@@ -3946,18 +3946,6 @@ for (const { file, titles, remaining } of [
       "Both applicable arrangements close through the mounted hardware callback with the expected trigger focus and without a repeated request during exit. The API 35 JVM replays ordinary Tab and Shift+Tab from the two focused hosts. The source skips multiple detached triggers. Physical delivery with the new Android bridge, automatic Android input focus on open, hosts outside PortalHost, and DOM guard behavior remain unverified.",
   },
   {
-    file: popoverTriggerFile,
-    titles: [popoverHoverTraversal[0]],
-    remaining:
-      "The hover-open popup stays open and requests no focus when both delivered Tab directions remain unconsumed and the pinned surrounding button receives focus. Physical target selection remains open.",
-  },
-  {
-    file: popoverTriggerFile,
-    titles: [popoverHoverTraversal[1]],
-    remaining:
-      "The mounted native trigger maps the two original tabIndex values to focusable true and false. The hover-open popup stays open on delivered Tab and accepted focus on the original target. Physical target selection and DOM tab-order semantics remain open.",
-  },
-  {
     file: popoverDetachedRootFile,
     titles: popoverTriggerRaces,
     remaining:
@@ -4037,6 +4025,23 @@ for (const { file, titles, remaining } of [
   },
 ]) {
   behaviorResiduals.push(...titles.map((title) => ({ file: `src/${file}`, title, remaining })));
+}
+
+for (const [index, title] of popoverHoverTraversal.entries()) {
+  behaviorResiduals.push({
+    file: `src/${popoverTriggerFile}`,
+    line: index === 0 ? 460 : 474,
+    title,
+    remaining:
+      "Android API 35 delivers mouse hover to Fabric with pointer events enabled. Stock pointer dispatch has no public enter event. Browser DOM focus and installed mouse and keyboard delivery remain unverified.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "popover-tab-window.native.test.tsx",
+      receipt: "android-focus-scope/popover-editor-tab.md",
+      scene: index === 0 ? "460-forward, 460-backward" : "474-eligible, 474-excluded",
+    },
+  });
 }
 
 const popoverDetachedVirtualActivation =

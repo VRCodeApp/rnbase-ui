@@ -180,6 +180,7 @@ interface ScopeProps extends ViewProps {
   buttonActivation?: boolean | undefined;
   choiceActivation?: boolean | undefined;
   skipKeyboardTab?: boolean | undefined;
+  excludedTabTarget?: number | undefined;
   sliderThumb?: boolean | undefined;
   sliderContactFocus?: boolean | undefined;
   sliderTabOnly?: boolean | undefined;
@@ -688,19 +689,39 @@ export function NativeInlineEscapeScope({
 export function NativeHardwarePopupTrigger({
   active,
   children,
+  excludeFromTab,
   targetRef,
-}: Pick<NativeHardwareInputProps<HTMLElement>, "children" | "targetRef"> & { active: boolean }) {
+}: Pick<NativeHardwareInputProps<HTMLElement>, "children" | "targetRef"> & { active: boolean; excludeFromTab?: boolean }) {
   const [tag, setTag] = React.useState<number | null>(null);
+  const hosted = React.useContext(NativePopupTabContext) !== null;
+  const tabScope = excludeFromTab !== undefined && scopeProps?.excludedTabTarget != null;
+  const popupTrigger = active && scopeProps?.popupTrigger != null;
   React.useLayoutEffect(() => {
-    setTag(active && scopeProps?.popupTrigger != null ? nativeHardwareMenuTag(targetRef.current) : null);
+    setTag(popupTrigger || (tabScope && excludeFromTab) ? nativeHardwareMenuTag(targetRef.current) : null);
   });
+  if (tabScope && !hosted && HardwareScope) {
+    return (
+      <HardwareScope
+        collapsable={false}
+        style={styles.inline}
+        pointerEvents="box-none"
+        inputTag={popupTrigger ? tag ?? undefined : undefined}
+        popupTrigger={popupTrigger || undefined}
+        excludedTabTarget={excludeFromTab ? tag ?? undefined : undefined}
+        keyBindings={none}
+      >
+        {children}
+      </HardwareScope>
+    );
+  }
   return (
     <>
       {children}
-      {HardwareScope && active && tag != null && (
+      {HardwareScope && tag != null && (
         <HardwareScope
           inputTag={tag}
-          popupTrigger
+          popupTrigger={popupTrigger || undefined}
+          {...(tabScope && excludeFromTab && { excludedTabTarget: tag })}
           keyBindings={none}
           style={styles.registration}
           pointerEvents="none"

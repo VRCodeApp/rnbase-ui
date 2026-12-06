@@ -75,3 +75,20 @@ gradle --offline --no-daemon -p "$fixture/android-focus-scope" test \
 The renderer accepts `RNBASE_POPOVER_TAB_FILTER` to select declaration numbers, trigger arrangements, or a control. Each exchange writes the native packets and per-scenario focus and state summaries. The installed Fabric transport, iOS focus, TalkBack traversal and the browser's DOM guard implementation remain unmeasured. [Earlier installed Android captures](../device/overlay-focus/android.md)
 
 Set `RNBASE_POPOVER_TAB_FILTER='^488-'` to run the four keyboard-toggle scenes. To enable generic Android key events for those scenes, pass `-PpopoverTabGenericKeys=true` and select `PopupFinalFocusTest.dispatchPopoverTabWithGenericKeyFlags` in the Gradle command.
+
+## Hover-opened trigger traversal
+
+PopoverTrigger lines 460 and 474 place a button before the trigger, another after it, and a third inside the popup. The Android 15 Window receives a mouse hover at the trigger's center, followed by real Tab and Shift+Tab key phases. With React Native pointer dispatch enabled, Fabric receives the trigger's enter event, the trigger reports expanded and the popup keeps the same host throughout traversal. On the default pointer configuration, Android hits the same trigger but Fabric receives no enter event. Keyboard traversal is also checked with the popup closed. [Pinned declarations](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/popover/trigger/PopoverTrigger.test.tsx#L426) · [Window fixture](../popover-tab-window.native.test.tsx)
+
+| Starting focus                        | Key       | Android Window focus with the portal host |
+| ------------------------------------- | --------- | ----------------------------------------- |
+| Trigger                               | Tab       | Following button                          |
+| Trigger                               | Shift+Tab | Preceding button                          |
+| Preceding button, trigger tabIndex 0  | Tab       | Trigger                                   |
+| Preceding button, trigger tabIndex −1 | Tab       | Following button                          |
+
+On the parent package, Tab still landed on the accessible trigger with `tabIndex={-1}`. The Android keyboard scope now omits that trigger from sequential focus candidates. An explicit focus request still reaches the same View, and a subsequent Tab advances from it. A rerender changes the same trigger from −1 to 0 and back. An additional case omits the portal host. While that popup is open, Tab skips the excluded trigger and reaches the inside button at its inline position. The previous native manager retains its original traversal on an updated JavaScript package.
+
+Removing only the package's trigger exclusion made the opted-out trigger take Tab again in the hosted, inline and rerender cases. Allowing a hover-opened popup to dismiss on accepted underlay focus closed it as Tab moved in either direction from the trigger. Each case reads the resulting Window focus and expanded state after the key event settles.
+
+These results cover the mounted Android Window and the public Fabric renderer. Browser DOM focus, literal HTML attributes and installed mouse and keyboard delivery remain open.

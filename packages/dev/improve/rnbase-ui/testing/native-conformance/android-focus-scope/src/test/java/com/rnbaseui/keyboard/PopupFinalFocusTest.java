@@ -248,6 +248,9 @@ public class PopupFinalFocusTest {
     } else if (property.equals("rnbase.menuFocusOwnershipExchange")) {
       ReactFeatureFlags.dispatchPointerEvents = Boolean.parseBoolean(
           System.getProperty("rnbase.menuFocusOwnershipPointerEvents", "true"));
+    } else if (property.equals("rnbase.popoverTabExchange")) {
+      ReactFeatureFlags.dispatchPointerEvents = Boolean.parseBoolean(
+          System.getProperty("rnbase.popoverTabPointerEvents", "true"));
     } else if (property.equals("rnbase.disclosureTriggerExchange")) {
       assertFalse(ReactFeatureFlags.dispatchPointerEvents);
       ReactFeatureFlags.dispatchPointerEvents = Boolean.getBoolean("rnbase.disclosureTriggerPointerEvents");

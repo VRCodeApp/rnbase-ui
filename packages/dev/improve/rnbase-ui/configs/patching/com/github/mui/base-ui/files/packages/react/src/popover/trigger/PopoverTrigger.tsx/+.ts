@@ -103,7 +103,7 @@ export const nativePopoverHoverPresses = new WeakMap<PopoverStore, WeakSet<Event
     replace("if (hasFocusGuards) { $$$BODY }", "");
     replace(
       "return keyedElement;",
-      `return <NativeHardwarePopupTrigger active={isOpenedByThisTrigger && !disabled} targetRef={triggerElementRef}>
+      `return <NativeHardwarePopupTrigger active={isOpenedByThisTrigger && !disabled} excludeFromTab={elementProps.tabIndex === -1} targetRef={triggerElementRef}>
     {keyedElement}
   </NativeHardwarePopupTrigger>;`,
     );

@@ -43,6 +43,17 @@ const cases = [
         control,
       }) as const,
   ),
+  ...[
+    "460-forward",
+    "460-backward",
+    "474-eligible",
+    "474-excluded",
+    "474-inline",
+    "474-rerender",
+  ].map(
+    (control) =>
+      ({ line: control.startsWith("460") ? 460 : 474, arrangement: "contained", control }) as const,
+  ),
   ...["", "488-opt-out", "488-veto", "488-button"].map(
     (control) => ({ line: 488, arrangement: "contained", control }) as const,
   ),
@@ -73,13 +84,48 @@ function Fixture({
   scenario,
   onChange,
   content,
+  triggerTabIndex,
 }: {
   scenario: Scenario;
   onChange: (record: string) => void;
   content?: PopupTabContent;
+  triggerTabIndex?: -1 | 0;
 }) {
   const handle = React.useMemo(() => Popover.createHandle(), []);
   const { arrangement, line, control } = scenario;
+  if (line === 460 || line === 474) {
+    const Host = control === "474-inline" ? React.Fragment : PortalHost;
+    return (
+      <View testID="surface" collapsable={false}>
+        <Host>
+          <Button testID="before">Before</Button>
+          <Popover.Root
+            onOpenChange={(open, details) => onChange(`popover:${open}:${details.reason}`)}
+          >
+            <Popover.Trigger
+              testID="trigger"
+              openOnHover
+              delay={0}
+              tabIndex={
+                triggerTabIndex ??
+                (line === 474 ? (control === "474-eligible" ? 0 : -1) : undefined)
+              }
+            >
+              Toggle
+            </Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Positioner>
+                <Popover.Popup testID="popup">
+                  <Button testID="inner">Inside</Button>
+                </Popover.Popup>
+              </Popover.Positioner>
+            </Popover.Portal>
+          </Popover.Root>
+          <Button testID="following">After</Button>
+        </Host>
+      </View>
+    );
+  }
   if (line === 488) {
     return (
       <View testID="surface" collapsable={false}>
@@ -212,6 +258,8 @@ function write(name: string, value: unknown) {
 
 type Result = {
   focus: number;
+  hit: number;
+  pointerEvents?: boolean;
   focusClass: string | null;
   focusIdentity?: number;
   targetFocusable?: boolean;
@@ -223,6 +271,8 @@ type Result = {
 type Checkpoint = {
   label: string;
   focus: string | number;
+  hit: string | number;
+  pointerEvents?: boolean;
   focusClass: string | null;
   focusIdentity?: number;
   targetFocusable?: boolean;
@@ -306,6 +356,8 @@ afterEach(async () => {
       const checkpoint: Checkpoint = {
         label,
         focus: name(result.focus),
+        hit: name(result.hit),
+        pointerEvents: result.pointerEvents,
         focusClass: result.focusClass,
         focusIdentity: result.focusIdentity,
         targetFocusable: result.targetFocusable,
@@ -341,15 +393,19 @@ afterEach(async () => {
       return { down, up, settled: await settle(label) };
     }
 
-    write(id + "-plan", { initialFocusReplay: true, tracePopupFocus: line === 488 });
+    write(id + "-plan", {
+      initialFocusReplay: true,
+      tracePopupFocus: line === 460 || line === 474 || line === 488,
+    });
     try {
-      async function renderFixture(content?: PopupTabContent) {
+      async function renderFixture(content?: PopupTabContent, triggerTabIndex?: -1 | 0) {
         await React.act(async () =>
           fabric.renderer.render(
             <Fixture
               scenario={scenario}
               onChange={(record) => focusChanges.push(record)}
               content={content}
+              triggerTabIndex={triggerTabIndex}
             />,
             surface,
             null,
@@ -358,6 +414,64 @@ afterEach(async () => {
         );
       }
       await renderFixture(line === 3018 ? "empty" : undefined);
+      if (line === 460 || line === 474) {
+        await settle("mounted");
+        const hovered = await packet("hover trigger", "mouse-hover", "trigger");
+        expect(hovered.hit).toBe("trigger");
+        const opened = await settle("hover open");
+        const pointerEvents = process.env.RNBASE_POPOVER_TAB_POINTER_EVENTS !== "false";
+        expect(hovered.pointerEvents).toBe(pointerEvents);
+        const entered = hovered.events.some(
+          ([id, event]) => id === "trigger" && event === "topPointerEnter",
+        );
+        expect(entered).toBe(pointerEvents);
+        const state = {
+          open: pointerEvents,
+          changes: pointerEvents ? ["popover:true:trigger-hover"] : [],
+        };
+        expect(opened).toMatchObject(state);
+        expect(opened.shown.includes("inner")).toBe(pointerEvents);
+        const from = line === 460 ? "trigger" : "before";
+        const start = await packet("focus starting button", "focus", from);
+        expect(start).toMatchObject({ ...state, focus: from });
+        const backward = control === "460-backward";
+        // Without PortalHost, the fallback places the open popup between the trigger and After.
+        const next = control === "474-inline" && pointerEvents ? "inner" : "following";
+        const destination = backward ? "before" : control === "474-eligible" ? "trigger" : next;
+        const moved = await press(backward ? "Shift+Tab" : "Tab");
+        expect(moved.settled).toMatchObject({
+          ...state,
+          focus: destination,
+          popupHost: opened.popupHost,
+        });
+        expect(moved.settled.shown.includes("inner")).toBe(pointerEvents);
+        if (control === "474-excluded" || control === "474-inline" || control === "474-rerender") {
+          expect((await press("Shift+Tab")).settled).toMatchObject({ ...state, focus: "before" });
+          const excluded = await packet(
+            "programmatic focus on excluded trigger",
+            "focus",
+            "trigger",
+          );
+          expect(excluded).toMatchObject({ ...state, focus: "trigger" });
+          expect((await press("Tab")).settled).toMatchObject({ ...state, focus: next });
+          if (control === "474-rerender") {
+            await renderFixture(undefined, 0);
+            await settle("tabIndex zero");
+            const enabled = (await press("Shift+Tab")).settled;
+            expect(enabled).toMatchObject({
+              ...state,
+              focus: "trigger",
+              focusIdentity: excluded.focusIdentity,
+            });
+            await renderFixture(undefined, -1);
+            await settle("tabIndex minus one");
+            expect((await press("Tab")).settled).toMatchObject({ ...state, focus: "following" });
+            expect((await press("Shift+Tab")).settled).toMatchObject({ ...state, focus: "before" });
+          }
+        }
+
+        return;
+      }
       if (line === 488) {
         const trigger = find("trigger")!.tag;
         const start = await packet("focus custom trigger", "focus", "trigger");

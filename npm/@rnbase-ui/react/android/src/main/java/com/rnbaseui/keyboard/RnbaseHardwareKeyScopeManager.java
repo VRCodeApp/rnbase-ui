@@ -88,6 +88,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setMenuTrigger(trigger);
   }
 
+  @ReactProp(name = "excludedTabTarget", defaultInt = android.view.View.NO_ID)
+  public void setExcludedTabTarget(ReactViewGroup view, int tag) {
+    ((RnbaseHardwareKeyScope) view).setExcludedTabTarget(tag);
+  }
+
   @ReactProp(name = "popupTrigger")
   public void setPopupTrigger(ReactViewGroup view, boolean trigger) {
     ((RnbaseHardwareKeyScope) view).popupTrigger = trigger;

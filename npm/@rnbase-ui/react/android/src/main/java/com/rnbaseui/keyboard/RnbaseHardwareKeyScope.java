@@ -97,6 +97,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private boolean menuTrigger;
   private boolean navigationMenuTrigger;
   boolean popupTrigger;
+  private int excludedTabTarget = View.NO_ID;
   boolean filterTrigger;
   boolean popupViewFocus;
   boolean scriptedPopupFocus;
@@ -186,9 +187,18 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   public void addFocusables(ArrayList<View> views, int direction, int mode) {
     int start = views.size();
     super.addFocusables(views, direction, mode);
-    if (!managesTabs() || (direction != View.FOCUS_FORWARD && direction != View.FOCUS_BACKWARD)) {
-      return;
+    if (direction != View.FOCUS_FORWARD && direction != View.FOCUS_BACKWARD) return;
+    if (popupViewFocus || excludedTabTarget != View.NO_ID) {
+      for (RnbaseHardwareKeyScope scope : excludedFromTab) {
+        if (scope.excludedTabTarget == View.NO_ID || scope.getRootView() != getRootView()) continue;
+        for (int i = views.size() - 1; i >= start; i--) {
+          View candidate = views.get(i);
+          // FocusFinder needs the current trigger as the starting point after an explicit focus request.
+          if (candidate.getId() == scope.excludedTabTarget && !candidate.isFocused()) views.remove(i);
+        }
+      }
     }
+    if (!managesTabs()) return;
     View focused = findFocus();
     int stop = focused != null && compositeEndpointTags.contains(focused.getId())
         ? focused.getId() : compositeTabStop;
@@ -228,6 +238,11 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   void setMenuTrigger(boolean trigger) {
     menuTrigger = trigger;
+  }
+
+  void setExcludedTabTarget(int tag) {
+    excludedTabTarget = tag;
+    setSkipKeyboardTab(tag != View.NO_ID);
   }
 
   void setSkipKeyboardTab(boolean skip) {
