@@ -1046,12 +1046,14 @@ const restoreAfterClose = useStableCallback(
       // Waiting for the modal frames allows Android to focus an unrelated editor when the popup unmounts.
       const mouseCloseToTrigger = wasModal.current && focusPopupView && returnFocus === undefined &&
         mouseClosePress.current && !preferPreviousFocus.current && getNativeFocusTarget(returnTarget.current);
-      // When a private modal with an explicit ref unmounts, Android can pick a
-      // different editor during removal. Submit the caller's ref in that commit.
-      const privateReturnRef = Platform.OS === "android" && unmounting && wasModal.current &&
-        store instanceof FloatingRootStore && returnFocus != null && typeof returnFocus === "object" &&
-        returnFocus.current != null && (!inputAtClose || returnPopup.current?.contains?.(inputAtClose));
-      const immediateReturn = mouseCloseToTrigger || privateReturnRef;
+      // Native removal can choose an unrelated default View before the modal's deferred
+      // return. Submit a private manager's ref or default reference in the closing commit.
+      const privateModalUnmount = Platform.OS === "android" && unmounting && wasModal.current &&
+        store instanceof FloatingRootStore && (!inputAtClose || returnPopup.current?.contains?.(inputAtClose));
+      const privateReturnRef = privateModalUnmount && returnFocus != null && typeof returnFocus === "object" &&
+        returnFocus.current != null;
+      const privateDefaultReturn = privateModalUnmount && (returnFocus === undefined || returnFocus === true);
+      const immediateReturn = mouseCloseToTrigger || privateReturnRef || privateDefaultReturn;
       if (!immediateReturn && (wasModal.current || restoreOnUnmount) && deferNativeOverlayFocus(store, run)) {
         return;
       }

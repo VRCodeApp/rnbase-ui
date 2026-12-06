@@ -158,11 +158,6 @@ const focusCases = new Map(
     ],
     [
       "returnFocus",
-      "always returns to the reference for nested elements",
-      "Two delivered outside presses close the nested public Dialogs from the inside out. The renderer observes each return focus request to its own trigger. Physical focus delivery remains device-only.",
-    ],
-    [
-      "returnFocus",
       "does not return focus while open when the reference changes",
       "In both API 35 key profiles the same mounted child keeps stock window focus with zero requests while the same callback binds to the other mounted Button. A native mouse Close unmounts the private manager and popup and restores focus to the new reference exactly once. Browser pointer and focus sequencing and installed React Native delivery remain separate.",
       "705",
@@ -203,6 +198,7 @@ for (const [line, name] of [
   [270, "when true"],
   [289, "when false"],
   [302, "ref"],
+  [325, "always returns to the reference for nested elements"],
 ]) {
   const title = "FloatingFocusManager › JSDOM-only coverage › prop: returnFocus › " + name;
   focusCases.set(title, {

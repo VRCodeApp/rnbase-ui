@@ -129,12 +129,12 @@ record(lifecycle, "prop: restoreFocus › ", [
   ["popup: re-focuses the popup when focus is still lost on the next frame", restoresPopup],
 ]);
 
-record(fallbacks, jsdom + "prop: returnFocus › ", [
-  [
-    "return to the first focusable descendent of the reference, if the reference is not focusable",
-    "Delivered native keyboard activation and Escape close the private popup and request the first registered eligible child of the mounted nonfocusable reference. OS Enter, Escape and focus delivery remain device assertions.",
-  ],
-]);
+cases.set(
+  prefix +
+    jsdom +
+    "prop: returnFocus › return to the first focusable descendent of the reference, if the reference is not focusable",
+  { nativeFile: fallbacks, line: 373, platformEvidence: privateInitialFocusWindowEvidence("373") },
+);
 
 record(fallbacks, jsdom + "prop: modal › ", [
   [
@@ -348,8 +348,8 @@ const gaps = new Map(
 
 const dedicatedCases = {};
 const behaviorResiduals = [];
-for (const [title, { nativeFile, remaining, platformEvidence }] of cases) {
-  (dedicatedCases[nativeFile] ??= []).push(title);
+for (const [title, { nativeFile, line, remaining, platformEvidence }] of cases) {
+  (dedicatedCases[nativeFile] ??= []).push(line ? { title, line, platformEvidence } : title);
   if (remaining) {
     behaviorResiduals.push({
       file: path,

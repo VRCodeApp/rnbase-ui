@@ -50,8 +50,23 @@ CONTROLS = {
     ),
     "defer-private-return-ref": (
         FOCUS,
-        r"const immediateReturn = mouseCloseToTrigger \|\| privateReturnRef;",
-        "const immediateReturn = mouseCloseToTrigger;",
+        r"(const immediateReturn = mouseCloseToTrigger) \|\| privateReturnRef",
+        r"\1",
+    ),
+    "defer-private-default-return": (
+        FOCUS,
+        r"(const immediateReturn = mouseCloseToTrigger \|\| privateReturnRef) \|\| privateDefaultReturn;",
+        r"\1;",
+    ),
+    "bubble-private-outside-press": (
+        POPUPS + "interactions/useDismiss.native.js",
+        r"return !details.isCanceled && outsideBubbles;",
+        "return !details.isCanceled;",
+    ),
+    "use-wrapped-reference-itself": (
+        POPUPS + "focus/NativeOverlayFocusContext.native.js",
+        r"return firstNativeInitialFocus\(new Set\(descendants\), reference\) \?\? reference;",
+        "return reference;",
     ),
     "omit-private-reference-command": (
         FOCUS,

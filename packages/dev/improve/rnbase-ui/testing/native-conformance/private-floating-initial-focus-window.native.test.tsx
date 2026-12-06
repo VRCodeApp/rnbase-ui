@@ -25,9 +25,19 @@ const {
   NativeInitialFocusContext,
   useFloatingRootStore,
   useNativeOverlayFocusOwner,
+  useDismiss,
   privateNative,
   holdFrames,
 } = require("#floating-focus-replay-fixture") as typeof import("#floating-focus-replay-fixture");
+const { mergeProps } =
+  require("@rnbase-ui/react/merge-props") as typeof import("@rnbase-ui/react/merge-props");
+const { FloatingPortal } = require("#private-floating-portal");
+const { PopupTree, PopupTreeNode, usePopupNodeId } = privateNative<
+  Pick<
+    typeof import("#popup-focus-dismiss-fixture"),
+    "PopupTree" | "PopupTreeNode" | "usePopupNodeId"
+  >
+>("utils/popups/tree/PopupTree.js");
 type ClosePressProps = Pick<
   React.ComponentProps<typeof Button>,
   "onClick" | "onPointerDown" | "onPointerCancel"
@@ -124,21 +134,40 @@ const returnOptions = [
     title: "keeps deliberate focus on the reference while automatic return is disabled",
     target: "return-option",
   },
+  {
+    line: "return-caller-outside",
+    title: "keeps an outside Button focused when the caller closes the modal",
+    target: "return-option",
+  },
 ] as const;
 type ReturnOptionCase = (typeof returnOptions)[number];
+const returnDialogs = [
+  { line: 325, title: "always returns to the reference for nested elements", target: "nested" },
+  {
+    line: 373,
+    title:
+      "return to the first focusable descendent of the reference, if the reference is not focusable",
+    target: "wrapped",
+  },
+  {
+    line: "wrapped-last",
+    title: "returns to the first eligible Button after another child opens the popup",
+    target: "wrapped",
+  },
+] as const;
+type ReturnDialogCase = (typeof returnDialogs)[number];
 const scenarios = [
   ...initialFocusCases,
   ...returnOptions,
+  ...returnDialogs,
   returnFocusCase,
   ...disabledCases,
 ] as const;
 type Scenario = (typeof initialFocusCases)[number] | typeof returnFocusCase;
 type DisabledCase = (typeof disabledCases)[number];
-const { useClick } = privateNative<{
-  useClick: (store: ReturnType<typeof useFloatingRootStore>) => {
-    reference: React.ComponentProps<typeof View>;
-  };
-}>("utils/popups/interactions/useClick.native.js");
+const { useClick } = privateNative<Pick<typeof import("#popup-focus-dismiss-fixture"), "useClick">>(
+  "utils/popups/interactions/useClick.native.js",
+);
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
 
@@ -195,6 +224,107 @@ function DisabledFixture({ scenario }: { scenario: DisabledCase }) {
         </FloatingFocusManager>
       )}
     </View>
+  );
+}
+
+function ReturnDialog({
+  scenario,
+  inner = false,
+  changes,
+}: {
+  scenario: ReturnDialogCase;
+  inner?: boolean;
+  changes: [string, boolean, string][];
+}) {
+  const [open, setOpen] = React.useState(false);
+  const [candidates] = React.useState(() => new Set<Host>());
+  const nodeId = usePopupNodeId();
+  const id = (name: string) => (inner ? "inner-" + name : name);
+  const store = useFloatingRootStore({
+    open,
+    nodeId,
+    onOpenChange(next, details) {
+      changes.push([inner ? "inner" : "outer", next, details.reason]);
+      if (!details.isCanceled) setOpen(next);
+    },
+  });
+  useNativeOverlayFocusOwner(store, open);
+  const click = useClick(store);
+  const [interaction, setInteraction] = React.useState<Interaction>();
+  const opener = useOpenMethodTriggerProps(open, setInteraction, true, true);
+  const dismiss = useDismiss(store, { bubbles: false });
+  const anchor = React.useCallback(
+    (host: Host | null) => store.update({ anchorElement: host }),
+    [store],
+  );
+  const floating = React.useCallback(
+    (host: Host | null) => store.update({ positionerElement: host }),
+    [store],
+  );
+  return (
+    <PopupTreeNode id={nodeId}>
+      <View testID={id("state")} nativeID={String(open)} collapsable={false}>
+        {!inner && <Button testID="before">Before</Button>}
+        {scenario.target === "nested" ? (
+          <Button
+            {...mergeProps<typeof Button>(click.reference, opener)}
+            ref={anchor}
+            testID={id("reference")}
+          >
+            Open
+          </Button>
+        ) : (
+          <View
+            {...click.reference}
+            ref={anchor}
+            testID="wrapper"
+            focusable={false}
+            collapsable={false}
+          >
+            {scenario.line === "wrapped-last" && (
+              <Button disabled testID="disabled-reference">
+                Disabled
+              </Button>
+            )}
+            <Button {...opener} testID="reference">
+              Open
+            </Button>
+            {scenario.line === "wrapped-last" && (
+              <Button {...opener} testID="later">
+                Later
+              </Button>
+            )}
+          </View>
+        )}
+        {!inner && <View testID="after" focusable collapsable={false} />}
+        {open && (
+          <FloatingPortal store={store}>
+            <NativeInitialFocusContext.Provider value={candidates}>
+              <FloatingFocusManager
+                store={store}
+                openInteractionType={interaction}
+                initialFocusCandidates={candidates}
+                initialFocusViaScope
+              >
+                <View
+                  {...dismiss.floating}
+                  ref={floating}
+                  testID={id("floating")}
+                  collapsable={false}
+                >
+                  {scenario.target === "nested" && !inner && (
+                    <ReturnDialog inner scenario={scenario} changes={changes} />
+                  )}
+                  <Button testID={id("close")} onClick={() => setOpen(false)}>
+                    Close
+                  </Button>
+                </View>
+              </FloatingFocusManager>
+            </NativeInitialFocusContext.Provider>
+          </FloatingPortal>
+        )}
+      </View>
+    </PopupTreeNode>
   );
 }
 
@@ -392,10 +522,11 @@ afterEach(async () => {
   fabric.reset();
 });
 
-async function verify(scenario: Scenario | DisabledCase | ReturnOptionCase) {
+async function verify(scenario: Scenario | DisabledCase | ReturnOptionCase | ReturnDialogCase) {
   const { line, target } = scenario;
   const frames = holdFrames();
   const trace: object[] = [];
+  const changes: [string, boolean, string][] = [];
   let nodes = new Map<number, PopupWindowNode>();
   let index = 0;
 
@@ -406,6 +537,10 @@ async function verify(scenario: Scenario | DisabledCase | ReturnOptionCase) {
           <PortalHost>
             {scenario.target === "floating" ? (
               <DisabledFixture scenario={scenario} />
+            ) : scenario.target === "wrapped" || scenario.target === "nested" ? (
+              <PopupTree>
+                <ReturnDialog scenario={scenario} changes={changes} />
+              </PopupTree>
             ) : scenario.target === "return-option" ? (
               <ReturnOptionFixture line={scenario.line} suppress={useSecond} />
             ) : (
@@ -420,13 +555,13 @@ async function verify(scenario: Scenario | DisabledCase | ReturnOptionCase) {
     );
   }
 
-  async function packet(label: string, action?: string, target?: number) {
+  async function packet(label: string, action?: string, target?: number, key?: string) {
     const previous = nodes;
     nodes = new Map();
     const tree = projectPopupWindow(find("surface")!, nodes, ["autoFocus"]);
     const commands = takePopupFocusCommands(fabric);
     const name = `${line}-${index++}`;
-    write(`${name}-send`, { tree, commands, action, target });
+    write(`${name}-send`, { tree, commands, action, target, key });
     const result = await read(`${name}-receive`);
     await fabric.dispatchBatch(
       result.events.flatMap(({ tag, type, payload }) => {
@@ -440,6 +575,7 @@ async function verify(scenario: Scenario | DisabledCase | ReturnOptionCase) {
       target,
       ...result,
       commands,
+      changes: [...changes],
       open: find("state")?.props?.nativeID,
     };
     trace.push(state);
@@ -451,7 +587,7 @@ async function verify(scenario: Scenario | DisabledCase | ReturnOptionCase) {
   write(`${line}-plan`, { initialFocusReplay: true, tracePopupFocus: true });
   try {
     await render();
-    const reference = find("reference")!.tag;
+    const reference = find(line === "wrapped-last" ? "later" : "reference")!.tag;
     const start = await packet("focus original reference", "focus-from-touch", reference);
     expect(start).toMatchObject({
       focus: reference,
@@ -461,6 +597,72 @@ async function verify(scenario: Scenario | DisabledCase | ReturnOptionCase) {
       open: "false",
       commands: [],
     });
+    if (target === "nested") {
+      async function mouseOpen(tag: number) {
+        await packet("mouse down on opener", "mouse-down", tag);
+        await packet("mouse release on opener", "mouse-up", tag);
+        await packet("mount dialog");
+        await frames.next();
+        await packet("settle dialog focus");
+      }
+      await mouseOpen(reference);
+      const inner = find("inner-reference")!.tag;
+      await mouseOpen(inner);
+      expect(find("inner-close")).toBeDefined();
+      const outside = find("after")!.tag;
+      for (const [owner, nextFocus] of [
+        ["inner", inner],
+        ["outer", reference],
+      ] as const) {
+        const down = await packet("outside down closes " + owner, "mouse-down", outside);
+        expect(down.events).toContainEqual(
+          expect.objectContaining({ tag: outside, type: "topPointerDown" }),
+        );
+        expect(find(owner === "inner" ? "inner-close" : "close")).toBeUndefined();
+        expect(changes.at(-1)).toEqual([owner, false, "outside-press"]);
+        if (owner === "inner") expect(find("close")).toBeDefined();
+        await packet("outside release", "mouse-up", outside);
+        await frames.next();
+        await frames.next();
+        expect((await packet("return from " + owner)).focus).toBe(nextFocus);
+      }
+      expect(changes.map(([owner, open]) => [owner, open])).toEqual([
+        ["outer", true],
+        ["inner", true],
+        ["inner", false],
+        ["outer", false],
+      ]);
+      return;
+    }
+    if (target === "wrapped") {
+      const first = find("reference")!.tag;
+      const wrapper = find("wrapper")!;
+      expect(wrapper.props?.focusable).toBe(false);
+      expect(await packet("inspect nonfocusable reference", undefined, wrapper.tag)).toMatchObject({
+        targetShown: true,
+        targetFocusable: false,
+        focus: reference,
+      });
+      expect((await packet("Enter down", "key-down", reference, "Enter")).open).toBe("false");
+      expect((await packet("Enter release", "key-up", reference, "Enter")).open).toBe("true");
+      await packet("mount opened portal");
+      const close = find("close")!.tag;
+      await frames.next();
+      expect((await packet("focus inside portal")).focus).toBe(close);
+      await packet("Escape down", "key-down", close, "Escape");
+      await packet("Escape release", "key-up", close, "Escape");
+      expect(find("close")).toBeUndefined();
+      const detached = await packet("detach popup");
+      expect(detached.commands).toContainEqual({
+        tag: expect.any(Number),
+        name: "focusPopupView",
+        args: [first],
+      });
+      await frames.next();
+      await frames.next();
+      expect(await packet("settled wrapper return")).toMatchObject({ focus: first, open: "false" });
+      return;
+    }
     if (target === "return-option") {
       const external = find("focus-target")?.tag;
       async function click(
@@ -511,16 +713,21 @@ async function verify(scenario: Scenario | DisabledCase | ReturnOptionCase) {
           });
         }
       }
-      if (line === "return-caller-reference") {
+      const callerFocus =
+        line === "return-caller-reference"
+          ? reference
+          : line === "return-caller-outside"
+            ? find("last")!.tag
+            : undefined;
+      if (callerFocus !== undefined) {
         expect(
-          (await packet("focus reference before removal", "focus-from-touch", reference)).focus,
-        ).toBe(reference);
+          (await packet("focus caller target before removal", "focus-from-touch", callerFocus))
+            .focus,
+        ).toBe(callerFocus);
       }
-      // An activation that preserves focus lets us distinguish the caller's focused
-      // reference from Android's fallback to that reference during removal.
+      // A View click activates Close without taking focus from the caller's target.
       const close = find("three")!.tag;
-      const closed =
-        line === "return-caller-reference" ? await click(close, false) : await click(close);
+      const closed = callerFocus !== undefined ? await click(close, false) : await click(close);
       expect(closed.open).toBe("false");
       expect(find("floating")).toBeUndefined();
       const unmounted = await packet("unmount popup");
@@ -528,7 +735,9 @@ async function verify(scenario: Scenario | DisabledCase | ReturnOptionCase) {
       await frames.next();
       const after = await packet("settled return");
       expect(after.open).toBe("false");
-      if (line === 302 || line === "return-redirect") {
+      if (line === "return-caller-outside") {
+        expect(after.focus).toBe(callerFocus);
+      } else if (line === 302 || line === "return-redirect") {
         expect(after).toMatchObject({
           focus: external,
           focusClass: "ReactEditText",
@@ -687,6 +896,7 @@ describe("FloatingFocusManager › JSDOM-only coverage", () => {
   });
   describe("prop: returnFocus", () => {
     (exchange ? test : test.skip).each(returnOptions)("$title", verify, 120_000);
+    (exchange ? test : test.skip).each(returnDialogs)("$title", verify, 120_000);
     (exchange ? test : test.skip)(returnFocusCase.title, () => verify(returnFocusCase), 120_000);
   });
   describe("prop: disabled", () => {
