@@ -1,0 +1,208 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamPath": "test/e2e/index.test.ts",
+  "upstreamPathBlob": "b9203992ec3ccbb5ded2c15230778ca4ba70f91f",
+  "upstreamFixture": "test/e2e/fixtures/navigation-menu/InlineSubmenuHoverHandoff.tsx",
+  "upstreamFixtureBlob": "a7a79900d8980d24b7566139e31fa9a2750d8dbb",
+  "sourceLine": 311,
+  "title": "e2e › <NavigationMenu /> › keeps the inline branch open while moving across the submenu gap into the popup",
+  "sourceCommit": "4e4e0204dfb6a7a25d9d9b0c33a6c7c07120cc9c",
+  "archivesSha256": {
+    "react": "b135c9cd9fad03b8629feb9b98a41f8a1473798a1c9472011985f252d50045e5",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "host": {
+    "platform": "Android API 36",
+    "avd": "Pixel 6",
+    "reactNative": "0.88.1",
+    "renderer": "Fabric",
+    "build": "debug",
+    "bundleId": "com.rnbaseui.hoveraudit",
+    "installedApkSha256": "51998a1d51c7e595439609da6abb2dcb533d3634aca458e25d40b39344cca24e",
+    "emulatorFeature": "VirtioMouse",
+    "dispatchPointerEvents": true,
+    "densityScale": 2.625
+  },
+  "fixtureSha256": "1d0cfe4102460d5509928ad48ddd3e89376f856aa7e9d954429e36591250b18f",
+  "verifiedMetroModules": {
+    "dist/native/@exports/navigation-menu/index.js": "612a82d5c5c9c237187e384a36f1d06ac6966acc15e6f47bc7004f6bdcb2b001",
+    "dist/native/@exports/host/index.js": "0bc572ceee35cd1e2f34f42e1e655bf794f3ebc154c018f49f390c5912cd346a",
+    "dist/native/navigation-menu/index.js": "2323f8ff8eb15339cc356d31d535f41e2a8c36281380eaab4d2f2bc76165b723",
+    "dist/native/host/index.native.js": "529f0dfdae65c78275e8942407ec8f0390e4b5508ac0fb32fd928f73d36d28dd",
+    "dist/native/navigation-menu/index.parts.js": "3d591524375236938347d0b28b572c93586a9bf05c3b4217ddf82518dc44c292",
+    "dist/native/navigation-menu/content/NavigationMenuContentDataAttributes.js": "ab8ab8ca5bf379820251f604cb082aa9ae558975383e2f21fa1c0bd83823d16d",
+    "dist/native/navigation-menu/trigger/NavigationMenuTriggerDataAttributes.js": "fc4f9cb3758f5d6364f5c20470dffb13bcaa44f5defcc8e94a37281f92659e2b",
+    "dist/native/navigation-menu/positioner/NavigationMenuPositionerCssVars.js": "84ea53255177ace917bc12437ba4a4f8d0d8783c50b122c6a17bcc9d42ef2e03",
+    "dist/native/navigation-menu/positioner/NavigationMenuPositionerDataAttributes.js": "c90851343a0bbcafb52f053173a0c27498efe371cd2e3e82ca60fdce2673f5d8",
+    "dist/native/navigation-menu/backdrop/NavigationMenuBackdropDataAttributes.js": "98cb909bacdf7fb210544eea9cca60d2cbffbb565bcdf16916772d2e5c5fedca",
+    "dist/native/navigation-menu/popup/NavigationMenuPopupCssVars.js": "a85fe6f73ce4c1121aadf057f26525c0d0e28adb6af3b31fe549e497837b9c40",
+    "dist/native/navigation-menu/popup/NavigationMenuPopupDataAttributes.js": "2f2fb065fc2f1dfa289bde1ce557377a7281d6caddc9fa17d1fcc05c2b0f6c7e",
+    "dist/native/navigation-menu/arrow/NavigationMenuArrowDataAttributes.js": "7e7e3a2185878cce8a81fe6a35c6d60e79f6be0dee757a359978cb78a5fb57ac",
+    "dist/native/navigation-menu/link/NavigationMenuLinkDataAttributes.js": "114fab049b1ff0ad656685f64117d9025ec696b41a48d392fece543307e5def8",
+    "dist/native/navigation-menu/icon/NavigationMenuIconDataAttributes.js": "9f6a9f845ad7e9ff875af596a1c94fb999edc30c6c41e57aaa60bae7bf897466",
+    "dist/native/utils/popups/portal/NativePortalHost.native.js": "76526bf60b63e452bdbd996630dcbae40229a228413f80f0371d0ba4ca3ad709",
+    "dist/native/rn-host.native.js": "7b3dd40b5be9dd9d9f494ab8ce68ff47a7d8682ea3dd39d042015503b00ebd15",
+    "dist/native/navigation-menu/arrow/NavigationMenuArrow.js": "7959866cf0e1c04950a08c69a7501eaa9594fc08234705853a8d79d60cf2a587",
+    "dist/native/navigation-menu/backdrop/NavigationMenuBackdrop.native.js": "689b14c787e1cf6643edb1f2caaccf055ac9672b35033f7587e8b58c56cd2e50",
+    "dist/native/navigation-menu/content/NavigationMenuContent.native.js": "0390e6c042562a56062b928d9561f8deb5a1e8f2c2c474252a360ca3308715f6",
+    "dist/native/navigation-menu/icon/NavigationMenuIcon.js": "dbe29ecd33c70bbfee14a87963c90834d7cf639d71a131a45ae8c68b12316363",
+    "dist/native/navigation-menu/item/NavigationMenuItem.js": "3c789158a3e0299a149cc2797a6eadc3bed95da8f79537e84ddca34d26f66eb6",
+    "dist/native/navigation-menu/link/NavigationMenuLink.native.js": "a2dee5ce207843b69168ee052e7b7323431ca7d7e24cbcf9cbc0e83ee767a53a",
+    "dist/native/navigation-menu/list/NavigationMenuList.native.js": "3953c7400dd5712fc6c5d5fa0716248e89567c157bad8b6ed452c9f615a0b94d",
+    "dist/native/navigation-menu/popup/NavigationMenuPopup.native.js": "b7a1775b6b6cb680fa0013a83e21ec4bb7de4a090b01cbd20b73a9242a163515",
+    "dist/native/navigation-menu/portal/NavigationMenuPortal.native.js": "beea56ea7f8053c4237a09fe6419eed5a657d60c78b52358fd6f58e5aa81c82e",
+    "dist/native/navigation-menu/positioner/NavigationMenuPositioner.native.js": "de3b2897becb34f26b14f7b91984cebd367692789364131c3decb7984e8dc403",
+    "dist/native/navigation-menu/root/NavigationMenuRoot.native.js": "7a66f1c8ba515a42fe61e9031e2c717c700d1adab23aef5119e561b45ba3a6ea",
+    "dist/native/navigation-menu/trigger/NavigationMenuTrigger.native.js": "fe83134addbc9f5ef2ef4057674e2896b9f2b884ce6e67b6fc3c17874f83f453",
+    "dist/native/navigation-menu/viewport/NavigationMenuViewport.native.js": "af4dd858869219b3e7310a7cf53a41ff16384273cddfe284d325573d2f9b9c5c",
+    "dist/native/navigation-menu/root/NavigationMenuRootContext.native.js": "d5bf8d2c7e0866a975ae42e943591fbe918fbd450701773d5787ca1deebef764",
+    "dist/native/navigation-menu/positioner/NavigationMenuPositionerContext.native.js": "c5097b95309bc1d8b39662b1c157e1b311a94c03d6550e8f77d0857fbf64f2d9",
+    "dist/native/navigation-menu/item/NavigationMenuItemContext.js": "c10d2076d77a3438ce25408ebe70b5b3a32b0b5ee136671fc2735228de5a6f18",
+    "dist/native/navigation-menu/portal/NavigationMenuPortalContext.js": "d8e43a94ae9db5d23cd2f9c4e7dd1912bbfb5eaf4387c853d360b94dff31e327",
+    "@rnbase-ui/utils/dist/native/useStableCallback.js": "7f54d1ad14915bae11ed5c0e8bb75dc8f24a90e9da6ba4150278f0f63ad62c80"
+  },
+  "measuredCompositionTriggerDp": {
+    "x": 134.09524536132812,
+    "y": 222.85714721679688,
+    "width": 113.90475463867188,
+    "height": 40
+  },
+  "measuredCompositionPositionerDp": {
+    "x": 257.9047546386719,
+    "y": 169.14285278320312,
+    "width": 122.28570556640625,
+    "height": 147.42855834960938
+  },
+  "matched": {
+    "passed": true,
+    "visibleAfterCrossing": {
+      "content-product": true,
+      "content-developers": true,
+      "content-composition": true
+    },
+    "changes": [
+      {
+        "menu": "product",
+        "value": "product",
+        "reason": "trigger-hover"
+      },
+      {
+        "menu": "composition",
+        "value": "composition",
+        "reason": "trigger-hover"
+      }
+    ],
+    "enteredCompositionViewport": true,
+    "gapDp": 9.904754638671875,
+    "fromDp": [246.0, 242.85714721679688],
+    "toDp": [265.9047546386719, 242.8571319580078],
+    "steps": 24,
+    "timeBetweenFirstAndLastMoveMs": 435.2,
+    "observedFabricXDp": [
+      245.76971435546875, 246.54762268066406, 247.3255157470703, 248.10342407226562,
+      249.6588592529297, 250.43675231933594, 251.21466064453125, 251.9925537109375,
+      252.7704620361328, 253.54837036132812, 254.32626342773438, 255.1041717529297,
+      255.88206481933594, 256.65997314453125, 257.4378662109375, 258.21575927734375,
+      258.9936828613281, 259.7715759277344, 260.5494689941406, 262.10491943359375, 262.8828125,
+      263.66070556640625, 264.4386291503906, 265.2165222167969, 265.9944152832031
+    ],
+    "finalInputDispatcherPx": [698.235, 636.979]
+  },
+  "disabledHoverPath": {
+    "reactArchiveSha256": "f6b70cfe840ad758e7264ba9fc451d4be5fe5a913ae339b5aff5cd5a07a01e9e",
+    "changedMember": "dist/native/navigation-menu/root/NavigationMenuRoot.native.js",
+    "memberSha256": "704549934c23bbecdada0694010522af32c657953a0f23ead56a719513ab4c54",
+    "edit": "Replace the call to getHoverPath on trigger leave with undefined.",
+    "replay": {
+      "passed": false,
+      "visibleAfterCrossing": {
+        "content-product": false,
+        "content-developers": false,
+        "content-composition": false
+      },
+      "changes": [
+        {
+          "menu": "product",
+          "value": "product",
+          "reason": "trigger-hover"
+        },
+        {
+          "menu": "composition",
+          "value": "composition",
+          "reason": "trigger-hover"
+        },
+        {
+          "menu": "composition",
+          "value": null,
+          "reason": "trigger-hover"
+        },
+        {
+          "menu": "inline",
+          "value": null,
+          "reason": "trigger-hover"
+        },
+        {
+          "menu": "product",
+          "value": null,
+          "reason": "trigger-hover"
+        }
+      ],
+      "enteredCompositionViewport": false,
+      "gapDp": 9.904754638671875,
+      "fromDp": [246.0, 242.85714721679688],
+      "toDp": [265.9047546386719, 242.8571319580078],
+      "steps": 24,
+      "timeBetweenFirstAndLastMoveMs": 448.8,
+      "observedFabricXDp": [
+        245.76971435546875, 246.54762268066406, 247.3255157470703, 248.10342407226562,
+        249.6588592529297, 250.43675231933594, 251.21466064453125, 251.9925537109375,
+        252.7704620361328, 253.54837036132812, 254.32626342773438, 255.1041717529297,
+        255.88206481933594, 256.65997314453125, 257.4378662109375, 258.21575927734375,
+        258.9936828613281, 259.7715759277344, 260.5494689941406, 262.10491943359375, 262.8828125,
+        263.66070556640625, 264.4386291503906, 265.2165222167969, 265.9944152832031
+      ],
+      "finalInputDispatcherPx": [698.235, 636.979]
+    }
+  },
+  "restored": {
+    "passed": true,
+    "visibleAfterCrossing": {
+      "content-product": true,
+      "content-developers": true,
+      "content-composition": true
+    },
+    "changes": [
+      {
+        "menu": "product",
+        "value": "product",
+        "reason": "trigger-hover"
+      },
+      {
+        "menu": "composition",
+        "value": "composition",
+        "reason": "trigger-hover"
+      }
+    ],
+    "enteredCompositionViewport": true,
+    "gapDp": 9.904754638671875,
+    "fromDp": [246.0, 242.85714721679688],
+    "toDp": [265.9047546386719, 242.8571319580078],
+    "steps": 24,
+    "timeBetweenFirstAndLastMoveMs": 439.4,
+    "observedFabricXDp": [
+      245.76971435546875, 246.54762268066406, 247.3255157470703, 248.10342407226562,
+      249.6588592529297, 250.43675231933594, 251.21466064453125, 251.9925537109375,
+      252.7704620361328, 253.54837036132812, 254.32626342773438, 255.1041717529297,
+      255.88206481933594, 256.65997314453125, 257.4378662109375, 258.21575927734375,
+      258.9936828613281, 259.7715759277344, 260.5494689941406, 262.10491943359375, 262.8828125,
+      263.66070556640625, 264.4386291503906, 265.2165222167969, 265.9944152832031
+    ],
+    "finalInputDispatcherPx": [698.235, 636.979]
+  },
+  "slowMouseControl": {
+    "gapSampleSpanMs": 1106.7,
+    "steps": 24,
+    "compositionVisibleAfterCrossing": false
+  },
+  "dispatchDisabled": "navigation-hover-android-observations.json"
+}

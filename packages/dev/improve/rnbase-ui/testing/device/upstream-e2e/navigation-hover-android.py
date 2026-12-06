@@ -144,7 +144,7 @@ class NavigationHoverReplay(Replay):
         self.device("open", self.args.bundle_id, "--activity", ".MainActivity", *flags,
                     "--metro-host", "10.0.2.2", "--metro-port", self.port,
                     "--foreground", "--no-test-ime", "--timeout", 90000)
-        self.device("wait", "text", "Navigation hover replay ready", 30000)
+        self.device("wait", "text", "Product", 30000)
         pid = self.adb("shell", "pidof", self.args.bundle_id).strip()
         require(pid.isdecimal() and getattr(self, "pid", None) != pid,
                 "Every control must start in a fresh app process")
@@ -246,6 +246,49 @@ class NavigationHoverReplay(Replay):
                                 "fixtureSha256": hashlib.sha256(fixture[0].encode()).hexdigest()}
         self.save()
 
+    def cross_at_frame_cadence(self, points, right, popup, name, after):
+        # Reading dumpsys between moves can idle the pointer past the menu close delay.
+        first = self.send(points[0])
+        origin = self.cursor
+        previous = (0, 0)
+        moves = []
+        for x, y in points[1:]:
+            deadline = time.monotonic() + 1 / 60
+            target = (x * self.scale + self.origin[0], y * self.scale + self.origin[1])
+            counts = tuple(round((px - start) / self.gain) for px, start in zip(target, origin))
+            delta = tuple(current - last for current, last in zip(counts, previous))
+            require(delta[0] > 0, "Every interpolated move must advance the Android mouse")
+            self.mouse.send(*delta, 0)
+            moves.append({"targetDp": [x, y], "delta": delta,
+                          "sentMs": round((time.monotonic() - self.start) * 1000, 1)})
+            previous = counts
+            time.sleep(max(0, deadline - time.monotonic()))
+        self.last_point = target
+        self.cursor = self.os_position()
+        time.sleep(0.2)
+        stage, _ = self.capture(name)
+        self.device("screenshot", self.dir / f"{name}.png")
+        self.check_os_position(stage, name)
+        # Public Fabric callbacks independently record the path in window coordinates.
+        y = points[-1][1]
+        observed = []
+        for event in stage["events"]:
+            if (event["order"] > after and event.get("phase") == "pointer-move"
+                    and event.get("pointerType") == "mouse" and event.get("buttons") == 0
+                    and abs(event["pageY"] - y) < 1):
+                if not observed or event["pageX"] != observed[-1]:
+                    observed.append(event["pageX"])
+        require(all(x < following for x, following in zip(observed, observed[1:])),
+                "Fabric must observe forward travel throughout the measured crossing")
+        require(any(x < right for x in observed) and any(right < x < popup for x in observed)
+                and any(x > popup for x in observed),
+                "Fabric must report button-free mouse moves on both sides and inside the gap")
+        self.report[name] = {"gapDp": popup - right, "startDp": points[0], "endDp": points[-1],
+                             "steps": len(moves), "startOSPx": first["osMousePx"], "endOSPx": self.cursor,
+                             "moves": moves, "fabricXDp": observed}
+        self.save()
+        return stage
+
     def cross_gap(self, stage, name):
         trigger = stage["rects"]["trigger-composition"]
         popup = stage["rects"]["positioner-composition"]
@@ -256,6 +299,8 @@ class NavigationHoverReplay(Replay):
         end = (popup["x"] + 8, self.at(stage, "positioner-composition")[1])
         points = [tuple(a + (b - a) * step / 24 for a, b in zip(start, end))
                   for step in range(25)]
+        if self.args.require_hover:
+            return self.cross_at_frame_cadence(points, right, popup["x"], name, stage["events"][-1]["order"])
         path = []
         for index, point in enumerate(points):
             path.append(self.send(point, advance=index > 0))
@@ -283,13 +328,24 @@ class NavigationHoverReplay(Replay):
                 "Hover trial must start closed and idle")
         self.verify_bundle(initial)
         self.scale = int(re.findall(r"density: (\d+)", self.adb("shell", "wm", "density"))[-1]) / 160
+        probe = initial["rects"]["outside-probe"]
+        probe_os = identified(snapshot, "outside-probe")["rect"]
+        require(all(abs(probe_os[axis] - probe[axis] * self.scale) <= 1
+                    for axis in ("width", "height")), "OS and Fabric probe sizes must agree")
+        self.origin = tuple(probe_os[axis] - round(probe[axis] * self.scale) for axis in ("x", "y"))
         native = initial["rects"]["trigger-product"]
         os_rect = identified(snapshot, "trigger-product")["rect"]
-        self.origin = tuple(os_rect[axis] - round(native[axis] * self.scale) for axis in ("x", "y"))
-        require(all(abs(os_rect[axis] - native[axis] * self.scale) <= 1
-                    for axis in ("width", "height")), "OS and Fabric trigger sizes must agree")
+        screen = identified(snapshot, "screen")["rect"]
+        for i, (axis, size) in enumerate((("x", "width"), ("y", "height"))):
+            low = self.origin[i] + native[axis] * self.scale
+            high = low + native[size] * self.scale
+            require(abs(os_rect[axis] - max(low, screen[axis])) <= 1
+                    and abs(os_rect[axis] + os_rect[size] - min(high, screen[axis] + screen[size])) <= 1
+                    and os_rect[axis] <= (low + high) / 2 < os_rect[axis] + os_rect[size],
+                    f"OS and Fabric visible trigger bounds must agree on {axis}")
         self.report["screenCoordinates"] = {"densityScale": self.scale, "originPx": self.origin,
-                                            "productOSRectPx": os_rect}
+                                            "productOSRectPx": os_rect, "probeOSRectPx": probe_os,
+                                            "screenOSRectPx": screen}
 
         self.buttons = 0
         self.gain = 2
@@ -308,14 +364,38 @@ class NavigationHoverReplay(Replay):
         time.sleep(0.22)
         product, _ = self.capture("product-hover")
         self.check_os_position(product, "product-hover")
+        if self.args.require_hover:
+            require(product["visible"]["content-product"] and product["visible"]["content-developers"]
+                    and value_changes(product) == [("product", "product", "trigger-hover")],
+                    "Hovering Product must reveal its default Developers panel")
         hover_gap = None
         if product["visible"]["content-developers"]:
+            if "trigger-composition" not in product["rects"]:
+                product, _ = self.capture("product-hover", "trigger-composition")
             self.send(self.at(product, "trigger-composition"))
             time.sleep(0.3)
             composition, _ = self.capture("composition-hover")
             self.check_os_position(composition, "composition-hover")
             if composition["visible"]["content-composition"]:
+                if "positioner-composition" not in composition["rects"]:
+                    composition, _ = self.capture("composition-hover", "positioner-composition")
                 hover_gap = self.cross_gap(composition, "hover-gap")
+
+        branch = ("content-product", "content-developers", "content-composition")
+        exact_hover = bool(hover_gap and all(hover_gap["visible"][key] for key in branch)
+                           and value_changes(hover_gap) == [("product", "product", "trigger-hover"),
+                                                            ("composition", "composition", "trigger-hover")]
+                           and any(event.get("phase") == "pointer-enter"
+                                   and event.get("target") == "viewport-composition"
+                                   and event.get("pointerType") == "mouse" for event in hover_gap["events"]))
+        if self.args.require_hover:
+            if hover_gap:
+                require(not any(event.get("phase") in ("pointer-down", "pointer-up", "touch-start", "touch-end")
+                                for event in hover_gap["events"]), "The hover trial must use no presses")
+            self.report["outcome"] = {"exactHover": exact_hover}
+            self.save()
+            require(exact_hover, "Button-free hover must open both menus and reach the Composition viewport")
+            return
 
         self.send(neutral)
         self.open(relaunch=True)
@@ -358,15 +438,8 @@ class NavigationHoverReplay(Replay):
         self.device("press", "id=trigger-systems", "--settle")
         touch, _ = self.capture("systems-touch", "content-systems")
 
-        branch = ("content-product", "content-developers", "content-composition")
         self.report["outcome"] = {
-            "exactHover": bool(hover_gap and all(hover_gap["visible"][key] for key in branch)
-                               and value_changes(hover_gap) == [("product", "product", "trigger-hover"),
-                                                                ("composition", "composition", "trigger-hover")]
-                               and any(event.get("phase") == "pointer-enter"
-                                       and event.get("target") == "viewport-composition"
-                                       and event.get("pointerType") == "mouse"
-                                       for event in hover_gap["events"])),
+            "exactHover": exact_hover,
             "pressOpenedBranchVisibleAfterCrossing": all(press_gap["visible"][key] for key in branch),
             "mousePressControlsPassed": input_control_pressed(mouse_host)
                                         and value_changes(mouse_product) == [("product", "product", "trigger-press")]
@@ -389,6 +462,7 @@ def main():
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--discovery", type=Path, required=True)
     parser.add_argument("--serial", required=True)
+    parser.add_argument("--require-hover", action="store_true", help="Verify the original button-free mouse path")
     parser.add_argument("--agent-state", type=Path)
     parser.add_argument("--session", default="rnbase-navigation-hover")
     parser.add_argument("--bundle-id", default="com.helloworld")
