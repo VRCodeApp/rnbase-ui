@@ -50,7 +50,7 @@ import { CompositeRootContext, useCompositeRootContext } from "../../internals/c
 
 import { hasNativeRadioGroup } from "../../rn-host";
 
-import { NativeHardwareViewTarget, useNativeChoiceKeyboard } from "../../internals/NativeHardwareKeyScope.native";
+import { NativeHardwareViewTarget, hasNativeRadioFieldFocus, useNativeChoiceKeyboard } from "../../internals/NativeHardwareKeyScope.native";
 
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 
@@ -300,6 +300,7 @@ const explicitLabel = resolveNativeChoiceLabel(render, ariaLabel, ownsControlId 
         {
           id,
           role: "radio",
+          ...(hasNativeRadioFieldFocus && group && !render && !nativeButton && { rnbaseRetainFocusOnDisable: true }),
           accessibilityLabel: explicitLabel.accessibilityLabel,
           ...(hint && { accessibilityHint: hint }),
           "aria-label": explicitLabel.label,
@@ -339,7 +340,7 @@ const explicitLabel = resolveNativeChoiceLabel(render, ariaLabel, ownsControlId 
         choiceScopeRef={choiceScopeRef}
         targetRef={controlRef}
         imperativeFocus={!disabled && !hidden}
-        focusDisabledRadio={disabled && !hidden && !nativeButton && !group}
+        focusDisabledRadio={disabled && !hidden && !nativeButton && !focusableWhenActive}
         excludeFromTab={hasNativeRadioGroup && group != null && index >= 0 &&
           (componentProps.tabIndex == null ? index !== composite?.highlightedIndex : componentProps.tabIndex < 0)}
         onKeyDown={(event) => {

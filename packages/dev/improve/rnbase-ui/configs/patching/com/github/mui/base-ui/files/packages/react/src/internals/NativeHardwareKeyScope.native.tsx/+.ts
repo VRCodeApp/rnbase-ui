@@ -11,6 +11,7 @@ import {
   Platform,
   StyleSheet,
   TextInput,
+  UIManager,
   View,
   type HostComponent,
   type KeyDownEvent,
@@ -872,6 +873,24 @@ export function NativeHardwareMenuTrigger(props: NativeHardwareInputProps<HTMLEl
   return <NativeHardwareViewTarget {...props} menuFocus />;
 }
 
+const radioBlurCommands = HardwareScope && UIManager.getViewManagerConfig?.("RnbaseHardwareKeyScope")?.Commands?.blurRadioTarget != null
+  ? codegenNativeCommands<{
+      blurRadioTarget: (scope: React.ComponentRef<NonNullable<typeof HardwareScope>>, tag: number) => void;
+    }>({ supportedCommands: ["blurRadioTarget"] })
+  : null;
+
+export const hasNativeRadioFieldFocus = radioBlurCommands != null;
+
+function installHostMethod(host: HTMLElement, name: "focus" | "blur", method: () => void) {
+  const original = Object.getOwnPropertyDescriptor(host, name);
+  Object.defineProperty(host, name, { configurable: true, writable: true, value: method });
+  return () => {
+    if (host[name] !== method) return;
+    if (original) Object.defineProperty(host, name, original);
+    else Reflect.deleteProperty(host, name);
+  };
+}
+
 export function NativeHardwareViewTarget({
   children,
   keys,
@@ -924,8 +943,7 @@ export function NativeHardwareViewTarget({
     }
     // Stock Fabric can leave View.focus() disabled. Retain the actual host ref
     // and wait for the tagged native scope if focus is requested during mount.
-    const ownFocus = Object.getOwnPropertyDescriptor(element, "focus");
-    const focus = () => {
+    const restoreFocus = installHostMethod(element, "focus", () => {
       const scope = scopeRef.current;
       if (!scope || target?.element !== element) {
         pendingFocus.current = element;
@@ -933,19 +951,19 @@ export function NativeHardwareViewTarget({
       }
       pendingFocus.current = null;
       menuCommands.focusMenuTarget(scope, target.tag);
-    };
-    Object.defineProperty(element, "focus", { configurable: true, writable: true, value: focus });
+    });
+    const restoreBlur = canFocusDisabledRadio && radioBlurCommands && target?.element === element
+      ? installHostMethod(element, "blur", () => {
+          pendingFocus.current = null;
+          if (scopeRef.current) radioBlurCommands.blurRadioTarget(scopeRef.current, target.tag);
+        })
+      : undefined;
     if (pendingFocus.current === element && target?.element === element) {
-      focus();
+      element.focus();
     }
     return () => {
-      if (element.focus === focus) {
-        if (ownFocus) {
-          Object.defineProperty(element, "focus", ownFocus);
-        } else {
-          Reflect.deleteProperty(element, "focus");
-        }
-      }
+      restoreBlur?.();
+      restoreFocus();
     };
   });
   useMenuFocusRegistration(scopeRef, menuFocus ? targets : noTargets);

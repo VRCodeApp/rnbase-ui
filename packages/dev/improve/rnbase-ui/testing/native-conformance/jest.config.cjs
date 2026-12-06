@@ -224,6 +224,9 @@ module.exports = {
     ...(process.env.RNBASE_USE_BUTTON_EXCHANGE
       ? []
       : ["/use-button-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_RADIO_GROUP_FIELD_EXCHANGE
+      ? []
+      : ["/radio-group-field-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_CHOICE_KEY_EXCHANGE
       ? []
       : ["/choice-key-window\\.native\\.test\\.tsx$"]),

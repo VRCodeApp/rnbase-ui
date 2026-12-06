@@ -1303,6 +1303,20 @@ const scrollAreaSizingAudit = [
 ];
 const scrollAreaSizingTitle = (title) => `<ScrollArea.Root /> › ${title}`;
 
+function radioGroupFieldCase(line, name) {
+  return {
+    line,
+    title: "<RadioGroup /> › Field › [data-focused] without a blur event › " + name,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "radio-group-field-window.native.test.tsx",
+      receipt: "android-focus-scope/radio-field-focus.md",
+      scene: String(line),
+    },
+  };
+}
+
 const dedicatedCases = {
   "fieldset/root/FieldsetRoot.test.tsx": {
     "fieldset-server.native.test.tsx": ["<Fieldset.Root /> › sets the native disabled attribute"],
@@ -1554,11 +1568,23 @@ const dedicatedCases = {
   "radio-group/RadioGroup.test.tsx": {
     ...choiceControls.dedicatedCases["radio-group/RadioGroup.test.tsx"],
     "radio-group-field.native.test.tsx": [
-      "<RadioGroup /> › Field › [data-focused] without a blur event › is kept when a previously focused radio unmounts after focus moves to a sibling",
-      "<RadioGroup /> › Field › [data-focused] without a blur event › is not acquired when focus lands on a disabled radio",
-      "<RadioGroup /> › Field › [data-focused] without a blur event › is not reacquired when a radio disabled while focused is refocused",
-      "<RadioGroup /> › Field › [data-focused] without a blur event › is reacquired when a radio that kept focus while disabled is re-enabled",
-      "<RadioGroup /> › Field › [data-focused] without a blur event › is reacquired when an arrow key moves focus from a disabled radio to an enabled sibling",
+      radioGroupFieldCase(
+        1196,
+        "is kept when a previously focused radio unmounts after focus moves to a sibling",
+      ),
+      radioGroupFieldCase(1254, "is not acquired when focus lands on a disabled radio"),
+      radioGroupFieldCase(
+        1272,
+        "is not reacquired when a radio disabled while focused is refocused",
+      ),
+      radioGroupFieldCase(
+        1307,
+        "is reacquired when a radio that kept focus while disabled is re-enabled",
+      ),
+      radioGroupFieldCase(
+        1356,
+        "is reacquired when an arrow key moves focus from a disabled radio to an enabled sibling",
+      ),
       "<RadioGroup /> › Field › prop: validationMode › onBlur validates only when focus leaves the group",
     ],
     "radio-group.native.test.tsx": [
@@ -2760,37 +2786,9 @@ const behaviorResiduals = [
   {
     file: "src/radio-group/RadioGroup.test.tsx",
     title:
-      "<RadioGroup /> › Field › [data-focused] without a blur event › is kept when a previously focused radio unmounts after focus moves to a sibling",
-    remaining:
-      "The fixture observes focus and blur on the actual forwarded hosts and keeps the focused sibling and Field state after detachment. OS focus retention after an unmount is outside the renderer.",
-  },
-  {
-    file: "src/radio-group/RadioGroup.test.tsx",
-    title:
-      "<RadioGroup /> › Field › [data-focused] without a blur event › is not acquired when focus lands on a disabled radio",
-    remaining:
-      "The fixture delivers focus to the disabled host and verifies that Field does not acquire focus. Whether a platform can focus the disabled host is outside the renderer.",
-  },
-  {
-    file: "src/radio-group/RadioGroup.test.tsx",
-    title:
-      "<RadioGroup /> › Field › [data-focused] without a blur event › is not reacquired when a radio disabled while focused is refocused",
-    remaining:
-      "The fixture delivers blur and refocus to the same disabled host and verifies that Field stays unfocused. The platform's ability to refocus the disabled host is outside the renderer.",
-  },
-  {
-    file: "src/radio-group/RadioGroup.test.tsx",
-    title:
       "<RadioGroup /> › Field › [data-focused] without a blur event › is reacquired when a radio that kept focus while disabled is re-enabled",
     remaining:
-      "The fixture verifies the same host and restored Field state without a second focus event. This assumes the native host kept focus while disabled.",
-  },
-  {
-    file: "src/radio-group/RadioGroup.test.tsx",
-    title:
-      "<RadioGroup /> › Field › [data-focused] without a blur event › is reacquired when an arrow key moves focus from a disabled radio to an enabled sibling",
-    remaining:
-      "The fixture delivers ArrowDown to the disabled host, observes a focus request on the exact enabled sibling, then delivers its host focus event. Physical key delivery and OS focus are outside the renderer.",
+      "Re-enabling the radio restores Field focus without a new native focus event. Android briefly moves focus to the preceding View while applying disabled state, then restores the original radio before the commit settles. Uninterrupted focus across that disable transition remains partial.",
   },
   ...choiceControls.behaviorResiduals,
   {

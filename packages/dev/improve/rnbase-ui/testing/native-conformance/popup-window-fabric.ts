@@ -23,6 +23,11 @@ jest.mock("react-native", () => {
   const scope = "RnbaseHardwareKeyScope";
   const hasScope = process.env.RNBASE_OTP_LABEL_NO_BRIDGE !== "1";
   const props = {
+    ...(process.env.RNBASE_RADIO_GROUP_FIELD_EXCHANGE && {
+      focusDisabledRadio: "boolean",
+      choiceActivation: "boolean",
+      skipKeyboardTab: "boolean",
+    }),
     ...(process.env.RNBASE_COMBOBOX_CHIP_FOCUS_EXCHANGE &&
       process.env.RNBASE_COMBOBOX_CHIP_FOCUS_LEGACY_BRIDGE !== "1" && {
         focusNonTabStop: "boolean",
@@ -142,6 +147,7 @@ jest.mock("react-native", () => {
     }),
   };
   const DisabledRegistration =
+    process.env.RNBASE_RADIO_GROUP_FIELD_EXCHANGE ||
     process.env.RNBASE_TOOLTIP_DISABLED_TARGET_EXCHANGE ||
     process.env.RNBASE_POPOVER_TOOLBAR_EXCHANGE
       ? registry.get(disabledRegistration, () => ({
@@ -172,7 +178,9 @@ jest.mock("react-native", () => {
         };
       })
     : undefined;
-  const hasRadioGroup = Boolean(process.env.RNBASE_INVALID_SUBMIT_EXCHANGE);
+  const hasRadioGroup = Boolean(
+    process.env.RNBASE_INVALID_SUBMIT_EXCHANGE || process.env.RNBASE_RADIO_GROUP_FIELD_EXCHANGE,
+  );
   const slider = "RnbaseSliderControl";
   const SliderControl = process.env.RNBASE_SLIDER_BUTTONS_EXCHANGE
     ? registry.get(slider, () => ({
@@ -205,7 +213,12 @@ jest.mock("react-native", () => {
             native.UIManager.hasViewManagerConfig(name),
           getViewManagerConfig: (name: string) =>
             hasScope && name === scope
-              ? { NativeProps: props }
+              ? {
+                  NativeProps: props,
+                  ...(process.env.RNBASE_RADIO_GROUP_FIELD_EXCHANGE && {
+                    Commands: { blurRadioTarget: 3 },
+                  }),
+                }
               : DisabledRegistration && name === disabledRegistration
                 ? { NativeProps: disabledProps }
                 : toolbarExchange && name === toolbar

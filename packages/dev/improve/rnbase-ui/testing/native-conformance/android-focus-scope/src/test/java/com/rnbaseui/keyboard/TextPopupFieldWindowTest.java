@@ -99,6 +99,7 @@ public class TextPopupFieldWindowTest {
     var manifest = ToolbarFocusTest.read(exchange.resolve("scenarios.json"), 150);
     JSONArray scenarios = manifest.getJSONArray("ids");
     var keyProfiles = manifest.optJSONObject("genericKeys");
+    boolean imperativeFocus = manifest.optBoolean("imperativeFocus", true);
     boolean pointerEvents = manifest.optBoolean("pointerEvents", true);
     boolean waitForWindow = manifest.optBoolean("waitForWindow");
     ReactFeatureFlags.dispatchPointerEvents = pointerEvents;
@@ -109,8 +110,8 @@ public class TextPopupFieldWindowTest {
         ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
         ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
           @Override public boolean enableKeyEvents() { return genericKeys; }
-          @Override public boolean enableImperativeFocus() { return true; }
-          @Override public boolean enableImperativeEvents() { return true; }
+          @Override public boolean enableImperativeFocus() { return imperativeFocus; }
+          @Override public boolean enableImperativeEvents() { return imperativeFocus; }
         });
         replay(exchange, id, genericKeys, pointerEvents, waitForWindow);
       }
@@ -336,7 +337,7 @@ public class TextPopupFieldWindowTest {
           var point = point(request.getJSONArray("probePoint"));
           result.put("probeHit", hit(root, point.x, point.y));
         }
-        if ((request.optBoolean("traceChipFocus") || request.optBoolean("traceTypeahead")
+        if ((request.optBoolean("traceFocusIdentity") || request.optBoolean("traceChipFocus") || request.optBoolean("traceTypeahead")
             || request.optBoolean("traceInputKey"))
             && decor.findFocus() != null) {
           View focused = decor.findFocus();
@@ -373,7 +374,7 @@ public class TextPopupFieldWindowTest {
           }
         }
         if (request.has("inspect")) result.put("nodes", inspectNodes(root, request.getJSONArray("inspect"),
-            request.optBoolean("traceChipRemove") || layoutWithYoga));
+            request.optBoolean("traceFocusIdentity") || request.optBoolean("traceChipRemove") || layoutWithYoga));
         View list = root.findViewById(request.optInt("list", View.NO_ID));
         result.put("listVisible", list != null && list.isAttachedToWindow() && list.isShown());
         if (request.has("observeVisible")) {

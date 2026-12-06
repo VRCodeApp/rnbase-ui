@@ -391,6 +391,12 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     return null;
   }
 
+  void blurRadioTarget(int tag) {
+    if (!focusDisabledRadio || tag != inputTag) return;
+    cancelMenuFocus();
+    if (input != null && input.isFocused()) input.clearFocus();
+  }
+
   void focusMenuTarget(int tag) {
     cancelMenuFocus();
     if (!isAttachedToWindow()) {

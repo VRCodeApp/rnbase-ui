@@ -115,6 +115,7 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
     private boolean targetHoverable;
     private boolean pendingFocus;
     private boolean retainFocusOnDisable;
+    private boolean focusableWhenDisabled;
     private boolean targetHadFocus;
     private final Runnable stopListening = this::stopObservingInput;
     private EventDispatcher inputDispatcher;
@@ -131,6 +132,7 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
     }
 
     void setTargetDisabled(Boolean disabled) {
+      focusableWhenDisabled = Boolean.TRUE.equals(disabled);
       boolean retain = disabled != null;
       if (retain && isAttachedToWindow() && uiManager == null) {
         removeCallbacks(settle);
@@ -165,7 +167,9 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
           post(stopListening);
         }
       }
-      if (lostTarget && !enabledForInteraction && !target.isEnabled()) {
+      if (lostTarget && enabledForInteraction && retainsOnlyCurrentFocus()) {
+        restoreTarget();
+      } else if (lostTarget && !enabledForInteraction && !target.isEnabled()) {
         restoringDisabledFocus = true;
         fallbackFocus = next;
         if (uiManager == null) post(settle);
@@ -279,6 +283,10 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
       }
     }
 
+    private boolean retainsOnlyCurrentFocus() {
+      return retainFocusOnDisable && !focusableWhenDisabled && !targetHoverable;
+    }
+
     private ReactViewGroup syncTarget() {
       if (!isAttachedToWindow() || targetTag <= 0 || !(getParent() instanceof View)) {
         return null;
@@ -299,6 +307,7 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
         }
       }
       if (target == null || !target.isAttachedToWindow() || target.getParent() != parent
+          || (retainsOnlyCurrentFocus() && !target.isFocused() && !restoringDisabledFocus)
           || !(target.isFocusable() || targetHoverable) || !isAccessibilityDisabled(target)) {
         restoreTarget();
         return null;

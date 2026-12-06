@@ -7,6 +7,7 @@ import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.uimanager.annotations.ReactProp;
 import com.facebook.react.views.view.ReactViewGroup;
 import com.facebook.react.views.view.ReactViewManager;
+import java.util.HashMap;
 import java.util.Map;
 
 public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
@@ -283,6 +284,12 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     super.onDropViewInstance(view);
   }
 
+  @Override public Map<String, Integer> getCommandsMap() {
+    var commands = new HashMap<>(super.getCommandsMap());
+    commands.put("blurRadioTarget", 3);
+    return commands;
+  }
+
   @Override
   public void receiveCommand(ReactViewGroup view, String commandId, ReadableArray args) {
     if ("focusCompositeTab".equals(commandId) && args != null && args.size() == 2) {
@@ -301,6 +308,8 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
       ((RnbaseHardwareKeyScope) view).focusContextMenuPopup(args.getInt(0), args.getInt(1), (long) args.getDouble(2));
     } else if ("restoreContextMenuFocus".equals(commandId) && args != null && args.size() == 2) {
       ((RnbaseHardwareKeyScope) view).restoreContextMenuFocus(args.getInt(0), args.getInt(1));
+    } else if ("blurRadioTarget".equals(commandId) && args != null && args.size() == 1) {
+      ((RnbaseHardwareKeyScope) view).blurRadioTarget(args.getInt(0));
     } else if ("focusMenuTarget".equals(commandId) && args != null && args.size() == 1) {
       ((RnbaseHardwareKeyScope) view).focusMenuTarget(args.getInt(0));
     } else if ("focusMenuTabTarget".equals(commandId) && args != null && args.size() == 2) {
