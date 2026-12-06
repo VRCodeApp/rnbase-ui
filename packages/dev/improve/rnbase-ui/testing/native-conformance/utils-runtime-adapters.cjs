@@ -401,6 +401,7 @@ import { focusFixtureInput, nativePublicHost } from "#overlay-fixture";`,
 function closestSource(text) {
   for (const title of [
     "finds an ancestor across nested shadow roots from a non-Element node",
+    "follows the composed tree through slots",
     "returns null for a detached node instead of falling back to the document element",
     "preserves native selector validation",
     "finds an interactive ancestor outside a composed event target shadow root",
@@ -433,6 +434,25 @@ function closestSource(text) {
       expect(closest(target, 'input')).toBeNull();
       expect(closest(target, 'div.match[data-testid="closest-root"]')).toBe(root);
       expect(closest(target, 'div.match[data-testid="missing"]')).toBeNull();`,
+  );
+  text = replace(
+    text,
+    `const host = document.createElement('span');
+      const target = document.createElement('span');
+      const shadowAncestor = document.createElement('div');
+      const slot = document.createElement('slot');
+
+      shadowAncestor.dataset.testid = 'shadow-ancestor';
+      shadowAncestor.appendChild(slot);
+      host.attachShadow({ mode: 'open' }).appendChild(shadowAncestor);
+      host.appendChild(target);
+      document.body.appendChild(host);`,
+    `const tree = await mountProjectedClosestTree();
+      const selector = '[data-testid="shadow-ancestor"]';
+      expect(closest(tree.inline, selector)).toBe(tree.source);
+      expect(closest(tree.target, selector)).toBe(tree.first);
+      const target = await tree.moveToSecond();
+      const shadowAncestor = tree.second;`,
   );
   text = replace(
     text,
@@ -504,7 +524,7 @@ function closestSource(text) {
     "expect(listener).toHaveBeenCalledOnce();",
     "expect(listener).toHaveBeenCalledTimes(1);",
   );
-  return `import { mountClosestTree } from "#closest-fabric-fixture";\n${text}`;
+  return `import { mountClosestTree, mountProjectedClosestTree } from "#closest-fabric-fixture";\n${text}`;
 }
 
 function eventTargetSource(text) {

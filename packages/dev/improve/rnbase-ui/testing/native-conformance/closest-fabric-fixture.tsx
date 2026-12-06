@@ -8,7 +8,9 @@ const { fabric, surface } = require("#utility-fabric-events") as {
   surface: number;
 };
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
-const { host } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
+const { Dialog } = require("@rnbase-ui/react/dialog") as typeof import("@rnbase-ui/react/dialog");
+const { host, PortalHost } =
+  require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
 const { Text, View } = require("react-native") as typeof import("react-native");
 const Root = host("div");
 
@@ -66,5 +68,53 @@ export async function mountClosestTree(onPointerDown?: PointerListener) {
         button: 0,
         buttons: 1,
       }),
+  };
+}
+
+export async function mountProjectedClosestTree() {
+  const first = React.createRef<React.ComponentRef<typeof PortalHost>>();
+  const second = React.createRef<React.ComponentRef<typeof PortalHost>>();
+  async function render(destination: typeof first) {
+    await React.act(async () => {
+      fabric.renderer.render(
+        <>
+          <Root id="first" data-testid="shadow-ancestor" collapsable={false}>
+            <PortalHost ref={first} />
+          </Root>
+          <Root id="second" data-testid="shadow-ancestor" collapsable={false}>
+            <PortalHost ref={second} />
+          </Root>
+          <Root id="source" data-testid="shadow-ancestor" collapsable={false}>
+            <View nativeID="inline" collapsable={false} />
+            <Dialog.Root open modal={false}>
+              <Dialog.Portal container={destination}>
+                <View nativeID="projected" collapsable={false} />
+              </Dialog.Portal>
+            </Dialog.Root>
+          </Root>
+        </>,
+        surface,
+        null,
+        true,
+      );
+    });
+  }
+  await render(first);
+  const document = fabric.renderer.getPublicInstanceFromRootTag(surface);
+  const node = (id: string) => {
+    const element = document.getElementById(id);
+    if (!element) throw new Error(`Missing mounted element ${id}`);
+    return element;
+  };
+  return {
+    first: node("first"),
+    second: node("second"),
+    source: node("source"),
+    inline: node("inline"),
+    target: node("projected"),
+    async moveToSecond() {
+      await render(second);
+      return node("projected");
+    },
   };
 }

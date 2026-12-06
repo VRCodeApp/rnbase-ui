@@ -61,7 +61,8 @@ const exceptions = {
           "Finds the nearest of two matching button hosts from a Fabric text node through nested native hosts. Crossing two ShadowRoots requires a browser.",
       },
     "shadow DOM utilities › closest › follows the composed tree through slots": {
-      open: "Fabric cannot follow a slot-assigned path to a matching ancestor because its nodes have no slot or ShadowRoot APIs.",
+      partial:
+        "A projected Fabric child finds its mounted PortalHost ancestor, including after switching destinations. HTML slot assignment and ShadowRoot traversal require a browser.",
     },
     "shadow DOM utilities › closest › finds an interactive ancestor outside a composed event target shadow root":
       {
