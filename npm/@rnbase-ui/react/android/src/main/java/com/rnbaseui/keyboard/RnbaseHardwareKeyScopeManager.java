@@ -125,6 +125,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setPopoverTabBindings(bindings);
   }
 
+  @ReactProp(name = "modalTabRoots")
+  public void setModalTabRoots(ReactViewGroup view, ReadableArray tags) {
+    ((RnbaseHardwareKeyScope) view).dialogKeyboard.setModalRoots(tags);
+  }
+
   @ReactProp(name = "popupReturnExclusions")
   public void setPopupReturnExclusions(ReactViewGroup view, ReadableArray exclusions) {
     ((RnbaseHardwareKeyScope) view).setPopupReturnExclusions(exclusions);

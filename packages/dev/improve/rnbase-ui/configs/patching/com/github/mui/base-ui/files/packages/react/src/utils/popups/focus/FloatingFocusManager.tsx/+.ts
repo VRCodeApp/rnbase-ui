@@ -344,6 +344,7 @@ export default definePatch({
   hasNativeHardwareMenuTarget,
   NativePopoverFocusContext,
   NativeContextMenuFocusContext,
+  NativeModalTabContext,
   NativePopupReturnExclusionContext,
   NativePopupViewFocusContext,
   nativeHardwareMenuTag,
@@ -660,6 +661,14 @@ function useNativeFocusBoundary(
 
 const element = store.useState("positionerElement");
 
+const privateManager = store instanceof FloatingRootStore;
+const registerModalTab = React.useContext(NativeModalTabContext);
+React.useLayoutEffect(() => {
+  if (!registerModalTab || !privateManager || !open || disabled || !modal) return;
+  const tag = nativeHardwareMenuTag(element);
+  if (tag != null) return registerModalTab(tag);
+}, [disabled, element, modal, open, privateManager, registerModalTab]);
+const closeWhenFocusLeaves = !modal && (closeOnFocusOut ?? privateManager);
 const focusScope = React.useContext(NativeOverlayFocusContext);
 const accessibilityScope = React.useContext(NativePortalAccessibilityContext);
 const resolveInsideElements = useStableCallback(() => getInsideElements?.() ?? []);
@@ -704,7 +713,7 @@ useNativeFocusBoundary(
   open && !disabled ? focusScope?.current : undefined,
   recoveryPopup ?? getNativeFocusTarget(element),
   getNativeFocusTarget(anchor),
-  !modal && closeOnFocusOut === true,
+  closeWhenFocusLeaves,
   recoveryPopup ? (recoveryPopupTag == null ? "popup" : false) : restoreFocus === true,
 );
 
@@ -725,6 +734,7 @@ const focusCycle = React.useRef(0);
 const closeType = React.useRef<InteractionType>("touch");
 const mouseClosePress = React.useRef(false);
 const focusOutKind = React.useRef<"outside" | "tab" | null>(null);
+const focusOutInteraction = React.useRef<number | undefined>(undefined);
 const contextMenuTabPopup = React.useRef<number | null>(null);
 const closedFromMouseLeave = React.useRef(false);
 const outsidePressTarget = React.useRef<unknown>(null);
@@ -766,6 +776,7 @@ React.useLayoutEffect(() => {
         mouseClosePress.current = details.reason === REASONS.closePress && closePress === "mouse";
         closingFromEscape.current = details.reason === REASONS.escapeKey &&
           event != null && "key" in event && event.key === "Escape";
+        focusOutInteraction.current = focusOut ? focusScope?.current.interactions : undefined;
         focusOutKind.current = tabClose ? "tab" : focusOut ? "outside" : null;
         outsidePressTarget.current = details.reason === REASONS.outsidePress ? event?.target : null;
         const pointerType = event && "pointerType" in event ? event.pointerType : undefined;
@@ -1001,7 +1012,9 @@ const restoreAfterClose = useStableCallback(
         if (targetTag != null) contextMenuFocus.restore(contextPopupTag, targetTag);
         return;
       }
-      if ((preserveFocusOnFocusOut || (!modal && closeOnFocusOut === true)) && focusOutKind.current === "outside") {
+      // A controlled popup can ignore the focus-out request and later close through a separate press.
+      const sameFocusOut = focusOutInteraction.current === focusScope?.current.interactions;
+      if ((preserveFocusOnFocusOut || (closeWhenFocusLeaves && sameFocusOut)) && focusOutKind.current === "outside") {
         return;
       }
       const cycle = focusCycle.current;

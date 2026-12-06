@@ -13,6 +13,26 @@ FOCUS = POPUPS + "focus/FloatingFocusManager.native.js"
 DRAWER = "drawer/popup/DrawerPopup.native.js"
 ACTIVATION = 'openingEvent && "actionName" in openingEvent && openingEvent.actionName === "activate"'
 CONTROLS = {
+    "skip-private-modal-tab-root": (
+        FOCUS,
+        r"return registerModalTab\(tag\);",
+        "return undefined;",
+    ),
+    "require-explicit-nonmodal-focus-out": (
+        FOCUS,
+        r"closeOnFocusOut \?\? privateManager",
+        "closeOnFocusOut ?? false",
+    ),
+    "reuse-focus-out-after-another-click": (
+        FOCUS,
+        r"const sameFocusOut = focusOutInteraction.current === focusScope\?\.current.interactions;",
+        "const sameFocusOut = true;",
+    ),
+    "ignore-nonmodal-focus-out-opt-out": (
+        FOCUS,
+        r"closeOnFocusOut \?\? privateManager",
+        "closeOnFocusOut || privateManager",
+    ),
     "drawer-ignore-initial-false": (
         DRAWER,
         r"initialFocus: initialFocus \?\? popupRef,",

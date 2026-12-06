@@ -156,12 +156,39 @@ const returnDialogs = [
   },
 ] as const;
 type ReturnDialogCase = (typeof returnDialogs)[number];
+const modalCases = [
+  { line: 951, title: "when true", target: "tab" },
+  { line: 982, title: "wraps focus within the same frame as the Tab", target: "tab" },
+  { line: 1000, title: "when false", target: "tab" },
+  {
+    line: 1023,
+    title: "closeOnFocusOut: false keeps a non-modal element open when focus leaves",
+    target: "tab",
+  },
+  {
+    line: "enable-trap",
+    title: "starts wrapping after a mounted nonmodal popup becomes modal",
+    target: "tab",
+  },
+  {
+    line: "release-trap",
+    title: "lets Tab leave after a mounted modal becomes nonmodal",
+    target: "tab",
+  },
+  {
+    line: "veto-tab",
+    title: "keeps the popup and outside focus after a canceled focus-out",
+    target: "tab",
+  },
+] as const;
+type ModalCase = (typeof modalCases)[number];
 const scenarios = [
   ...initialFocusCases,
   ...returnOptions,
   ...returnDialogs,
   returnFocusCase,
   ...disabledCases,
+  ...modalCases,
 ] as const;
 type Scenario = (typeof initialFocusCases)[number] | typeof returnFocusCase;
 type DisabledCase = (typeof disabledCases)[number];
@@ -328,20 +355,32 @@ function ReturnDialog({
   );
 }
 
-function ReturnOptionFixture({
+function ButtonPopupFixture({
   line,
   suppress,
+  changes,
 }: {
-  line: ReturnOptionCase["line"];
+  line: ReturnOptionCase["line"] | ModalCase["line"];
+  changes: [string, boolean, string][];
   suppress: boolean;
 }) {
   const [open, setOpen] = React.useState(false);
   const [interaction, setInteraction] = React.useState<Interaction>();
   const triggerProps = useOpenMethodTriggerProps(open, setInteraction, true, true);
-  const skipReturn = suppress || line === 289 || line === "return-caller-reference";
+  const skipReturn =
+    (suppress && line !== "enable-trap" && line !== "release-trap") ||
+    line === 289 ||
+    line === "return-caller-reference";
   const [candidates] = React.useState(() => new Set<Host>());
   const editor = React.useRef<React.ComponentRef<typeof Input>>(null);
-  const store = useFloatingRootStore({ open, onOpenChange: setOpen });
+  const store = useFloatingRootStore({
+    open,
+    onOpenChange(next, details) {
+      if (line === "veto-tab") details.cancel();
+      changes.push(["popup", next, details.reason]);
+      if (!details.isCanceled) setOpen(next);
+    },
+  });
   useNativeOverlayFocusOwner(store, open);
   const anchor = React.useCallback(
     (host: Host | null) => store.update({ anchorElement: host }),
@@ -378,6 +417,14 @@ function ReturnOptionFixture({
             initialFocusCandidates={candidates}
             initialFocusViaScope
             openInteractionType={interaction}
+            modal={
+              line === "enable-trap"
+                ? suppress
+                : line === "release-trap"
+                  ? !suppress
+                  : line !== 1000 && line !== 1023 && line !== "veto-tab"
+            }
+            closeOnFocusOut={line === 1023 ? false : undefined}
             returnFocus={line === 302 ? editor : skipReturn ? false : undefined}
           >
             <View ref={floating} testID="floating" role="dialog" collapsable={false}>
@@ -522,7 +569,9 @@ afterEach(async () => {
   fabric.reset();
 });
 
-async function verify(scenario: Scenario | DisabledCase | ReturnOptionCase | ReturnDialogCase) {
+async function verify(
+  scenario: Scenario | DisabledCase | ReturnOptionCase | ReturnDialogCase | ModalCase,
+) {
   const { line, target } = scenario;
   const frames = holdFrames();
   const trace: object[] = [];
@@ -541,8 +590,8 @@ async function verify(scenario: Scenario | DisabledCase | ReturnOptionCase | Ret
               <PopupTree>
                 <ReturnDialog scenario={scenario} changes={changes} />
               </PopupTree>
-            ) : scenario.target === "return-option" ? (
-              <ReturnOptionFixture line={scenario.line} suppress={useSecond} />
+            ) : scenario.target === "return-option" || scenario.target === "tab" ? (
+              <ButtonPopupFixture line={scenario.line} suppress={useSecond} changes={changes} />
             ) : (
               <Fixture scenario={scenario} useSecond={useSecond} />
             )}
@@ -661,6 +710,53 @@ async function verify(scenario: Scenario | DisabledCase | ReturnOptionCase | Ret
       await frames.next();
       await frames.next();
       expect(await packet("settled wrapper return")).toMatchObject({ focus: first, open: "false" });
+      return;
+    }
+    if (target === "tab") {
+      await packet("open from the reference", "view-click", reference);
+      const popup = find("floating")!.tag;
+      const first = find("one")!.tag;
+      await packet("mount popup");
+      await frames.next();
+      expect((await packet("initial focus")).focus).toBe(first);
+      if (line === "enable-trap" || line === "release-trap") {
+        await render(true);
+        expect(find("floating")?.tag).toBe(popup);
+        expect((await packet("change the live modal policy")).focus).toBe(first);
+      }
+      if (line === 982 || line === "enable-trap") {
+        const third = find("three")!.tag;
+        expect((await packet("focus last inside button", "focus-from-touch", third)).focus).toBe(
+          third,
+        );
+      }
+      const path =
+        line === 951
+          ? ["two", "three", "one", "-three", "-two", "-one", "-three", "one"]
+          : line === 982 || line === "enable-trap"
+            ? ["one", "-three"]
+            : ["two", "three", "last"];
+      for (const step of path) {
+        const reverse = step.startsWith("-");
+        const id = reverse ? step.slice(1) : step;
+        const expected = find(id)!.tag;
+        const key = reverse ? "Shift+Tab" : "Tab";
+        const down = await packet(key + " to " + id, "key-down", undefined, key);
+        const up = await packet("release " + key, "key-up", undefined, key);
+        expect(down.focus).toBe(expected);
+        expect(down.focusTimeline).toEqual([["action", down.before, expected]]);
+        expect(up.focus).toBe(expected);
+        if (id !== "last") expect(find("floating")?.tag).toBe(popup);
+      }
+      await frames.next();
+      const dismissed = line === 1000 || line === "release-trap";
+      expect(changes).toEqual(
+        dismissed || line === "veto-tab" ? [["popup", false, "focus-out"]] : [],
+      );
+      expect(find("floating")?.tag).toBe(dismissed ? undefined : popup);
+      expect((await packet("settled focus")).focus).toBe(
+        find(line === 951 ? "one" : line === 982 || line === "enable-trap" ? "three" : "last")!.tag,
+      );
       return;
     }
     if (target === "return-option") {
@@ -901,5 +997,8 @@ describe("FloatingFocusManager › JSDOM-only coverage", () => {
   });
   describe("prop: disabled", () => {
     (exchange ? test : test.skip).each(disabledCases)("$title", verify, 120_000);
+  });
+  describe("prop: modal", () => {
+    (exchange ? test : test.skip).each(modalCases)("$title", verify, 120_000);
   });
 });

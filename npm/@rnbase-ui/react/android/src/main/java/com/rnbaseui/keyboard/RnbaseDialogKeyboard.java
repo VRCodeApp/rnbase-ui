@@ -5,6 +5,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
+import com.facebook.react.bridge.ReadableArray;
 import com.facebook.react.views.textinput.ReactEditText;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -20,6 +21,7 @@ final class RnbaseDialogKeyboard {
   private final Predicate<View> isDialogBoundary;
   private final BiPredicate<View, View> isTriggerPopup;
   private final Map<Integer, Long> pressed = new HashMap<>();
+  private final Set<Integer> modalRoots = new HashSet<>();
   private String mode;
   private int toolbarTriggerTag;
   private boolean toolbarOwnsFallback;
@@ -144,17 +146,40 @@ final class RnbaseDialogKeyboard {
     return event.getAction() == KeyEvent.ACTION_UP || event.getAction() == KeyEvent.ACTION_DOWN;
   }
 
+  void setModalRoots(ReadableArray tags) {
+    modalRoots.clear();
+    if (tags != null) {
+      for (int i = 0; i < tags.size(); i++) modalRoots.add(tags.getInt(i));
+    }
+  }
+
+  // A private manager can own an inline popup in an otherwise ordinary Window.
+  // Use the mounted popup as the FocusFinder root so inline layout needs no extra View.
+  private ViewGroup tabRoot(View focused) {
+    if (!modalRoots.isEmpty()) {
+      for (View view = focused; view != null && view != scope;) {
+        if (modalRoots.contains(view.getId()) && view instanceof ViewGroup) return (ViewGroup) view;
+        if (isDialogBoundary.test(view)) return null;
+        ViewParent parent = view.getParent();
+        view = parent instanceof View ? (View) parent : null;
+      }
+    }
+    return mode == null ? null : scope;
+  }
+
   boolean handleTab(KeyEvent event) {
-    if (mode == null || event.getKeyCode() != KeyEvent.KEYCODE_TAB
+    if ((mode == null && modalRoots.isEmpty()) || event.getKeyCode() != KeyEvent.KEYCODE_TAB
         || event.getAction() != KeyEvent.ACTION_DOWN || event.isCanceled()
         || !(event.hasNoModifiers() || event.hasModifiers(KeyEvent.META_SHIFT_ON))) return false;
     View focused = scope.findFocus();
-    if (!isInScope(focused) || !focused.hasWindowFocus()) return false;
+    if (focused == null || !focused.hasWindowFocus()) return false;
+    ViewGroup root = tabRoot(focused);
+    if (root == null || focused == scope || (focused != root && !isInScope(focused, root))) return false;
 
     int direction = event.isShiftPressed() ? View.FOCUS_BACKWARD : View.FOCUS_FORWARD;
     // Ordinary modal windows delegate traversal. When Shift+Tab wraps from an open
     // trigger into its own portaled content, resolve the wrap within the enclosing Dialog.
-    if (!"trap".equals(mode) && focused != popupFallback) {
+    if (root == scope && !"trap".equals(mode) && focused != popupFallback) {
       if (direction != View.FOCUS_BACKWARD) return false;
       View candidate = focused.focusSearch(direction);
       if (isInScope(candidate) || !isTriggerPopup.test(focused, candidate)) return false;
@@ -164,10 +189,13 @@ final class RnbaseDialogKeyboard {
     Set<View> visited = new HashSet<>();
     visited.add(focused);
     FocusFinder finder = FocusFinder.getInstance();
-    for (View next = finder.findNextFocus(scope, focused, direction);
+    for (View next = finder.findNextFocus(root, focused, direction);
         next != null && visited.add(next);
-        next = finder.findNextFocus(scope, next, direction)) {
-      if (next == scope || !isInScope(next)) break;
+        next = finder.findNextFocus(root, next, direction)) {
+      if (next == root || !isInScope(next, root)) {
+        if (root == scope) break;
+        continue;
+      }
       if (next != popupFallback && next.isShown() && next.isEnabled() && requestFocus(next, false)) {
         break;
       }
@@ -177,10 +205,14 @@ final class RnbaseDialogKeyboard {
   }
 
   private boolean isInScope(View view) {
-    if (view == null || view == scope) return false;
+    return isInScope(view, scope);
+  }
+
+  private boolean isInScope(View view, ViewGroup root) {
+    if (view == null || view == root) return false;
     for (ViewParent parent = view.getParent(); parent instanceof View; parent = parent.getParent()) {
-      if (parent == scope) return true;
-      if (isDialogBoundary.test((View) parent)) return false;
+      if (parent == root) return true;
+      if (isDialogBoundary.test((View) parent) || modalRoots.contains(((View) parent).getId())) return false;
     }
     return false;
   }

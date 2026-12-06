@@ -136,12 +136,18 @@ cases.set(
   { nativeFile: fallbacks, line: 373, platformEvidence: privateInitialFocusWindowEvidence("373") },
 );
 
-record(fallbacks, jsdom + "prop: modal › ", [
-  [
-    "closeOnFocusOut: false keeps a non-modal element open when focus leaves",
-    "The private manager keeps the nonmodal popup open after three delivered native Tab routes and accepted focus on the outside editor. The enabled control closes with the same focus event. Physical Tab traversal remains a device assertion.",
-  ],
-]);
+for (const [line, title, nativeFile] of [
+  [951, "when true", boundaries],
+  [982, "wraps focus within the same frame as the Tab", modalOwnership],
+  [1000, "when false", boundaries],
+  [1023, "closeOnFocusOut: false keeps a non-modal element open when focus leaves", fallbacks],
+]) {
+  cases.set(prefix + jsdom + "prop: modal › " + title, {
+    nativeFile,
+    line,
+    platformEvidence: privateInitialFocusWindowEvidence(String(line)),
+  });
+}
 
 record(fallbacks, "prop: restoreFocus › ", [
   [
@@ -156,15 +162,6 @@ record(fallbacks, "prop: restoreFocus › ", [
 
 record(boundaries, jsdom + "prop: modal › ", [
   [
-    "when true",
-    "The modal exposes all three inside controls and hides the trigger and outside controls from accessibility. The exact forward/reverse Tab sequence and wrapping remain device-only.",
-  ],
-  [
-    "when false",
-    "After delivered inside and outside focus, the Android native route closes once with the same focus event and leaves the outside target alone. " +
-      traversal,
-  ],
-  [
     "clicking a nested click trigger does not suppress the next focus-out close",
     "A real nested native trigger opens its popup, then a delivered outside focus closes the outer nonmodal popup with the original event. " +
       traversal,
@@ -174,13 +171,6 @@ record(boundaries, jsdom + "prop: modal › ", [
     "The focused native editor, its popup and both outside controls remain accessible. The DOM inert attributes are a browser assertion.",
   ],
   ["mixed modality and nesting"],
-]);
-
-record(modalOwnership, jsdom + "prop: modal › ", [
-  [
-    "wraps focus within the same frame as the Tab",
-    "The renderer registers three mounted controls in the Android trap-focus scope. The packed Java scope uses Android FocusFinder to wrap both ways in a paused JVM main loop without scheduling a frame. Ordinary modal mode delegates Tab. Browser focus guards and physical keyboard traversal remain separate.",
-  ],
 ]);
 
 cases.set(

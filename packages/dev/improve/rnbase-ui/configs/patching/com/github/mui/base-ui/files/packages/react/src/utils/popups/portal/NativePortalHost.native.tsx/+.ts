@@ -720,6 +720,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
   }
 
   function handleClickCapture(event: PortalClick) {
+    focusScope.current.interactions += 1;
     onClickCapture?.(event);
     clickDestinations.set(event.nativeEvent, destination);
     const sample = event.nativeEvent as Partial<PointerEvent["nativeEvent"]>;
