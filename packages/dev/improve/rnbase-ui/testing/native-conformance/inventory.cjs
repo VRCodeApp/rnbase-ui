@@ -1,3 +1,4 @@
+const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");
 const { readFileSync } = require("node:fs");
 const { basename, join } = require("node:path");
@@ -573,6 +574,50 @@ function classMembershipCoverage(rows, fabricResults) {
   return classMembership.counts;
 }
 
+function browserClassMembershipCoverage(rows, report, outcome) {
+  assert.equal(report.success, true, "Browser run failed");
+  assert.equal(outcome.reason, "passed", "Browser run did not pass");
+  assert.deepEqual(outcome.errors, [], "Browser suite or environment errors");
+  assert.deepEqual(outcome.firstAttemptFailures, [], "Browser tests failed on the first attempt");
+
+  const expected = new Map();
+  const titles = new Set();
+  let passed = 0;
+  let skipped = 0;
+  let membershipAssertions = 0;
+  for (const row of rows) {
+    if (row.classMembershipAssertions === undefined) continue;
+    titles.add(row.title.split(" › ").at(-1));
+    const status = row.upstreamRegistration === "skipped" ? "skipped" : "passed";
+    const key = [row.file, row.title, status].join(" › ");
+    // A file can register the same upstream helper for several component parts.
+    expected.set(key, (expected.get(key) ?? 0) + 1);
+    if (status === "skipped") skipped++;
+    else {
+      passed++;
+      membershipAssertions += row.classMembershipAssertions;
+    }
+  }
+  assert.ok(passed > 0, "No active upstream class registrations");
+
+  const files = new Set();
+  for (const suite of report.testResults) {
+    const file = suite.name.split("/packages/react/").at(-1);
+    assert.ok(!files.has(file), `Duplicate browser test file: ${file}`);
+    files.add(file);
+    for (const test of suite.assertionResults) {
+      if (!titles.has(test.title)) continue;
+      const key = [file, ...test.ancestorTitles, test.title, test.status].join(" › ");
+      const remaining = expected.get(key);
+      assert.ok(remaining, `Unexpected browser result: ${key}`);
+      if (remaining === 1) expected.delete(key);
+      else expected.set(key, remaining - 1);
+    }
+  }
+  assert.equal(expected.size, 0, `Missing browser result: ${expected.keys().next().value}`);
+  return { passed, skipped, membershipAssertions };
+}
+
 function fabricApiCoverage(rows, fabricResults) {
   const classMembership = fabricClassMembership(rows);
   const renderRefs = fabricRenderRefs(rows);
@@ -1009,6 +1054,7 @@ function checkResults(results) {
 }
 
 module.exports = {
+  browserClassMembershipCoverage,
   attachNativeResults,
   checkResults,
   classMembershipCoverage,

@@ -1,6 +1,10 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { classMembershipCoverage, inventory } = require("#inventory");
+const {
+  browserClassMembershipCoverage,
+  classMembershipCoverage,
+  inventory,
+} = require("#inventory");
 
 void test("counts exact Fabric class memberships as a subset of partial declarations", () => {
   const report = inventory();
@@ -54,4 +58,39 @@ void test("counts exact Fabric class memberships as a subset of partial declarat
 
   const wrongSkip = reviewed.map((row) => ({ ...row, upstreamRegistration: undefined }));
   assert.throws(() => classMembershipCoverage(wrongSkip, { testResults }), /Unreviewed skipped/);
+});
+
+void test("matches repeated browser titles by source file, outcome and registration count", () => {
+  const title = "Base UI component API › prop: render › merge";
+  const row = { file: "src/parts.test.tsx", title, classMembershipAssertions: 2 };
+  const rows = [
+    row,
+    row,
+    { ...row, file: "src/skipped.test.tsx", upstreamRegistration: "skipped" },
+  ];
+  const test = {
+    ancestorTitles: ["Base UI component API", "prop: render"],
+    title: "merge",
+    status: "passed",
+  };
+  const passed = { name: "/packages/react/src/parts.test.tsx", assertionResults: [test, test] };
+  const skipped = {
+    name: "/packages/react/src/skipped.test.tsx",
+    assertionResults: [{ ...test, status: "skipped" }],
+  };
+  const clean = { reason: "passed", errors: [], firstAttemptFailures: [] };
+  function audit(suites, outcome = clean) {
+    return browserClassMembershipCoverage(rows, { success: true, testResults: suites }, outcome);
+  }
+  assert.deepEqual(audit([passed, skipped]), { passed: 2, skipped: 1, membershipAssertions: 4 });
+  assert.throws(() => audit([{ ...passed, assertionResults: [test] }, skipped]), /Missing browser/);
+  assert.throws(
+    () => audit([passed, { ...skipped, assertionResults: [test] }]),
+    /Unexpected browser/,
+  );
+  assert.throws(() => audit([passed, skipped, passed]), /Duplicate browser/);
+  assert.throws(
+    () => audit([passed, skipped], { ...clean, errors: ["uncaught"] }),
+    /environment errors/,
+  );
 });

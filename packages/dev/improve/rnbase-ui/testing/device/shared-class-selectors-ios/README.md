@@ -24,6 +24,25 @@ React Native Pressable delivers a View ref. The stock render cases use the pinne
 
 The generated Fabric pass uses the installed React Native renderer and its public element instances with a test implementation of the native DOM and geometry responses. The iPhone simulator replay independently uses the installed app's native Fabric implementation. The separate packed API run passed all 2,999 tests, including the React prop and custom style assertions. The inventory retains the browser `toHaveClass` and `classList.contains` residuals on all 684 rows. [Earlier React props and style evidence](../shared-class-membership-ios/README.md)
 
+## Packed Fabric and browser comparison
+
+On source `f7ece31b`, the 684 Fabric cases passed with React archive SHA-256 `60fb43bc3b35e888e5147590cea7bccfbbcaeee028f1aff4b70177890639a9f9` and Utils `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. On all 218 default roots, an exact attribute selector finds the committed ref after replacing the original class with two tokens separated by a tab. On all 684 registrations the ref stops matching `[class]` after the final class input is removed, including when the callback returns `undefined`. The ordinary renderer passed its 2,999 API cases. [Native fixture](../../native-conformance/api.jsx)
+
+The original helpers ran in headless Camoufox against the web entries extracted from the same tarballs. All 681 active registrations passed on the first attempt, covering 1,145 literal browser class checks. Three upstream-skipped registrations for NavigationMenu.Content retain the adapted native results above. The audit matches files, complete titles, outcomes and the number of repeated registrations in each fixture. Literal class inspection on raw stock Fabric refs remains a platform difference. [Comparison audit](../../native-conformance/__audit-shared-class-membership.cjs)
+
+| Change to one packed module                                          | Observed failures                                                                                                                                      |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Normalize whitespace in the registered native class attribute        | All 218 default roots lost the literal tab. The 466 merge cases passed.                                                                                |
+| Register an empty native class attribute when both inputs are absent | All 684 mounted refs still matched `[class]` after removal.                                                                                            |
+| Drop callback results in the web class-name resolver                 | All four callback cases in Accordion.Header, Toggle (both button arrangements) and ListboxSeparator failed. The seven string and default cases passed. |
+
+To compare runs, pass the narrow Fabric Jest result, the generated web Vitest result, and its companion `vitest-outcome.json` to the audit. A full successful generated browser report also supplies the original assertions. Keep the run directory with the reports to identify its archive pair. [Generated browser harness](../../web/README.md)
+
+```sh
+node "$fixture/__audit-shared-class-membership.cjs" \
+  "$run/jest.json" "$browser/results.json" "$browser/vitest-outcome.json"
+```
+
 ## iPhone Fabric replay
 
 An iPhone 17e simulator running RN 0.88.1 and Hermes loaded the compiled packages from branch base `66c4905c5b42172a51c03e1c92e8a592a1196d6a`, which contains `367f6767`. Metro matched 116 React and 25 utils native modules by byte content to each archive pair. The app exercised Separator, Button, Input, Progress.Label, Avatar.Image and ScrollArea.Viewport, with six default roots, six literal render overrides and six resolved render overrides. Two custom render paths supplied a component as JSX and as a callback. Each archive ran four phases on the same refs, totaling 80 observations per archive. [Compiled fixture](App.jsx.template) · [Saved device observations](observations.json)

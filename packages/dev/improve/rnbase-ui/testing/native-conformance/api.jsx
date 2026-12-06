@@ -265,6 +265,12 @@ export function describeNativeConformance(element, options) {
           checkTokens([nextComponentToken], [nextRenderToken]);
           if (!fabric)
             expect(root()).toHaveStyle(Target === Host ? probeStyle : { width: 32, height: 8 });
+
+          componentToken = undefined;
+          await update(propsFor(undefined));
+          checkTokens([], [nextComponentToken, nextRenderToken]);
+          if (fabric) expect(closest(mountedRef, "[class]") === mountedRef).toBe(false);
+          else expect(root().props.className).toBeUndefined();
           await unmount();
         }
       }
@@ -361,11 +367,17 @@ export function describeNativeConformance(element, options) {
           checkTokens(["test-class"]);
           recordClassRoot(fabric ? mountedRef.tagName : root().type);
 
-          await update({ ...props, className: "not-test-class\tsecond-class" });
+          // An exact attribute selector also detects normalization that preserves all tokens.
+          const replacement = "not-test-class\tsecond-class";
+          await update({ ...props, className: replacement });
           checkTokens(["not-test-class", "second-class"], ["test-class"]);
+          if (fabric)
+            expect(closest(mountedRef, `[class="${replacement}"]`) === mountedRef).toBe(true);
+          else expect(root().props.className).toBe(replacement);
 
           await update({ ...props, className: undefined });
           checkTokens([], ["not-test-class", "second-class"]);
+          if (fabric) expect(closest(mountedRef, "[class]") === mountedRef).toBe(false);
           await unmount();
         });
       });
