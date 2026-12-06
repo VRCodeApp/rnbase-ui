@@ -406,7 +406,7 @@ export type FloatingFocusManagerProps = Omit<
   initialFocusCandidates?: ReadonlySet<NativeFocusTarget> | undefined;
   defaultDialogPopup?: boolean | undefined;
   menuModalFocusFallback?: "implicit" | "resolved" | undefined;
-  selectInitiallyOpenFocus?: boolean | undefined;
+  selectInitiallyOpenFocus?: boolean | "after-trigger" | undefined;
   initialFocusViaScope?: boolean | "descendant" | "popover" | undefined;
   focusScriptedPopup?: ((popup: HTMLElement, trigger: HTMLElement) => boolean) | undefined;
   contextMenuPointerTime?: number | undefined;
@@ -837,7 +837,9 @@ const runInitialFocus = useStableCallback((
     const resolved = resolveFocus(initialFocus, type, null);
     const popup = getNativeFocusTarget(hiddenFocusPopup) ?? getNativeFocusTarget(element);
     let target = resolved === null ? popup : resolved;
-    const selectInitial = selectInitiallyOpenFocus && openInteractionType === null;
+    const current = getNativeFocusTarget(TextInput.State.currentlyFocusedInput() ?? focusScope?.current.focused);
+    const selectInitial = openInteractionType === null && (selectInitiallyOpenFocus === true ||
+      (selectInitiallyOpenFocus === "after-trigger" && !current && previousTriggerByStore.has(store)));
     // A detached Dialog trigger can unmount with its Menu before initial focus runs.
     const modalFromMenu = Platform.OS === "android" && modal && restoreItemTrigger &&
       (hasNativeHardwareMenuTarget(anchor) || (!getNativeFocusTarget(anchor) &&
@@ -854,9 +856,6 @@ const runInitialFocus = useStableCallback((
       ? new Set(getNativeTabbableChildren(focusScope.current, popup))
       : discoverPrivate ? noRegisteredCandidates : undefined);
     if (candidates && resolved !== false && resolved !== undefined) {
-      const current = getNativeFocusTarget(
-        TextInput.State.currentlyFocusedInput() ?? focusScope?.current.focused,
-      );
       if (current && (candidates.has(current) || popup?.contains?.(current))) return;
     }
     if (candidates && (selectInitial || (resolved === null && (type !== "touch" || discoverPrivate)))) {
@@ -997,7 +996,7 @@ const restore = useStableCallback(
         const programmaticKeyboardReturn =
           preferPreviousFocus.current && option === undefined && closeType.current === "keyboard" &&
           ((wasModal.current && initialFocusViaScope && (target === previous || target === itemTrigger)) ||
-            (restoreProgrammaticKeyboardClose && target === previous)) &&
+            (restoreProgrammaticKeyboardClose && (target === previous || target === rememberedTrigger))) &&
           typeof (target as React.ComponentRef<typeof TextInput>).clear !== "function";
         let toolbarDialogReturn = false;
         if (defaultDialogPopup && closingFromEscape.current && option === undefined &&

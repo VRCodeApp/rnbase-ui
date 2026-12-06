@@ -175,7 +175,7 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
     );
     addAfter(
       focusManager.field("name")!,
-      ` restorePreviousTrigger restoreProgrammaticKeyboardClose={modal === false} hiddenFocusPopup={popupElement} selectInitiallyOpenFocus={initialFocus === undefined && nativeInitiallyOpenPopovers.has(store)} initialFocusCandidates={focusCandidates}
+      ` restorePreviousTrigger restoreProgrammaticKeyboardClose={modal === false} hiddenFocusPopup={popupElement} selectInitiallyOpenFocus={initialFocus === undefined && programmaticFocus} initialFocusCandidates={focusCandidates}
       initialFocusViaScope={keyboardPopupFocus ? 'popover' : nativeToolbar ? 'descendant' : undefined}
       retainedEscapeStore={modal === false && finalFocus === undefined ? store : undefined}`,
     );
@@ -184,6 +184,9 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
         "const resolvedInitialFocus = initialFocus === undefined ? createDefaultInitialFocus(store.context.popupRef) : initialFocus;",
       ),
       `
+  // A controlled reopen can start after the last trigger has lost Window focus.
+  const programmaticFocus = nativeInitiallyOpenPopovers.has(store) ||
+    (Platform.OS === 'android' && modal === false ? 'after-trigger' : false);
   const defaultKeyboardFocus = initialFocus === undefined && openMethod === 'keyboard';
   // The portal can render outside the Toolbar context. Follow the active trigger's native host.
   let nativeToolbar = defaultKeyboardFocus ? activeTriggerElement?.parentElement : null;

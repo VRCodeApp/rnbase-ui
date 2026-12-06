@@ -58,6 +58,9 @@ const labels = [
   "popup",
   "positioner",
   "parent-popup",
+  "other-trigger",
+  "other-popup",
+  "external",
 ];
 type Change = [open: boolean, reason: string, trigger: number | null];
 type RenderState = [open: boolean, triggerId: string | null];
@@ -151,6 +154,81 @@ function renderPopupFamily<Handle>(
         }}
       </Root>
     </>
+  );
+}
+
+function ProgrammaticPopover({ id }: { id: string }) {
+  const explicitTrigger = id === "programmatic-510";
+  const [open, setOpen] = React.useState(false);
+  const [triggerId, setTriggerId] = React.useState<string | null>(null);
+  const first = React.useRef<React.ComponentRef<typeof Popover.Trigger>>(null);
+  const second = React.useRef<React.ComponentRef<typeof Popover.Trigger>>(null);
+  const external = (
+    <Pressable
+      testID="external"
+      accessibilityRole="button"
+      focusable={!explicitTrigger}
+      onPress={() => {
+        if (explicitTrigger) setTriggerId("trigger-2");
+        setOpen(true);
+      }}
+    >
+      <Text>Open externally</Text>
+    </Pressable>
+  );
+  return (
+    <View testID="surface">
+      <PortalHost>
+        {!explicitTrigger && external}
+        <Popover.Root
+          open={open}
+          {...(explicitTrigger && { triggerId })}
+          onOpenChange={(next, details) => {
+            if (explicitTrigger) {
+              setTriggerId(
+                details.trigger === first.current
+                  ? "trigger-1"
+                  : details.trigger === second.current
+                    ? "trigger-2"
+                    : null,
+              );
+            }
+            setOpen(next);
+          }}
+        >
+          <Popover.Trigger ref={first} testID="trigger-1" id="trigger-1" payload={1}>
+            Trigger 1
+          </Popover.Trigger>
+          <Popover.Trigger ref={second} testID="trigger-2" id="trigger-2" payload={2}>
+            Trigger 2
+          </Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Positioner testID="positioner">
+              <Popover.Popup
+                testID="popup"
+                initialFocus={id === "programmatic-no-initial" ? false : undefined}
+                finalFocus={id === "programmatic-no-return" ? false : undefined}
+              >
+                <Text testID="content">Content</Text>
+                {explicitTrigger && <Popover.Close testID="close">Close</Popover.Close>}
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+        {explicitTrigger ? (
+          external
+        ) : (
+          <Popover.Root>
+            <Popover.Trigger testID="other-trigger">Other popover</Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Positioner>
+                <Popover.Popup testID="other-popup">Other content</Popover.Popup>
+              </Popover.Positioner>
+            </Popover.Portal>
+          </Popover.Root>
+        )}
+      </PortalHost>
+    </View>
   );
 }
 
@@ -327,6 +405,7 @@ beforeAll(() => {
   let nodes = new Map<number, PopupWindowNode>();
   const trace: (Frame & {
     label: string;
+    commands: ReturnType<typeof takePopupFocusCommands>;
     tags: Record<string, number | null>;
   })[] = [];
   write(scene.id + "-plan", { initialFocusReplay: true, tracePopupFocus: true });
@@ -439,6 +518,73 @@ beforeAll(() => {
   }
 
   try {
+    if (scene.id.startsWith("programmatic-")) {
+      const explicitTrigger = scene.id === "programmatic-510";
+      const remembered = scene.id === "programmatic-second" ? "trigger-2" : "trigger-1";
+      await React.act(async () =>
+        fabric.renderer.render(<ProgrammaticPopover id={scene.id} />, surface, null, true),
+      );
+      const initial = await settle("initial");
+      await press(remembered);
+      const opened = await settle("open from remembered trigger");
+      expect(opened.popup).toEqual(expect.any(Number));
+      expect(opened.expanded).toEqual([remembered === "trigger-1", remembered === "trigger-2"]);
+      await press(explicitTrigger ? "close" : remembered);
+      const closed = await settle("first close");
+      expect(closed.popup).toBeNull();
+      if (scene.id !== "programmatic-no-return")
+        expect(closed.focus).toBe(initial.tags[remembered]);
+      if (!explicitTrigger) {
+        await press("other-trigger");
+        expect((await settle("independent open")).tags["other-popup"]).toEqual(expect.any(Number));
+        await press("other-trigger");
+        const otherClosed = await settle("independent close");
+        expect(otherClosed.tags["other-popup"]).toBeNull();
+        expect(otherClosed.focus).toBe(initial.tags["other-trigger"]);
+      }
+      const blurred = await packet("clear current focus", "clear-window-focus");
+      expect(blurred.focus).toBe(-1);
+      if (explicitTrigger) {
+        await press("external");
+      } else {
+        await packet(
+          "stock View click without a pointer or focus change",
+          "view-click",
+          "external",
+        );
+      }
+      const reopened = await settle("external open");
+      expect(reopened.popup).toEqual(expect.any(Number));
+      expect(reopened.content).toBe("Content");
+      if (explicitTrigger) {
+        expect(reopened.expanded).toEqual([false, true]);
+        await press("close");
+      } else {
+        if (scene.id === "programmatic-no-initial") {
+          expect(reopened.focus).toBe(-1);
+          return;
+        }
+        expect(reopened.focus).toBe(reopened.popup);
+        await packet("Escape down in popup", "key-down", undefined, "Escape");
+        await packet("Escape up", "key-up");
+      }
+      const returned = await settle("return to triggering View");
+      const target = initial.tags[explicitTrigger ? "trigger-2" : remembered]!;
+      expect(returned.popup).toBeNull();
+      if (scene.id === "programmatic-no-return") {
+        // With no requested return, Android picks the first focusable View when the popup detaches.
+        expect(returned.focus).toBe(initial.tags.external);
+        expect(
+          trace
+            .filter((row) => row.label.startsWith("return to triggering View"))
+            .flatMap((row) => row.commands),
+        ).not.toContainEqual(expect.objectContaining({ name: "focusPopupView" }));
+        return;
+      }
+      expect(returned.focus).toBe(target);
+      expect(returned.focusIdentity).toBe(initial.observedHosts[target].identity);
+      return;
+    }
     if (scene.id.startsWith("inactive-")) {
       const nested = scene.id !== "inactive-detached";
       const requests: [boolean, string][] = [];

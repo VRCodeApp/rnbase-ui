@@ -2978,9 +2978,25 @@ const nestedPopoverFocusTitles = [
   "<Popover.Root /> › when using $name › nested popup interactions › returns focus through nested programmatic popovers in close order",
   "<Popover.Root /> › after a close from a trigger › returns focus to that trigger when a later open started from the body",
 ];
+function programmaticPopoverFocus(line, title) {
+  return {
+    line,
+    title,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "detached-active-window.native.test.tsx",
+      receipt: "android-focus-scope/detached-active-trigger.md",
+      scene: `programmatic-${line}`,
+    },
+  };
+}
 dedicatedCases[popoverDetachedRootFile] = {
   ...dedicatedCases[popoverDetachedRootFile],
-  "popover-focus-ownership.native.test.tsx": detachedFocusTitles,
+  "popover-focus-ownership.native.test.tsx": [
+    programmaticPopoverFocus(510, detachedFocusTitles[0]),
+    detachedFocusTitles[1],
+  ],
   "popover-positioning.native.test.tsx": cases(
     "<Popover.Root /> › multiple detached triggers",
     "keeps positioning correct when conditional triggers unmount and the tree remounts",
@@ -2992,23 +3008,23 @@ dedicatedCases[popoverDetachedRootFile] = {
     "does not apply the trigger-change instant after switching back to the original trigger",
   ),
 };
-dedicatedCases["popover/root/PopoverRoot.test.tsx"]["popover-focus-ownership.native.test.tsx"] =
-  nestedPopoverFocusTitles;
+dedicatedCases["popover/root/PopoverRoot.test.tsx"]["popover-focus-ownership.native.test.tsx"] = [
+  nestedPopoverFocusTitles[0],
+  programmaticPopoverFocus(3418, nestedPopoverFocusTitles[1]),
+];
 dedicatedCases["dialog/root/DialogRoot.test.tsx"]["dialog-interactions.native.test.tsx"].push(
   "<Dialog.Root /> › when using $name › nested popups › should not close the parent menu when Escape is pressed in a nested dialog",
 );
-for (const [file, titles] of Object.entries({
-  [popoverDetachedRootFile]: detachedFocusTitles,
-  "popover/root/PopoverRoot.test.tsx": nestedPopoverFocusTitles,
-})) {
-  behaviorResiduals.push(
-    ...titles.map((title) => ({
-      file: `src/${file}`,
-      title,
-      remaining:
-        "The native fixture delivers focus and blur through the mounted PortalHost and observes the exact requested return host. Verify actual hardware focus on the corresponding device controls.",
-    })),
-  );
+for (const [file, title] of [
+  [popoverDetachedRootFile, detachedFocusTitles[1]],
+  ["popover/root/PopoverRoot.test.tsx", nestedPopoverFocusTitles[0]],
+]) {
+  behaviorResiduals.push({
+    file: `src/${file}`,
+    title,
+    remaining:
+      "The native fixture delivers focus and blur through the mounted PortalHost and observes the exact requested return host. Verify actual hardware focus on the corresponding device controls.",
+  });
 }
 
 const nativeDialogExitTitle =
