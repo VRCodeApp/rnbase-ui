@@ -111,48 +111,7 @@ const { Form } = require("@rnbase-ui/react/form") as typeof import("@rnbase-ui/r
 const { Input } = require("@rnbase-ui/react/input") as typeof import("@rnbase-ui/react/input");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
 
-const cases = [
-  [
-    "combobox-13091",
-    "<Combobox.Root /> › Field › does not mark as touched when focus moves into the popup",
-  ],
-  ["combobox-13134", "<Combobox.Root /> › Field › validates when the popup is blurred"],
-  ["combobox-13312", "<Combobox.Root /> › Field › prop: validationMode=onSubmit"],
-  ["combobox-13359", "<Combobox.Root /> › Field › prop: validationMode=onChange"],
-  ["combobox-13398", "<Combobox.Root /> › Field › prop: validationMode=onBlur"],
-  [
-    "combobox-12221",
-    "<Combobox.Root /> › Form › focuses trigger and surfaces errors when input is inside popup",
-  ],
-  [
-    "combobox-14500",
-    "<Combobox.Root /> › coverage edge cases › validates the autocomplete input when focus leaves its popup",
-  ],
-  ["autocomplete-3182", "<Autocomplete.Root /> › Field › prop: validationMode=onSubmit"],
-  ["autocomplete-3227", "<Autocomplete.Root /> › Field › prop: validationMode=onChange"],
-  ["autocomplete-3260", "<Autocomplete.Root /> › Field › prop: validationMode=onBlur"],
-  [
-    "autocomplete-348",
-    "<Autocomplete.Root /> › keyboard interactions › closes popup on Tab after selecting with Enter and typing again",
-  ],
-  ["autocomplete-348-inserted-next", "Tab reaches an inserted stock host after retyping"],
-  [
-    "autocomplete-2275",
-    "<Autocomplete.Root /> › prop: submitOnItemClick › focusing the listbox should keep the input focused and maintain functionality",
-  ],
-  [
-    "autocomplete-2787",
-    "<Autocomplete.Root /> › Form › pressing Enter in the List when it has focus submits the owning form",
-  ],
-  [
-    "control-autocomplete-list-submit",
-    "Enter on the unrelated submitter submits only its own form",
-  ],
-  ["control-no-validation", "onSubmit mode does not validate the same popup exit"],
-  ["control-wrong-focus", "an actual outside focus invalidates the untouched entry claim"],
-  ["control-combobox-selection", "selects valid b and invalid a with window keys after submit"],
-  ["control-autocomplete-selection", "selects valid two and invalid one with window keys"],
-] as const;
+const cases = require("#text-popup-field-window-cases") as [string, string][];
 
 type FieldState = { focused?: boolean; touched?: boolean; valid?: boolean | null };
 const callbacks = () => ({
@@ -169,6 +128,9 @@ const callbacks = () => ({
   ownerSubmissions: jest.fn(),
   otherSubmissions: jest.fn(),
   otherValues: jest.fn(),
+  ancestorEscape: jest.fn(),
+  editorEscape: jest.fn(),
+  escapeCapture: jest.fn(),
 });
 type Callbacks = ReturnType<typeof callbacks>;
 function AutocompleteListForm({
@@ -245,6 +207,72 @@ function AutocompleteListForm({
 const triggerOnly = (id: string) =>
   ["combobox-13091", "combobox-13134", "control-no-validation", "control-wrong-focus"].includes(id);
 const retypes = (id: string) => id.startsWith("autocomplete-348");
+
+function EscapeFixture({ id, calls, hidden }: { id: string; calls: Callbacks; hidden: boolean }) {
+  const inline = id === "escape-4192";
+  const items = inline || id === "escape-populated" ? ["a", "b"] : [];
+  const list = (
+    <Combobox.List testID="list">
+      {(value: string) => (
+        <Combobox.Item key={value} value={value}>
+          <Text>{value}</Text>
+        </Combobox.Item>
+      )}
+    </Combobox.List>
+  );
+  return (
+    <View
+      testID="surface"
+      {...{
+        onKeyDownCapture: (event: { nativeEvent: { key?: string }; stopPropagation(): void }) => {
+          if (event.nativeEvent.key === "Escape") {
+            calls.escapeCapture(event.nativeEvent);
+            if (id === "escape-capture-veto") event.stopPropagation();
+          }
+        },
+        onKeyDown: (event: { nativeEvent: { key?: string } }) => {
+          if (event.nativeEvent.key === "Escape") calls.ancestorEscape(event.nativeEvent);
+        },
+      }}
+    >
+      <PortalHost>
+        <Combobox.Root inline={inline} items={items} defaultOpen onOpenChange={calls.open}>
+          <Combobox.Input
+            testID="input"
+            showSoftInputOnFocus={false}
+            onKeyDown={(event) => {
+              if (event.nativeEvent.key !== "Escape") return;
+              calls.editorEscape(event.nativeEvent);
+              if (id === "escape-editor-veto") {
+                event.preventBaseUIHandler();
+                event.stopPropagation();
+              }
+            }}
+          />
+          {inline ? (
+            list
+          ) : (
+            <Combobox.Portal>
+              <Combobox.Positioner
+                testID="positioner"
+                style={hidden ? { display: "none" } : undefined}
+              >
+                <Combobox.Popup testID="popup">
+                  {list}
+                  {id === "escape-4293" && (
+                    <Combobox.Empty testID="empty">
+                      <Text>No results.</Text>
+                    </Combobox.Empty>
+                  )}
+                </Combobox.Popup>
+              </Combobox.Positioner>
+            </Combobox.Portal>
+          )}
+        </Combobox.Root>
+      </PortalHost>
+    </View>
+  );
+}
 
 function Fixture({ id, calls }: { id: string; calls: Callbacks }) {
   if (retypes(id)) {
@@ -692,7 +720,9 @@ afterEach(async () => {
   try {
     await React.act(async () =>
       fabric.renderer.render(
-        listSubmit ? (
+        id.startsWith("escape-") ? (
+          <EscapeFixture id={id} calls={calls} hidden={false} />
+        ) : listSubmit ? (
           <AutocompleteListForm calls={calls} list={list} />
         ) : (
           <Fixture id={id} calls={calls} />
@@ -703,7 +733,43 @@ afterEach(async () => {
       ),
     );
     const initial = await packet();
-    if (listSubmit) {
+    if (id.startsWith("escape-")) {
+      const hidden = id === "escape-4253" || id === "escape-4293";
+      const inline = id === "escape-4192";
+      if (!inline) expect(find("positioner")).toBeDefined();
+      if (hidden) {
+        await React.act(async () =>
+          fabric.renderer.render(
+            <EscapeFixture id={id} calls={calls} hidden />,
+            surface,
+            null,
+            true,
+          ),
+        );
+        const hiddenFrame = await packet();
+        expect(hiddenFrame.listMounted).toBe(true);
+        expect(hiddenFrame.nativeListVisible).toBe(false);
+        expect(find("positioner")?.props).toMatchObject({ display: "none" });
+      }
+      const clicked = await press("input");
+      expect(clicked.focus).toBe("input");
+      if (inline) expect(clicked.nativeListVisible).toBe(true);
+      const editorTag = find("input")!.tag;
+      const escaped = await key("Escape");
+      const veto = id === "escape-editor-veto" || id === "escape-capture-veto";
+      expect(calls.escapeCapture.mock.calls.map(([event]) => event.target)).toEqual([editorTag]);
+      expect(calls.editorEscape.mock.calls.map(([event]) => event.target)).toEqual(
+        id === "escape-capture-veto" ? [] : [editorTag],
+      );
+      expect(calls.ancestorEscape).toHaveBeenCalledTimes(inline || id === "escape-4253" ? 1 : 0);
+      if (veto) {
+        expect(opens()).toEqual([]);
+        expect(escaped.listMounted).toBe(true);
+      } else if (!inline) {
+        expect(opens()).toEqual([[false, "escape-key"]]);
+        expect(escaped.listMounted).toBe(false);
+      }
+    } else if (listSubmit) {
       focus(await packet("focus", { target: "input" }), "input");
       const typed = await text("al");
       expect(typed?.nativeText).toBe("al");
@@ -1014,6 +1080,9 @@ afterEach(async () => {
       title,
       trace,
       failures,
+      ...(id.startsWith("escape-") && {
+        ancestor: calls.ancestorEscape.mock.calls.map(([event]) => [event.key, event.target]),
+      }),
       opens: opens(),
       validation: validate(),
       values: values(),

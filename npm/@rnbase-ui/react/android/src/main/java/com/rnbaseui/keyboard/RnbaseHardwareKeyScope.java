@@ -1378,6 +1378,11 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
           WritableMap data = viewKeyPayload(event, focused, key);
           data.putBoolean("rnbaseToastEscape", true);
           emitOnView(focused, "topKeyDown", data);
+        } else if (focused == input && bindings.contains("ComboboxEditorEscape")) {
+          // Let the editor and its React ancestors share cancellation and propagation.
+          WritableMap data = viewKeyPayload(event, focused, key);
+          data.putBoolean("rnbaseComboboxEditorEscape", true);
+          emitOnView(focused, "topKeyDown", data);
         } else {
           emit(event, focused, key);
         }

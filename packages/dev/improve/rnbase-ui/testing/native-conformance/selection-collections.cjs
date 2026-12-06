@@ -1537,6 +1537,22 @@ const comboboxInputTabCases = [
   platformEvidence: chipFocusEvidence(`input-${line}`),
 }));
 
+const comboboxEscapeCases = [
+  [4192, "bubbles Escape key when rendered inline without Positioner/Popup"],
+  [4253, "bubbles Escape key when list is empty and popup hidden with CSS"],
+  [4293, "does not bubble Escape key when Empty component is present"],
+].map(([line, title]) => ({
+  line,
+  title: `<Combobox.Root /> › keyboard interaction › ${title}`,
+  platformEvidence: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "text-popup-field-window.native.test.tsx",
+    receipt: "android-focus-scope/text-popup-field.md",
+    scene: `escape-${line}`,
+  },
+}));
+
 const comboboxEditorBoundaryCases = {
   "combobox/input/ComboboxInput.test.tsx": {
     "<Combobox.Input /> › prop: readOnly › should open popup when readOnly":
@@ -1549,16 +1565,6 @@ const comboboxEditorBoundaryCases = {
       "The renderer checks Form submission. The packed API 35 window verifies that Enter reaches the scope attached to the focused editor without submitting and that a subsequent mouse press submits through the Form button. The HTML implicit submit algorithm, installed Fabric transport, and iOS remain open.",
     "<Combobox.Root /> › selection behavior › multiple › should handle readOnly state with chips":
       "The renderer verifies the native non-editable input and inert removal control. The DOM chip aria-readonly attribute has no stock Native View equivalent.",
-    ...Object.fromEntries(
-      [
-        "bubbles Escape key when rendered inline without Positioner/Popup",
-        "bubbles Escape key when list is empty and popup hidden with CSS",
-        "does not bubble Escape key when Empty component is present",
-      ].map((title) => [
-        `<Combobox.Root /> › keyboard interaction › ${title}`,
-        "The renderer delivers Escape through the mounted native key handlers and observes actual propagation and dismissal. Physical key delivery remains unverified.",
-      ]),
-    ),
   },
 };
 
@@ -2595,9 +2601,10 @@ const dedicatedCases = {
       line,
       platformEvidence: comboboxRestorationIndexEvidence(line),
     })),
-    "combobox-editor-boundaries.native.test.tsx": Object.keys(
-      comboboxEditorBoundaryCases["combobox/root/ComboboxRoot.test.tsx"],
-    ),
+    "combobox-editor-boundaries.native.test.tsx": [
+      ...Object.keys(comboboxEditorBoundaryCases["combobox/root/ComboboxRoot.test.tsx"]),
+      ...comboboxEscapeCases,
+    ],
     "combobox-interrupted-selection.native.test.tsx": comboboxInterruptedSelectionCases,
     "combobox-trigger-anchor.native.test.tsx": Object.keys(
       comboboxTriggerAnchorCases["combobox/root/ComboboxRoot.test.tsx"],
@@ -2786,6 +2793,13 @@ for (const { file, title, variants } of menuHeldPointerCases) {
 }
 
 const nativeContracts = {
+  ...(process.env.RNBASE_TEXT_POPUP_FIELD_EXCHANGE && {
+    "text-popup-field-window.native.test.tsx": Object.fromEntries(
+      require("#text-popup-field-window-cases")
+        .filter(([id]) => new RegExp(process.env.RNBASE_TEXT_POPUP_FIELD_FILTER ?? ".").test(id))
+        .map(([id, title]) => [`${id} ${title}`, 1]),
+    ),
+  }),
   ...(process.env.RNBASE_COMBOBOX_ANCHOR_EXCHANGE && {
     [comboboxAnchorWindow]: Object.fromEntries(
       ["139", "172", "139-reversed", "172-reversed"]

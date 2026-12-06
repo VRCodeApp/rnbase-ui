@@ -139,6 +139,7 @@
     "#swipe-dismiss-coverage": "./swipe-dismiss-coverage.cjs",
     "#tabbable-selection": "./tabbable-selection.cjs",
     "#temporal-cases": "./temporal-cases.cjs",
+    "#text-popup-field-window-cases": "./text-popup-field-window-cases.json",
     "#text-popup-field-observations": "./android-focus-scope/text-popup-field-observations.json",
     "#toolbar-focus-coverage": "./toolbar-focus-coverage.cjs",
     "#toast-close-transaction-observations": "./android-focus-scope/toast-close-transaction-observations.json",

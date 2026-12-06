@@ -1,0 +1,48 @@
+[
+  ["escape-4192", "inline Escape reaches the enclosing View"],
+  ["escape-4253", "Escape reaches the enclosing View for a hidden empty popup"],
+  ["escape-4293", "a mounted Empty component owns Escape for a hidden popup"],
+  ["escape-populated", "a populated popup owns Escape"],
+  ["escape-editor-veto", "the editor can veto popup dismissal and stop Escape"],
+  ["escape-capture-veto", "enclosing capture can stop Escape before the editor"],
+  [
+    "combobox-13091",
+    "<Combobox.Root /> › Field › does not mark as touched when focus moves into the popup"
+  ],
+  ["combobox-13134", "<Combobox.Root /> › Field › validates when the popup is blurred"],
+  ["combobox-13312", "<Combobox.Root /> › Field › prop: validationMode=onSubmit"],
+  ["combobox-13359", "<Combobox.Root /> › Field › prop: validationMode=onChange"],
+  ["combobox-13398", "<Combobox.Root /> › Field › prop: validationMode=onBlur"],
+  [
+    "combobox-12221",
+    "<Combobox.Root /> › Form › focuses trigger and surfaces errors when input is inside popup"
+  ],
+  [
+    "combobox-14500",
+    "<Combobox.Root /> › coverage edge cases › validates the autocomplete input when focus leaves its popup"
+  ],
+  ["autocomplete-3182", "<Autocomplete.Root /> › Field › prop: validationMode=onSubmit"],
+  ["autocomplete-3227", "<Autocomplete.Root /> › Field › prop: validationMode=onChange"],
+  ["autocomplete-3260", "<Autocomplete.Root /> › Field › prop: validationMode=onBlur"],
+  [
+    "autocomplete-348",
+    "<Autocomplete.Root /> › keyboard interactions › closes popup on Tab after selecting with Enter and typing again"
+  ],
+  ["autocomplete-348-inserted-next", "Tab reaches an inserted stock host after retyping"],
+  [
+    "autocomplete-2275",
+    "<Autocomplete.Root /> › prop: submitOnItemClick › focusing the listbox should keep the input focused and maintain functionality"
+  ],
+  [
+    "autocomplete-2787",
+    "<Autocomplete.Root /> › Form › pressing Enter in the List when it has focus submits the owning form"
+  ],
+  [
+    "control-autocomplete-list-submit",
+    "Enter on the unrelated submitter submits only its own form"
+  ],
+  ["control-no-validation", "onSubmit mode does not validate the same popup exit"],
+  ["control-wrong-focus", "an actual outside focus invalidates the untouched entry claim"],
+  ["control-combobox-selection", "selects valid b and invalid a with window keys after submit"],
+  ["control-autocomplete-selection", "selects valid two and invalid one with window keys"]
+]

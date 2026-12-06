@@ -274,6 +274,7 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
     }
     if (open && !readOnly) {
       hardwareKeys.push('Escape');
+      if (!hasPositionerParent) hardwareKeys.push('ComboboxEditorEscape');
       if (inputValue === '') hardwareKeys.push('EmptyEditor+Space');
     }
     // Native TextInput otherwise submits or moves focus before JS can veto the key.

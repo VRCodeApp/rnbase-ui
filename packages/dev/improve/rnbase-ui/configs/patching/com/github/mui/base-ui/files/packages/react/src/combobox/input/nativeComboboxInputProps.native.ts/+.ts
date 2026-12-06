@@ -38,7 +38,13 @@ export function nativeComboboxInputProps(
   const { onClick, onKeyDown, ...rest } = props;
   return {
     ...rest,
-    onKeyDown,
+    onKeyDown(event) {
+      if ((event.nativeEvent as { rnbaseComboboxEditorEscape?: boolean })?.rnbaseComboboxEditorEscape) {
+        onKeyDown?.(nativeComboboxKeyEvent(event, "Escape"));
+      } else {
+        onKeyDown?.(event);
+      }
+    },
     submitBehavior: rest.submitBehavior ?? "submit",
     onPressIn(event) {
       rest.onPressIn?.(event);

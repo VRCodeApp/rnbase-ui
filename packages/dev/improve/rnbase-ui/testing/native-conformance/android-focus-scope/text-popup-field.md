@@ -48,6 +48,20 @@ The two originals and the control passed in both key modes. With generic capture
 
 Use the exchange below with `RNBASE_TEXT_POPUP_FIELD_FILTER='^(autocomplete-(2275|2787)|control-autocomplete-list-submit)$'`. Repeat with `-PtextPopupFieldGenericKeys=false` to use the editor's default Enter transport without the stock generic key dispatcher. Imperative focus stays enabled in both runs so the List ref sends its focus command to Android.
 
+## Escape from an editor outside the popup
+
+In the packed Android API 35 replay, clicking the stock editor gives it window focus. Escape travels through Fabric from that editor when Android delivers the matching key release. With the editor inside a popup, the existing popup scope continues to own dismissal. The tests record the editor tag in both the enclosing View's capture handler and the editor's own handler.
+
+| ComboboxRoot declaration | Mounted arrangement                                                     | Result at the enclosing View                                      |
+| ------------------------ | ----------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| 4192                     | Inline list with two options                                            | Receives Escape once                                              |
+| 4253                     | Mounted, empty popup hidden by setting the Positioner's display to none | Receives Escape once after the popup requests closure             |
+| 4293                     | Same hidden popup with a mounted Empty component                        | Receives zero bubbling events and the popup requests closure once |
+
+The original package at `e8464e7f` lost both expected bubbling events with generic keys enabled and disabled. The corrected pair passed all 25 field scenarios and 17 nested Combobox dialog scenarios in each key profile. A populated popup also stops propagation. Capture can stop delivery before the editor, and the editor's own handler can veto dismissal and stop propagation. Removing the editor event route breaks all six capture or target checks. Allowing every empty or populated popup to bubble breaks only the Empty and populated cases in each profile.
+
+Run the exchange below with `RNBASE_TEXT_POPUP_FIELD_FILTER='^escape-'` and repeat with `-PtextPopupFieldGenericKeys=false`. The matched React archive has SHA-256 `5dba3981170e63b8c785abcc02f34c6995fc35cbe40f58296de7fc689d8a24d7` and Utils has `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. The replay measures mounted Android Window and Fabric behavior. Installed hardware input and UIKit delivery remain unmeasured for these cases.
+
 ## Reproduce
 
 Build and pack React and Utils from the pristine and candidate sources into separate staging directories using the [archive recipe](../composite-form-space.md#reproduce-with-isolated-package-archives). Use a new exchange directory for each run. Set the SDK and dependency paths using the [Gradle setup](README.md).

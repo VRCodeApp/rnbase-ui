@@ -43,6 +43,7 @@ export type NativeHardwareKey =
   | "Shift+ArrowRight"
   | "ChipEditorTransfer"
   | "EmptyEditor+Backspace"
+  | "ComboboxEditorEscape"
   | "EmptyEditor+Space"
   | "ImeCandidate"
   | "ComboboxIme"
@@ -499,7 +500,7 @@ function useMenuFocusRegistration(
 }
 
 export function isScopedNativeHardwareKey(event: object) {
-  return scopedEvents.has(event);
+  return scopedEvents.has(event) || (event as { rnbaseComboboxEditorEscape?: boolean })?.rnbaseComboboxEditorEscape === true;
 }
 
 export interface NativeHardwareInputProps<T extends Element> {
