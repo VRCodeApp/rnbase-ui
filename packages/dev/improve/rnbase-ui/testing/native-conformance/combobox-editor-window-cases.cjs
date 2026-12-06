@@ -42,7 +42,33 @@ const selectionFilterCases = [
   "combobox-471-single-line",
 ].filter((id) => selectionFilter.test(id));
 
+const popupEditorCases = [
+  { id: "autocomplete-441", autocomplete: true, select: true },
+  { id: "autocomplete-488", autocomplete: true, select: false },
+  { id: "combobox-823", autocomplete: false, select: true },
+  { id: "combobox-870", autocomplete: false, select: false },
+  { id: "autocomplete-488-veto", autocomplete: true, select: false, veto: true },
+];
+const popupEditorFilter = new RegExp(process.env.RNBASE_POPUP_EDITOR_COMPOSITION_FILTER ?? ".");
+const popupEditorVariants = popupEditorCases
+  .flatMap((scenario) =>
+    (scenario.autocomplete && !scenario.veto ? [false, true] : [false]).flatMap((keepMounted) =>
+      [false, true].map((genericKeys) => ({
+        ...scenario,
+        keepMounted,
+        genericKeys,
+        name: [
+          scenario.id,
+          keepMounted ? "retained" : "remount",
+          genericKeys ? "generic" : "default",
+        ].join("-"),
+      })),
+    ),
+  )
+  .filter(({ name }) => popupEditorFilter.test(name));
+
 module.exports = {
+  popupEditorVariants,
   selectionFilterCases,
   restorationLines,
   compositionCases,

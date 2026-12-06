@@ -50,17 +50,17 @@ Object.defineProperty(NativeModules, "RnbaseMouseModifiers", {
 const { Menu } = require("@rnbase-ui/react/menu") as typeof import("@rnbase-ui/react/menu");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
 
-const scenarios = [
-  { id: "secondary", device: "secondary" },
-  { id: "secondary-kept-open", device: "secondary", closeOnClick: false },
-  { id: "primary", device: "primary" },
-  { id: "touch", device: "touch" },
-  { id: "keyboard", device: "keyboard" },
-  { id: "cancelled-primary", device: "primary", cancel: true },
-  { id: "cancelled-secondary-then-primary", device: "secondary", cancel: true, thenPrimary: true },
-] as const;
-const filter = new RegExp(process.env.RNBASE_ORDINARY_MENU_RELEASE_FILTER ?? ".");
-const selected = scenarios.filter(({ id }) => filter.test(id));
+type ReleaseCase = {
+  id: string;
+  title: string;
+  device: Device | "keyboard";
+  closeOnClick?: boolean;
+  cancel?: boolean;
+  thenPrimary?: boolean;
+};
+const { ordinaryReleaseCases: selected } = require("#menu-focus-window-cases") as {
+  ordinaryReleaseCases: ReleaseCase[];
+};
 
 function write(name: string, data: unknown) {
   const path = join(exchange, name + ".json");
@@ -93,7 +93,7 @@ afterEach(async () => {
 });
 
 it.each(selected)(
-  "ordinary public Menu item handles $id on a stock Android window",
+  "$title",
   async (scenario) => {
     const { id, device, cancel, thenPrimary, closeOnClick } = {
       cancel: false,

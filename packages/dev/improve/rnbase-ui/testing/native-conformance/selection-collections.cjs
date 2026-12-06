@@ -2832,8 +2832,25 @@ for (const { file, title, variants } of menuHeldPointerCases) {
   });
 }
 
-const { submenuTabCases, submenuTabTitle } = require("#menu-focus-window-cases");
+const {
+  submenuTabCases,
+  submenuTabTitle,
+  ordinaryReleaseCases,
+} = require("#menu-focus-window-cases");
 const nativeContracts = {
+  ...(process.env.RNBASE_ORDINARY_MENU_RELEASE_EXCHANGE && {
+    "ordinary-menu-release-window.native.test.tsx": Object.fromEntries(
+      ordinaryReleaseCases.map(({ title }) => [title, 1]),
+    ),
+  }),
+  ...(process.env.RNBASE_POPUP_EDITOR_COMPOSITION_EXCHANGE && {
+    "popup-editor-composition-window.native.test.tsx": Object.fromEntries(
+      require("#combobox-editor-window-cases").popupEditorVariants.map(({ name }) => [
+        `Android popup editor ${name}`,
+        1,
+      ]),
+    ),
+  }),
   ...(process.env.RNBASE_MENU_SUBMENU_TAB_EXCHANGE && {
     "menu-submenu-tab-window.native.test.tsx": Object.fromEntries(
       submenuTabCases.map(({ id }) => [`${id} ${submenuTabTitle}`, 1]),

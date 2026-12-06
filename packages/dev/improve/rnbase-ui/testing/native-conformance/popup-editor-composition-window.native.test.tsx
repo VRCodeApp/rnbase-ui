@@ -17,32 +17,18 @@ const { Combobox } =
   require("@rnbase-ui/react/combobox") as typeof import("@rnbase-ui/react/combobox");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
 
-const cases = [
-  { id: "autocomplete-441", autocomplete: true, select: true },
-  { id: "autocomplete-488", autocomplete: true, select: false },
-  { id: "combobox-823", autocomplete: false, select: true },
-  { id: "combobox-870", autocomplete: false, select: false },
-  { id: "autocomplete-488-veto", autocomplete: true, select: false, veto: true },
-] as const;
-const filter = new RegExp(process.env.RNBASE_POPUP_EDITOR_COMPOSITION_FILTER ?? ".");
-const variants = cases
-  .flatMap((scenario) =>
-    (scenario.autocomplete && !("veto" in scenario) ? [false, true] : [false]).flatMap(
-      (keepMounted) =>
-        [false, true].map((genericKeys) => ({
-          ...scenario,
-          keepMounted,
-          genericKeys,
-          name: [
-            scenario.id,
-            keepMounted ? "retained" : "remount",
-            genericKeys ? "generic" : "default",
-          ].join("-"),
-        })),
-    ),
-  )
-  .filter(({ name }) => filter.test(name));
-type Scenario = (typeof variants)[number];
+type Scenario = {
+  name: string;
+  id: string;
+  autocomplete: boolean;
+  select: boolean;
+  keepMounted: boolean;
+  genericKeys: boolean;
+  veto?: boolean;
+};
+const { popupEditorVariants: variants } = require("#combobox-editor-window-cases") as {
+  popupEditorVariants: Scenario[];
+};
 const exchange = process.env.RNBASE_POPUP_EDITOR_COMPOSITION_EXCHANGE;
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id);

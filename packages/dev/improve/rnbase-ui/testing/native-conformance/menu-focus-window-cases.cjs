@@ -63,4 +63,28 @@ const submenuTabCases = submenuTabRows.filter(({ id }) =>
   new RegExp(process.env.RNBASE_MENU_SUBMENU_TAB_FILTER ?? ".").test(id),
 );
 
-module.exports = { nestedSuite, nested, selected, submenuTabCases, submenuTabTitle };
+const ordinaryReleaseScenarios = [
+  { id: "secondary", device: "secondary" },
+  { id: "secondary-kept-open", device: "secondary", closeOnClick: false },
+  { id: "primary", device: "primary" },
+  { id: "touch", device: "touch" },
+  { id: "keyboard", device: "keyboard" },
+  { id: "cancelled-primary", device: "primary", cancel: true },
+  { id: "cancelled-secondary-then-primary", device: "secondary", cancel: true, thenPrimary: true },
+];
+const releaseFilter = new RegExp(process.env.RNBASE_ORDINARY_MENU_RELEASE_FILTER ?? ".");
+const ordinaryReleaseCases = ordinaryReleaseScenarios
+  .filter(({ id }) => releaseFilter.test(id))
+  .map((scenario) => ({
+    ...scenario,
+    title: `ordinary public Menu item handles ${scenario.id} on a stock Android window`,
+  }));
+
+module.exports = {
+  nestedSuite,
+  nested,
+  selected,
+  submenuTabCases,
+  submenuTabTitle,
+  ordinaryReleaseCases,
+};
