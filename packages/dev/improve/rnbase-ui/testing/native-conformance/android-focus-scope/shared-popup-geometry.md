@@ -63,3 +63,11 @@ wait "$jest_pid"
 ```
 
 A narrow replay can set `RNBASE_SHARED_POPUP_GEOMETRY_FILTER` to a scene-ID regular expression. The original 58 scenes, clipping and measurement fault controls have separate `*-summary.json` receipts. The direction control changes `const rtl = useDirection() === "rtl";` to `useDirection(); const rtl = false;` in a separate archive and uses `^156-` as the filter.
+
+## Combobox default anchor
+
+ComboboxPositioner lines 139 and 172 compare the public `sideOffset` callback with the measured width of the native anchor. With a 120-point editor and separate 240-point trigger, the callback receives 120. Placing the editor and trigger inside a 240-point InputGroup gives the callback 240. Reversing the width relationship yields 170 for the standalone editor and 92 for the group.
+
+React Native Yoga lays out the committed Fabric host styles. The API 35 Activity mounts the resulting frames and returns Android measurements for each visible host. The renderer passes those measurements back through the package's normal measurement methods. Changing only the packed Positioner to fall back to the trigger fails both ungrouped checks. Ignoring the group instead fails both grouped checks. The public packages used the hashes recorded in the [Combobox chip focus replay](combobox-chip-focus.md#tab-and-backspace-in-the-multiple-editor).
+
+Run `navigation-menu-sizing-window.sh combobox-anchor` with the six environment variables described in the [sizing replay](navigation-menu-sizing-window.md). The exchange writes the width samples, Android rectangles and public callback values for each scene. The measurements cover the mounted Android Window. On-device Fabric transport and screen paint were outside this run.

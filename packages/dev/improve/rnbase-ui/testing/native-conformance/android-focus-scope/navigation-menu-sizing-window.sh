@@ -12,8 +12,17 @@ find "$yoga_root/yoga" -name '*.cpp' -print0 |
     "$fixture/android-focus-scope/navigation-menu-yoga.cpp" -o "$exchange/yoga"
 export SELECT_PACKAGE_STAGE="$packed_app" SELECT_PEER_ROOT="$root/npm/@rnbase-ui"
 export SELECT_PACKAGE_RESOLUTION="$exchange/resolution.ndjson"
-export RNBASE_NAVIGATION_SIZING_EXCHANGE="$exchange" RNBASE_NAVIGATION_YOGA_BIN="$exchange/yoga"
-node "$fixture/__run.cjs" --testPathPattern='navigation-menu-sizing-window\.native\.test\.tsx$' \
+export RNBASE_NAVIGATION_YOGA_BIN="$exchange/yoga"
+case "${1:-navigation-menu}" in
+  navigation-menu)
+    export RNBASE_NAVIGATION_SIZING_EXCHANGE="$exchange"
+    suite=navigation-menu-sizing-window ;;
+  combobox-anchor)
+    export RNBASE_COMBOBOX_ANCHOR_EXCHANGE="$exchange"
+    suite=combobox-anchor-window ;;
+  *) echo "Expected navigation-menu or combobox-anchor" >&2; exit 2 ;;
+esac
+node "$fixture/__run.cjs" --testPathPattern="$suite[.]native[.]test[.]tsx$" \
   --resolver "$fixture/select-aligned-packed-resolver.cjs" --json --outputFile="$exchange/jest.json" \
   >"$exchange/fabric.log" 2>&1 &
 js=$!

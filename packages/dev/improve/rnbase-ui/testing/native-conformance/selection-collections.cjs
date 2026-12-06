@@ -1572,13 +1572,22 @@ const comboboxInterruptedSelectionCases = [
   "reopening during the close animation › shows every item when selection reopens the popup",
 ].map((title) => `<Combobox.Root /> › ${title}`);
 
-const comboboxTriggerAnchorCases = {
-  "combobox/positioner/ComboboxPositioner.test.tsx": {
-    "<Combobox.Positioner /> › default anchor › uses the input when input group is absent":
-      "The native positioning callback receives the mounted input's measured width. Physical layout remains unverified.",
-    "<Combobox.Positioner /> › default anchor › uses the input group when present":
-      "The native positioning callback receives the mounted input group's measured width. Physical layout remains unverified.",
+const comboboxAnchorWindow = "combobox-anchor-window.native.test.tsx";
+const comboboxAnchorCases = [
+  [139, "uses the input when input group is absent"],
+  [172, "uses the input group when present"],
+].map(([line, title]) => ({
+  line,
+  title: `<Combobox.Positioner /> › default anchor › ${title}`,
+  platformEvidence: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: comboboxAnchorWindow,
+    receipt: "android-focus-scope/shared-popup-geometry.md",
+    scene: String(line),
   },
+}));
+const comboboxTriggerAnchorCases = {
   "combobox/trigger/ComboboxTrigger.test.tsx": {
     "<Combobox.Trigger /> › interaction behavior › keeps focus on the input after a screen reader press":
       "The renderer invokes the native accessibility activation handler and observes the editor focus command. VoiceOver and TalkBack delivery remain unverified.",
@@ -2400,9 +2409,7 @@ const dedicatedCases = {
     ],
   },
   "combobox/positioner/ComboboxPositioner.test.tsx": {
-    "combobox-trigger-anchor.native.test.tsx": Object.keys(
-      comboboxTriggerAnchorCases["combobox/positioner/ComboboxPositioner.test.tsx"],
-    ),
+    "combobox-trigger-anchor.native.test.tsx": comboboxAnchorCases,
   },
   "combobox/trigger/ComboboxTrigger.test.tsx": {
     "combobox-pointer-boundaries.native.test.tsx": Object.keys(
@@ -2779,6 +2786,13 @@ for (const { file, title, variants } of menuHeldPointerCases) {
 }
 
 const nativeContracts = {
+  ...(process.env.RNBASE_COMBOBOX_ANCHOR_EXCHANGE && {
+    [comboboxAnchorWindow]: Object.fromEntries(
+      ["139", "172", "139-reversed", "172-reversed"]
+        .filter((id) => new RegExp(process.env.RNBASE_COMBOBOX_ANCHOR_FILTER ?? ".").test(id))
+        .map((id) => [`${id} selects the mounted anchor width`, 1]),
+    ),
+  }),
   ...(process.env.RNBASE_COMBOBOX_RESTORATION_EXCHANGE && {
     "combobox-restoration-index-window.native.test.tsx": Object.fromEntries(
       require("#combobox-editor-window-cases").restorationLines.map((line) => [
