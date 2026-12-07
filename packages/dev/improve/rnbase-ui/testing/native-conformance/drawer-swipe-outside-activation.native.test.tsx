@@ -2,7 +2,7 @@ import * as React from "react";
 import { Drawer } from "@rnbase-ui/react/drawer";
 import { PortalHost } from "@rnbase-ui/react/host";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
-import { AccessibilityInfo, View } from "react-native";
+import { AccessibilityInfo, StyleSheet, View } from "react-native";
 import {
   flushOverlayCloseFocus,
   focusFixtureInput,
@@ -289,4 +289,23 @@ describe("<Drawer.SwipeArea />", () => {
     await click(outside, release);
     expect(request).toHaveBeenCalledTimes(2);
   });
+});
+
+test("an open modal Drawer viewport lets outside touches reach the backdrop", async () => {
+  await render(
+    <PortalHost>
+      <Drawer.Root defaultOpen>
+        <Drawer.Portal>
+          <Drawer.Viewport testID="viewport">
+            <Drawer.Popup>Drawer</Drawer.Popup>
+          </Drawer.Viewport>
+        </Drawer.Portal>
+      </Drawer.Root>
+    </PortalHost>,
+  );
+
+  const viewport = screen.getByTestId("viewport", retained);
+  expect(viewport).toHaveProp("pointerEvents", "box-none");
+  // Fabric flattens style over props, so even an undefined style key replaces box-none.
+  expect(StyleSheet.flatten(viewport.props.style)).not.toHaveProperty("pointerEvents");
 });

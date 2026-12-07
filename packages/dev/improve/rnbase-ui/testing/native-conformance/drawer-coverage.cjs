@@ -828,6 +828,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "<Drawer.SwipeArea /> › ignores a canceled swipe release and an outside release from a previous open cycle": 1,
     "<Drawer.SwipeArea /> › ignores the trailing events of a canceled outside contact before a new activation": 1,
     "<Drawer.SwipeArea /> › retains outside mouse dismissal on pointer down after opening by swipe": 1,
+    "an open modal Drawer viewport lets outside touches reach the backdrop": 1,
   };
   nativeContracts["drawer-nested-ownership.native.test.tsx"] = {
     ...nativeContracts["drawer-nested-ownership.native.test.tsx"],
