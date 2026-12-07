@@ -1,0 +1,140 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "packageSource": "a91d1e8c820ab8d9a19ba4b7b1431c08273c4ed3",
+  "packages": {
+    "react": "6f7335c2dcb37e19b96288ff9303bde06142465bb02e141da15b5c7b8b37592c",
+    "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+  },
+  "host": {
+    "buildFingerprint": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
+    "reactNative": "0.88.1 Fabric",
+    "appSha256": "31513a5c156d2dc65d5d6611e6c8121d2261f6ff289fba7f13bbb0a0c3545020",
+    "providerApkSha256": "61dfcd96796de690453ad1eb994f278a4096e3f66b63610f89fe9ecca92e80d4",
+    "fixtureServiceSha256": "2ef6cafbb17ddca82dc4736ed3c40ead84799b650dbca1ea687ba0b8f3bd19d6"
+  },
+  "servedFixtureSha256": "0b0ddb96d576a3c01a2cf32a8752e0f5d95ede4502a7883733e82cf643b1f924",
+  "servedNumberFieldInputSha256": "3c74b6310ba8f4b9f9a364fa1ee752657f300bc68bf3581376c408c4e78c2da5",
+  "scenes": {
+    "number-fill": {
+      "upstream": "number-field/root/NumberFieldRoot.test.tsx:2637",
+      "provider": ["offer 7 type=1 hints=[postalCode] options=null"],
+      "datasetSelected": true,
+      "picked": "RN fixture fill 7",
+      "callbacks": [
+        {
+          "event": "value",
+          "value": 7,
+          "reason": "none",
+          "canceled": false
+        }
+      ],
+      "editorBefore": "",
+      "editorAfter": "7"
+    },
+    "number-clear": {
+      "upstream": "number-field/root/NumberFieldRoot.test.tsx:2627",
+      "provider": ["offer empty type=1 hints=[postalCode] options=null"],
+      "datasetSelected": true,
+      "picked": "RN fixture fill empty",
+      "callbacks": [
+        {
+          "event": "value",
+          "value": null,
+          "reason": "none",
+          "canceled": false
+        }
+      ],
+      "editorBefore": "5",
+      "editorAfter": ""
+    },
+    "number-cancel": {
+      "upstream": "number-field/root/NumberFieldRoot.test.tsx:2647",
+      "provider": ["offer 7 type=1 hints=[postalCode] options=null"],
+      "datasetSelected": true,
+      "picked": "RN fixture fill 7",
+      "callbacks": [
+        {
+          "event": "value",
+          "value": 7,
+          "reason": "none",
+          "canceled": true
+        },
+        {
+          "event": "validate",
+          "value": 7
+        }
+      ],
+      "editorBefore": "",
+      "editorAfter": ""
+    },
+    "number-quantity": {
+      "upstream": [
+        "number-field/root/NumberFieldRoot.test.tsx:1910",
+        "number-field/root/NumberFieldRoot.test.tsx:1932"
+      ],
+      "provider": ["offer 42 type=1 hints=[postalCode] options=null"],
+      "datasetSelected": true,
+      "picked": "RN fixture fill 42",
+      "callbacks": [
+        {
+          "event": "value",
+          "value": 42,
+          "reason": "none",
+          "canceled": false
+        },
+        {
+          "event": "validate",
+          "value": 42
+        }
+      ],
+      "editorBefore": "",
+      "editorAfter": "42"
+    }
+  },
+  "controls": [
+    {
+      "source": "3e67a5026905068ee8d3ccdd0ecaaf95636af7bc",
+      "packages": {
+        "react": "475ce4f7385ceea2767d99473194083bd5be30e0efe2077fa6eaadfec15385f0",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "change": "Parent package before a91d1e8c. The clipboard paste registration replaced the autofill receive-content listener on the same editor.",
+      "results": {
+        "number-fill": {
+          "callbacks": [
+            {
+              "event": "value",
+              "value": 7,
+              "reason": "input-change",
+              "canceled": false
+            }
+          ]
+        },
+        "number-cancel": {
+          "callbacks": [
+            {
+              "event": "value",
+              "value": 7,
+              "reason": "input-change",
+              "canceled": true
+            }
+          ],
+          "editorAfter": "7"
+        }
+      }
+    },
+    {
+      "source": "3e67a5026905068ee8d3ccdd0ecaaf95636af7bc",
+      "packages": {
+        "react": "ba856fe4c66187e62ce61a97c33f2fce58fe989fb699be089bd778185d1b9a9b",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "change": "Parent package with only the NumberField clipboard paste registration disabled.",
+      "results": {
+        "number-cancel": "passed",
+        "number-fill": "passed",
+        "number-quantity": "passed"
+      }
+    }
+  ]
+}

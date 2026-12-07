@@ -4,6 +4,7 @@ import { Autocomplete } from "@rnbase-ui/react/autocomplete";
 import { Combobox } from "@rnbase-ui/react/combobox";
 import { Form } from "@rnbase-ui/react/form";
 import { Field } from "@rnbase-ui/react/field";
+import { NumberField } from "@rnbase-ui/react/number-field";
 import { PortalHost } from "@rnbase-ui/react/host";
 import { Select } from "@rnbase-ui/react/select";
 
@@ -14,7 +15,13 @@ const countries = [
 ].map((value) => ({ value, label: value.country }));
 const control = { height: 48, width: 240, borderWidth: 1 };
 const row = { padding: 10 };
-const scenes = ["select", "country", "combobox", "autocomplete", "field", "veto", "combobox-list", "combobox-selection"];
+const numberHints = {
+  "number-fill": "Fixture Number",
+  "number-cancel": "Fixture Number",
+  "number-clear": "Fixture Clear",
+  "number-quantity": "Fixture Quantity",
+};
+const scenes = ["select", "country", "combobox", "autocomplete", "field", "veto", "combobox-list", "combobox-selection", ...Object.keys(numberHints)];
 
 function record(scene, event, fields = {}) {
   console.info("AUTOFILL_SAMPLE " + JSON.stringify({ scene, event, ...fields }));
@@ -180,6 +187,29 @@ function AutocompleteScene() {
   );
 }
 
+function NumberScene({ scene }) {
+  const field = (
+    <NumberField.Root
+      defaultValue={scene === "number-clear" ? 5 : undefined}
+      onValueChange={(value, details) => {
+        if (scene === "number-cancel") details.cancel();
+        record(scene, "value", { value, reason: details.reason, canceled: details.isCanceled });
+      }}
+    >
+      <NumberField.Input testID="target" placeholder={numberHints[scene]} autoComplete="postal-code" validateNativeAutofill style={control} />
+    </NumberField.Root>
+  );
+  if (scene !== "number-cancel" && scene !== "number-quantity") return field;
+  return (
+    <Field.Root name="quantity" validationMode="onChange" validate={(value) => {
+      record(scene, "validate", { value });
+      return null;
+    }}>
+      {field}
+    </Field.Root>
+  );
+}
+
 export default function App() {
   const [scene, setScene] = React.useState(null);
   React.useEffect(() => {
@@ -198,7 +228,9 @@ export default function App() {
         ))
       ) : (
         <View key={scene}>
-          {scene === "combobox" || portalledCombo ? (
+          {Object.hasOwn(numberHints, scene) ? (
+            <NumberScene scene={scene} />
+          ) : scene === "combobox" || portalledCombo ? (
             <ComboScene scene={scene} />
           ) : scene === "autocomplete" ? (
             <AutocompleteScene />

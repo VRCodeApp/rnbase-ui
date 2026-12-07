@@ -1,19 +1,29 @@
-# Android system autofill for Select, Combobox and Autocomplete
+# Android system autofill for Select, Combobox, Autocomplete and NumberField
 
 On the Android 16 emulator, pressing Tab on a stock control displayed a suggestion from the fixture autofill service. Enter selected the dataset in the Android system picker. The app received the fill through its installed Fabric host while the component popup stayed closed. The driver checks the provider's advertised type and options, the picker's accessible row, Android's dataset-selection history, and the public callbacks. [Recorded callbacks, visible results and package hashes](observations.json)
 
-| Upstream case         | Installed result                                                                                                                                                             |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| SelectRoot 1256, 1377 | The service saw the `addressCountry` hint and the choices `a`, `b`. Picking `b` filled the closed trigger. Opening it showed `b` selected.                                   |
-| SelectRoot 1399, 1447 | Picking `Canada` by its advertised index delivered the original country object to the callback. The trigger displayed its label and the option reported selected on opening. |
-| SelectRoot 1601       | Accepting `CA` validated once and changed the Field from clean to dirty.                                                                                                     |
-| SelectRoot 1640       | Canceling the same offered value left the Field clean, preserved its server error and kept the option unselected.                                                            |
-| ComboboxRoot 4565     | The editor displayed `b`. The selection and input callbacks both received `b` with reason `none`. Opening the list exposed the selected indicator beside `b`.                |
-| AutocompleteRoot 536  | The editor displayed `beta` and Field validated `beta` once.                                                                                                                 |
+| Upstream case              | Installed result                                                                                                                                                             |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SelectRoot 1256, 1377      | The service saw the `addressCountry` hint and the choices `a`, `b`. Picking `b` filled the closed trigger. Opening it showed `b` selected.                                   |
+| SelectRoot 1399, 1447      | Picking `Canada` by its advertised index delivered the original country object to the callback. The trigger displayed its label and the option reported selected on opening. |
+| SelectRoot 1601            | Accepting `CA` validated once and changed the Field from clean to dirty.                                                                                                     |
+| SelectRoot 1640            | Canceling the same offered value left the Field clean, preserved its server error and kept the option unselected.                                                            |
+| ComboboxRoot 4565          | The editor displayed `b`. The selection and input callbacks both received `b` with reason `none`. Opening the list exposed the selected indicator beside `b`.                |
+| AutocompleteRoot 536       | The editor displayed `beta` and Field validated `beta` once.                                                                                                                 |
+| NumberFieldRoot 2637       | The empty editor displayed `7`, and `onValueChange` received `7` once with reason `none`.                                                                                    |
+| NumberFieldRoot 2627       | An empty dataset cleared the editor from `5`, and `onValueChange` received `null` once.                                                                                      |
+| NumberFieldRoot 1910, 1932 | Inside a Field named `quantity`, the editor displayed `42`. `onValueChange` and validation each received the number `42` once.                                               |
+| NumberFieldRoot 2647       | Canceling `7` left the editor empty, and Field still validated `7` once.                                                                                                     |
 
 Android list datasets deliver an index and text datasets deliver a string. This replay used the system picker with keyboard acceptance. Provider save UI, vendor-specific suggestions and touch acceptance across the six arrangements remain unmeasured.
 
 For SelectRoot 1601 and 1640, the original tests check the trigger's dirty state, validation and server error. Both `field` and `veto` in the installed replay received the same Android dataset. The packed tests also checked the dirty prop on the same trigger before and after the fill. Forcing the field to stay clean failed only the accepted case. Ignoring cancellation failed only the vetoed case. [Installed responses and independent controls](select-field.json)
+
+## NumberField
+
+The NumberField scenes use the `postal-code` hint with `validateNativeAutofill`, and the provider offers text datasets `7`, `42` and an empty string. The empty dataset has a filter matching the starting value `5`, so the picker still offers it. Before `a91d1e8c` the NumberField clipboard paste registration replaced the autofill receiver on the same editor. The parent package reported the fill as `input-change` typing. Its canceled `7` stayed visible and was not validated. Disabling only the clipboard registration in that package made the fill, cancel and Field scenes pass. At `a91d1e8c` both registrations share one receive-content listener and all four scenes pass. The `$lockState` cases (NumberFieldRoot 1953 and 1995) were not part of this replay. [Installed fills, served module hashes and controls](number-field.json)
+
+Run `number-fill number-clear number-quantity number-cancel` with the driver below.
 
 ## Opening the list after autofill
 

@@ -14,6 +14,7 @@ import android.view.View;
 import android.view.autofill.AutofillValue;
 import android.widget.RemoteViews;
 import java.util.Arrays;
+import java.util.regex.Pattern;
 
 public class FixtureService extends AutofillService {
     private static final String APP = "com.rnbaseui.hoveraudit";
@@ -52,7 +53,10 @@ public class FixtureService extends AutofillService {
         } else if (node.isFocused() && node.getAutofillType() == View.AUTOFILL_TYPE_TEXT) {
             if ("Fixture Combobox".equals(node.getHint())) label = "b";
             if ("Fixture Autocomplete".equals(node.getHint())) label = "beta";
-            if (label != null) value = AutofillValue.forText(label);
+            if ("Fixture Number".equals(node.getHint())) label = "7";
+            if ("Fixture Quantity".equals(node.getHint())) label = "42";
+            if ("Fixture Clear".equals(node.getHint())) label = "empty";
+            if (label != null) value = AutofillValue.forText("empty".equals(label) ? "" : label);
         }
         if (value != null) {
             RemoteViews row = new RemoteViews(getPackageName(), android.R.layout.simple_list_item_1);
@@ -60,7 +64,14 @@ public class FixtureService extends AutofillService {
             Log.i("RnFixtureFill", "offer " + label + " type=" + node.getAutofillType()
                     + " hints=" + Arrays.toString(node.getAutofillHints())
                     + " options=" + Arrays.toString(node.getAutofillOptions()));
-            return new Dataset.Builder(row).setValue(node.getAutofillId(), value).build();
+            Dataset.Builder result = new Dataset.Builder(row);
+            if ("empty".equals(label)) {
+                // A clear action must remain selectable with the editor's starting value of 5.
+                result.setValue(node.getAutofillId(), value, Pattern.compile("5"), row);
+            } else {
+                result.setValue(node.getAutofillId(), value);
+            }
+            return result.build();
         }
         for (int i = 0; i < node.getChildCount(); i++) {
             Dataset found = findDataset(node.getChildAt(i));

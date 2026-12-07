@@ -20,7 +20,7 @@ gradle --offline --no-daemon -p packages/dev/improve/rnbase-ui/testing/native-co
 
 Compare the generated `build/autofill-events.json` with the [recorded payload](autofill-events.json). Run the `number-field-autofill` conformance suites against the same React and utils packs. The public Field and NumberField test for pinned NumberFieldRoot line 2647 uses that payload. It cancels attempted `7`, keeps the visible value empty, and calls validation once with numeric `7`. The accepted control validates once and displays `7`. The legacy suite checks Android without the manager. Set `RNBASE_TEST_AUTOFILL_API30=1` to exercise the older SDK gate with the manager present.
 
-The replay begins at the framework's autofill call. Discovery by a real Android provider, OS autofill highlights or save behavior after React's asynchronous update, and delivery through an installed Fabric app remain unverified.
+The replay begins at the framework's autofill call. On API 36 a real provider offered `7`, `42` and an empty dataset through the Android system picker. The installed Fabric app displayed, cleared, validated or canceled each fill as the matching NumberFieldRoot test expects. OS autofill highlights and save behavior after React's asynchronous update remain unmeasured. [Installed provider replay](../../device/android-autofill-provider/README.md#numberfield)
 
 ## Combobox and Autocomplete
 

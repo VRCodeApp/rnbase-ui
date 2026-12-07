@@ -1324,6 +1324,18 @@ const scrollAreaSizingAudit = [
 ];
 const scrollAreaSizingTitle = (title) => `<ScrollArea.Root /> › ${title}`;
 
+function numberFieldPickerCase(name, scene) {
+  return {
+    title: "<NumberField /> › " + name,
+    platformEvidence: {
+      platform: "android-fabric-api-36",
+      status: "passed",
+      receipt: "../device/android-autofill-provider/number-field.json",
+      scene,
+    },
+  };
+}
+
 function radioGroupFieldCase(line, name) {
   return {
     line,
@@ -1860,17 +1872,29 @@ const dedicatedCases = {
       ...numberFieldEditorWheelCases,
     ],
     "number-field-autofill.native.test.tsx": [
-      "<NumberField /> › hidden input › validates the autofilled value even when the change is canceled",
+      numberFieldPickerCase(
+        "hidden input › validates the autofilled value even when the change is canceled",
+        "number-cancel",
+      ),
     ],
     "number-field-form.native.test.tsx": [
       "<NumberField /> › prop: required › should mark the input as required",
       "<NumberField /> › prop: name › should set the name attribute on the hidden input",
       "<NumberField /> › prop: name › marks the hidden input readOnly when the field is readOnly",
-      "<NumberField /> › hidden input › clears the value when autofill empties the hidden input",
-      "<NumberField /> › hidden input › applies an autofilled value to the visible input",
+      numberFieldPickerCase(
+        "hidden input › clears the value when autofill empties the hidden input",
+        "number-clear",
+      ),
+      numberFieldPickerCase(
+        "hidden input › applies an autofilled value to the visible input",
+        "number-fill",
+      ),
       "<NumberField /> › Field › Field.Label",
-      "<NumberField /> › Form › should handle browser autofill",
-      "<NumberField /> › Form › validates the parsed number when handling browser autofill",
+      numberFieldPickerCase("Form › should handle browser autofill", "number-quantity"),
+      numberFieldPickerCase(
+        "Form › validates the parsed number when handling browser autofill",
+        "number-quantity",
+      ),
       "<NumberField /> › Form › ignores hidden-input autofill when $lockState inside Field",
       "<NumberField /> › Form › ignores hidden-input autofill when $lockState outside Field",
       "<NumberField /> › blocks submission when step mismatch occurs",
@@ -2349,13 +2373,6 @@ const behaviorResiduals = [
       "The packed field consumes wheel payloads captured from a focused Android ReactEditText in the JVM. Delivery through a rebuilt Fabric app with a physical mouse or trackpad and browser wheel dispatch remain open.",
   })),
   {
-    file: "src/number-field/root/NumberFieldRoot.test.tsx",
-    title:
-      "<NumberField /> › hidden input › validates the autofilled value even when the change is canceled",
-    remaining:
-      "Android API 35 View.autofill on a mounted stock ReactEditText supplies the source-tagged text before insertion. The opted-in packed NumberField cancels 7, keeps the editor empty, and validates 7 exactly once. A real Android autofill provider, an installed Fabric replay, and the browser hidden input remain outside this verification.",
-  },
-  {
     file: "src/fieldset/legend/FieldsetLegend.test.tsx",
     title: fieldsetLegendHydration,
     remaining:
@@ -2530,8 +2547,6 @@ const behaviorResiduals = [
     ...(scene && { platformEvidence: otpLabelEvidence(scene) }),
   })),
   ...[
-    "should handle browser autofill",
-    "validates the parsed number when handling browser autofill",
     "ignores hidden-input autofill when $lockState inside Field",
     "ignores hidden-input autofill when $lockState outside Field",
   ].map((title) => ({
@@ -2567,13 +2582,6 @@ const behaviorResiduals = [
       "prop: largeStep › should not use the `largeStep` prop if no longer holding the shift key",
       "Android reports both shifted presses across the editor keyup and the next ordinary press. The browser fixture injects consecutive pointerdown events without intervening releases.",
     ],
-    ...[
-      "hidden input › clears the value when autofill empties the hidden input",
-      "hidden input › applies an autofilled value to the visible input",
-    ].map((title) => [
-      title,
-      "Checks native TextInput replacement and the value callback. OS autofill delivery remains unverified.",
-    ]),
   ].map(([title, remaining]) => ({
     file: "src/number-field/root/NumberFieldRoot.test.tsx",
     title: "<NumberField /> › " + title,

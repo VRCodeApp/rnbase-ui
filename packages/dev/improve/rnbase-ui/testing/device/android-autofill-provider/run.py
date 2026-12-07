@@ -12,8 +12,9 @@ from replay import Replay, require
 
 APP = "com.rnbaseui.hoveraudit"
 PROVIDER = "org.rnbaseui.audit.autofill"
+NUMBER_DATASETS = {"number-fill": "7", "number-cancel": "7", "number-clear": "empty", "number-quantity": "42"}
 VALUES = {"select": "b", "country": "Canada", "field": "Canada", "veto": "Canada",
-          "combobox": "b", "combobox-list": "b", "combobox-selection": "b", "autocomplete": "beta"}
+          "combobox": "b", "combobox-list": "b", "combobox-selection": "b", "autocomplete": "beta", **NUMBER_DATASETS}
 
 
 class ProviderReplay(Replay):
@@ -45,7 +46,7 @@ class ProviderReplay(Replay):
         return [{k: n[k] for k in ("identifier", "label", "text", "selected", "editable", "hintShowing") if k in n}
                 for n in self.device("snapshot")["nodes"] if n.get("bundleId") == APP]
 
-    def scene(self, scene):
+    def accept_dataset(self, scene):
         self.adb("shell", "am", "force-stop", APP)
         self.device("open", APP, "--activity", ".MainActivity", "--metro-host", "10.0.2.2",
                     "--metro-port", str(self.port), "--no-test-ime", "--foreground")
@@ -61,11 +62,10 @@ class ProviderReplay(Replay):
         row = self.picker(value)
         offers = self.adb("logcat", "-d", "-s", "RnFillStart:I", "RnFixtureFill:I").split(marker)[-1]
         offers = [line.split("RnFixtureFill: ", 1)[1] for line in offers.splitlines() if "RnFixtureFill: " in line]
-        is_combo = scene in ("combobox", "combobox-list", "combobox-selection")
-        is_editor = is_combo or scene == "autocomplete"
-        option_type = 1 if is_editor else 3
+        is_select = scene in ("select", "country", "field", "veto")
+        option_type = 3 if is_select else 1
         require(any(line.startswith(f"offer {value} type={option_type} ") for line in offers), str(offers))
-        if not is_editor:
+        if is_select:
             labels = "[a, b]" if scene == "select" else "[United States, Canada]"
             require(f"hints=[addressCountry] options={labels}" in offers[-1], str(offers))
         history = self.adb("shell", "dumpsys", "autofill")
@@ -85,7 +85,37 @@ class ProviderReplay(Replay):
             time.sleep(.15)
         else:
             raise AssertionError("Android did not record a dataset selection")
+        return pid, initial, before, offers, row
 
+    def number_result(self, scene, pid, initial):
+        canceled = scene == "number-cancel"
+        value = None if scene == "number-clear" else int(NUMBER_DATASETS[scene])
+        needs_validation = canceled or scene == "number-quantity"
+        deadline = time.monotonic() + 8
+        while True:
+            callbacks = [e for e in self.events(pid) if e["event"] != "ready"]
+            values = [e for e in callbacks if e["event"] == "value"]
+            validations = [e["value"] for e in callbacks if e["event"] == "validate"]
+            if (values and (validations or not needs_validation)) or time.monotonic() >= deadline:
+                break
+            time.sleep(.15)
+        require([(e["value"], e["reason"], e["canceled"]) for e in values] == [(value, "none", canceled)], str(callbacks))
+        require(validations == ([value] if needs_validation else []), str(callbacks))
+
+        def editor(nodes):
+            target = next(n for n in nodes if n.get("identifier") == "target")
+            require(target["editable"], str(target))
+            return "" if target["hintShowing"] else target.get("text") or target.get("label") or ""
+
+        start, end = editor(initial), editor(self.app_nodes())
+        require(start == ("5" if scene == "number-clear" else ""), repr(start))
+        require(end == ("" if canceled or value is None else str(value)), repr(end))
+        return {"callbacks": callbacks, "initialEditor": start, "filledEditor": end}
+
+    def choice_result(self, scene, pid, initial):
+        is_combo = scene in ("combobox", "combobox-list", "combobox-selection")
+        is_editor = is_combo or scene == "autocomplete"
+        value = VALUES[scene]
         dropped = self.args.dropped_select and scene == "select"
         deadline = time.monotonic() + (2 if dropped else 8)
         while time.monotonic() < deadline:
@@ -124,7 +154,7 @@ class ProviderReplay(Replay):
             require(visible(initial, "Clean") and visible(closed, "Clean" if scene == "veto" else "Dirty"), str(closed))
             if scene == "veto":
                 require(visible(initial, "server error") and visible(closed, "server error"), str(closed))
-        receipt = {"provider": offers, "picked": row["label"], "datasetSelected": True, "callbacks": [
+        receipt = {"callbacks": [
             e for e in after if e["event"] != "ready"], "closedNodes": [n for n in closed if n.get("label") or n.get("text")]}
         if scene != "autocomplete":
             self.device("press", "id=target")
@@ -157,13 +187,20 @@ class ProviderReplay(Replay):
                 item = next(n for n in self.app_nodes() if n.get("identifier") == "option-" + value)
                 require(item["selected"] == (scene != "veto" and not dropped), str(item))
                 receipt["openedOption"] = item
-        self.report["cases"][scene] = receipt
+        return receipt
+
+    def scene(self, scene):
+        pid, initial, before, offers, row = self.accept_dataset(scene)
+        check = self.number_result if scene in NUMBER_DATASETS else self.choice_result
+        self.report["cases"][scene] = {"provider": offers, "picked": row["label"], "datasetSelected": True,
+                                       **check(scene, pid, initial)}
         self.save()
         if "metro" not in self.report:
             self.verify_bundle(next(e for e in before if e["event"] == "ready"),
                                ["select/utils/nativeSelect.native.js", "combobox/input/ComboboxInput.native.js", "combobox/root/AriaCombobox.native.js",
-                                "autocomplete/root/AutocompleteRoot.native.js"], platform="android", metro_host="10.0.2.2")
-        print(scene, row["label"], calls, flush=True)
+                                "autocomplete/root/AutocompleteRoot.native.js", "number-field/input/NumberFieldInput.native.js"],
+                               platform="android", metro_host="10.0.2.2")
+        print(scene, row["label"], self.report["cases"][scene]["callbacks"], flush=True)
 
 
 if __name__ == "__main__":
