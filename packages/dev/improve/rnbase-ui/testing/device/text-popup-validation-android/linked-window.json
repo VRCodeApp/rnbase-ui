@@ -1,0 +1,208 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "sourceParent": "fb229416b98b956b8921a3abca0467a8ac1f7d72",
+  "platform": "Mounted Android API 35 Activity with a stock ReactEditText accessibility node",
+  "packageSha256": {
+    "react": "2e91fa78992405293d417633c8209fc2efd8c5da9900eaa399d981c5bdc93e38",
+    "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+  },
+  "control": {
+    "changedMember": "package/android/src/main/java/com/rnbaseui/keyboard/RnbaseEditorValidity.java",
+    "packageSha256": {
+      "react": "89fb2b0e96509df702d6e253379f8d4852fd9be0e88e57603fa910dc284428e6",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "operation": "Removed the setContentInvalid(true) write from the editor accessibility delegate."
+  },
+  "cases": {
+    "autocomplete-onSubmit": {
+      "file": "src/autocomplete/root/AutocompleteRoot.test.tsx",
+      "line": 3182,
+      "title": "<Autocomplete.Root /> › Field › prop: validationMode=onSubmit",
+      "checkpoints": [
+        {
+          "text": "",
+          "expected": false,
+          "stock": false,
+          "generic": false,
+          "withoutFlagWrite": false
+        },
+        {
+          "text": "",
+          "expected": true,
+          "stock": true,
+          "generic": true,
+          "withoutFlagWrite": false
+        },
+        {
+          "text": "two",
+          "expected": false,
+          "stock": false,
+          "generic": false,
+          "withoutFlagWrite": false
+        },
+        {
+          "text": "one",
+          "expected": true,
+          "stock": true,
+          "generic": true,
+          "withoutFlagWrite": false
+        },
+        {
+          "text": "three",
+          "expected": false,
+          "stock": false,
+          "generic": false,
+          "withoutFlagWrite": false
+        }
+      ]
+    },
+    "autocomplete-onChange": {
+      "file": "src/autocomplete/root/AutocompleteRoot.test.tsx",
+      "line": 3227,
+      "title": "<Autocomplete.Root /> › Field › prop: validationMode=onChange",
+      "checkpoints": [
+        {
+          "text": "",
+          "expected": false,
+          "stock": false,
+          "generic": false,
+          "withoutFlagWrite": false
+        },
+        {
+          "text": "invalid",
+          "expected": true,
+          "stock": true,
+          "generic": true,
+          "withoutFlagWrite": false
+        }
+      ]
+    },
+    "autocomplete-onBlur": {
+      "file": "src/autocomplete/root/AutocompleteRoot.test.tsx",
+      "line": 3260,
+      "title": "<Autocomplete.Root /> › Field › prop: validationMode=onBlur",
+      "checkpoints": [
+        {
+          "text": "",
+          "expected": false,
+          "stock": false,
+          "generic": false,
+          "withoutFlagWrite": false
+        },
+        {
+          "text": "invalid",
+          "expected": false,
+          "stock": false,
+          "generic": false,
+          "withoutFlagWrite": false
+        },
+        {
+          "text": "invalid",
+          "expected": true,
+          "stock": true,
+          "generic": true,
+          "withoutFlagWrite": false
+        }
+      ]
+    },
+    "combobox-onSubmit": {
+      "file": "src/combobox/root/ComboboxRoot.test.tsx",
+      "line": 13312,
+      "title": "<Combobox.Root /> › Field › prop: validationMode=onSubmit",
+      "checkpoints": [
+        {
+          "text": "",
+          "expected": false,
+          "stock": false,
+          "generic": false,
+          "withoutFlagWrite": false
+        },
+        {
+          "text": "",
+          "expected": true,
+          "stock": true,
+          "generic": true,
+          "withoutFlagWrite": false
+        },
+        {
+          "text": "b",
+          "expected": false,
+          "stock": false,
+          "generic": false,
+          "withoutFlagWrite": false
+        },
+        {
+          "text": "",
+          "expected": true,
+          "stock": true,
+          "generic": true,
+          "withoutFlagWrite": false
+        }
+      ]
+    },
+    "combobox-onChange": {
+      "file": "src/combobox/root/ComboboxRoot.test.tsx",
+      "line": 13359,
+      "title": "<Combobox.Root /> › Field › prop: validationMode=onChange",
+      "checkpoints": [
+        {
+          "text": "",
+          "expected": false,
+          "stock": false,
+          "generic": false,
+          "withoutFlagWrite": false
+        },
+        {
+          "text": "1",
+          "expected": true,
+          "stock": true,
+          "generic": true,
+          "withoutFlagWrite": false
+        }
+      ]
+    },
+    "combobox-onBlur": {
+      "file": "src/combobox/root/ComboboxRoot.test.tsx",
+      "line": 13398,
+      "title": "<Combobox.Root /> › Field › prop: validationMode=onBlur",
+      "checkpoints": [
+        {
+          "text": "",
+          "expected": false,
+          "stock": false,
+          "generic": false,
+          "withoutFlagWrite": false
+        },
+        {
+          "text": "1",
+          "expected": false,
+          "stock": false,
+          "generic": false,
+          "withoutFlagWrite": false
+        },
+        {
+          "text": "1",
+          "expected": true,
+          "stock": true,
+          "generic": true,
+          "withoutFlagWrite": false
+        }
+      ]
+    }
+  },
+  "installedCompatibility": {
+    "platform": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
+    "apkSha256": "6cff369f78aeb1572d53501cb117415b04aa78cfb90f160d2c1733eaf163252a",
+    "linkedValidity": false,
+    "checkpoints": 24,
+    "visiblyInvalid": 11,
+    "editorNodesReportingInvalid": 0
+  },
+  "checks": {
+    "fieldScenariosPerKeyProfile": 25,
+    "keyProfiles": ["stock", "generic"],
+    "delegateAndKeyboardTests": 18,
+    "adjacentRendererTests": 190
+  }
+}

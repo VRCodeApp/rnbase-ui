@@ -10,6 +10,7 @@ import static org.junit.Assert.assertTrue;
 import android.app.Activity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.inputmethod.BaseInputConnection;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
@@ -85,6 +86,55 @@ public class PopupImeEscapeTest {
   @After
   public void unmount() {
     if (controller != null) controller.close();
+  }
+
+  @Test public void fieldValidityPreservesEditingDelegatesAndClearsOnRetarget() {
+    View.AccessibilityDelegate original = input.getAccessibilityDelegate();
+    manager.setInputTag(registration, input.getId());
+    manager.setTextInputMode(registration, "editable");
+    manager.setEditorContentInvalid(registration, true);
+    manager.onAfterUpdateTransaction(registration);
+    assertTrue(input.createAccessibilityNodeInfo().isContentInvalid());
+    assertTrue(input.createAccessibilityNodeInfo().isEditable());
+
+    manager.setTextInputMode(registration, "readonly");
+    manager.setReadOnlyText(registration, input.getText().toString());
+    manager.onAfterUpdateTransaction(registration);
+    assertTrue(input.createAccessibilityNodeInfo().isContentInvalid());
+    assertFalse(input.createAccessibilityNodeInfo().isEditable());
+    manager.setTextInputMode(registration, "editable");
+    manager.setReadOnlyText(registration, null);
+    manager.onAfterUpdateTransaction(registration);
+    assertTrue(input.createAccessibilityNodeInfo().isContentInvalid());
+    assertTrue(input.createAccessibilityNodeInfo().isEditable());
+
+    manager.setInputTag(registration, View.NO_ID);
+    manager.onAfterUpdateTransaction(registration);
+    assertSame(original, input.getAccessibilityDelegate());
+    assertFalse(input.createAccessibilityNodeInfo().isContentInvalid());
+  }
+
+  @Test public void clearingFieldValidityPreservesAReplacedApplicationDelegate() {
+    var first = new View.AccessibilityDelegate() {
+      @Override public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+        super.onInitializeAccessibilityNodeInfo(host, info);
+        info.setContentDescription("caller label");
+      }
+    };
+    input.setAccessibilityDelegate(first);
+    registerInput();
+    manager.setEditorContentInvalid(registration, true);
+    manager.onAfterUpdateTransaction(registration);
+    var invalid = input.createAccessibilityNodeInfo();
+    assertEquals("caller label", invalid.getContentDescription());
+    assertTrue(invalid.isContentInvalid());
+    assertTrue(input.hasFocus());
+    var replacement = new View.AccessibilityDelegate();
+    input.setAccessibilityDelegate(replacement);
+    manager.setEditorContentInvalid(registration, false);
+    manager.onAfterUpdateTransaction(registration);
+    assertSame(replacement, input.getAccessibilityDelegate());
+    assertFalse(input.createAccessibilityNodeInfo().isContentInvalid());
   }
 
   private void registerInput() {

@@ -254,6 +254,7 @@ interface ScopeProps extends ViewProps {
   menuTabAnchor?: NativeMenuTabAnchor | undefined;
   retainedExitTabAnchor?: number | undefined;
   dialogKeyboardMode?: "trap" | "modal" | undefined;
+  editorContentInvalid?: boolean | undefined;
   textInputMode?: "editable" | "readonly" | "disabled" | undefined;
   readOnlyText?: string | undefined;
   otpComposition?: boolean | undefined;
@@ -572,6 +573,7 @@ export interface NativeHardwareInputProps<T extends Element> {
   targetRef: React.RefObject<unknown>;
   onKeyDown?: React.KeyboardEventHandler<T> | undefined;
   textInput?: { disabled: boolean; readOnly: boolean; value: string } | undefined;
+  editorContentInvalid?: boolean | undefined;
   comboboxActiveOption?: string | undefined;
   comboboxChipStartKey?: ScopeProps["comboboxChipStartKey"];
   numberFieldPaste?: boolean | undefined;
@@ -610,6 +612,7 @@ function LinkedInput<T extends Element>({
   targetRef,
   onKeyDown,
   textInput,
+  editorContentInvalid,
   comboboxActiveOption,
   comboboxChipStartKey,
   onOtpComposition,
@@ -666,6 +669,7 @@ function LinkedInput<T extends Element>({
           inputTag={tag}
           comboboxActiveOption={activeOption}
           comboboxChipStartKey={comboboxChipStartKey}
+          editorContentInvalid={scopeProps?.editorContentInvalid != null ? editorContentInvalid : undefined}
           textInputMode={textInputMode}
           readOnlyText={textInputMode === "readonly" ? textInput?.value : undefined}
           {...(observeOtp && {

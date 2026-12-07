@@ -40,6 +40,7 @@ jest.mock("react-native", () => {
       comboboxTabAnchor: "Map",
       comboboxArrowBindings: "Array",
       textInputMode: "String",
+      editorContentInvalid: "boolean",
       filterTrigger: "boolean",
     },
   };
@@ -483,6 +484,7 @@ type Frame = {
     genericKeys: boolean;
   };
   text?: string;
+  editorContentInvalid?: boolean;
   listVisible: boolean;
   genericKeys: boolean;
   events: NativeEvent[];
@@ -530,6 +532,7 @@ const projectedProps = new Set([
   "comboboxTabAnchor",
   "comboboxArrowBindings",
   "textInputMode",
+  "editorContentInvalid",
   "filterTrigger",
   "editable",
   "text",
@@ -592,6 +595,11 @@ afterEach(async () => {
   let current = new Map<number, Node>();
   const trace: unknown[] = [];
   const failures: string[] = [];
+  const editorValidityChecks: {
+    text: string | undefined;
+    expected: boolean;
+    contentInvalid: boolean | undefined;
+  }[] = [];
   function check(assertion: () => void) {
     try {
       assertion();
@@ -651,6 +659,7 @@ afterEach(async () => {
       beforeCommands: name(frame.beforeCommands),
       beforeInput: name(frame.beforeInput),
       nativeText: frame.text,
+      editorContentInvalid: frame.editorContentInvalid,
       nativeListVisible: frame.listVisible,
       listMounted: find("list") != null,
       genericKeys: frame.genericKeys,
@@ -707,6 +716,16 @@ afterEach(async () => {
     return result;
   }
   const invalid = () => calls.state.valid === false;
+  async function checkEditorInvalid(expected: boolean) {
+    const frame = await packet();
+    editorValidityChecks.push({
+      text: frame.nativeText,
+      expected,
+      contentInvalid: frame.editorContentInvalid,
+    });
+    check(() => expect(invalid()).toBe(expected));
+    check(() => expect(frame.editorContentInvalid).toBe(expected));
+  }
   const validate = () => calls.validate.mock.calls.map(([value]) => value);
   const values = () => calls.value.mock.calls.map(([value]) => value);
   const opens = () => calls.open.mock.calls.map(([open, details]) => [open, details.reason]);
@@ -900,9 +919,9 @@ afterEach(async () => {
       check(() => expect(validate()).toEqual(["query"]));
       check(() => expect(opens()).toEqual([[false, "outside-press"]]));
     } else if (id === "combobox-13312" || id === "control-combobox-selection") {
-      check(() => expect(invalid()).toBe(false));
+      await checkEditorInvalid(false);
       await press("submit");
-      check(() => expect(invalid()).toBe(true));
+      await checkEditorInvalid(true);
       await ensureEditor(await press("input"));
       focus(await key("ArrowDown"), "input");
       check(() => expect(calls.highlighted).toBe("a"));
@@ -911,7 +930,7 @@ afterEach(async () => {
       const picked = await key("Enter");
       check(() => expect(values()).toEqual(["b"]));
       check(() => expect(picked.nativeText).toBe("b"));
-      check(() => expect(invalid()).toBe(false));
+      await checkEditorInvalid(false);
       focus(await press("clear"), "input");
       if (id === "control-combobox-selection") {
         await ensureEditor(await press("input"));
@@ -919,13 +938,13 @@ afterEach(async () => {
         check(() => expect(calls.highlighted).toBe("a"));
         await key("Enter");
         check(() => expect(values()).toEqual(["b", null, "a"]));
-        check(() => expect(invalid()).toBe(true));
+        await checkEditorInvalid(true);
       } else {
         focus(await key("Tab"), "submit");
-        check(() => expect(invalid()).toBe(true));
+        await checkEditorInvalid(true);
       }
     } else if (id === "combobox-13359" || id === "combobox-13398") {
-      check(() => expect(invalid()).toBe(false));
+      await checkEditorInvalid(false);
       await ensureEditor(await press("input"));
       focus(await key("ArrowDown"), "input");
       check(() => expect(calls.highlighted).toBe("1"));
@@ -935,11 +954,11 @@ afterEach(async () => {
       check(() => expect(values()).toEqual(["1"]));
       if (id === "combobox-13398") {
         check(() => expect(validate()).toEqual([]));
-        check(() => expect(invalid()).toBe(false));
+        await checkEditorInvalid(false);
         focus(await key("Tab"), "outside");
       }
       check(() => expect(validate()).toEqual(["1"]));
-      check(() => expect(invalid()).toBe(true));
+      await checkEditorInvalid(true);
     } else if (retypes(id)) {
       const editor = find("input")!;
       check(() => expect(editor.name).toBe("AndroidTextInput"));
@@ -1026,9 +1045,9 @@ afterEach(async () => {
       check(() => expect(calls.inputBlur).toHaveBeenCalledTimes(1));
       check(() => expect(values()).toEqual(["a", "al", "alpha", "", "a"]));
     } else if (id === "autocomplete-3182") {
-      check(() => expect(invalid()).toBe(false));
+      await checkEditorInvalid(false);
       const submitted = await press("submit");
-      check(() => expect(invalid()).toBe(true));
+      await checkEditorInvalid(true);
       await ensureEditor(submitted);
       for (const [value, expected] of [
         ["two", false],
@@ -1038,7 +1057,7 @@ afterEach(async () => {
         if (value !== "two") await packet("replace-text", { text: "" });
         const typed = await text(value);
         check(() => expect(typed?.nativeText).toBe(value));
-        check(() => expect(invalid()).toBe(expected));
+        await checkEditorInvalid(expected);
       }
     } else if (id === "control-autocomplete-selection") {
       await ensureEditor(await press("input"));
@@ -1048,10 +1067,10 @@ afterEach(async () => {
       check(() => expect(calls.highlighted).toBe("one"));
       await key("ArrowDown");
       check(() => expect(calls.highlighted).toBe("two"));
-      check(() => expect(invalid()).toBe(false));
+      await checkEditorInvalid(false);
       const valid = await key("Enter");
       check(() => expect(valid.nativeText).toBe("two"));
-      check(() => expect(invalid()).toBe(false));
+      await checkEditorInvalid(false);
       await packet("replace-text", { text: "" });
       await ensureEditor(await press("input"));
       await key("ArrowDown");
@@ -1060,19 +1079,19 @@ afterEach(async () => {
       check(() => expect(calls.highlighted).toBe("one"));
       const invalidSelection = await key("Enter");
       check(() => expect(invalidSelection.nativeText).toBe("one"));
-      check(() => expect(invalid()).toBe(true));
+      await checkEditorInvalid(true);
     } else {
-      check(() => expect(invalid()).toBe(false));
+      await checkEditorInvalid(false);
       await ensureEditor(await press("input"));
       const typed = await text("invalid");
       check(() => expect(typed?.nativeText).toBe("invalid"));
       if (id === "autocomplete-3260") {
         check(() => expect(validate()).toEqual([]));
-        check(() => expect(invalid()).toBe(false));
+        await checkEditorInvalid(false);
         focus(await key("Tab"), "outside");
       }
       check(() => expect(validate()).toContain("invalid"));
-      check(() => expect(invalid()).toBe(true));
+      await checkEditorInvalid(true);
     }
   } finally {
     write(id + "-" + index + "-send", { action: "done" });
@@ -1080,6 +1099,7 @@ afterEach(async () => {
       title,
       trace,
       failures,
+      ...(editorValidityChecks.length > 0 && { editorValidityChecks }),
       ...(id.startsWith("escape-") && {
         ancestor: calls.ancestorEscape.mock.calls.map(([event]) => [event.key, event.target]),
       }),

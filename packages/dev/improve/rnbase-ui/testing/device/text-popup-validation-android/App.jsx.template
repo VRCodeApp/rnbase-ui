@@ -1,5 +1,5 @@
 import * as React from "react";
-import { findNodeHandle, Pressable, Text, TurboModuleRegistry, View } from "react-native";
+import { findNodeHandle, Pressable, Text, TurboModuleRegistry, UIManager, View } from "react-native";
 import { Autocomplete } from "@rnbase-ui/react/autocomplete";
 import { Button } from "@rnbase-ui/react/button";
 import { Combobox } from "@rnbase-ui/react/combobox";
@@ -75,6 +75,7 @@ function Trial({ family, mode }) {
     record("mounted", {
       tag: findNodeHandle(editor.current),
       fabric: !!global.nativeFabricUIManager,
+      linkedValidity: UIManager.getViewManagerConfig("RnbaseHardwareKeyScope")?.NativeProps?.editorContentInvalid != null,
       bundle: TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL,
     });
   }, [family, mode]);

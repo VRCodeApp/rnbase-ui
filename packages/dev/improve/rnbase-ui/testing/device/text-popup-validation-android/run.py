@@ -67,6 +67,8 @@ class AndroidValidation(Replay):
         host, = re.findall(r"ReactEditText\{([0-9a-f]+) [^}\n]*? #" + format(mounted["tag"], "x") + r"\b", hierarchy)
         observed["editorView"] = host
         require(node["focused"] == observed["focused"], f"Editor focus observations disagree: {node}")
+        require(node["contentInvalid"] == (bool(error) and not self.args.legacy_editor),
+                f"{self.scene} {stage}: field error and editor validity disagree: {observed}")
         self.case["stages"][stage] = observed
         self.save()
         print(self.scene, stage, observed, flush=True)
@@ -83,6 +85,8 @@ class AndroidValidation(Replay):
         self.capture("initial", text="")
         mounted, = [r for r in self.events() if r["type"] == "mounted"]
         require(mounted["fabric"] and mounted["tag"], "Expected a mounted Fabric editor")
+        require(mounted["linkedValidity"] == (not self.args.legacy_editor),
+                "The linked editor capability does not match the selected replay")
         self.case["tag"] = mounted["tag"]
         if "metro" not in self.report:
             self.verify_bundle(mounted, ["combobox/input/ComboboxInput.native.js", "combobox/root/AriaCombobox.native.js",
@@ -148,6 +152,7 @@ if __name__ == "__main__":
         parser.add_argument("--" + name, type=Path, required=True)
     for name in ("session", "bundle-id", "serial", "jar"):
         parser.add_argument("--" + name, required=True)
+    parser.add_argument("--legacy-editor", action="store_true", help="Expect the earlier bridge to omit the invalid bit")
     parser.add_argument("--scene", choices=SCENES, action="append")
     args = parser.parse_args()
     if not args.serial.startswith("emulator-"):

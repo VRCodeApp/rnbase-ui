@@ -274,6 +274,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setSliderAccessibilityRange(enabled);
   }
 
+  @ReactProp(name = "editorContentInvalid")
+  public void setEditorContentInvalid(ReactViewGroup view, boolean invalid) {
+    ((RnbaseHardwareKeyScope) view).setEditorContentInvalid(invalid);
+  }
+
   @ReactProp(name = "textInputMode")
   public void setTextInputMode(ReactViewGroup view, String mode) {
     ((RnbaseHardwareKeyScope) view).setTextInputMode(mode);

@@ -410,6 +410,7 @@ public class TextPopupFieldWindowTest {
         View editor = root.findViewById(request.optInt("input", View.NO_ID));
         if (editor instanceof ReactEditText input) {
           result.put("text", input.getText().toString());
+          result.put("editorContentInvalid", input.createAccessibilityNodeInfo().isContentInvalid());
           if (request.optBoolean("probeInputConnection")) {
             var info = new EditorInfo();
             boolean accepted = decor.findFocus() == input && input.onCreateInputConnection(info) != null;

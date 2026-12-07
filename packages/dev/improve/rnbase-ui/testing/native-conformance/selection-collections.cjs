@@ -23,7 +23,7 @@ const { selectScrollSource, selectScrollTitleVariants } = require("#select-scrol
 const selectFollowup = require("#select-followup-catalog");
 const selectAlignedResizing = require("#select-aligned-resizing-catalog");
 const textPopupFieldObservations = require("#text-popup-field-observations");
-const installedTextPopupValidation = {
+const editorValidationCases = {
   "src/autocomplete/root/AutocompleteRoot.test.tsx": {
     3182: "autocomplete-onSubmit",
     3227: "autocomplete-onChange",
@@ -35,6 +35,15 @@ const installedTextPopupValidation = {
     13398: "combobox-onBlur",
   },
 };
+function editorValidationEvidence(file, line) {
+  return {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    receipt: "../device/text-popup-validation-android/linked-window.json",
+    scene: editorValidationCases[file][line],
+  };
+}
+
 const comboboxItemMouseFocus =
   "<Combobox.Item /> › prevents default on mousedown so pointer selection does not steal input focus";
 const autocompleteServerForm = [
@@ -2720,7 +2729,11 @@ const dedicatedCases = {
         .filter(
           ({ rendererFixture }) => rendererFixture === "combobox-field-boundaries.native.test.tsx",
         )
-        .map(({ title }) => title),
+        .map(({ file, title, line }) =>
+          editorValidationCases[file]?.[line]
+            ? { title, line, platformEvidence: editorValidationEvidence(file, line) }
+            : title,
+        ),
     ],
     "combobox-selection-ownership.native.test.tsx": Object.keys(comboboxSelectionOwnershipCases),
     "combobox-editor-mounts.native.test.tsx": [
@@ -2881,7 +2894,14 @@ const dedicatedCases = {
       "<Autocomplete.Root /> › prop: submitOnItemClick › submits its own form when an unscoped control in another form owns the validation ref",
       "<Autocomplete.Root /> › prop: submitOnItemClick › focusing the listbox should keep the input focused and maintain functionality",
       "<Autocomplete.Root /> › Form › pressing Enter in the List when it has focus submits the owning form",
-      "<Autocomplete.Root /> › Field › prop: validationMode=onSubmit",
+      {
+        title: "<Autocomplete.Root /> › Field › prop: validationMode=onSubmit",
+        line: 3182,
+        platformEvidence: editorValidationEvidence(
+          "src/autocomplete/root/AutocompleteRoot.test.tsx",
+          3182,
+        ),
+      },
     ],
     "autocomplete-server-form.native.test.tsx": autocompleteServerForm.map(({ title }) => title),
     "autocomplete-interactions.native.test.tsx": [
@@ -3772,6 +3792,16 @@ behaviorResiduals.push({
   remaining:
     "The renderer measures the positioned native gap, delivers each outside movement and the popup entry, and verifies the menu survives the close timer. Physical pointer travel speed and browser safe-polygon behavior remain separate checks.",
 });
+for (const [file, cases] of Object.entries(editorValidationCases)) {
+  const behavior = behaviorCases[file.slice("src/".length)];
+  behavior.platformEvidenceByLine = {
+    ...behavior.platformEvidenceByLine,
+    ...Object.fromEntries(
+      Object.keys(cases).map((line) => [line, editorValidationEvidence(file, line)]),
+    ),
+  };
+}
+
 const comboboxRootBehavior = behaviorCases["combobox/root/ComboboxRoot.test.tsx"];
 comboboxRootBehavior.platformEvidenceByLine = {
   ...comboboxRootBehavior.platformEvidenceByLine,
@@ -4164,24 +4194,9 @@ behaviorResiduals.push(
     title,
     remaining,
   })),
-  ...textPopupFieldObservations.cases.map(({ file, title, line, remaining }) => {
-    const scene = installedTextPopupValidation[file]?.[line];
-    return scene
-      ? {
-          file,
-          title,
-          line,
-          remaining:
-            "On installed Android the field shows and clears errors at the expected times. The editor accessibility node reports contentInvalid=false even while Field.Error is visible.",
-          platformEvidence: {
-            platform: "android-fabric-api-36",
-            status: "partial",
-            receipt: "../device/text-popup-validation-android/observations.json",
-            scene,
-          },
-        }
-      : { file, title, line, remaining };
-  }),
+  ...textPopupFieldObservations.cases
+    .filter(({ file, line }) => !editorValidationCases[file]?.[line])
+    .map(({ file, title, line, remaining }) => ({ file, title, line, remaining })),
   ...Object.values(comboboxRootResidualCases).flatMap((cases) =>
     Object.entries(cases).map(([title, remaining]) => ({
       file: "src/combobox/root/ComboboxRoot.test.tsx",

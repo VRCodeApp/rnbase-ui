@@ -287,7 +287,8 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
       dispatchNativeHardwareEscape(enclosingOverlay, event);
     }
   }
-  const hostProps = element?.props as TextInputProps | undefined;
+  const hostProps = element?.props as (TextInputProps & Pick<React.AriaAttributes, 'aria-invalid'>) | undefined;
+  const invalid = hostProps?.['aria-invalid'];
   const receivesAutofill = enableNativeAutofill && !disabled && !readOnly &&
     (open || inline || !hasPositionerParent) && hostProps?.editable !== false && !hostProps?.readOnly;
   const isCurrentAutofillTarget = useStableCallback((target: HTMLInputElement) =>
@@ -305,6 +306,7 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
         keys={hardwareKeys}
         onKeyDown={hardwareKeyDown}
         textInput={textInput}
+        editorContentInvalid={!!invalid && invalid !== 'false'}
         comboboxChipStartKey={comboboxChipStartKey}
         comboboxActiveOption={(open || inline) && !disabled ? activeItemLabel : undefined}
       >

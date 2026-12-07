@@ -3,13 +3,10 @@ package com.rnbaseui.keyboard;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
-import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction;
 import android.view.accessibility.AccessibilityNodeInfo.RangeInfo;
-import android.view.accessibility.AccessibilityNodeProvider;
 import androidx.core.view.ViewCompat;
 import com.facebook.react.R;
 import com.facebook.react.bridge.Arguments;
@@ -119,21 +116,15 @@ final class RnbaseSliderAccessibility implements View.OnAttachStateChangeListene
         && info.getRangeInfo() != null;
   }
 
-  private static final class Delegate extends View.AccessibilityDelegate {
-    private final View.AccessibilityDelegate original;
-
+  private static final class Delegate extends RnbaseAccessibilityDelegate {
     Delegate(View.AccessibilityDelegate original) {
-      this.original = original;
+      super(original);
     }
 
     @Override public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
       original.onInitializeAccessibilityNodeInfo(host, info);
       setFractionalRange(host, info);
       if (canSetProgress(info)) info.addAction(AccessibilityAction.ACTION_SET_PROGRESS);
-    }
-
-    @Override public AccessibilityNodeProvider getAccessibilityNodeProvider(View host) {
-      return original.getAccessibilityNodeProvider(host);
     }
 
     @Override public boolean performAccessibilityAction(View host, int action, Bundle args) {
@@ -154,36 +145,6 @@ final class RnbaseSliderAccessibility implements View.OnAttachStateChangeListene
       payload.putDouble("progress", progress);
       dispatcher.dispatchEvent(new SetProgressEvent(UIManagerHelper.getSurfaceId(host), host.getId(), payload));
       return true;
-    }
-
-    @Override public void addExtraDataToAccessibilityNodeInfo(
-        View host, AccessibilityNodeInfo info, String key, Bundle args) {
-      original.addExtraDataToAccessibilityNodeInfo(host, info, key, args);
-    }
-
-    @Override public void sendAccessibilityEvent(View host, int type) {
-      original.sendAccessibilityEvent(host, type);
-    }
-
-    @Override public void sendAccessibilityEventUnchecked(View host, AccessibilityEvent event) {
-      original.sendAccessibilityEventUnchecked(host, event);
-    }
-
-    @Override public boolean dispatchPopulateAccessibilityEvent(View host, AccessibilityEvent event) {
-      return original.dispatchPopulateAccessibilityEvent(host, event);
-    }
-
-    @Override public void onPopulateAccessibilityEvent(View host, AccessibilityEvent event) {
-      original.onPopulateAccessibilityEvent(host, event);
-    }
-
-    @Override public void onInitializeAccessibilityEvent(View host, AccessibilityEvent event) {
-      original.onInitializeAccessibilityEvent(host, event);
-    }
-
-    @Override public boolean onRequestSendAccessibilityEvent(
-        ViewGroup host, View child, AccessibilityEvent event) {
-      return original.onRequestSendAccessibilityEvent(host, child, event);
     }
   }
 

@@ -135,6 +135,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private RnbaseViewKeyCapture viewKeyCapture;
   private RnbaseViewKeyCapture composingKeyCapture;
   private String textInputMode;
+  private boolean editorContentInvalid;
+  private RnbaseEditorValidity editorValidity;
   private String readOnlyText;
   private RnbaseReadOnlyInput readOnlyInput;
   private boolean observesOtpComposition;
@@ -686,6 +688,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
   }
 
+  void setEditorContentInvalid(boolean invalid) {
+    editorContentInvalid = invalid;
+  }
+
   void setTextInputMode(String mode) {
     textInputMode = mode;
     if (!"readonly".equals(mode)) {
@@ -974,7 +980,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   private void updateInputMode() {
     updateComboboxOption(comboboxActiveOption);
-    if ("readonly".equals(textInputMode) && readOnlyText != null) {
+    boolean wantsReadOnly = "readonly".equals(textInputMode) && readOnlyText != null;
+    // The read-only guard also owns an accessibility delegate during its lifetime.
+    if (wantsReadOnly != (readOnlyInput != null)) releaseEditorValidity();
+    if (wantsReadOnly) {
       if (readOnlyInput == null) {
         readOnlyInput = new RnbaseReadOnlyInput((ReactEditText) input);
       }
@@ -986,6 +995,12 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     } else if (readOnlyInput != null) {
       readOnlyInput.release(textInputMode);
       readOnlyInput = null;
+    }
+    if (Build.VERSION.SDK_INT >= 29 && input instanceof ReactEditText editor) {
+      if (editorValidity != null && (!editorContentInvalid || !editorValidity.isInstalled())) {
+        releaseEditorValidity();
+      }
+      if (editorContentInvalid && editorValidity == null) editorValidity = new RnbaseEditorValidity(editor);
     }
     if (observesOtpComposition && "editable".equals(textInputMode)
         && input instanceof ReactEditText) {
@@ -1036,7 +1051,14 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     inputObserver = null;
   }
 
+  private void releaseEditorValidity() {
+    if (editorValidity == null) return;
+    editorValidity.release();
+    editorValidity = null;
+  }
+
   private void detachInput() {
+    releaseEditorValidity();
     composingCandidateKeys.clear();
     releaseMenuTargetFocusability();
     updateComboboxOption(null);

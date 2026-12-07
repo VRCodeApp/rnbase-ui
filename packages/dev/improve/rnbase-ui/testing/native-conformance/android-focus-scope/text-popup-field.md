@@ -38,7 +38,7 @@ With generic capture off, neither baseline original submits and the editor keeps
 | 2275        | `42`, `_r_3_`          | Option `34`             | Editor `2`              | `6`               |
 | 2787        | `96`, `_r_d_`          | Option `88`             | Editor `56`             | `60`              |
 
-The two originals and the control passed in both key modes. With generic capture on, all 14 earlier mounted scenarios also passed. The packed neighboring renderer run passed 124 tests across 16 suites. The inventory maps one passing renderer result to each exact title as `dedicated`. The separate validation-mode declaration at line 3182 retains its existing `dedicated-partial` classification.
+The two originals and the control passed in both key modes. With generic capture on, all 14 earlier mounted scenarios also passed. The packed neighboring renderer run passed 124 tests across 16 suites. The inventory maps one passing renderer result to each exact title as `dedicated`. A subsequent replay verified line 3182 and five related validation declarations against the stock editor accessibility node in both Android key profiles. [Editor validation results](../../device/text-popup-validation-android/README.md#editor-accessibility-on-the-repaired-android-module)
 
 | Archive               | SHA-256                                                            |
 | --------------------- | ------------------------------------------------------------------ |
