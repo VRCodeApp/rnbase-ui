@@ -25,6 +25,7 @@ jest.mock("react-native", () => {
       sliderTabOnly: true,
       skipKeyboardTab: true,
       sliderAccessibilityRange: true,
+      sliderContentInvalid: true,
     },
   }));
   const Control = registry.get(control, () => ({
@@ -57,6 +58,7 @@ jest.mock("react-native", () => {
                           ...(hasTabExclusion &&
                             process.env.RNBASE_SLIDER_STOCK_RANGE !== "1" && {
                               sliderAccessibilityRange: "boolean",
+                              sliderContentInvalid: "boolean",
                             }),
                         },
                 }

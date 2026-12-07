@@ -269,6 +269,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setSliderTabOnly(tabOnly);
   }
 
+  @ReactProp(name = "sliderContentInvalid")
+  public void setSliderContentInvalid(ReactViewGroup view, boolean invalid) {
+    ((RnbaseHardwareKeyScope) view).setSliderContentInvalid(invalid);
+  }
+
   @ReactProp(name = "sliderAccessibilityRange")
   public void setSliderAccessibilityRange(ReactViewGroup view, boolean enabled) {
     ((RnbaseHardwareKeyScope) view).setSliderAccessibilityRange(enabled);

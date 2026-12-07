@@ -348,7 +348,7 @@ public class SliderKeyReplayTest {
         .put("description", info.getContentDescription() == null
             ? JSONObject.NULL : info.getContentDescription().toString())
         .put("enabled", info.isEnabled()).put("selected", info.isSelected()).put("actions", actions)
-        .put("range", range(info));
+        .put("contentInvalid", info.isContentInvalid()).put("range", range(info));
   }
 
   private static Object range(AccessibilityNodeInfo info) throws Exception {
@@ -390,6 +390,9 @@ public class SliderKeyReplayTest {
         }
         if (scopes.getNativeProps().containsKey("sliderAccessibilityRange")) {
           registration.putBoolean("sliderAccessibilityRange", props.optBoolean("sliderAccessibilityRange"));
+        }
+        if (scopes.getNativeProps().containsKey("sliderContentInvalid")) {
+          registration.putBoolean("sliderContentInvalid", props.optBoolean("sliderContentInvalid"));
         }
         scopes.updateProperties(host, new ReactStylesDiffMap(registration));
       }

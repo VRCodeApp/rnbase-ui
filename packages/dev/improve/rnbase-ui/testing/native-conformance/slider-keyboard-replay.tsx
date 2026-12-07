@@ -33,6 +33,7 @@ type HostProps = Pick<
   sliderTabOnly?: boolean;
   skipKeyboardTab?: boolean;
   sliderAccessibilityRange?: boolean;
+  sliderContentInvalid?: boolean;
 };
 type Tree = { name: string; tag: number; props: HostProps; children: Tree[] };
 type FocusEvent = { type: "topBlur" | "topFocus"; target: string };
@@ -92,6 +93,7 @@ type Trial = {
     range: { type: number; min: number; max: number; now: number } | null;
     enabled: boolean;
     selected: boolean;
+    contentInvalid: boolean;
     actions: { id: number; label: string | null }[];
     tag?: number;
     resourceId?: string;
@@ -131,6 +133,7 @@ function readTree(host: Host): Tree {
     sliderTabOnly,
     skipKeyboardTab,
     sliderAccessibilityRange,
+    sliderContentInvalid,
   } = host.props as HostProps;
   return {
     name: host.name,
@@ -150,6 +153,7 @@ function readTree(host: Host): Tree {
       sliderTabOnly,
       skipKeyboardTab,
       sliderAccessibilityRange,
+      sliderContentInvalid,
     },
     children: host.children.map(readTree),
   };

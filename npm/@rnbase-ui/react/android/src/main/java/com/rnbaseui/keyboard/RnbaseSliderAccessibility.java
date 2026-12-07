@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
 import android.view.ViewTreeObserver;
+import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction;
 import android.view.accessibility.AccessibilityNodeInfo.RangeInfo;
@@ -27,16 +28,21 @@ final class RnbaseSliderAccessibility implements View.OnAttachStateChangeListene
   private int tag;
   private View target;
   private Delegate delegate;
+  private boolean contentInvalid;
   private ViewTreeObserver observer;
 
   RnbaseSliderAccessibility(View registration) {
     this.registration = registration;
   }
 
-  void update(int tag) {
+  void update(int tag, boolean invalid) {
     if (this.tag != tag) {
       disconnect();
       this.tag = tag;
+    }
+    if (contentInvalid != invalid) {
+      contentInvalid = invalid;
+      if (target != null) target.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
     }
     if (target == null && tag > 0 && registration.isAttachedToWindow()) {
       if (observer == null) {
@@ -62,6 +68,7 @@ final class RnbaseSliderAccessibility implements View.OnAttachStateChangeListene
     delegate = new Delegate(view.getAccessibilityDelegate());
     view.setAccessibilityDelegate(delegate);
     view.addOnAttachStateChangeListener(this);
+    if (contentInvalid) view.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
   }
 
   private void stopObserving() {
@@ -74,6 +81,7 @@ final class RnbaseSliderAccessibility implements View.OnAttachStateChangeListene
     if (target != null) {
       if (target.getAccessibilityDelegate() == delegate) {
         target.setAccessibilityDelegate(delegate.original);
+        if (contentInvalid) target.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
       }
       target.removeOnAttachStateChangeListener(this);
       target = null;
@@ -85,7 +93,7 @@ final class RnbaseSliderAccessibility implements View.OnAttachStateChangeListene
 
   @Override public void onViewDetachedFromWindow(View view) {
     disconnect();
-    registration.post(() -> update(tag));
+    registration.post(() -> update(tag, contentInvalid));
   }
 
   private static double read(ReadableMap value, String key) {
@@ -116,13 +124,14 @@ final class RnbaseSliderAccessibility implements View.OnAttachStateChangeListene
         && info.getRangeInfo() != null;
   }
 
-  private static final class Delegate extends RnbaseAccessibilityDelegate {
+  private final class Delegate extends RnbaseAccessibilityDelegate {
     Delegate(View.AccessibilityDelegate original) {
       super(original);
     }
 
     @Override public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
       original.onInitializeAccessibilityNodeInfo(host, info);
+      if (contentInvalid) info.setContentInvalid(true);
       setFractionalRange(host, info);
       if (canSetProgress(info)) info.addAction(AccessibilityAction.ACTION_SET_PROGRESS);
     }

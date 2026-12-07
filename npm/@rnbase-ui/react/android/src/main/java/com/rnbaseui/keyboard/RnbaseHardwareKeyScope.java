@@ -125,6 +125,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   boolean sliderContactFocus;
   private boolean sliderTabOnly;
   private RnbaseSliderAccessibility sliderAccessibility;
+  private boolean sliderContentInvalid;
   private boolean skipKeyboardTab;
   private View input;
   private String comboboxActiveOption;
@@ -394,12 +395,16 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
   }
 
+  void setSliderContentInvalid(boolean invalid) {
+    sliderContentInvalid = invalid;
+  }
+
   void setSliderAccessibilityRange(boolean enabled) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return;
     if (enabled && sliderAccessibility == null) {
       sliderAccessibility = new RnbaseSliderAccessibility(this);
     } else if (!enabled && sliderAccessibility != null) {
-      sliderAccessibility.update(0);
+      sliderAccessibility.update(0, false);
       sliderAccessibility = null;
     }
   }
@@ -757,7 +762,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   @Override
   protected void onDetachedFromWindow() {
-    if (sliderAccessibility != null) sliderAccessibility.update(0);
+    if (sliderAccessibility != null) sliderAccessibility.update(0, false);
     if (contextMenuFocus != null) contextMenuFocus.detach();
     if (popupReturnFocus != null) popupReturnFocus.detach();
     popoverFocus.detach();
@@ -941,7 +946,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   void attachInput() {
-    if (sliderAccessibility != null) sliderAccessibility.update(inputTag);
+    if (sliderAccessibility != null) {
+      sliderAccessibility.update(inputTag, sliderContentInvalid);
+    }
     stopLookingForInput();
     if (input != null && input.getId() == inputTag && tracksInput()) {
       updateInputMode();

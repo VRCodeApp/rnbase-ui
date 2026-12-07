@@ -1,0 +1,188 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "sourceParent": "84e8603287bf6f163699682767ed6a7aed584977",
+  "platform": "Android API 35 Robolectric Activity, stock React Native adjustable View",
+  "parentPackages": {
+    "react": "2e91fa78992405293d417633c8209fc2efd8c5da9900eaa399d981c5bdc93e38",
+    "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+  },
+  "packages": {
+    "react": "71b90909de87ff6d8b49a87ede7593e7f66a58a56cfaf413a8d689ddd35c932d",
+    "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+  },
+  "withoutFlagWrite": {
+    "packages": {
+      "react": "07e09f0afb3d30d4e972d925af5b63aa87fdbc6a679182eb18d7e6fb28cf081d",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "changedMember": "package/android/src/main/java/com/rnbaseui/keyboard/RnbaseSliderAccessibility.java"
+  },
+  "cases": {
+    "clears the invalid node on a keyboard change after a server error": {
+      "file": "src/slider/root/SliderRoot.test.tsx",
+      "line": 3162,
+      "title": "<Slider.Root /> › Form › clears external errors on change",
+      "contentInvalid": [
+        {
+          "value": 50,
+          "parent": false,
+          "stock": true,
+          "generic": true,
+          "withoutFlagWrite": false
+        },
+        {
+          "value": 60,
+          "parent": false,
+          "stock": false,
+          "generic": false,
+          "withoutFlagWrite": false
+        }
+      ]
+    },
+    "exposes invalid submit and subsequent adjustments on the same thumb": {
+      "file": "src/slider/root/SliderRoot.test.tsx",
+      "line": 3531,
+      "title": "<Slider.Root /> › Field › prop: validate › validationMode=onSubmit",
+      "contentInvalid": [
+        {
+          "value": 99,
+          "parent": false,
+          "stock": false,
+          "generic": false,
+          "withoutFlagWrite": false
+        },
+        {
+          "value": 98,
+          "parent": false,
+          "stock": false,
+          "generic": false,
+          "withoutFlagWrite": false
+        },
+        {
+          "value": 98,
+          "parent": false,
+          "stock": true,
+          "generic": true,
+          "withoutFlagWrite": false
+        },
+        {
+          "value": 10,
+          "parent": false,
+          "stock": false,
+          "generic": false,
+          "withoutFlagWrite": false
+        },
+        {
+          "value": 94,
+          "parent": false,
+          "stock": true,
+          "generic": true,
+          "withoutFlagWrite": false
+        },
+        {
+          "value": 12,
+          "parent": false,
+          "stock": false,
+          "generic": false,
+          "withoutFlagWrite": false
+        }
+      ]
+    },
+    "exposes invalid focus loss only after leaving the thumb": {
+      "file": "src/slider/root/SliderRoot.test.tsx",
+      "line": 3603,
+      "title": "<Slider.Root /> › Field › prop: validate › validationMode=onBlur",
+      "contentInvalid": [
+        {
+          "value": 0,
+          "parent": false,
+          "stock": false,
+          "generic": false,
+          "withoutFlagWrite": false
+        },
+        {
+          "value": 2,
+          "parent": false,
+          "stock": false,
+          "generic": false,
+          "withoutFlagWrite": false
+        },
+        {
+          "value": 2,
+          "parent": false,
+          "stock": true,
+          "generic": true,
+          "withoutFlagWrite": false
+        }
+      ]
+    },
+    "exposes an invalid change while focus stays on the thumb": {
+      "file": "src/slider/root/SliderRoot.test.tsx",
+      "line": 3647,
+      "title": "<Slider.Root /> › Field › prop: validate › validationMode=onChange",
+      "contentInvalid": [
+        {
+          "value": 0,
+          "parent": false,
+          "stock": false,
+          "generic": false,
+          "withoutFlagWrite": false
+        },
+        {
+          "value": 1,
+          "parent": false,
+          "stock": true,
+          "generic": true,
+          "withoutFlagWrite": false
+        }
+      ]
+    },
+    "revalidates the same node after an external controlled change": {
+      "file": "src/slider/root/SliderRoot.test.tsx",
+      "line": 3716,
+      "title": "<Slider.Root /> › Field › prop: validate › revalidates when the controlled value changes externally",
+      "contentInvalid": [
+        {
+          "value": 0,
+          "parent": false,
+          "stock": false,
+          "generic": false,
+          "withoutFlagWrite": false
+        },
+        {
+          "value": 5,
+          "parent": false,
+          "stock": true,
+          "generic": true,
+          "withoutFlagWrite": false
+        }
+      ]
+    }
+  },
+  "disabledSiblingControl": [
+    {
+      "thumb": "first",
+      "value": 20,
+      "enabled": false,
+      "stock": false,
+      "generic": false,
+      "withoutFlagWrite": false
+    },
+    {
+      "thumb": "second",
+      "value": 80,
+      "enabled": true,
+      "stock": true,
+      "generic": true,
+      "withoutFlagWrite": false
+    },
+    {
+      "thumb": "first",
+      "value": 20,
+      "enabled": true,
+      "stock": true,
+      "generic": true,
+      "withoutFlagWrite": false
+    }
+  ]
+}

@@ -29,6 +29,14 @@ All three archives use Utils SHA-256 `0d2dcfe513722ede54d998128718601fa2b31ad4f6
 
 The evidence is for the stock API 35 Activity and its app-process accessibility connection. Installed Fabric transport, accessibility service gestures and speech, OEM behavior, and iOS absolute adjustment were outside the replay.
 
+## Field validation on the adjustable thumb
+
+The API 35 Activity queries the stock thumb’s accessibility node after public Field and Form updates. An enabled thumb now sets `isContentInvalid()` when its field is invalid. A disabled sibling retains a clear invalid flag. This uses the linked Android range delegate on API 29 and later. The tests use the mounted Android Activity. Installed service delivery and iOS remain unmeasured for these cases. [Archive hashes and per-case node results](slider-field-validity.json)
+
+The five matching Slider.Root tests cover lines 3162, 3531, 3603, 3647, and 3716. The submit case starts at 99 and remains valid at 98 until submission. Absolute adjustments to 10, 94, and 12 then clear, set, and clear the invalid flag on the same thumb. The blur case moves to 2 before Tab leaves the thumb. The change case reports the error at 1 while the thumb retains focus. Updating a controlled slider to 5 runs validation once. Shift+Right moves a slider with a server error from 50 to 60 and clears the error.
+
+To repeat these cases, run the progress replay below with the current linked module in both key profiles. Removing `if (contentInvalid) info.setContentInvalid(true);` from the packed `RnbaseSliderAccessibility.java` makes all five cases and the disabled-sibling control fail. All ten other progress cases pass with the same control archive.
+
 ## Replay
 
 Stage a matched React and Utils pair and follow the [Slider window replay instructions](README.md#slider-values-after-android-window-dispatch). Include `slider-progress-window[.]native[.]test[.]tsx$` in the plan and verify Jest selections. Use a fresh exchange for each key profile and set `RNBASE_SLIDER_STOCK_RANGE=1` in both renderer passes for the legacy capability comparison.

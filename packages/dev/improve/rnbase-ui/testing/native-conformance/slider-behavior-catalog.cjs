@@ -190,11 +190,45 @@ const validationFromRendererFocus = [
   "validates once when changed by the user",
   "validates once with an array value for range sliders when changed by the user",
 ];
-const validationProjection = [
-  "validationMode=onSubmit",
-  "validationMode=onBlur",
-  "validationMode=onChange",
-  "revalidates when the controlled value changes externally",
+function validationNode(title, line, scene) {
+  return {
+    title,
+    line,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: progressFixture,
+      receipt: "android-focus-scope/slider-field-validity.json",
+      scene,
+    },
+  };
+}
+const sliderFieldValidation = [
+  validationNode(
+    path(rootForm, "clears external errors on change"),
+    3162,
+    "clears the invalid node on a keyboard change after a server error",
+  ),
+  validationNode(
+    path(fieldValidation, "validationMode=onSubmit"),
+    3531,
+    "exposes invalid submit and subsequent adjustments on the same thumb",
+  ),
+  validationNode(
+    path(fieldValidation, "validationMode=onBlur"),
+    3603,
+    "exposes invalid focus loss only after leaving the thumb",
+  ),
+  validationNode(
+    path(fieldValidation, "validationMode=onChange"),
+    3647,
+    "exposes an invalid change while focus stays on the thumb",
+  ),
+  validationNode(
+    path(fieldValidation, "revalidates when the controlled value changes externally"),
+    3716,
+    "revalidates the same node after an external controlled change",
+  ),
 ];
 const invalidSubmitFocus = path(
   fieldValidation,
@@ -374,7 +408,7 @@ const dedicatedCases = {
       path(commit, "single value"),
       canceledSwapFocus,
       path(change, "is not called when clicking on the thumb"),
-      path(rootForm, "clears external errors on change"),
+      ...sliderFieldValidation,
       ...inSuite(rootSubmission, formTitles),
       ...inSuite(path(root, "Field"), [
         "should receive name prop from Field.Root",
@@ -383,10 +417,7 @@ const dedicatedCases = {
         "Slider.Label focuses slider on click",
         "Slider.Label does not focus a thumb on click for range sliders",
       ]),
-      ...inSuite(fieldValidation, [
-        ...validationProjection,
-        "does not call validate on change when validationMode is omitted",
-      ]),
+      path(fieldValidation, "does not call validate on change when validationMode is omitted"),
     ],
   },
   [thumbPath]: {
@@ -548,8 +579,6 @@ const progressCases = [
     "The Android float argument preserves 51.1 at platform precision and the configured grid resolves the next requests to 5e-8 and 1e-7. The literal HTML step attribute and exact decimal 51.1 string remain browser assertions.",
   ),
 ];
-const validationState =
-  "Native error content and the thumb's data-invalid state preserve the validity transitions. The original aria-invalid projection on the nested HTML range input is browser-specific.";
 const behaviorResiduals = [
   ...residual(
     rootPath,
@@ -724,14 +753,6 @@ const behaviorResiduals = [
     "The inherited name is verified through the native change event target. The HTML range input's name attribute has no adjustable-host equivalent.",
   ),
   ...residual(
-    rootPath,
-    [
-      path(rootForm, "clears external errors on change"),
-      ...inSuite(fieldValidation, validationProjection),
-    ],
-    validationState,
-  ),
-  ...residual(
     thumbPath,
     inSuite(alignment, thumbVisibility),
     "Native display hiding and measured layout preserve the visible positions in both StrictMode rows. The original initial CSS variables, ResizeObserver and browser visibility timing do not apply to native layout.",
@@ -761,6 +782,8 @@ const nativeContracts = {
         Object.fromEntries(
           [
             ...progressCases.map(({ platformEvidence }) => platformEvidence.scene),
+            ...sliderFieldValidation.map(({ platformEvidence }) => platformEvidence.scene),
+            "keeps a disabled sibling valid while reporting the field error on the enabled thumb",
             "rounds a fractional request and respects each thumb's advertised separation",
             "rejects missing and malformed progress payloads and preserves a canceled change",
           ].map((title) => [`Android Slider set progress › ${title}`, 1]),

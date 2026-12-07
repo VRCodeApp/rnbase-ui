@@ -244,6 +244,7 @@ interface ScopeProps extends ViewProps {
   sliderContactFocus?: boolean | undefined;
   sliderTabOnly?: boolean | undefined;
   sliderAccessibilityRange?: boolean | undefined;
+  sliderContentInvalid?: boolean | undefined;
   menuTrigger?: boolean | undefined;
   popupTrigger?: boolean | undefined;
   dialogTriggerEscape?: boolean | undefined;
@@ -848,6 +849,7 @@ export function useNativeSliderThumbRegistration(
   enabled: boolean,
   excludeFromTab: boolean,
   stockHost: boolean,
+  contentInvalid: boolean,
 ) {
   const scopeRef = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
   const [tag, setTag] = React.useState<number | null>(null);
@@ -878,6 +880,7 @@ export function useNativeSliderThumbRegistration(
       sliderContactFocus={keys && sliderContactCommands ? true : undefined}
       sliderTabOnly={tabOnly || undefined}
       sliderAccessibilityRange={hasNativeSliderAccessibilityRange || undefined}
+      sliderContentInvalid={scopeProps?.sliderContentInvalid != null ? contentInvalid : undefined}
       skipKeyboardTab={(skipKeyboardTab && (keys || tabOnly)) || undefined}
       keyBindings={none}
       style={styles.registration}

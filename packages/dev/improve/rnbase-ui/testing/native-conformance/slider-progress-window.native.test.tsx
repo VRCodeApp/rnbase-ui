@@ -1,17 +1,23 @@
 import * as React from "react";
 import type { Slider as SliderTypes } from "@rnbase-ui/react/slider";
+import { fabric } from "#slider-keyboard-fabric";
 import type { ViewProps } from "react-native";
 import {
   adjustThumb,
   expectValue,
   inspectThumb,
+  keyDown,
   mount,
   setThumbProgress,
+  tabTo,
   updateSlider,
 } from "#slider-keyboard-replay";
 
 const { Slider } = require("@rnbase-ui/react/slider") as typeof import("@rnbase-ui/react/slider");
 const { View } = require("react-native") as typeof import("react-native");
+const { Field } = require("@rnbase-ui/react/field") as typeof import("@rnbase-ui/react/field");
+const { Form } = require("@rnbase-ui/react/form") as typeof import("@rnbase-ui/react/form");
+const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
 const stockRange = process.env.RNBASE_SLIDER_STOCK_RANGE === "1";
 
 function slider(
@@ -40,6 +46,121 @@ function expectRequests(handler: jest.Mock, values: (number | number[])[]) {
 
 describe("Android Slider set progress", () => {
   if (!stockRange) {
+    function inspectValidity(now: number, invalid: boolean) {
+      inspectThumb(
+        "first",
+        { min: 0, max: 100, now, text: undefined },
+        {
+          className: "android.widget.SeekBar",
+          contentInvalid: invalid,
+          range: { type: 0, min: 0, max: 100, now },
+        },
+      );
+    }
+
+    it("clears the invalid node on a keyboard change after a server error", async () => {
+      await mount(
+        <Form errors={{ test: "test" }}>
+          <Field.Root name="test">{slider({ defaultValue: 50 })}</Field.Root>
+        </Form>,
+        { nativeFocusEvents: true },
+      );
+      inspectValidity(50, true);
+      await tabTo("first");
+      await keyDown("first", "ArrowRight", true);
+      inspectValidity(60, false);
+    });
+
+    it("exposes invalid submit and subsequent adjustments on the same thumb", async () => {
+      await mount(
+        <Form>
+          <Field.Root validate={(value) => (Number(value) > 90 ? "error" : null)}>
+            {slider({ defaultValue: 99 })}
+          </Field.Root>
+          <Button type="submit" testID="submit" />
+        </Form>,
+      );
+      inspectValidity(99, false);
+      const node = await setThumbProgress("first", 98, { current: 99 });
+      inspectValidity(98, false);
+      await fabric.dispatch(1, "submit", "topClick", {});
+      inspectValidity(98, true);
+      let current = 98;
+      for (const value of [10, 94, 12]) {
+        expect(await setThumbProgress("first", value, { current })).toBe(node);
+        inspectValidity(value, value > 90);
+        current = value;
+      }
+    });
+
+    it("exposes invalid focus loss only after leaving the thumb", async () => {
+      await mount(
+        <Field.Root
+          validationMode="onBlur"
+          validate={(value) => (Number(value) > 1 ? "error" : null)}
+        >
+          {slider({ defaultValue: 0 })}
+        </Field.Root>,
+        { nativeFocusEvents: true },
+      );
+      await tabTo("first");
+      inspectValidity(0, false);
+      await setThumbProgress("first", 2, { current: 0 });
+      inspectValidity(2, false);
+      await tabTo("after");
+      inspectValidity(2, true);
+    });
+
+    it("exposes an invalid change while focus stays on the thumb", async () => {
+      await mount(
+        <Field.Root validationMode="onChange" validate={(value) => (value === 1 ? "error" : null)}>
+          {slider({ defaultValue: 0 })}
+        </Field.Root>,
+        { nativeFocusEvents: true },
+      );
+      await tabTo("first");
+      inspectValidity(0, false);
+      await setThumbProgress("first", 1, { current: 0 });
+      inspectValidity(1, true);
+    });
+
+    it("revalidates the same node after an external controlled change", async () => {
+      const validate = jest.fn((value: unknown) => (value === 5 ? "error" : null));
+      function Controlled() {
+        const [value, setValue] = React.useState(0);
+        return (
+          <>
+            <Field.Root name="volume" validationMode="onChange" validate={validate}>
+              {slider({ value, onValueChange: (next) => setValue(Number(next)) })}
+            </Field.Root>
+            <Button testID="set-value" onClick={() => setValue(5)} />
+          </>
+        );
+      }
+      await mount(<Controlled />);
+      inspectValidity(0, false);
+      const initial = validate.mock.calls.length;
+      await fabric.dispatch(1, "set-value", "topClick", {});
+      expect(validate).toHaveBeenCalledTimes(initial + 1);
+      expect(validate.mock.lastCall?.[0]).toBe(5);
+      inspectValidity(5, true);
+    });
+
+    it("keeps a disabled sibling valid while reporting the field error on the enabled thumb", async () => {
+      const render = (disabled: boolean) => (
+        <Field.Root invalid>
+          {slider({ defaultValue: [20, 80] }, { second: true, disabled })}
+        </Field.Root>
+      );
+      await mount(render(true));
+      const first = { min: 0, max: 80, now: 20, text: "20 start range" };
+      const second = { min: 20, max: 100, now: 80, text: "80 end range" };
+      inspectThumb("first", first, { contentInvalid: false, enabled: false });
+      inspectThumb("second", second, { contentInvalid: true, enabled: true });
+      await updateSlider(render(false));
+      inspectThumb("first", first, { contentInvalid: true, enabled: true });
+    });
+
     it("commits the requested single value once on the same adjustable node", async () => {
       const onValueChange = jest.fn();
       const onValueCommitted = jest.fn();
