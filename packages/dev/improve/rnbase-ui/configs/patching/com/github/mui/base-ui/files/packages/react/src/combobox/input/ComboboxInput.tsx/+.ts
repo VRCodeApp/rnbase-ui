@@ -309,7 +309,7 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
         comboboxActiveOption={(open || inline) && !disabled ? activeItemLabel : undefined}
       >
         {hasPositionerParent ? renderedInput : (
-          <NativePopupEditorEscapeScope store={store.interactions} enabled={!inline && !disabled} editor={escapeEditor}>
+          <NativePopupEditorEscapeScope store={store.interactions} enabled={!inline && !disabled} editor={escapeEditor} listNavigation={open && !readOnly && !multiline}>
             {renderedInput}
           </NativePopupEditorEscapeScope>
         )}

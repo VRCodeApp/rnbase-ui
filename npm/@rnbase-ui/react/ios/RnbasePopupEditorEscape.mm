@@ -83,9 +83,12 @@ NSArray<UIKeyCommand *> *editorCommands(NSArray<UIKeyCommand *> *ancestors)
   return [ancestors ?: @[] arrayByAddingObject:escape];
 }
 
-void sendEditorEscape(RCTTextInputComponentView *host, NSString *token, UIKeyCommand *command)
+void sendEditorKey(RCTTextInputComponentView *host, NSString *token, UIKeyCommand *command)
 {
-  if (!host || ![command.input isEqualToString:UIKeyInputEscape] || command.modifierFlags != 0) return;
+  if (!host || command.modifierFlags != 0) return;
+  const bool down = [command.input isEqualToString:UIKeyInputDownArrow];
+  const bool up = [command.input isEqualToString:UIKeyInputUpArrow];
+  if (!up && !down && ![command.input isEqualToString:UIKeyInputEscape]) return;
   RCTSurfacePresenter *presenter;
   @synchronized (presenters()) { presenter = [presenters() objectForKey:token]; }
   RCTScheduler *scheduler = presenter.scheduler;
@@ -93,6 +96,13 @@ void sendEditorEscape(RCTTextInputComponentView *host, NSString *token, UIKeyCom
       findComponentViewWithTag:host.tag] != host) return;
   const auto node = scheduler.uiManager->findShadowNodeByTag_DEPRECATED((Tag)host.tag);
   if (!node || !node->getEventEmitter()) return;
+
+  if (up || down) {
+    // The stock editor's keyPress path runs caller cancellation before list navigation.
+    node->getEventEmitter()->dispatchEvent("keyPress", folly::dynamic::object
+        ("target", host.tag)("key", up ? "ArrowUp" : "ArrowDown"), RawEvent::Category::Discrete);
+    return;
+  }
 
   // Target the stock TextInput so its React handlers run before popup dismissal.
   // Keep this separate from UIKit's accessibility Escape and text input events.
@@ -181,7 +191,7 @@ void sendEditorEscape(RCTTextInputComponentView *host, NSString *token, UIKeyCom
 
 - (void)handleEditorEscape:(UIKeyCommand *)command
 {
-  sendEditorEscape([self editorHost], self.nativeId, command);
+  sendEditorKey([self editorHost], self.nativeId, command);
 }
 
 @end
@@ -195,9 +205,11 @@ void sendEditorEscape(RCTTextInputComponentView *host, NSString *token, UIKeyCom
 namespace {
 char inputOwnerKey;
 char inputPresenterKey;
+char listNavigationKey;
 
 void releaseEditor(RCTTextInputComponentView *view)
 {
+  objc_setAssociatedObject(view, &listNavigationKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
   objc_setAssociatedObject(view, &inputOwnerKey, nil, OBJC_ASSOCIATION_COPY_NONATOMIC);
   objc_setAssociatedObject(view, &inputPresenterKey, nil, OBJC_ASSOCIATION_COPY_NONATOMIC);
   if (object_getClass(view) == RnbasePopupEditorEscapeInputView.class) {
@@ -208,13 +220,33 @@ void releaseEditor(RCTTextInputComponentView *view)
 
 @implementation RnbasePopupEditorEscapeInputView
 
+// A render callback can substitute a multiline editor after React chooses the binding.
+- (UITextField *)listEditor
+{
+  if (![objc_getAssociatedObject(self, &listNavigationKey) boolValue]) return nil;
+  UIView<UITextInput> *editor = focusedEditor(self);
+  if (![editor isKindOfClass:UITextField.class] || (editor.markedTextRange && !editor.markedTextRange.empty)) return nil;
+  UITextField *field = (UITextField *)editor;
+  return field.enabled ? field : nil;
+}
+
 - (NSArray<UIKeyCommand *> *)keyCommands
 {
-  return hasUnmarkedEditor(self) ? editorCommands([super keyCommands]) : [super keyCommands];
+  if (!hasUnmarkedEditor(self)) return [super keyCommands];
+  NSArray<UIKeyCommand *> *commands = editorCommands([super keyCommands]);
+  if (![self listEditor]) return commands;
+  NSMutableArray<UIKeyCommand *> *result = [commands mutableCopy];
+  for (NSString *input in @[UIKeyInputUpArrow, UIKeyInputDownArrow]) {
+    UIKeyCommand *command = [UIKeyCommand keyCommandWithInput:input modifierFlags:0 action:@selector(handleListArrow:)];
+    command.wantsPriorityOverSystemBehavior = YES;
+    [result addObject:command];
+  }
+  return result;
 }
 
 - (BOOL)canPerformAction:(SEL)action withSender:(id)sender
 {
+  if (action == @selector(handleListArrow:)) return [self listEditor] != nil;
   if (action == @selector(handleEditorEscape:)) return hasUnmarkedEditor(self);
   return [super canPerformAction:action withSender:sender];
 }
@@ -222,7 +254,14 @@ void releaseEditor(RCTTextInputComponentView *view)
 - (void)handleEditorEscape:(UIKeyCommand *)command
 {
   if (hasUnmarkedEditor(self)) {
-    sendEditorEscape(self, objc_getAssociatedObject(self, &inputPresenterKey), command);
+    sendEditorKey(self, objc_getAssociatedObject(self, &inputPresenterKey), command);
+  }
+}
+
+- (void)handleListArrow:(UIKeyCommand *)command
+{
+  if ([self listEditor]) {
+    sendEditorKey(self, objc_getAssociatedObject(self, &inputPresenterKey), command);
   }
 }
 
@@ -270,6 +309,16 @@ RCT_EXPORT_BLOCKING_SYNCHRONOUS_METHOD(prepare)
 
 RCT_EXPORT_METHOD(bindEditor:(NSString *)owner tag:(NSNumber *)tag)
 {
+  [self bindOwner:owner tag:tag listNavigation:NO];
+}
+
+RCT_EXPORT_METHOD(bindListEditor:(NSString *)owner tag:(NSNumber *)tag)
+{
+  [self bindOwner:owner tag:tag listNavigation:YES];
+}
+
+- (void)bindOwner:(NSString *)owner tag:(NSNumber *)tag listNavigation:(BOOL)listNavigation
+{
   dispatch_async(dispatch_get_main_queue(), ^{
     if (!self->_editors) self->_editors = [NSMapTable strongToWeakObjectsMapTable];
     RCTTextInputComponentView *previous = [self->_editors objectForKey:owner];
@@ -280,6 +329,7 @@ RCT_EXPORT_METHOD(bindEditor:(NSString *)owner tag:(NSNumber *)tag)
     if (!tag) return;
     UIView *host = [self->_presenter.mountingManager.componentViewRegistry findComponentViewWithTag:tag.intValue];
     if (object_getClass(host) != RCTTextInputComponentView.class) return;
+    objc_setAssociatedObject(host, &listNavigationKey, @(listNavigation), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     objc_setAssociatedObject(host, &inputOwnerKey, owner, OBJC_ASSOCIATION_COPY_NONATOMIC);
     objc_setAssociatedObject(host, &inputPresenterKey, self->_token, OBJC_ASSOCIATION_COPY_NONATOMIC);
     object_setClass(host, RnbasePopupEditorEscapeInputView.class);

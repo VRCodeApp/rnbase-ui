@@ -163,6 +163,59 @@ it("arms an external Combobox editor and calls its own handler before dismissal"
   expect(order).toEqual(["editor", "editor", "escape-key"]);
 });
 
+it("binds list arrows only to the open editable single-line Combobox and honors caller cancellation", async () => {
+  const bindListEditor = jest.fn();
+  jest
+    .mocked(TurboModuleRegistry.get)
+    .mockImplementation((name) =>
+      name === "RnbasePopupEditorEscape"
+        ? ({ prepare, bindEditor, bindListEditor } as never)
+        : realModule(name),
+    );
+  const keyDown = jest.fn();
+  const show = (open: boolean, multiline: boolean, readOnly: boolean, veto: boolean) =>
+    mount(
+      <View testID="root">
+        <Combobox.Root open={open} readOnly={readOnly} items={["Apple", "Banana"]}>
+          <Combobox.Input
+            testID="combo"
+            multiline={multiline}
+            onKeyPress={(event) => {
+              if (veto) event.preventDefault();
+            }}
+            onKeyDown={keyDown}
+          />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.List>{() => null}</Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      </View>,
+    );
+  await show(true, false, false, true);
+  const editor = fabric.find(surface, "combo")!;
+  expect(bindListEditor).toHaveBeenCalledWith(expect.any(String), editor.tag);
+  const press = () => fabric.dispatchNode(editor, "topKeyPress", { key: "ArrowDown" });
+  await press();
+  expect(keyDown).toHaveBeenCalledTimes(0);
+  await show(true, false, false, false);
+  await press();
+  expect(keyDown).toHaveBeenCalledTimes(1);
+  expect(keyDown.mock.calls[0][0].key).toBe("ArrowDown");
+  bindListEditor.mockClear();
+  bindEditor.mockClear();
+  await show(true, true, false, false);
+  expect(bindEditor).toHaveBeenCalledWith(expect.any(String), null);
+  await show(true, true, true, false);
+  await show(true, false, true, false);
+  await show(false, false, true, false);
+  await show(false, false, false, false);
+  expect(bindListEditor).toHaveBeenCalledTimes(0);
+});
+
 it("arms only the innermost open popup and rearms the parent after a separate close", async () => {
   const changes: string[] = [];
   function Nested() {

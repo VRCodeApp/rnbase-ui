@@ -385,6 +385,7 @@ export function requestNativeDismiss(
 
 interface EscapeModule extends TurboModule {
   prepare(): string | null;
+  bindListEditor?(owner: string, tag: number): void;
   bindEditor(owner: string, tag: number | null): void;
 }
 
@@ -435,11 +436,13 @@ export function NativePopupEditorEscapeScope({
   store,
   enabled,
   editor,
+  listNavigation = false,
   children,
 }: {
   store: PopupInteractionStore;
   enabled: boolean;
   editor?: Element | null | undefined;
+  listNavigation?: boolean;
   children: React.ReactNode;
 }) {
   const [native] = React.useState(prepare);
@@ -459,9 +462,13 @@ export function NativePopupEditorEscapeScope({
       return;
     }
     if (tag == null) return;
-    native.bridge.bindEditor(owner, tag);
+    if (listNavigation && typeof native.bridge.bindListEditor === "function") {
+      native.bridge.bindListEditor(owner, tag);
+    } else {
+      native.bridge.bindEditor(owner, tag);
+    }
     return () => native.bridge.bindEditor(owner, null);
-  }, [active, editor, native, owner]);
+  }, [active, editor, listNavigation, native, owner]);
   if (!native) return children;
 
   if (!EscapeScope) {

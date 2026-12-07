@@ -268,9 +268,9 @@ On the iPhone simulator the default Accordion header previously exposed its trig
 
 ## Remaining coverage
 
-7,503 of 9,825 applicable upstream declarations have complete native equivalents (76.4%). React has 7,335 complete and 2,315 partial. Utils has 168 complete and 7 partial. The direct Fabric width and bottom-edge assertions pass for both visually hidden styles where applicable. [Android measurements](../device/visually-hidden/android-metrics.md)
+7,504 of 9,825 applicable upstream declarations have complete native equivalents (76.4%). React has 7,336 complete and 2,314 partial. Utils has 168 complete and 7 partial. The direct Fabric width and bottom-edge assertions pass for both visually hidden styles where applicable. [Android measurements](../device/visually-hidden/android-metrics.md)
 
-On Android and iPhone, typing into Autocomplete reset the same scrollable list from 40 points to zero. Twenty Down presses scrolled an inline list on Android. On the retained iPhone they left the focused editor and scroll position unchanged. [Autocomplete scroll measurements](../device/collections/scroll-metrics.md)
+On Android and iPhone, typing into Autocomplete reset the same scrollable list from 40 points to zero. Twenty Down presses reached item 19 on Android and on the iPhone with the packaged UIKit responder. Both lists scrolled 380 points while the external editor kept focus. [Autocomplete scroll measurements](../device/collections/scroll-metrics.md)
 
 The installed Android accessibility service verified the Slider’s fractional step and off-step correction across nine keyboard cases. [Slider range checks](../device/slider-range-android/README.md)
 

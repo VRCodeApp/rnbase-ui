@@ -1,0 +1,137 @@
+{
+  "sourceCommit": "070d586fe0dadf6a2ebd978fa6904758c8a6bb6a+working-tree",
+  "packages": {
+    "react": "64f9c2e92cbbdf82da7b3247bd087a166fdeb73bd0a31421ee648e835aee88c6",
+    "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+  },
+  "cases": {
+    "reset": {
+      "beforeTyping": {
+        "case": "reset",
+        "type": "measurement",
+        "open": true,
+        "focused": true,
+        "list": 40,
+        "outer": 36.19047546386719,
+        "count": 50,
+        "first": "alpha-0",
+        "listTag": 428,
+        "host": "RN:ScrollView",
+        "connected": true,
+        "scrollTop": 40,
+        "clientHeight": 100,
+        "scrollHeight": 1200,
+        "outerTop": 36.19047546386719,
+        "editorFocused": true,
+        "editorValue": "",
+        "androidFocus": true
+      },
+      "afterTyping": {
+        "case": "reset",
+        "type": "measurement",
+        "open": true,
+        "focused": true,
+        "list": 0,
+        "outer": 36.19047546386719,
+        "count": 25,
+        "first": "beta-0",
+        "query": "b",
+        "listTag": 428,
+        "host": "RN:ScrollView",
+        "connected": true,
+        "scrollTop": 0,
+        "clientHeight": 100,
+        "scrollHeight": 600,
+        "outerTop": 36.19047546386719,
+        "editorFocused": true,
+        "editorValue": "b",
+        "androidFocus": true
+      }
+    },
+    "inline": {
+      "beforeKeys": {
+        "case": "inline",
+        "type": "measurement",
+        "open": true,
+        "focused": true,
+        "list": 0,
+        "outer": 36.19047546386719,
+        "count": 50,
+        "first": "item-0",
+        "query": "item",
+        "listTag": 794,
+        "host": "RN:ScrollView",
+        "connected": true,
+        "scrollTop": 0,
+        "clientHeight": 100,
+        "scrollHeight": 1200,
+        "outerTop": 36.19047546386719,
+        "editorFocused": true,
+        "editorValue": "item",
+        "androidFocus": true
+      },
+      "afterKeys": {
+        "case": "inline",
+        "type": "measurement",
+        "open": true,
+        "focused": true,
+        "list": 380.19049072265625,
+        "outer": 36.19047546386719,
+        "count": 50,
+        "first": "item-0",
+        "query": "item",
+        "highlight": "item-19",
+        "listTag": 794,
+        "host": "RN:ScrollView",
+        "connected": true,
+        "scrollTop": 380.19049072265625,
+        "clientHeight": 100,
+        "scrollHeight": 1200,
+        "outerTop": 36.19047546386719,
+        "editorFocused": true,
+        "editorValue": "item-19",
+        "androidFocus": true
+      }
+    }
+  },
+  "apkSha256": "6cff369f78aeb1572d53501cb117415b04aa78cfb90f160d2c1733eaf163252a",
+  "androidApi": "36",
+  "metro": {
+    "bundle": "http://10.0.2.2:8082/index.bundle?platform=android&dev=true&lazy=true&minify=false&app=com.rnbaseui.hoveraudit&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server",
+    "sourceMap": "http://127.0.0.1:8082/index.map?platform=android&dev=true&lazy=true&minify=false&app=com.rnbaseui.hoveraudit&modulesOnly=false&runModule=true&excludeSource=false&sourcePaths=url-server",
+    "modules": {
+      "@exports/autocomplete/index.js": "afefb66b78ccd37cd2285a140a7520cecdad8c56c427a4264e3d2bd7ec41e619",
+      "combobox/root/AriaCombobox.native.js": "0de8da7af7f4c8ec3226ce2f9ec94341e7382e4341d1162f447bf55f24ffc8ae",
+      "combobox/list/ComboboxList.native.js": "edb8074cb5f124ff391e694f7257d05786eb360c59cf94d724f2e7bd2bf9d04c",
+      "utils/popups/viewport/nativeListViewport.native.js": "f1b5cccb4232fce79c0a2f81630f9e25d2d9a124e715b8a934ea7e5937e109a6",
+      "utils/popups/viewport/useNativeListHighlightScroll.native.js": "072f9fc1dd26c69562abea800c59da962f22b8bf01ae455a060264d27e80db9a"
+    },
+    "fixtureSha256": "96da082606f265bb7be52cada9e1e8485ee240fd4e0fc9a28d9a99a818197d14"
+  },
+  "keyHighlights": [
+    "item-0",
+    "item-1",
+    "item-2",
+    "item-3",
+    "item-4",
+    "item-5",
+    "item-6",
+    "item-7",
+    "item-8",
+    "item-9",
+    "item-10",
+    "item-11",
+    "item-12",
+    "item-13",
+    "item-14",
+    "item-15",
+    "item-16",
+    "item-17",
+    "item-18",
+    "item-19"
+  ],
+  "nativeText": {
+    "reset": ["b"],
+    "inline": ["i", "it", "ite", "item"]
+  }
+}

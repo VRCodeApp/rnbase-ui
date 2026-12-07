@@ -4557,17 +4557,6 @@ behaviorResiduals.push(
     platformEvidence: chipFocusEvidence("318"),
   },
 );
-const [, inlineScrollCase] =
-  dedicatedCases["autocomplete/root/AutocompleteRoot.test.tsx"][
-    "autocomplete-viewport.native.test.tsx"
-  ];
-behaviorResiduals.push({
-  file: "src/autocomplete/root/AutocompleteRoot.test.tsx",
-  line: inlineScrollCase.line,
-  title: inlineScrollCase.title,
-  remaining:
-    "On installed Android, twenty Down presses highlight item-19 and scroll the default list to 380.19 points. On the retained iPhone, twenty simulator HID Down presses leave the editor at item and the list at zero. Delivering the keys to the mounted editor handler reaches item-19 and scrolls to 380.",
-});
 behaviorResiduals.push({
   file: "src/select/filter-root/SelectFilterRoot.test.tsx",
   title:

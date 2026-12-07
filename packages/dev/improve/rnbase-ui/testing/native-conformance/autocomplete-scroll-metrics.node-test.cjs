@@ -5,8 +5,8 @@ const { test } = require("node:test");
 const { join } = require("node:path");
 
 function verify(mode, report) {
-  assert.ok(["android", "no-reset", "no-reveal", "ios"].includes(mode));
-  const ios = mode === "ios";
+  assert.ok(["android", "no-reset", "no-reveal", "ios", "ios-list-keys"].includes(mode));
+  const ios = mode.startsWith("ios");
   const { reset, inline } = report.cases;
   const { beforeTyping, afterTyping } = reset;
   const { beforeKeys, afterKeys } = inline;
@@ -49,7 +49,19 @@ function verify(mode, report) {
   assert.equal(beforeKeys.editorValue, "item");
   assert.equal(afterKeys.query, "item");
   assert.equal(afterKeys.count, 50);
-  if (ios) {
+  if (mode === "ios-list-keys") {
+    assert.match(report.moduleSha256, /^[a-f0-9]{64}$/);
+    assert.equal(report.downUsages, 20);
+    assert.deepEqual(
+      report.nativeHighlights,
+      Array.from({ length: 20 }, (_, i) => "item-" + i),
+    );
+    assert.equal(afterKeys.highlight, "item-19");
+    assert.equal(afterKeys.editorValue, "item-19");
+    assert.equal(afterKeys.scrollTop, 380);
+    assert.equal(inline.afterUp.highlight, "item-18");
+    assert.equal(inline.afterUp.editorValue, "item-18");
+  } else if (ios) {
     assert.equal(report.downUsages, 20);
     assert.deepEqual(report.nativeHighlights, []);
     assert.equal(afterKeys.scrollTop, 0);
@@ -86,6 +98,29 @@ if (process.argv.length > 2) {
       return report;
     });
     const [android, noReset, noReveal, ios] = reports;
+    const folder = join(__dirname, "../device/collections/scroll-metrics");
+    const fixed = read(join(folder, "ios-list-keys.json"));
+    const legacy = read(join(folder, "ios-escape-only.json"));
+    const androidCurrent = read(join(folder, "android-list-keys.json"));
+    verify("ios-list-keys", fixed);
+    verify("ios", legacy);
+    verify("android", androidCurrent);
+    assert.deepEqual(androidCurrent.packages, fixed.packages);
+    assert.notEqual(fixed.moduleSha256, legacy.moduleSha256);
+    for (const [name, digest] of Object.entries(legacy.metro.modules)) {
+      assert.equal(fixed.metro.modules[name], digest);
+    }
+    const { inventory } = require("#inventory");
+    const cases = inventory().cases.filter(
+      (row) => row.nativeFile === "autocomplete-viewport.native.test.tsx",
+    );
+    assert.deepEqual(
+      cases.map((row) => [row.line, row.status, row.platformEvidence.scene]),
+      [
+        [1736, "dedicated", "reset"],
+        [1775, "dedicated", "inline"],
+      ],
+    );
     assert.deepEqual(android.packages, ios.packages);
     assert.deepEqual(android.metro.modules, ios.metro.modules);
     const scrollHook = "utils/popups/viewport/useNativeListHighlightScroll.native.js";

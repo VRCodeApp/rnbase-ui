@@ -1,5 +1,6 @@
 """Measure Autocomplete list scrollTop on installed Android and iOS Fabric hosts."""
 import argparse
+import hashlib
 import json
 import plistlib
 import runpy
@@ -40,7 +41,11 @@ class FabricReplay(Replay):
         bundle = row.pop("bundle")
         if "metro" not in self.report:
             host = "10.0.2.2" if self.platform == "android" else "127.0.0.1"
-            self.verify_bundle({"bundle": bundle}, MODULES, platform=self.platform, metro_host=host)
+            modules = MODULES
+            if self.args.ios_module:
+                modules = [*modules, "combobox/input/ComboboxInput.native.js",
+                           "utils/popups/portal/NativeOverlayLayer.native.js"]
+            self.verify_bundle({"bundle": bundle}, modules, platform=self.platform, metro_host=host)
         editor = identified(self.device("snapshot"), "editor")
         row["editorValue"] = editor.get("value") or editor.get("text") or ""
         if self.platform == "android":
@@ -140,6 +145,17 @@ class IOSReplay(FabricReplay):
                 opened = self.device("open", self.args.bundle_id, "--foreground", "--relaunch", "--metro-host", "127.0.0.1",
                                      "--metro-port", self.port, "--timeout", 120000)
                 self.report["device"] = {k: opened[k] for k in ("model", "osVersion", "appBundleId")}
+                if self.args.ios_module:
+                    self.device("wait", "id=begin", 30000)
+                    pid, = subprocess.check_output(["pgrep", "-f", f"{udid}/.*/HelloWorld.app/HelloWorld$"], text=True).split()
+                    module = self.args.ios_module.resolve()
+                    loaded = subprocess.run(["xcrun", "lldb", "--batch", "-p", pid,
+                                             "-o", f'process load "{module}"', "-o", "process detach"],
+                                            text=True, capture_output=True, timeout=60)
+                    (self.dir / "module-load.log").write_text(loaded.stdout + loaded.stderr)
+                    require(loaded.returncode == 0 and "Image 0 loaded." in loaded.stdout, "Module load failed")
+                    self.report["moduleSha256"] = hashlib.sha256(module.read_bytes()).hexdigest()
+                    self.press("begin")
                 self.device("wait", "id=reset", 45000)
                 with shared["companion"](self.dir, udid) as sock:
                     def hid(usage):
@@ -165,13 +181,21 @@ class IOSReplay(FabricReplay):
                     self.report["nativeHighlights"] = [r["item"] for r in self.events()
                         if r["case"] == "inline" and r["type"] == "highlight" and r["reason"] == "keyboard"]
                     self.save()
-                    if not self.report["nativeHighlights"]:
+                    if self.args.expect_list_keys:
+                        hid(82)  # Up
+                        self.measure("inline", "afterUp")
+                    elif not self.report["nativeHighlights"]:
                         self.device("press", "id=dispatch-down", "--count", 20, "--interval-ms", 300)
                         self.measure("inline", "afterHandlerControl")
             finally:
                 try:
                     if shared["device_state"](udid) != "Shutdown":
-                        self.device("close", "--shutdown")
+                        try:
+                            self.device("close", "--shutdown")
+                        finally:
+                            # A timed-out open can boot this reserved simulator before creating its session.
+                            if shared["device_state"](udid) == "Booted":
+                                subprocess.run(["xcrun", "simctl", "shutdown", udid], check=True)
                 finally:
                     prefs.write_bytes(original)
 
@@ -186,13 +210,17 @@ if __name__ == "__main__":
     device.add_argument("--serial", help="Android emulator serial")
     device.add_argument("--udid", help="Retained iOS simulator UUID")
     p.add_argument("--control", choices=["no-reset", "no-reveal"], help="Expected Android package control")
+    p.add_argument("--ios-module", type=Path, help="Load a packed responder in the retained Debug app at Begin")
+    p.add_argument("--expect-list-keys", action="store_true", help="Verify UIKit navigation via the packed responder")
     args = p.parse_args()
+    if (args.ios_module and not args.udid) or (args.expect_list_keys and not args.ios_module):
+        p.error("UIKit responder checks need an iOS device and module")
     if args.serial and not args.serial.startswith("emulator-"):
         p.error("Supply an Android emulator serial")
     if args.udid and args.control:
         p.error("--control identifies an Android package")
     runner = AndroidReplay(args) if args.serial else IOSReplay(args)
     runner.run()
-    expectation = args.control or runner.platform
+    expectation = "ios-list-keys" if args.expect_list_keys else (args.control or runner.platform)
     subprocess.run(["node", Path(__file__).resolve().parents[2] / "native-conformance/autocomplete-scroll-metrics.node-test.cjs", expectation,
                     runner.dir / "checks.json"], check=True)

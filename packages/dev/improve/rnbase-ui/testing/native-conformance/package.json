@@ -171,7 +171,7 @@
     ".": "./+.ts"
   },
   "scripts": {
-    "test": "node ./__run.cjs",
+    "test": "node --test ./autocomplete-scroll-metrics.node-test.cjs && node ./__run.cjs",
     "test:drawer-selection": "node ./__run-drawer-selection.cjs",
     "test:e2e": "node ./__e2e.cjs",
     "inventory": "node ./__inventory.cjs",

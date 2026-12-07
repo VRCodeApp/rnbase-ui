@@ -60,10 +60,13 @@ class Replay:
         }
 
     def device(self, *command):
+        timeout = 100
+        if "--timeout" in command:
+            timeout = max(timeout, int(command[command.index("--timeout") + 1]) / 1000 + 15)
         result = subprocess.run(
             ["agent-device", *map(str, command), "--platform", "ios", "--udid", self.args.udid,
              "--session", self.args.session, "--json"],
-            env=self.env, capture_output=True, text=True, timeout=100,
+            env=self.env, capture_output=True, text=True, timeout=timeout,
         )
         with (self.dir / "actions.ndjson").open("a") as log:
             print(json.dumps({"command": command, "stdout": result.stdout, "stderr": result.stderr}), file=log)
