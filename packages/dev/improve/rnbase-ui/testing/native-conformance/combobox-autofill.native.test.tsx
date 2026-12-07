@@ -134,7 +134,7 @@ describe("<Combobox.Root />", () => {
         onInputValueChange={onInputValueChange}
         onOpenChange={onOpenChange}
       >
-        <Combobox.Input testID="editor" ref={ref} enableNativeAutofill autoComplete="country" />
+        <Combobox.Input testID="editor" ref={ref} autoComplete="country" />
         <ChoiceList>
           <Combobox.Item value="a">a</Combobox.Item>
           <Combobox.Item value="b">b</Combobox.Item>
@@ -201,11 +201,26 @@ describe("<Combobox.Root />", () => {
   });
 
   it("shows all items when opening after browser autofill", async () => {
-    await render(<Letters items={["a", "b", "c"]} />);
+    await render(
+      <Combobox.Root name="test" items={["a", "b", "c"]}>
+        <Combobox.Input testID="editor" autoComplete="country" />
+        <ChoiceList>
+          {(item: string) => (
+            <Combobox.Item key={item} value={item}>
+              {item}
+            </Combobox.Item>
+          )}
+        </ChoiceList>
+      </Combobox.Root>,
+    );
     await autofill("b");
     expect(editor()).toHaveDisplayValue("b");
     expect(visibleList()).toBeNull();
     await userEvent.setup().press(editor());
+    expect(visibleList()).toBeOnTheScreen();
+    for (const name of ["a", "b", "c"]) {
+      expect(screen.getByRole("option", { name })).toBeOnTheScreen();
+    }
     expect(screen.getAllByRole("option")).toHaveLength(3);
     expectSelected("b");
   });
@@ -530,7 +545,7 @@ describe("<Combobox.Root />", () => {
   it("keeps the stock TextInput when the bridge is unavailable or the input does not opt in", async () => {
     const onInputValueChange = jest.fn();
     const optIn = Boolean(process.env.RNBASE_TEST_COMBOBOX_AUTOFILL);
-    await render(
+    const { rerender } = await render(
       <Combobox.Root onInputValueChange={onInputValueChange}>
         <Combobox.Input testID="editor" autoComplete="country" enableNativeAutofill={optIn} />
       </Combobox.Root>,
@@ -542,6 +557,14 @@ describe("<Combobox.Root />", () => {
       "b",
       expect.objectContaining({ reason: "input-change" }),
     );
+    for (const autoComplete of [undefined, "off"] as const) {
+      await rerender(
+        <Combobox.Root>
+          <Combobox.Input testID="editor" autoComplete={autoComplete} />
+        </Combobox.Root>,
+      );
+      expect(queryRegistration()).toBeNull();
+    }
   });
 });
 
@@ -586,7 +609,7 @@ describe("<Autocomplete.Root />", () => {
           onValueChange={onValueChange}
           onOpenChange={onOpenChange}
         >
-          <Autocomplete.Input testID="editor" enableNativeAutofill />
+          <Autocomplete.Input testID="editor" autoComplete="name" />
         </Autocomplete.Root>
       </Field.Root>,
     );

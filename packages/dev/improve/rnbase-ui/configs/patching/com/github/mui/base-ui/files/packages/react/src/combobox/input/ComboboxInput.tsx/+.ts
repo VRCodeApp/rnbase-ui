@@ -40,15 +40,15 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
         (node) => node.text() === "style",
         "style prop",
       ),
-      ",\n    enableNativeAutofill = false",
+      ",\n    enableNativeAutofill = Platform.OS === 'android' && Boolean(componentProps.autoComplete) && componentProps.autoComplete !== 'off'",
     );
     after(
       property("disabled"),
       `;
   /**
    * Apply Android 31+ autofill to the combobox or autocomplete value.
-   * Use autoComplete to specify the editor's Android autofill hint.
-   * @default false
+   * An explicit autoComplete hint other than "off" enables this on Android.
+   * Set false to handle the fill as an ordinary text change.
    */
   enableNativeAutofill?: boolean | undefined`,
     );
