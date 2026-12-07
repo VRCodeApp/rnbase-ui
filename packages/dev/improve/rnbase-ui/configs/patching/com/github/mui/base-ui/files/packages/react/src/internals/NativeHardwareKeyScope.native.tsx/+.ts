@@ -246,6 +246,7 @@ interface ScopeProps extends ViewProps {
   sliderAccessibilityRange?: boolean | undefined;
   sliderContentInvalid?: boolean | undefined;
   menuTrigger?: boolean | undefined;
+  viewContentInvalid?: boolean | undefined;
   popupTrigger?: boolean | undefined;
   dialogTriggerEscape?: boolean | undefined;
   hoverEscapeId?: number | undefined;
@@ -583,7 +584,7 @@ export interface NativeHardwareInputProps<T extends Element> {
   onOtpPaste?: ((event: NativeOtpPasteEvent) => void) | undefined;
 }
 
-export function isNativeEditorInvalid(element: React.ReactElement | null) {
+export function isNativeFieldInvalid(element: React.ReactElement | null) {
   const props = element?.props as Pick<React.AriaAttributes, "aria-invalid"> | undefined;
   const invalid = props?.["aria-invalid"];
   return !!invalid && invalid !== "false";
@@ -1008,10 +1009,11 @@ export function NativeHardwareViewTarget({
   focusNonTabStop = false,
   focusDisabledTarget = false,
   filterTrigger = false,
+  viewContentInvalid,
   excludeFromTab = false,
   choiceScopeRef,
   buttonScopeRef,
-}: NativeHardwareInputProps<HTMLElement> & { menuFocus?: boolean; imperativeFocus?: boolean; focusNonTabStop?: boolean; focusDisabledTarget?: boolean; filterTrigger?: boolean; excludeFromTab?: boolean; choiceScopeRef?: HardwareScopeRef | undefined; buttonScopeRef?: HardwareScopeRef | undefined }) {
+}: NativeHardwareInputProps<HTMLElement> & { menuFocus?: boolean; viewContentInvalid?: boolean; imperativeFocus?: boolean; focusNonTabStop?: boolean; focusDisabledTarget?: boolean; filterTrigger?: boolean; excludeFromTab?: boolean; choiceScopeRef?: HardwareScopeRef | undefined; buttonScopeRef?: HardwareScopeRef | undefined }) {
   const localScopeRef = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
   const scopeRef = choiceScopeRef ?? buttonScopeRef ?? localScopeRef;
   const [targets, setTargets] = React.useState<readonly NativeHardwareMenuTarget[]>(noTargets);
@@ -1101,6 +1103,7 @@ export function NativeHardwareViewTarget({
         ref={scopeRef}
         inputTag={target.tag}
         menuTrigger
+        viewContentInvalid={scopeProps?.viewContentInvalid != null ? viewContentInvalid : undefined}
         focusNonTabStop={canFocusNonTabStop || undefined}
         focusDisabledRadio={canFocusDisabledTarget || undefined}
         choiceActivation={choiceScopeRef ? true : undefined}

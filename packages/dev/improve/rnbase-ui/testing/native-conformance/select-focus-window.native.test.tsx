@@ -28,6 +28,7 @@ jest.mock("react-native", () => {
     RnbaseHardwareKeyScope: {
       inputTag: "number",
       buttonActivation: "boolean",
+      viewContentInvalid: "boolean",
       keyBindings: "Array",
       menuBindings: "Array",
       menuTrigger: "boolean",
@@ -917,6 +918,7 @@ type Frame = {
     downTime: number;
     canceled: boolean;
   };
+  accessibility?: Record<number, { identity: number; contentInvalid: boolean; enabled: boolean }>;
   observedHosts?: Record<
     number,
     { identity: number; nativeClass: string; attached: boolean; shown: boolean; selected?: boolean }
@@ -949,6 +951,7 @@ const props = new Set([
   "targetDisabled",
   "inputTag",
   "buttonActivation",
+  "viewContentInvalid",
   "keyBindings",
   "menuBindings",
   "menuTrigger",
@@ -1014,6 +1017,7 @@ afterEach(async () => {
   const toolbarControl = inlineToolbar || id === "control-ordinary-toolbar";
   const fieldCase = id.replace(/-form$/, "");
   const dynamic = id.includes("4768");
+  const traceValidity = ["root-4399", "root-4447", "root-4533"].includes(id);
   const tracedField =
     fieldCases.some(([caseId]) => caseId === fieldCase) || id === "control-field-closed-blur";
   const itemKeyboard = [
@@ -1114,6 +1118,7 @@ afterEach(async () => {
       key,
       mouseOffsetY,
       trigger: find("trigger")?.tag,
+      ...(traceValidity && { observeAccessibility: [find("trigger")!.tag] }),
       ...(traceIdentities && { observeHosts: [...observedTags] }),
     });
     const frame = await read(prefix + "-receive", timeout);
@@ -1134,6 +1139,7 @@ afterEach(async () => {
       beforeCommands: name(frame.beforeCommands),
       before: name(frame.before),
       focus: name(frame.focus),
+      ...(traceValidity && { triggerNode: frame.accessibility?.[find("trigger")!.tag] }),
       ...(traceMouse && { hit: name(frame.hit), mouseInput: frame.mouseInput }),
       ...(traceIdentities && {
         focusTag: frame.focus,
@@ -1293,6 +1299,19 @@ afterEach(async () => {
     const reported = state && "invalid" in state ? state.invalid : undefined;
     return reported ?? calls.triggerState.valid === false;
   };
+  let originalTriggerIdentity: number | undefined;
+  async function expectTriggerValidity(expected: boolean) {
+    const { triggerNode } = await packet();
+    originalTriggerIdentity ??= triggerNode?.identity;
+    check(() => {
+      expect(invalid()).toBe(expected);
+      expect(triggerNode).toMatchObject({
+        identity: originalTriggerIdentity,
+        enabled: true,
+        contentInvalid: expected,
+      });
+    });
+  }
   const expectFocus = (frame: { focus: unknown }, name: string) =>
     check(() => expect(frame.focus).toBe(name));
 
@@ -2118,24 +2137,24 @@ afterEach(async () => {
       check(() => expect(invalid()).toBe(true));
       check(() => expect(opened()).toEqual([]));
     } else if (id === "root-4399") {
-      check(() => expect(invalid()).toBe(false));
+      await expectTriggerValidity(false);
       await click("submit");
-      check(() => expect(invalid()).toBe(true));
+      await expectTriggerValidity(true);
       expectFocus(await packet(), "trigger");
       await key("ArrowDown");
       await key("Enter");
-      check(() => expect(invalid()).toBe(false));
+      await expectTriggerValidity(false);
       await click("trigger");
       await key("ArrowDown");
       await key("Enter");
-      check(() => expect(invalid()).toBe(true));
+      await expectTriggerValidity(true);
       await click("trigger");
       await key("ArrowUp");
       await key("Enter");
-      check(() => expect(invalid()).toBe(false));
+      await expectTriggerValidity(false);
       check(() => expect(values()).toEqual(["1", "2", "1"]));
     } else if (id === "root-4447" || id === "root-4533") {
-      check(() => expect(invalid()).toBe(false));
+      await expectTriggerValidity(false);
       await click("trigger");
       expectFocus((await key("ArrowDown")).after, "1");
       await key("Enter");
@@ -2143,7 +2162,7 @@ afterEach(async () => {
       if (id === "root-4533") {
         expectFocus((await key("Tab")).after, "outside");
       }
-      check(() => expect(invalid()).toBe(true));
+      await expectTriggerValidity(true);
     } else if (multipleAnchor) {
       const keyboard = id === "control-multiple-keyboard";
       const empty = id === "control-multiple-mouse-empty";

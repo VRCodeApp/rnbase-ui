@@ -1,0 +1,339 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "sourceParent": "66195b99b00b2a1c028982009b19f5c892ee1840",
+  "baselinePackageSource": "4c347139673e4db14417aacd3daeac47c4789003",
+  "platform": "Android API 35 Robolectric Activity, stock React Native combobox View. The test supplies the RN role-description strings to the JVM resource loader.",
+  "packages": {
+    "react": "26d0a800a1fabdbbd81cb6578d7baf00274748f501bf8df8ca6f9ccc32bc0de1",
+    "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+  },
+  "baselinePackages": {
+    "react": "9d5742b1e877602e86016bdcf0e1651686eea505f66c20cfd8bf96b846c60205",
+    "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+  },
+  "withoutSelectValidity": {
+    "packages": {
+      "react": "dcf1e779ae0f3d2eff430ed0989906c96a26cfc3e482ce6a4d0b6dbcce918215",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "changedMember": "package/dist/native/select/trigger/SelectTrigger.native.js"
+  },
+  "cases": {
+    "root-4399": {
+      "file": "src/select/root/SelectRoot.test.tsx",
+      "line": 4399,
+      "title": "<Select.Root /> › Field › prop: validateMode=onSubmit",
+      "runs": {
+        "baseline-stock": {
+          "triggerIdentity": 1351352401,
+          "checkpoints": [
+            {
+              "step": "initial",
+              "focus": -1,
+              "contentInvalid": false
+            },
+            {
+              "step": "submit required empty field",
+              "focus": "trigger",
+              "contentInvalid": false
+            },
+            {
+              "step": "select 1",
+              "focus": "trigger",
+              "contentInvalid": false
+            },
+            {
+              "step": "select 2",
+              "focus": "trigger",
+              "contentInvalid": false
+            },
+            {
+              "step": "select 1 again",
+              "focus": "trigger",
+              "contentInvalid": false
+            }
+          ],
+          "committedValues": ["1", "2", "1"],
+          "validateCalls": [[null], ["1"], ["2"], ["1"]]
+        },
+        "stock": {
+          "triggerIdentity": 1629972345,
+          "checkpoints": [
+            {
+              "step": "initial",
+              "focus": -1,
+              "contentInvalid": false
+            },
+            {
+              "step": "submit required empty field",
+              "focus": "trigger",
+              "contentInvalid": true
+            },
+            {
+              "step": "select 1",
+              "focus": "trigger",
+              "contentInvalid": false
+            },
+            {
+              "step": "select 2",
+              "focus": "trigger",
+              "contentInvalid": true
+            },
+            {
+              "step": "select 1 again",
+              "focus": "trigger",
+              "contentInvalid": false
+            }
+          ],
+          "committedValues": ["1", "2", "1"],
+          "validateCalls": [[null], ["1"], ["2"], ["1"]]
+        },
+        "generic": {
+          "triggerIdentity": 190233096,
+          "checkpoints": [
+            {
+              "step": "initial",
+              "focus": -1,
+              "contentInvalid": false
+            },
+            {
+              "step": "submit required empty field",
+              "focus": "trigger",
+              "contentInvalid": true
+            },
+            {
+              "step": "select 1",
+              "focus": "trigger",
+              "contentInvalid": false
+            },
+            {
+              "step": "select 2",
+              "focus": "trigger",
+              "contentInvalid": true
+            },
+            {
+              "step": "select 1 again",
+              "focus": "trigger",
+              "contentInvalid": false
+            }
+          ],
+          "committedValues": ["1", "2", "1"],
+          "validateCalls": [[null], ["1"], ["2"], ["1"]]
+        },
+        "fault-stock": {
+          "triggerIdentity": 991031967,
+          "checkpoints": [
+            {
+              "step": "initial",
+              "focus": -1,
+              "contentInvalid": false
+            },
+            {
+              "step": "submit required empty field",
+              "focus": "trigger",
+              "contentInvalid": false
+            },
+            {
+              "step": "select 1",
+              "focus": "trigger",
+              "contentInvalid": false
+            },
+            {
+              "step": "select 2",
+              "focus": "trigger",
+              "contentInvalid": false
+            },
+            {
+              "step": "select 1 again",
+              "focus": "trigger",
+              "contentInvalid": false
+            }
+          ],
+          "committedValues": ["1", "2", "1"],
+          "validateCalls": [[null], ["1"], ["2"], ["1"]]
+        }
+      }
+    },
+    "root-4447": {
+      "file": "src/select/root/SelectRoot.test.tsx",
+      "line": 4447,
+      "title": "<Select.Root /> › Field › prop: validationMode=onChange",
+      "runs": {
+        "baseline-stock": {
+          "triggerIdentity": 1007394905,
+          "checkpoints": [
+            {
+              "step": "initial",
+              "focus": -1,
+              "contentInvalid": false
+            },
+            {
+              "step": "select 1",
+              "focus": "trigger",
+              "contentInvalid": false
+            }
+          ],
+          "committedValues": ["1"],
+          "validateCalls": [["1"]]
+        },
+        "stock": {
+          "triggerIdentity": 1286897297,
+          "checkpoints": [
+            {
+              "step": "initial",
+              "focus": -1,
+              "contentInvalid": false
+            },
+            {
+              "step": "select 1",
+              "focus": "trigger",
+              "contentInvalid": true
+            }
+          ],
+          "committedValues": ["1"],
+          "validateCalls": [["1"]]
+        },
+        "generic": {
+          "triggerIdentity": 1395647877,
+          "checkpoints": [
+            {
+              "step": "initial",
+              "focus": -1,
+              "contentInvalid": false
+            },
+            {
+              "step": "select 1",
+              "focus": "trigger",
+              "contentInvalid": true
+            }
+          ],
+          "committedValues": ["1"],
+          "validateCalls": [["1"]]
+        },
+        "fault-stock": {
+          "triggerIdentity": 1926262969,
+          "checkpoints": [
+            {
+              "step": "initial",
+              "focus": -1,
+              "contentInvalid": false
+            },
+            {
+              "step": "select 1",
+              "focus": "trigger",
+              "contentInvalid": false
+            }
+          ],
+          "committedValues": ["1"],
+          "validateCalls": [["1"]]
+        }
+      }
+    },
+    "root-4533": {
+      "file": "src/select/root/SelectRoot.test.tsx",
+      "line": 4533,
+      "title": "<Select.Root /> › Field › prop: validationMode=onBlur",
+      "runs": {
+        "baseline-stock": {
+          "triggerIdentity": 185011975,
+          "checkpoints": [
+            {
+              "step": "initial",
+              "focus": -1,
+              "contentInvalid": false
+            },
+            {
+              "step": "select 1 before Tab",
+              "focus": "trigger",
+              "contentInvalid": false
+            },
+            {
+              "step": "Tab outside",
+              "focus": "outside",
+              "contentInvalid": false
+            }
+          ],
+          "committedValues": ["1"],
+          "validateCalls": [["1"]]
+        },
+        "stock": {
+          "triggerIdentity": 703737118,
+          "checkpoints": [
+            {
+              "step": "initial",
+              "focus": -1,
+              "contentInvalid": false
+            },
+            {
+              "step": "select 1 before Tab",
+              "focus": "trigger",
+              "contentInvalid": false
+            },
+            {
+              "step": "Tab outside",
+              "focus": "outside",
+              "contentInvalid": true
+            }
+          ],
+          "committedValues": ["1"],
+          "validateCalls": [["1"]]
+        },
+        "generic": {
+          "triggerIdentity": 2127438625,
+          "checkpoints": [
+            {
+              "step": "initial",
+              "focus": -1,
+              "contentInvalid": false
+            },
+            {
+              "step": "select 1 before Tab",
+              "focus": "trigger",
+              "contentInvalid": false
+            },
+            {
+              "step": "Tab outside",
+              "focus": "outside",
+              "contentInvalid": true
+            }
+          ],
+          "committedValues": ["1"],
+          "validateCalls": [["1"]]
+        },
+        "fault-stock": {
+          "triggerIdentity": 265207193,
+          "checkpoints": [
+            {
+              "step": "initial",
+              "focus": -1,
+              "contentInvalid": false
+            },
+            {
+              "step": "select 1 before Tab",
+              "focus": "trigger",
+              "contentInvalid": false
+            },
+            {
+              "step": "Tab outside",
+              "focus": "outside",
+              "contentInvalid": false
+            }
+          ],
+          "committedValues": ["1"],
+          "validateCalls": [["1"]]
+        }
+      }
+    }
+  },
+  "verification": {
+    "selectFieldCasesPerProfile": 16,
+    "numberFieldEditorCases": 2,
+    "comboboxAndAutocompleteEditorCases": 6,
+    "faultCases": {
+      "failedTargetCases": 3,
+      "passedClosedBlurControl": 1
+    },
+    "packedRendererChecks": 99,
+    "publicTypeResolutions": ["nodenext", "bundler"]
+  }
+}

@@ -174,6 +174,7 @@ public class PopupFinalFocusTest {
     runExchange("rnbase.menubarTabExchange", true, Boolean.getBoolean("rnbase.popupFocusDefaultFlags"));
   }
 
+  @Config(shadows = TextPopupFieldWindowTest.ReactStrings.class)
   @Test public void dispatchSelectFocusCasesInTheActivity() throws Exception {
     runExchange("rnbase.selectFocusExchange", true, Boolean.getBoolean("rnbase.selectFocusDefaultFlags"));
   }

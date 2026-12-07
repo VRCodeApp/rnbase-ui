@@ -167,6 +167,12 @@ gradle --offline -p "$fixture/android-focus-scope" test \
 
 Set `RNBASE_SELECT_FOCUS_FILTER` to a case ID pattern for a smaller run. The pristine archive fails Popup 1734 in either mode.
 
+## Select trigger validation
+
+SelectRoot lines 4399, 4447 and 4533 query the trigger’s invalid state after submit, change and blur. On the `4c347139` public archives, the Field validated correctly, but the mounted Android accessibility node continued to report valid at all four invalid checkpoints. Select now forwards the resolved trigger’s invalid state to the original stock View. The node sets and clears `AccessibilityNodeInfo.isContentInvalid` while retaining its identity and the underlying React Native accessibility delegate.
+
+Both API 35 key profiles passed all 16 related Field cases. Omitting only the validity prop from the packed Select trigger reproduced the three original failures and preserved the closed-trigger blur control. The new accessibility measurements come from the mounted Activity. [Archive hashes, focus and validity checkpoints](select-field-validity.json)
+
 ## Disabled Select.Trigger traversal
 
 SelectTrigger line 217 places `disabled` on the trigger of an enabled Select with default value `b` and two portalled options. The ordinary fixture checks its public `data-disabled` hook. The `disabled-trigger-217` Window replay moves focus to the preceding button and dispatches both phases of Android Tab. Focus reaches the following button, then reaches the trigger after enabling it, then skips it again after disabling it. All three transitions retain the same mounted trigger View. Each focused host matches the identity reported by the Activity, and the popup receives zero opening requests. [Pinned original](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/select/trigger/SelectTrigger.test.tsx#L217-L239)

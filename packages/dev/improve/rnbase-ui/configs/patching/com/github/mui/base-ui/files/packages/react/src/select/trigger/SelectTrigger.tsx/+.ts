@@ -97,7 +97,7 @@ export default definePatch({
       from("react"),
       `
 import { useIsoLayoutEffect } from '@base-ui/utils/useIsoLayoutEffect';
-import { hasNativeFilterTrigger, hasNativeMenuTab, NativeHardwareViewTarget } from '../../internals/NativeHardwareKeyScope.native';
+import { hasNativeFilterTrigger, hasNativeMenuTab, isNativeFieldInvalid, NativeHardwareViewTarget } from '../../internals/NativeHardwareKeyScope.native';
 import { useNativeLabelAction } from '../../internals/labelable-provider/NativeLabelContext.native';
 import { resolveRenderedId } from '../../internals/resolveRenderedId';
 import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
@@ -204,6 +204,7 @@ import { hasNativeSelectAutofill, NativeSelectAutofill, nativeSelectInputMethod,
   const filterTrigger = hasNativeFilterTrigger && store.context.filterable;
   if (!tabAnchor && !filterTrigger) return element;
   return <NativeHardwareViewTarget targetRef={triggerRef}
+    viewContentInvalid={isNativeFieldInvalid(element)}
     keys={(tabAnchor || (filterTrigger && !readOnly)) && !open && !disabled ? ['ArrowUp', 'ArrowDown'] : []} menuFocus={tabAnchor}
     imperativeFocus={nativeButton && !render && !disabled && !componentProps.hidden}
     filterTrigger={filterTrigger && open && !disabled && !readOnly}

@@ -29,7 +29,7 @@ import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.nat
 import { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';
 import { dispatchNativeHardwareEscape, NativeOverlayContext, NativePopupEditorEscapeScope } from '../../utils/popups/portal/NativeOverlayLayer.native';
 import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
-import { getNativeHardwareTextInput, isNativeEditorInvalid, hasNativeComboboxChipStartKey, hasNativeReadOnlyInput, NativeHardwareInput, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
+import { getNativeHardwareTextInput, isNativeFieldInvalid, hasNativeComboboxChipStartKey, hasNativeReadOnlyInput, NativeHardwareInput, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
 import { NativeTextInputAutofill } from '../../internals/NativeTextInputAutofill.native';
 import { nativeComboboxBoundaryProps, nativeComboboxContains, nativeComboboxKeyEvent, setNativeComboboxInputFocused, useNativeComboboxTouchScrollLock } from '../utils/nativeCombobox.native';
 import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './nativeComboboxInputProps.native';`,
@@ -305,7 +305,7 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
         keys={hardwareKeys}
         onKeyDown={hardwareKeyDown}
         textInput={textInput}
-        editorContentInvalid={isNativeEditorInvalid(element)}
+        editorContentInvalid={isNativeFieldInvalid(element)}
         comboboxChipStartKey={comboboxChipStartKey}
         comboboxActiveOption={(open || inline) && !disabled ? activeItemLabel : undefined}
       >

@@ -137,7 +137,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private RnbaseViewKeyCapture composingKeyCapture;
   private String textInputMode;
   private boolean editorContentInvalid;
-  private RnbaseEditorValidity editorValidity;
+  private boolean viewContentInvalid;
+  private RnbaseFieldValidity fieldValidity;
   private String readOnlyText;
   private RnbaseReadOnlyInput readOnlyInput;
   private boolean observesOtpComposition;
@@ -693,6 +694,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
   }
 
+  void setViewContentInvalid(boolean invalid) {
+    viewContentInvalid = invalid;
+  }
+
   void setEditorContentInvalid(boolean invalid) {
     editorContentInvalid = invalid;
   }
@@ -989,7 +994,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     updateComboboxOption(comboboxActiveOption);
     boolean wantsReadOnly = "readonly".equals(textInputMode) && readOnlyText != null;
     // The read-only guard also owns an accessibility delegate during its lifetime.
-    if (wantsReadOnly != (readOnlyInput != null)) releaseEditorValidity();
+    if (wantsReadOnly != (readOnlyInput != null)) releaseFieldValidity();
     if (wantsReadOnly) {
       if (readOnlyInput == null) {
         readOnlyInput = new RnbaseReadOnlyInput((ReactEditText) input);
@@ -1003,11 +1008,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       readOnlyInput.release(textInputMode);
       readOnlyInput = null;
     }
-    if (Build.VERSION.SDK_INT >= 29 && input instanceof ReactEditText editor) {
-      if (editorValidity != null && (!editorContentInvalid || !editorValidity.isInstalled())) {
-        releaseEditorValidity();
-      }
-      if (editorContentInvalid && editorValidity == null) editorValidity = new RnbaseEditorValidity(editor);
+    if (Build.VERSION.SDK_INT >= 29) {
+      boolean invalid = input instanceof ReactEditText ? editorContentInvalid : viewContentInvalid;
+      if (fieldValidity != null && (!invalid || !fieldValidity.isInstalled())) releaseFieldValidity();
+      if (invalid && fieldValidity == null) fieldValidity = new RnbaseFieldValidity(input);
     }
     if (observesOtpComposition && "editable".equals(textInputMode)
         && input instanceof ReactEditText) {
@@ -1058,14 +1062,14 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     inputObserver = null;
   }
 
-  private void releaseEditorValidity() {
-    if (editorValidity == null) return;
-    editorValidity.release();
-    editorValidity = null;
+  private void releaseFieldValidity() {
+    if (fieldValidity == null) return;
+    fieldValidity.release();
+    fieldValidity = null;
   }
 
   private void detachInput() {
-    releaseEditorValidity();
+    releaseFieldValidity();
     composingCandidateKeys.clear();
     releaseMenuTargetFocusability();
     updateComboboxOption(null);

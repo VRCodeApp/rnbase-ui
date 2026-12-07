@@ -254,19 +254,29 @@ const rootHighlight = [
 ].map((title) => `<Select.Root /> › ${title}`);
 const touchHighlight =
   "<Select.Root /> › scroll locking › interaction type tracking (openMethod) › keeps the selected item highlighted when reopening after a touch-driven mouseleave";
-const itemFocus = selectFocusEvidence.cases
-  .filter(({ id }) => ["item-152", "item-220", "item-281"].includes(id))
-  .map(({ id, line, title }) => ({
-    line,
-    title,
-    platformEvidence: {
-      platform: "android-jvm-api-35",
-      status: "passed",
-      nativeFile: "select-focus-window.native.test.tsx",
-      scene: id,
-      receipt: "android-focus-scope/select-focus.md",
-    },
-  }));
+function selectFocusRows(ids, receipt) {
+  return selectFocusEvidence.cases
+    .filter(({ id }) => ids.includes(id))
+    .map(({ id, line, title }) => ({
+      line,
+      title,
+      platformEvidence: {
+        platform: "android-jvm-api-35",
+        status: "passed",
+        nativeFile: "select-focus-window.native.test.tsx",
+        scene: id,
+        receipt,
+      },
+    }));
+}
+const itemFocus = selectFocusRows(
+  ["item-152", "item-220", "item-281"],
+  "android-focus-scope/select-focus.md",
+);
+const fieldValidation = selectFocusRows(
+  ["root-4399", "root-4447", "root-4533"],
+  "android-focus-scope/select-field-validity.json",
+);
 
 const rootForm = [
   "prop: disabled › sets the disabled state",
@@ -285,11 +295,6 @@ const rootForm = [
   "Field › Field.Label links to trigger when trigger has an explicit id",
   "prop: multiple › does not mark the hidden input as required when selection exists",
 ].map((title) => `<Select.Root /> › ${title}`);
-const fieldValidation = [
-  "prop: validateMode=onSubmit",
-  "prop: validationMode=onChange",
-  "prop: validationMode=onBlur",
-].map((title) => `<Select.Root /> › Field › ${title}`);
 const serializeEmptyMultiple =
   "<Select.Root /> › prop: multiple › should serialize empty array as empty string in multiple mode";
 
@@ -402,7 +407,12 @@ const labelFocus =
 
 const behaviorResiduals = [
   ...selectFocusEvidence.cases
-    .filter(({ id }) => !itemFocus.some(({ platformEvidence }) => platformEvidence.scene === id))
+    .filter(
+      ({ id }) =>
+        ![...itemFocus, ...fieldValidation].some(
+          ({ platformEvidence }) => platformEvidence.scene === id,
+        ),
+    )
     .map(({ id, file, title, remaining, platformEvidence }) => ({
       file,
       title,
