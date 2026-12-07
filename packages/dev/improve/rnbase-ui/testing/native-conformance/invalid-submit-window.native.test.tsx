@@ -166,6 +166,7 @@ type AndroidFrame = {
   focus: number;
   focusIdentity?: number;
   observedHosts?: Record<number, { identity: number; attached: boolean; shown: boolean }>;
+  accessibility?: Record<number, { identity: number; focused: boolean; contentInvalid: boolean }>;
   before: number;
   beforeCommands: number;
   touchMode: boolean;
@@ -258,7 +259,7 @@ test.each(selectedCases)("%s %s", async (id, title) => {
       nodes,
       slider
         ? ["skipKeyboardTab", "sliderThumb", "sliderContactFocus", "accessibilityValue"]
-        : ["skipKeyboardTab"],
+        : ["skipKeyboardTab", "textInputMode", "editorContentInvalid"],
       slider ? ["RnbaseSliderControl"] : [],
     );
     const tree = disconnected
@@ -287,6 +288,7 @@ test.each(selectedCases)("%s %s", async (id, title) => {
       action,
       key,
       target: target && tag(target),
+      observeAccessibility: number ? [tag("number")] : undefined,
       observeHosts: slider && tag("thumb") != null ? [tag("thumb")] : undefined,
       orderHost: disconnected ? tree.tag : tag("order"),
       observeTags: disconnected
@@ -310,6 +312,7 @@ test.each(selectedCases)("%s %s", async (id, title) => {
       focusAncestors: frame.focusAncestors.map(name),
       beforeCommands: name(frame.beforeCommands),
       focusClass: frame.focusClass,
+      ...(number && { editor: frame.accessibility?.[tag("number")!] }),
       ...(slider && {
         focusIdentity: frame.focusIdentity,
         thumb: frame.observedHosts?.[tag("thumb")!],
@@ -621,6 +624,7 @@ test.each(selectedCases)("%s %s", async (id, title) => {
       return;
     }
     expect(initial.invalid).toBe(false);
+    if (number) expect(initial.editor?.contentInvalid).toBe(false);
     if (!number) {
       expect(initial.radios.map((radio) => radio.disabled)).toEqual([true, true]);
       await click("enable");
@@ -658,6 +662,13 @@ test.each(selectedCases)("%s %s", async (id, title) => {
           : "",
     );
     if (stable.error) expect(stable.visible).toContain("error");
+    if (number) {
+      expect(stable.editor).toMatchObject({
+        identity: initial.editor?.identity,
+        contentInvalid: !valid,
+        focused: !valid,
+      });
+    }
     if (valid) {
       expect(stable.focus).not.toBe(expectedFocus);
       expect(result.commands.filter((command) => command.command.startsWith("focus"))).toEqual([]);

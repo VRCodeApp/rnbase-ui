@@ -11,7 +11,7 @@ export default definePatch({
       `import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
 import { useNativeFormInputSelection } from '../../internals/form-context/NativeFormContext.native';
 import { nativeKeyboardEvent } from '../../internals/nativeKeyboardEvent.native';
-import { getNativeHardwareTextInput, hasNativeNumberFieldPaste, NativeHardwareInput, type NativeHardwareKey, type NativeNumberFieldPasteEvent } from '../../internals/NativeHardwareKeyScope.native';
+import { getNativeHardwareTextInput, isNativeEditorInvalid, hasNativeNumberFieldPaste, NativeHardwareInput, type NativeHardwareKey, type NativeNumberFieldPasteEvent } from '../../internals/NativeHardwareKeyScope.native';
 import { NativeTextInputAutofill, type NativeTextInputAutofillEvent } from '../../internals/NativeTextInputAutofill.native';
 import { NativeNumberFieldWheel, useNativeNumberFieldInput } from './useNativeNumberFieldInput.native';
 import { useNativeFieldConstraint } from '../../field/root/useFieldValidation.native';
@@ -200,6 +200,7 @@ import { SPACE_SEPARATOR_RE } from '../utils/parse';`,
         targetRef={inputRef}
         keys={hardwareKeys}
         textInput={textInput}
+        editorContentInvalid={isNativeEditorInvalid(element)}
         numberFieldPaste
         onKeyDown={(event) => {
           // The Android scope handles keys that the TextInput does not emit as keypress events.

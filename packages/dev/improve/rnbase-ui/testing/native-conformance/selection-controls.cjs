@@ -1882,7 +1882,18 @@ const dedicatedCases = {
       "<NumberField /> › prop: allowOutOfRange › clamps to range when false",
       "<NumberField /> › Field › prevents form submission when the value does not match the step",
       "<NumberField /> › Form › updates both input form owners when `form` changes or is removed",
-      "<NumberField /> › Form › focuses the input when the field receives an error from Form",
+      {
+        title:
+          "<NumberField /> › Form › focuses the input when the field receives an error from Form",
+        line: 1825,
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "invalid-submit-window.native.test.tsx",
+          receipt: "android-focus-scope/number-field-server-error.json",
+          scene: "number-1825",
+        },
+      },
     ],
     "ranges.native.test.tsx": [
       "<NumberField /> › prop: defaultValue › should accept a number value",
@@ -2738,20 +2749,6 @@ const behaviorResiduals = [
     title: "<OTPField.Root /> › " + title,
     remaining,
   })),
-  {
-    file: "src/number-field/root/NumberFieldRoot.test.tsx",
-    line: 1825,
-    title: "<NumberField /> › Form › focuses the input when the field receives an error from Form",
-    remaining:
-      "Installed Android Fabric focuses the original editor when the Form supplies a server error. The visible Field.Error contains the message and the editor still holds 1. The renderer checks its invalid prop. The original literal HTML aria-invalid attribute remains browser-specific. See ../device/invalid-submit-android/README.md.",
-    platformEvidence: {
-      platform: "android-jvm-api-35",
-      status: "passed",
-      nativeFile: "invalid-submit-window.native.test.tsx",
-      receipt: "android-focus-scope/invalid-submit-observations.json",
-      scene: "number-1825",
-    },
-  },
   {
     file: "src/number-field/scrub-area/NumberFieldScrubArea.test.tsx",
     title:

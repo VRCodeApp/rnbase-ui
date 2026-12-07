@@ -16,6 +16,10 @@ The matched repeat uses the same React and Utils archives. Withholding the focus
 
 The 79 neighboring packed tests passed, including the three mapped renderer tests. The NumberField renderer checks its `aria-invalid` prop. The window verifies input focus on the original mounted View and checks visibility of the projected error host. The NumberField window fixture mounts the editor and Submit paths from the original. Stepper and scrub interactions, installed Fabric transport, other platforms, native accessibility services and literal browser attributes remain outside this replay. The audit used no APK build or installation.
 
+## NumberField server-error accessibility
+
+On the `8ecc760d` parent, the Form displayed `server error` and focused the original editor, but Android’s accessibility node still reported valid. NumberField now forwards the resolved input’s invalid state to the stock editor. Under both Android key profiles, submit focused the same editor, preserved its text `1`, and set `AccessibilityNodeInfo.isContentInvalid`. The submit without a server error left the editor valid and unfocused. Removing only the NumberField validity prop from the packed input reproduced the missing flag. The earlier installed replay verifies focus and error text. The accessibility flag was measured in the API 35 Activity. [Archive hashes and observed nodes](number-field-server-error.json)
+
 ## Keyed checkbox order
 
 The pinned Form test reorders two required Checkbox fields from `a, b` to `b, a` outside StrictMode, then expects the original `b` to take focus on invalid submit. The packed replay on `d8594fda` preserves both checkbox host tags. The Android Activity measures the reordered stock View children and confirms the window focuses `b`. After checking `b`, a second submit focuses `a`. Both submits remain invalid and emit zero Form callbacks. [Pinned Form source](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/form/Form.test.tsx#L151-L181) · [Archives and recorded host tags](form-keyed-order.json)

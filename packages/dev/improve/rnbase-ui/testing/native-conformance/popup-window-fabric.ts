@@ -31,6 +31,8 @@ jest.mock("react-native", () => {
   );
   const props = {
     ...(process.env.RNBASE_INVALID_SUBMIT_EXCHANGE && {
+      textInputMode: "String",
+      editorContentInvalid: "boolean",
       sliderThumb: "boolean",
       sliderContactFocus: "boolean",
     }),

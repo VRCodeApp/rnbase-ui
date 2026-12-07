@@ -1,0 +1,233 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "sourceParent": "8ecc760d21ad06c8725a6543dd8450a709e564b4",
+  "platform": "Android API 35 Robolectric Activity, stock React Native ReactEditText",
+  "declaration": {
+    "file": "src/number-field/root/NumberFieldRoot.test.tsx",
+    "line": 1825,
+    "title": "<NumberField /> \u203a Form \u203a focuses the input when the field receives an error from Form"
+  },
+  "packages": {
+    "react": "9d5742b1e877602e86016bdcf0e1651686eea505f66c20cfd8bf96b846c60205",
+    "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+  },
+  "parentPackages": {
+    "react": "71b90909de87ff6d8b49a87ede7593e7f66a58a56cfaf413a8d689ddd35c932d",
+    "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+  },
+  "withoutNumberFieldValidity": {
+    "packages": {
+      "react": "c8b603e703a3c0d685b8a40319f68d67a3185fabdf9ec4e1e09a28cc33041d49",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "changedMember": "package/dist/native/number-field/input/NumberFieldInput.native.js"
+  },
+  "runs": {
+    "baseline": {
+      "number-1825": {
+        "editorIdentity": 1964273348,
+        "checkpoints": [
+          {
+            "step": "initial",
+            "focused": false,
+            "contentInvalid": false,
+            "errorText": ""
+          },
+          {
+            "step": "submit committed",
+            "focused": true,
+            "contentInvalid": false,
+            "errorText": "server error",
+            "focusedEditorText": "1"
+          },
+          {
+            "step": "idle after submit",
+            "focused": true,
+            "contentInvalid": false,
+            "errorText": "server error",
+            "focusedEditorText": "1"
+          }
+        ]
+      },
+      "number-no-error": {
+        "editorIdentity": 1793498293,
+        "checkpoints": [
+          {
+            "step": "initial",
+            "focused": false,
+            "contentInvalid": false,
+            "errorText": ""
+          },
+          {
+            "step": "submit committed",
+            "focused": false,
+            "contentInvalid": false,
+            "errorText": ""
+          },
+          {
+            "step": "idle after submit",
+            "focused": false,
+            "contentInvalid": false,
+            "errorText": ""
+          }
+        ]
+      }
+    },
+    "stock": {
+      "number-1825": {
+        "editorIdentity": 1829131267,
+        "checkpoints": [
+          {
+            "step": "initial",
+            "focused": false,
+            "contentInvalid": false,
+            "errorText": ""
+          },
+          {
+            "step": "submit committed",
+            "focused": true,
+            "contentInvalid": true,
+            "errorText": "server error",
+            "focusedEditorText": "1"
+          },
+          {
+            "step": "idle after submit",
+            "focused": true,
+            "contentInvalid": true,
+            "errorText": "server error",
+            "focusedEditorText": "1"
+          }
+        ]
+      },
+      "number-no-error": {
+        "editorIdentity": 1799569875,
+        "checkpoints": [
+          {
+            "step": "initial",
+            "focused": false,
+            "contentInvalid": false,
+            "errorText": ""
+          },
+          {
+            "step": "submit committed",
+            "focused": false,
+            "contentInvalid": false,
+            "errorText": ""
+          },
+          {
+            "step": "idle after submit",
+            "focused": false,
+            "contentInvalid": false,
+            "errorText": ""
+          }
+        ]
+      }
+    },
+    "generic": {
+      "number-1825": {
+        "editorIdentity": 58150649,
+        "checkpoints": [
+          {
+            "step": "initial",
+            "focused": false,
+            "contentInvalid": false,
+            "errorText": ""
+          },
+          {
+            "step": "submit committed",
+            "focused": true,
+            "contentInvalid": true,
+            "errorText": "server error",
+            "focusedEditorText": "1"
+          },
+          {
+            "step": "idle after submit",
+            "focused": true,
+            "contentInvalid": true,
+            "errorText": "server error",
+            "focusedEditorText": "1"
+          }
+        ]
+      },
+      "number-no-error": {
+        "editorIdentity": 665336234,
+        "checkpoints": [
+          {
+            "step": "initial",
+            "focused": false,
+            "contentInvalid": false,
+            "errorText": ""
+          },
+          {
+            "step": "submit committed",
+            "focused": false,
+            "contentInvalid": false,
+            "errorText": ""
+          },
+          {
+            "step": "idle after submit",
+            "focused": false,
+            "contentInvalid": false,
+            "errorText": ""
+          }
+        ]
+      }
+    },
+    "fault-stock": {
+      "number-1825": {
+        "editorIdentity": 668188693,
+        "checkpoints": [
+          {
+            "step": "initial",
+            "focused": false,
+            "contentInvalid": false,
+            "errorText": ""
+          },
+          {
+            "step": "submit committed",
+            "focused": true,
+            "contentInvalid": false,
+            "errorText": "server error",
+            "focusedEditorText": "1"
+          },
+          {
+            "step": "idle after submit",
+            "focused": true,
+            "contentInvalid": false,
+            "errorText": "server error",
+            "focusedEditorText": "1"
+          }
+        ]
+      },
+      "number-no-error": {
+        "editorIdentity": 1886499791,
+        "checkpoints": [
+          {
+            "step": "initial",
+            "focused": false,
+            "contentInvalid": false,
+            "errorText": ""
+          },
+          {
+            "step": "submit committed",
+            "focused": false,
+            "contentInvalid": false,
+            "errorText": ""
+          },
+          {
+            "step": "idle after submit",
+            "focused": false,
+            "contentInvalid": false,
+            "errorText": ""
+          }
+        ]
+      }
+    }
+  },
+  "validation": {
+    "invalidSubmitCasesPerKeyProfile": 14,
+    "comboboxAndAutocompleteNeighborsPerKeyProfile": 6,
+    "packedRendererChecks": 144,
+    "publicTypeResolutions": ["nodenext", "bundler"]
+  }
+}

@@ -29,7 +29,7 @@ import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.nat
 import { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';
 import { dispatchNativeHardwareEscape, NativeOverlayContext, NativePopupEditorEscapeScope } from '../../utils/popups/portal/NativeOverlayLayer.native';
 import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
-import { getNativeHardwareTextInput, hasNativeComboboxChipStartKey, hasNativeReadOnlyInput, NativeHardwareInput, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
+import { getNativeHardwareTextInput, isNativeEditorInvalid, hasNativeComboboxChipStartKey, hasNativeReadOnlyInput, NativeHardwareInput, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
 import { NativeTextInputAutofill } from '../../internals/NativeTextInputAutofill.native';
 import { nativeComboboxBoundaryProps, nativeComboboxContains, nativeComboboxKeyEvent, setNativeComboboxInputFocused, useNativeComboboxTouchScrollLock } from '../utils/nativeCombobox.native';
 import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './nativeComboboxInputProps.native';`,
@@ -287,8 +287,7 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
       dispatchNativeHardwareEscape(enclosingOverlay, event);
     }
   }
-  const hostProps = element?.props as (TextInputProps & Pick<React.AriaAttributes, 'aria-invalid'>) | undefined;
-  const invalid = hostProps?.['aria-invalid'];
+  const hostProps = element?.props as TextInputProps | undefined;
   const receivesAutofill = enableNativeAutofill && !disabled && !readOnly &&
     (open || inline || !hasPositionerParent) && hostProps?.editable !== false && !hostProps?.readOnly;
   const isCurrentAutofillTarget = useStableCallback((target: HTMLInputElement) =>
@@ -306,7 +305,7 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
         keys={hardwareKeys}
         onKeyDown={hardwareKeyDown}
         textInput={textInput}
-        editorContentInvalid={!!invalid && invalid !== 'false'}
+        editorContentInvalid={isNativeEditorInvalid(element)}
         comboboxChipStartKey={comboboxChipStartKey}
         comboboxActiveOption={(open || inline) && !disabled ? activeItemLabel : undefined}
       >

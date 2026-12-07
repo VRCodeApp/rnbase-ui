@@ -583,6 +583,12 @@ export interface NativeHardwareInputProps<T extends Element> {
   onOtpPaste?: ((event: NativeOtpPasteEvent) => void) | undefined;
 }
 
+export function isNativeEditorInvalid(element: React.ReactElement | null) {
+  const props = element?.props as Pick<React.AriaAttributes, "aria-invalid"> | undefined;
+  const invalid = props?.["aria-invalid"];
+  return !!invalid && invalid !== "false";
+}
+
 export function getNativeHardwareTextInput(
   value: string,
   readOnly: boolean,

@@ -613,6 +613,7 @@ public class PopupFinalFocusTest {
                 .put("expandedTag", host.getTag(R.id.accessibility_state_expanded) == null
                     ? JSONObject.NULL : host.getTag(R.id.accessibility_state_expanded))
                 .put("focused", info.isFocused()).put("enabled", info.isEnabled())
+                .put("contentInvalid", info.isContentInvalid())
                 .put("shown", host.isShown()).put("visibleToUser", info.isVisibleToUser())
                 .put("expand", actions.contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_EXPAND))
                 .put("collapse", actions.contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_COLLAPSE)));
