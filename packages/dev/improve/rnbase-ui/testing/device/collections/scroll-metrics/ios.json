@@ -1,0 +1,132 @@
+{
+  "sourceCommit": "42a85152bbc3066b368ca2903de579813731429f",
+  "packages": {
+    "react": "5b9f3907416c8bd72eef61d23cb677757e827b335ff4941703baa75972dd3e79",
+    "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+  },
+  "cases": {
+    "reset": {
+      "beforeTyping": {
+        "case": "reset",
+        "type": "measurement",
+        "open": true,
+        "focused": true,
+        "list": 40,
+        "outer": 36,
+        "count": 50,
+        "first": "alpha-0",
+        "listTag": 414,
+        "host": "RN:ScrollView",
+        "connected": true,
+        "scrollTop": 40,
+        "clientHeight": 100,
+        "scrollHeight": 1200,
+        "outerTop": 36,
+        "editorFocused": true,
+        "editorValue": ""
+      },
+      "afterTyping": {
+        "case": "reset",
+        "type": "measurement",
+        "open": true,
+        "focused": true,
+        "list": 0,
+        "outer": 36,
+        "count": 25,
+        "first": "beta-0",
+        "query": "b",
+        "listTag": 414,
+        "host": "RN:ScrollView",
+        "connected": true,
+        "scrollTop": 0,
+        "clientHeight": 100,
+        "scrollHeight": 600,
+        "outerTop": 36,
+        "editorFocused": true,
+        "editorValue": "b"
+      }
+    },
+    "inline": {
+      "beforeKeys": {
+        "case": "inline",
+        "type": "measurement",
+        "open": true,
+        "focused": true,
+        "list": 0,
+        "outer": 36,
+        "count": 50,
+        "first": "item-0",
+        "query": "item",
+        "listTag": 780,
+        "host": "RN:ScrollView",
+        "connected": true,
+        "scrollTop": 0,
+        "clientHeight": 100,
+        "scrollHeight": 1200,
+        "outerTop": 36,
+        "editorFocused": true,
+        "editorValue": "item"
+      },
+      "afterKeys": {
+        "case": "inline",
+        "type": "measurement",
+        "open": true,
+        "focused": true,
+        "list": 0,
+        "outer": 36,
+        "count": 50,
+        "first": "item-0",
+        "query": "item",
+        "listTag": 780,
+        "host": "RN:ScrollView",
+        "connected": true,
+        "scrollTop": 0,
+        "clientHeight": 100,
+        "scrollHeight": 1200,
+        "outerTop": 36,
+        "editorFocused": true,
+        "editorValue": "item"
+      },
+      "afterHandlerControl": {
+        "case": "inline",
+        "type": "measurement",
+        "open": true,
+        "focused": true,
+        "list": 380,
+        "outer": 36,
+        "count": 50,
+        "first": "item-0",
+        "query": "item",
+        "highlight": "item-19",
+        "listTag": 780,
+        "host": "RN:ScrollView",
+        "connected": true,
+        "scrollTop": 380,
+        "clientHeight": 100,
+        "scrollHeight": 1200,
+        "outerTop": 36,
+        "editorFocused": true,
+        "editorValue": "item-19"
+      }
+    }
+  },
+  "device": {
+    "model": "iPhone 17e",
+    "osVersion": "27.2",
+    "appBundleId": "dev.improve.rnbase.fabric21dff9"
+  },
+  "metro": {
+    "bundle": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "sourceMap": "http://127.0.0.1:8082/index.map?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=false&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "modules": {
+      "@exports/autocomplete/index.js": "afefb66b78ccd37cd2285a140a7520cecdad8c56c427a4264e3d2bd7ec41e619",
+      "combobox/list/ComboboxList.native.js": "edb8074cb5f124ff391e694f7257d05786eb360c59cf94d724f2e7bd2bf9d04c",
+      "utils/popups/viewport/useNativeListHighlightScroll.native.js": "072f9fc1dd26c69562abea800c59da962f22b8bf01ae455a060264d27e80db9a",
+      "utils/popups/viewport/nativeListViewport.native.js": "f1b5cccb4232fce79c0a2f81630f9e25d2d9a124e715b8a934ea7e5937e109a6",
+      "combobox/root/AriaCombobox.native.js": "0de8da7af7f4c8ec3226ce2f9ec94341e7382e4341d1162f447bf55f24ffc8ae"
+    },
+    "fixtureSha256": "96da082606f265bb7be52cada9e1e8485ee240fd4e0fc9a28d9a99a818197d14"
+  },
+  "downUsages": 20,
+  "nativeHighlights": []
+}

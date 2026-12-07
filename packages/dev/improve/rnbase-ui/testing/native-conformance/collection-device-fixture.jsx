@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   findNodeHandle,
+  NativeModules,
   Platform,
   Pressable,
   ScrollView,
@@ -78,7 +79,7 @@ function AutocompleteList({ listRef, record }) {
         <Autocomplete.Popup>
           <Autocomplete.List
             testID="suggestions"
-            render={<ScrollView ref={listRef} />}
+            ref={listRef}
             style={styles.list}
             scrollEventThrottle={16}
             keyboardShouldPersistTaps="always"
@@ -126,6 +127,28 @@ function AutocompleteScenario({ scenario }) {
         <Button id="prime-scroll" onPress={primeScroll}>
           Set scroll offsets
         </Button>
+        {data.open && (
+          <Button
+            id="measure-list"
+            onPress={() => {
+              const node = list.current.getNativeScrollRef();
+              record("measurement", {
+                bundle: NativeModules.SourceCode.getConstants().scriptURL,
+                ...data,
+                listTag: findNodeHandle(node),
+                host: node.tagName,
+                connected: node.isConnected,
+                scrollTop: node.scrollTop,
+                clientHeight: node.clientHeight,
+                scrollHeight: node.scrollHeight,
+                outerTop: outer.current.getNativeScrollRef().scrollTop,
+                editorFocused: input.current.isFocused(),
+              });
+            }}
+          >
+            Read list position
+          </Button>
+        )}
         {inline && !android && (
           <Button
             id="dispatch-down"

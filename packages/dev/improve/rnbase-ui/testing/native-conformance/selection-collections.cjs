@@ -2882,8 +2882,26 @@ const dedicatedCases = {
       "<Autocomplete.Root /> › prop: autoHighlight › asynchronous items › handles asynchronous results after an inline input blurs with autoHighlight=%s",
     ],
     "autocomplete-viewport.native.test.tsx": [
-      "<Autocomplete.Root /> › scroll reset on input value change › resets the list scroll position to the top when typing",
-      '<Autocomplete.Root /> › scroll reset on input value change › mode="both": inline navigation does not reset the scroll to the top',
+      {
+        line: 1736,
+        title:
+          "<Autocomplete.Root /> › scroll reset on input value change › resets the list scroll position to the top when typing",
+        platformEvidence: {
+          platform: "android-and-ios-fabric",
+          receipt: "../device/collections/scroll-metrics.md",
+          scene: "reset",
+        },
+      },
+      {
+        line: 1775,
+        title:
+          '<Autocomplete.Root /> › scroll reset on input value change › mode="both": inline navigation does not reset the scroll to the top',
+        platformEvidence: {
+          platform: "android-and-ios-fabric",
+          receipt: "../device/collections/scroll-metrics.md",
+          scene: "inline",
+        },
+      },
     ],
     "collection-form.native.test.tsx": [
       "<Autocomplete.Root /> › Form › submits the typed input value when wrapped in Field.Root",
@@ -4539,24 +4557,17 @@ behaviorResiduals.push(
     platformEvidence: chipFocusEvidence("318"),
   },
 );
-const [typingScrollCase, inlineScrollCase] =
+const [, inlineScrollCase] =
   dedicatedCases["autocomplete/root/AutocompleteRoot.test.tsx"][
     "autocomplete-viewport.native.test.tsx"
   ];
-behaviorResiduals.push(
-  {
-    file: "src/autocomplete/root/AutocompleteRoot.test.tsx",
-    title: typingScrollCase,
-    remaining:
-      "The renderer asserts the ScrollView command. The separate iOS collection replay verifies the physical reset to zero after native text entry, with the outer scroll position and editor focus preserved.",
-  },
-  {
-    file: "src/autocomplete/root/AutocompleteRoot.test.tsx",
-    title: inlineScrollCase,
-    remaining:
-      "The Android collection replay verifies twenty OS ArrowDown events, the corresponding highlights, and native scroll offsets. The iOS replay verifies the offsets after events delivered to the mounted editor handler. iOS hardware ArrowDown delivery remains unverified.",
-  },
-);
+behaviorResiduals.push({
+  file: "src/autocomplete/root/AutocompleteRoot.test.tsx",
+  line: inlineScrollCase.line,
+  title: inlineScrollCase.title,
+  remaining:
+    "On installed Android, twenty Down presses highlight item-19 and scroll the default list to 380.19 points. On the retained iPhone, twenty simulator HID Down presses leave the editor at item and the list at zero. Delivering the keys to the mounted editor handler reaches item-19 and scrolls to 380.",
+});
 behaviorResiduals.push({
   file: "src/select/filter-root/SelectFilterRoot.test.tsx",
   title:
