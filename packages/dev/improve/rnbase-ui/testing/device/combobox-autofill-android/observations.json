@@ -1,0 +1,677 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "packageSource": "e8b7c5f10ab4a6bbf609eef8f8dd037ad6e3ba1f",
+  "host": {
+    "buildFingerprint": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
+    "reactNative": "0.88.1 Fabric",
+    "appSha256": "31513a5c156d2dc65d5d6611e6c8121d2261f6ff289fba7f13bbb0a0c3545020",
+    "fixtureServiceSha256": "563dd2f6ada29fa99b7f5f770e862f37d71e7dad9afaba8131b50dd782374b0d"
+  },
+  "upstreamCases": {
+    "combobox/root/ComboboxRoot.test.tsx:1770": ["open-stays"],
+    "combobox/root/ComboboxRoot.test.tsx:4600": [
+      "combo-readOnly-field",
+      "combo-readOnly-plain",
+      "combo-disabled-field",
+      "combo-disabled-plain"
+    ],
+    "combobox/root/ComboboxRoot.test.tsx:4702": ["replacement"],
+    "combobox/root/ComboboxRoot.test.tsx:4744": ["object-value"],
+    "combobox/root/ComboboxRoot.test.tsx:4794": ["object-label"],
+    "combobox/root/ComboboxRoot.test.tsx:4855": ["rendered-case"],
+    "combobox/root/ComboboxRoot.test.tsx:4891": ["serialized-first"],
+    "combobox/root/ComboboxRoot.test.tsx:4927": ["empty-label"],
+    "combobox/root/ComboboxRoot.test.tsx:4962": ["items-rendered"],
+    "combobox/root/ComboboxRoot.test.tsx:5005": ["no-force-mount"],
+    "combobox/root/ComboboxRoot.test.tsx:5043": ["field-dirty"],
+    "combobox/root/ComboboxRoot.test.tsx:14424": ["multiple"],
+    "combobox/root/ComboboxRoot.test.tsx:14439": ["unmatched"],
+    "combobox/items/createItems.test.tsx:1149": ["derived-value", "derived-label"],
+    "autocomplete/root/AutocompleteRoot.test.tsx:567": ["auto-readOnly"],
+    "autocomplete/root/AutocompleteRoot.test.tsx:699": ["auto-disabled"]
+  },
+  "matched": {
+    "packages": {
+      "react": "6f7335c2dcb37e19b96288ff9303bde06142465bb02e141da15b5c7b8b37592c",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "servedFixtureSha256": "c6781cb332a9831ce229aac0f2a6e27ec1613a34819932cc95cd682abae61f29",
+    "servedModules": {
+      "combobox/input/ComboboxInput.native.js": "3451e8d2e8df44e4b8e4276ed7580b6a624e81dc1c16f48140b1b5234fd38756",
+      "combobox/root/AriaCombobox.native.js": "0de8da7af7f4c8ec3226ce2f9ec94341e7382e4341d1162f447bf55f24ffc8ae",
+      "combobox/input/nativeComboboxInputProps.native.js": "53afd05aef59216eda1537b0e9ef41aa157059ae11aada5352782f3a5d123f9e",
+      "autocomplete/root/AutocompleteRoot.native.js": "07b4a0ecd72a87a70e41e503ccccb87d94cbe7df93cb9abad2a0530a22b54288"
+    },
+    "scenes": {
+      "open-stays": {
+        "provider": ["offer apple type=1 locked=0"],
+        "initial": [
+          "apple",
+          "apple",
+          "banana",
+          "banana",
+          "cherry",
+          "cherry",
+          "Dismiss",
+          "Fixture fill apple",
+          "Dismiss",
+          "Selected: none"
+        ],
+        "callbacks": [
+          {
+            "scene": "open-stays",
+            "event": "list-mounted"
+          },
+          {
+            "scene": "open-stays",
+            "event": "value",
+            "value": "apple",
+            "reason": "none"
+          },
+          {
+            "scene": "open-stays",
+            "event": "input",
+            "value": "apple",
+            "reason": "none"
+          }
+        ],
+        "visible": [
+          "apple",
+          "apple",
+          "banana",
+          "banana",
+          "cherry",
+          "cherry",
+          "Dismiss",
+          "apple",
+          "Dismiss",
+          "Selected: apple"
+        ],
+        "editor": "apple",
+        "options": {
+          "apple": true,
+          "banana": false,
+          "cherry": false
+        }
+      },
+      "object-value": {
+        "provider": ["offer CA type=1 locked=0"],
+        "initial": [
+          "United States",
+          "United States",
+          "Canada",
+          "Canada",
+          "Dismiss",
+          "Fixture fill CA",
+          "Dismiss",
+          "Selected: none"
+        ],
+        "callbacks": [
+          {
+            "scene": "object-value",
+            "event": "list-mounted"
+          },
+          {
+            "scene": "object-value",
+            "event": "value",
+            "value": {
+              "country": "Canada",
+              "code": "CA"
+            },
+            "reason": "none"
+          },
+          {
+            "scene": "object-value",
+            "event": "input",
+            "value": "Canada",
+            "reason": "none"
+          }
+        ],
+        "visible": [
+          "United States",
+          "United States",
+          "Canada",
+          "Canada",
+          "Dismiss",
+          "Canada",
+          "Dismiss",
+          "Selected: Canada"
+        ],
+        "editor": "Canada",
+        "options": {
+          "US": false,
+          "CA": true
+        }
+      },
+      "object-label": {
+        "provider": ["offer Canada type=1 locked=0"],
+        "initial": [
+          "United States",
+          "United States",
+          "Canada",
+          "Canada",
+          "Dismiss",
+          "Fixture fill Canada",
+          "Dismiss",
+          "Selected: none"
+        ],
+        "callbacks": [
+          {
+            "scene": "object-label",
+            "event": "list-mounted"
+          },
+          {
+            "scene": "object-label",
+            "event": "value",
+            "value": {
+              "country": "Canada",
+              "code": "CA"
+            },
+            "reason": "none"
+          },
+          {
+            "scene": "object-label",
+            "event": "input",
+            "value": "Canada",
+            "reason": "none"
+          }
+        ],
+        "visible": [
+          "United States",
+          "United States",
+          "Canada",
+          "Canada",
+          "Dismiss",
+          "Canada",
+          "Dismiss",
+          "Selected: Canada"
+        ],
+        "editor": "Canada",
+        "options": {
+          "US": false,
+          "CA": true
+        }
+      },
+      "rendered-case": {
+        "provider": ["offer canada type=1 locked=0"],
+        "initial": ["Fixture fill canada", "Selected: none"],
+        "callbacks": [
+          {
+            "scene": "rendered-case",
+            "event": "list-mounted"
+          },
+          {
+            "scene": "rendered-case",
+            "event": "value",
+            "value": "CA",
+            "reason": "none"
+          },
+          {
+            "scene": "rendered-case",
+            "event": "input",
+            "value": "CA",
+            "reason": "none"
+          }
+        ],
+        "visible": ["CA", "Selected: CA"],
+        "editor": "CA",
+        "options": {
+          "US": false,
+          "CA": true
+        }
+      },
+      "serialized-first": {
+        "provider": ["offer US type=1 locked=0"],
+        "initial": ["Fixture fill US", "Selected: none"],
+        "callbacks": [
+          {
+            "scene": "serialized-first",
+            "event": "list-mounted"
+          },
+          {
+            "scene": "serialized-first",
+            "event": "value",
+            "value": "US",
+            "reason": "none"
+          },
+          {
+            "scene": "serialized-first",
+            "event": "input",
+            "value": "US",
+            "reason": "none"
+          }
+        ],
+        "visible": ["US", "Selected: US"],
+        "editor": "US",
+        "options": {
+          "CA": false,
+          "US": true
+        }
+      },
+      "empty-label": {
+        "provider": ["offer Canada type=1 locked=0"],
+        "initial": ["Fixture fill Canada", "Selected: none"],
+        "callbacks": [
+          {
+            "scene": "empty-label",
+            "event": "list-mounted"
+          },
+          {
+            "scene": "empty-label",
+            "event": "value",
+            "value": "CA",
+            "reason": "none"
+          },
+          {
+            "scene": "empty-label",
+            "event": "input",
+            "value": "CA",
+            "reason": "none"
+          }
+        ],
+        "visible": ["CA", "Selected: CA"],
+        "editor": "CA",
+        "options": {
+          "US": false,
+          "CA": true
+        }
+      },
+      "items-rendered": {
+        "provider": ["offer Canada type=1 locked=0"],
+        "initial": ["Fixture fill Canada", "Selected: none"],
+        "callbacks": [
+          {
+            "scene": "items-rendered",
+            "event": "list-mounted"
+          },
+          {
+            "scene": "items-rendered",
+            "event": "value",
+            "value": "CA",
+            "reason": "none"
+          },
+          {
+            "scene": "items-rendered",
+            "event": "input",
+            "value": "CA",
+            "reason": "none"
+          }
+        ],
+        "visible": ["CA", "Selected: CA"],
+        "editor": "CA",
+        "options": {
+          "US": false,
+          "CA": true
+        }
+      },
+      "no-force-mount": {
+        "provider": ["offer CA type=1 locked=0"],
+        "initial": ["Fixture fill CA", "Selected: none"],
+        "callbacks": [
+          {
+            "scene": "no-force-mount",
+            "event": "value",
+            "value": "CA",
+            "reason": "none"
+          },
+          {
+            "scene": "no-force-mount",
+            "event": "input",
+            "value": "CA",
+            "reason": "none"
+          }
+        ],
+        "visible": ["CA", "Selected: CA"],
+        "editor": "CA",
+        "options": {
+          "US": false,
+          "CA": true
+        }
+      },
+      "field-dirty": {
+        "provider": ["offer CA type=1 locked=0"],
+        "initial": ["Fixture fill CA", "Selected: none", "Clean"],
+        "callbacks": [
+          {
+            "scene": "field-dirty",
+            "event": "list-mounted"
+          },
+          {
+            "scene": "field-dirty",
+            "event": "value",
+            "value": "CA",
+            "reason": "none"
+          },
+          {
+            "scene": "field-dirty",
+            "event": "input",
+            "value": "CA",
+            "reason": "none"
+          },
+          {
+            "scene": "field-dirty",
+            "event": "validate",
+            "value": "CA"
+          }
+        ],
+        "visible": ["CA", "Selected: CA", "Dirty"],
+        "editor": "CA"
+      },
+      "replacement": {
+        "provider": ["offer B type=1 locked=0"],
+        "initial": ["b", "Selected: b"],
+        "callbacks": [
+          {
+            "scene": "replacement",
+            "event": "input",
+            "value": "B",
+            "reason": "none"
+          }
+        ],
+        "visible": ["B", "Selected: b"],
+        "editor": "B",
+        "options": {
+          "a": false,
+          "b": true,
+          "c": false
+        }
+      },
+      "multiple": {
+        "provider": ["offer apple type=1 locked=0"],
+        "initial": ["Fixture fill apple", "Selected: none"],
+        "callbacks": [],
+        "visible": ["Fixture fill apple", "Selected: none"],
+        "editor": ""
+      },
+      "unmatched": {
+        "provider": ["offer orange type=1 locked=0"],
+        "initial": ["Fixture fill orange", "Selected: none"],
+        "callbacks": [],
+        "visible": ["Fixture fill orange", "Selected: none"],
+        "editor": ""
+      },
+      "derived-value": {
+        "provider": ["offer 2 type=1 locked=0"],
+        "initial": ["Fixture fill 2", "Selected: none"],
+        "callbacks": [
+          {
+            "scene": "derived-value",
+            "event": "value",
+            "value": 2,
+            "reason": "none"
+          },
+          {
+            "scene": "derived-value",
+            "event": "input",
+            "value": "Bob",
+            "reason": "none"
+          }
+        ],
+        "visible": ["Bob", "Selected: Bob"],
+        "editor": "Bob"
+      },
+      "derived-label": {
+        "provider": ["offer Bob type=1 locked=0"],
+        "initial": ["Fixture fill Bob", "Selected: none"],
+        "callbacks": [
+          {
+            "scene": "derived-label",
+            "event": "value",
+            "value": 2,
+            "reason": "none"
+          },
+          {
+            "scene": "derived-label",
+            "event": "input",
+            "value": "Bob",
+            "reason": "none"
+          }
+        ],
+        "visible": ["Bob", "Selected: Bob"],
+        "editor": "Bob"
+      },
+      "combo-readOnly-field": {
+        "provider": ["offer b type=1 locked=0"],
+        "initial": [
+          "Fixture anchor b",
+          "Fixture locked combobox",
+          "Selected: none",
+          "server error",
+          "Clean"
+        ],
+        "callbacks": [
+          {
+            "scene": "combo-readOnly-field",
+            "event": "anchor",
+            "value": "b"
+          }
+        ],
+        "visible": ["b", "Fixture locked combobox", "Selected: none", "server error", "Clean"],
+        "editor": ""
+      },
+      "combo-readOnly-plain": {
+        "provider": ["offer b type=1 locked=0"],
+        "initial": ["Fixture anchor b", "Fixture locked combobox", "Selected: none"],
+        "callbacks": [
+          {
+            "scene": "combo-readOnly-plain",
+            "event": "anchor",
+            "value": "b"
+          }
+        ],
+        "visible": ["b", "Fixture locked combobox", "Selected: none"],
+        "editor": ""
+      },
+      "auto-readOnly": {
+        "provider": ["offer beta type=1 locked=0"],
+        "initial": ["Fixture anchor beta", "Fixture locked autocomplete"],
+        "callbacks": [
+          {
+            "scene": "auto-readOnly",
+            "event": "anchor",
+            "value": "beta"
+          }
+        ],
+        "visible": ["beta", "Fixture locked autocomplete"],
+        "editor": ""
+      },
+      "combo-disabled-field": {
+        "provider": ["locked-target type=1 enabled=false", "offer b type=1 locked=1"],
+        "initial": [
+          "Fixture anchor b",
+          "Fixture locked combobox",
+          "Selected: none",
+          "server error",
+          "Clean"
+        ],
+        "callbacks": [
+          {
+            "scene": "combo-disabled-field",
+            "event": "anchor",
+            "value": "b"
+          }
+        ],
+        "visible": ["b", "Fixture locked combobox", "Selected: none", "server error", "Clean"],
+        "editor": ""
+      },
+      "combo-disabled-plain": {
+        "provider": ["locked-target type=1 enabled=false", "offer b type=1 locked=1"],
+        "initial": ["Fixture anchor b", "Fixture locked combobox", "Selected: none"],
+        "callbacks": [
+          {
+            "scene": "combo-disabled-plain",
+            "event": "anchor",
+            "value": "b"
+          }
+        ],
+        "visible": ["b", "Fixture locked combobox", "Selected: none"],
+        "editor": ""
+      },
+      "auto-disabled": {
+        "provider": ["locked-target type=1 enabled=false", "offer beta type=1 locked=1"],
+        "initial": ["Fixture anchor beta", "Fixture locked autocomplete"],
+        "callbacks": [
+          {
+            "scene": "auto-disabled",
+            "event": "anchor",
+            "value": "beta"
+          }
+        ],
+        "visible": ["beta", "Fixture locked autocomplete"],
+        "editor": ""
+      },
+      "combo-unlocked-field": {
+        "provider": ["locked-target type=1 enabled=true", "offer b type=1 locked=1"],
+        "initial": [
+          "Fixture anchor b",
+          "Fixture locked combobox",
+          "Selected: none",
+          "server error",
+          "Clean"
+        ],
+        "callbacks": [
+          {
+            "scene": "combo-unlocked-field",
+            "event": "anchor",
+            "value": "b"
+          },
+          {
+            "scene": "combo-unlocked-field",
+            "event": "list-mounted"
+          },
+          {
+            "scene": "combo-unlocked-field",
+            "event": "value",
+            "value": "b",
+            "reason": "none"
+          },
+          {
+            "scene": "combo-unlocked-field",
+            "event": "input",
+            "value": "b",
+            "reason": "none"
+          },
+          {
+            "scene": "combo-unlocked-field",
+            "event": "validate",
+            "value": "b"
+          }
+        ],
+        "visible": ["b", "b", "Selected: b", "Dirty"],
+        "editor": "b"
+      },
+      "combo-unlocked-plain": {
+        "provider": ["locked-target type=1 enabled=true", "offer b type=1 locked=1"],
+        "initial": ["Fixture anchor b", "Fixture locked combobox", "Selected: none"],
+        "callbacks": [
+          {
+            "scene": "combo-unlocked-plain",
+            "event": "anchor",
+            "value": "b"
+          },
+          {
+            "scene": "combo-unlocked-plain",
+            "event": "list-mounted"
+          },
+          {
+            "scene": "combo-unlocked-plain",
+            "event": "value",
+            "value": "b",
+            "reason": "none"
+          },
+          {
+            "scene": "combo-unlocked-plain",
+            "event": "input",
+            "value": "b",
+            "reason": "none"
+          }
+        ],
+        "visible": ["b", "b", "Selected: b"],
+        "editor": "b"
+      },
+      "auto-unlocked": {
+        "provider": ["locked-target type=1 enabled=true", "offer beta type=1 locked=1"],
+        "initial": ["Fixture anchor beta", "Fixture locked autocomplete"],
+        "callbacks": [
+          {
+            "scene": "auto-unlocked",
+            "event": "anchor",
+            "value": "beta"
+          },
+          {
+            "scene": "auto-unlocked",
+            "event": "value",
+            "value": "beta",
+            "reason": "none"
+          }
+        ],
+        "visible": ["beta", "beta"],
+        "editor": "beta"
+      }
+    }
+  },
+  "controls": {
+    "drop-fill": {
+      "packages": {
+        "react": "86d62683a3d08469a9fc7ca86a66128d09ed928719c7088cbb01eee092181ed0",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedModules": {
+        "combobox/input/ComboboxInput.native.js": "3451e8d2e8df44e4b8e4276ed7580b6a624e81dc1c16f48140b1b5234fd38756",
+        "combobox/root/AriaCombobox.native.js": "5b3fd9a9045d811d353b022014e7a9142837393aaad6d4210afef95d6cee7abb",
+        "combobox/input/nativeComboboxInputProps.native.js": "53afd05aef59216eda1537b0e9ef41aa157059ae11aada5352782f3a5d123f9e",
+        "autocomplete/root/AutocompleteRoot.native.js": "07b4a0ecd72a87a70e41e503ccccb87d94cbe7df93cb9abad2a0530a22b54288"
+      },
+      "failed": {
+        "open-stays": "[]",
+        "object-value": "[]",
+        "object-label": "[]",
+        "rendered-case": "[]",
+        "serialized-first": "[]",
+        "empty-label": "[]",
+        "items-rendered": "[]",
+        "no-force-mount": "[]",
+        "field-dirty": "[]",
+        "replacement": "{'callbacks': [], 'visible': ['b', 'Selected: b'], 'editor': 'b'}",
+        "derived-value": "[]",
+        "derived-label": "[]"
+      }
+    },
+    "commit-any": {
+      "packages": {
+        "react": "adcbcd9f72e6b2cd7bf653845df4c241a01e5ee77c5a736da5068dcbc8965886",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedModules": {
+        "combobox/input/ComboboxInput.native.js": "3451e8d2e8df44e4b8e4276ed7580b6a624e81dc1c16f48140b1b5234fd38756",
+        "combobox/root/AriaCombobox.native.js": "a5ede7df1d303914a4b1e3308b646386631318bfd0430554cc4f874fce28f983",
+        "combobox/input/nativeComboboxInputProps.native.js": "53afd05aef59216eda1537b0e9ef41aa157059ae11aada5352782f3a5d123f9e",
+        "autocomplete/root/AutocompleteRoot.native.js": "07b4a0ecd72a87a70e41e503ccccb87d94cbe7df93cb9abad2a0530a22b54288"
+      },
+      "failed": {
+        "multiple": "[{'scene': 'multiple', 'event': 'value', 'value': 'apple', 'reason': 'none'}]",
+        "unmatched": "[{'scene': 'unmatched', 'event': 'value', 'value': 'orange', 'reason': 'none'}]"
+      }
+    },
+    "unlock": {
+      "packages": {
+        "react": "c9bf63e027e5e6cc9a4929ecbb1aad8d06924d53b0d3c222ef5c7c1d0bc9f056",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedModules": {
+        "combobox/input/ComboboxInput.native.js": "0b16ef30d1f26d74f7982516dd5edaa4b2409e46d7edfa185e482c77271b82ab",
+        "combobox/root/AriaCombobox.native.js": "61c15c0c81c92598b7610088afb287ecafa021b609bd431fe169f285ac920e8c",
+        "combobox/input/nativeComboboxInputProps.native.js": "53afd05aef59216eda1537b0e9ef41aa157059ae11aada5352782f3a5d123f9e",
+        "autocomplete/root/AutocompleteRoot.native.js": "07b4a0ecd72a87a70e41e503ccccb87d94cbe7df93cb9abad2a0530a22b54288"
+      },
+      "failed": {
+        "combo-readOnly-field": "[{'scene': 'combo-readOnly-field', 'event': 'anchor', 'value': 'b'}, {'scene': 'combo-readOnly-field', 'event': 'list-mounted'}, {'scene': 'combo-readOnly-field', 'event': 'value', 'value': 'b', 'reason': 'none'}, {'scene': 'combo-readOnly-field', 'event': 'input', 'value': 'b', 'reason': 'none'}, {",
+        "combo-readOnly-plain": "[{'scene': 'combo-readOnly-plain', 'event': 'anchor', 'value': 'b'}, {'scene': 'combo-readOnly-plain', 'event': 'list-mounted'}, {'scene': 'combo-readOnly-plain', 'event': 'value', 'value': 'b', 'reason': 'none'}, {'scene': 'combo-readOnly-plain', 'event': 'input', 'value': 'b', 'reason': 'none'}]",
+        "auto-readOnly": "[{'scene': 'auto-readOnly', 'event': 'anchor', 'value': 'beta'}, {'scene': 'auto-readOnly', 'event': 'value', 'value': 'beta', 'reason': 'none'}]",
+        "combo-disabled-field": "[{'scene': 'combo-disabled-field', 'event': 'anchor', 'value': 'b'}, {'scene': 'combo-disabled-field', 'event': 'list-mounted'}, {'scene': 'combo-disabled-field', 'event': 'value', 'value': 'b', 'reason': 'none'}, {'scene': 'combo-disabled-field', 'event': 'input', 'value': 'b', 'reason': 'none'}, {",
+        "combo-disabled-plain": "[{'scene': 'combo-disabled-plain', 'event': 'anchor', 'value': 'b'}, {'scene': 'combo-disabled-plain', 'event': 'list-mounted'}, {'scene': 'combo-disabled-plain', 'event': 'value', 'value': 'b', 'reason': 'none'}, {'scene': 'combo-disabled-plain', 'event': 'input', 'value': 'b', 'reason': 'none'}]",
+        "auto-disabled": "[{'scene': 'auto-disabled', 'event': 'anchor', 'value': 'beta'}, {'scene': 'auto-disabled', 'event': 'value', 'value': 'beta', 'reason': 'none'}]"
+      }
+    }
+  }
+}

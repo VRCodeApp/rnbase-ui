@@ -1,0 +1,292 @@
+import * as React from "react";
+import { Pressable, Text, TextInput, TurboModuleRegistry, View } from "react-native";
+import { Autocomplete } from "@rnbase-ui/react/autocomplete";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { Field } from "@rnbase-ui/react/field";
+import { Form } from "@rnbase-ui/react/form";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const control = { height: 48, width: 240, borderWidth: 1 };
+const row = { padding: 10, minHeight: 40 };
+
+function record(scene, event, fields = {}) {
+  console.info("AUTOFILL_SAMPLE " + JSON.stringify({ scene, event, ...fields }));
+}
+
+const countries = [
+  { country: "United States", code: "US" },
+  { country: "Canada", code: "CA" },
+];
+const users = Combobox.createItems(
+  [
+    { id: 1, name: "Alice" },
+    { id: 2, name: "Bob" },
+    { id: 3, name: "Carol" },
+  ],
+  { getValue: (user) => user.id, getLabel: (user) => user.name },
+);
+
+const item = (value, label, id = label) => (
+  <Combobox.Item key={id} value={value} testID={"option-" + id} style={row}>
+    <Text>{label}</Text>
+  </Combobox.Item>
+);
+
+function Combo({ scene, fill, rootProps, list, hint = "Fixture fill " + fill }) {
+  const log = (event) => (value, details) => record(scene, event, { value, reason: details.reason });
+  return (
+    <Combobox.Root
+      onValueChange={log("value")}
+      onInputValueChange={log("input")}
+      onOpenChange={(open, details) => record(scene, "open", { open, reason: details.reason })}
+      {...rootProps}
+    >
+      <Combobox.Input testID="target" placeholder={hint} autoComplete="name" style={control} />
+      <Text testID="selection">
+        {"Selected: "}
+        <Combobox.Value placeholder="none" />
+      </Text>
+      {list != null && (
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup style={{ backgroundColor: "white", width: 240 }}>
+              <Combobox.List
+                testID="list"
+                ref={(node) => {
+                  if (node) record(scene, "list-mounted");
+                }}
+              >
+                {list}
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      )}
+    </Combobox.Root>
+  );
+}
+
+function FieldState({ scene, name, validate, children, errors }) {
+  const field = (
+    <Field.Root
+      name={name}
+      validationMode="onChange"
+      validate={(value) => {
+        record(scene, "validate", { value });
+        return validate ? validate(value) : null;
+      }}
+      render={(props, state) => (
+        <View {...props}>
+          {props.children}
+          <Text testID="dirty-state">{state.dirty ? "Dirty" : "Clean"}</Text>
+        </View>
+      )}
+    >
+      {children}
+      <Field.Error testID="server-error" />
+    </Field.Root>
+  );
+  return errors ? <Form errors={errors}>{field}</Form> : field;
+}
+
+const countryObjectProps = {
+  name: "country",
+  items: countries,
+  itemToStringLabel: (value) => value.country,
+  itemToStringValue: (value) => value.code,
+  defaultOpen: true,
+};
+const countryObject = (value) => item(value, value.country, value.code);
+const code = (value) => item(value, value);
+const countryNames = { US: "United States", CA: "Canada" };
+
+const scenes = {
+  "open-stays": () => (
+    <Combo
+      scene="open-stays"
+      fill="apple"
+      rootProps={{ items: ["apple", "banana", "cherry"], name: "test", defaultOpen: true }}
+      list={code}
+    />
+  ),
+  "object-value": () => (
+    <Combo scene="object-value" fill="CA" rootProps={countryObjectProps} list={countryObject} />
+  ),
+  "object-label": () => (
+    <Combo scene="object-label" fill="Canada" rootProps={countryObjectProps} list={countryObject} />
+  ),
+  "rendered-case": () => (
+    <Combo
+      scene="rendered-case"
+      fill="canada"
+      rootProps={{ name: "country" }}
+      list={[item("US", "United States", "US"), item("CA", "Canada", "CA")]}
+    />
+  ),
+  "serialized-first": () => (
+    <Combo
+      scene="serialized-first"
+      fill="US"
+      rootProps={{ name: "country" }}
+      list={[item("CA", "US", "CA"), item("US", "United States", "US")]}
+    />
+  ),
+  "empty-label": () => (
+    <Combo
+      scene="empty-label"
+      fill="Canada"
+      rootProps={{ name: "country" }}
+      list={[
+        <Combobox.Item key="US" value="US" testID="option-US" style={row} />,
+        item("CA", "Canada", "CA"),
+      ]}
+    />
+  ),
+  "items-rendered": () => (
+    <Combo
+      scene="items-rendered"
+      fill="Canada"
+      rootProps={{ name: "country", items: ["US", "CA"] }}
+      list={(value) => item(value, countryNames[value], value)}
+    />
+  ),
+  "no-force-mount": () => (
+    <Combo
+      scene="no-force-mount"
+      fill="CA"
+      rootProps={{ name: "country", items: ["US", "CA"] }}
+      list={code}
+    />
+  ),
+  "field-dirty": () => (
+    <FieldState scene="field-dirty" validate={(value) => (value === "CA" ? null : "error")}>
+      <Combo
+        scene="field-dirty"
+        fill="CA"
+        rootProps={{ name: "country" }}
+        list={[item("US", "United States", "US"), item("CA", "Canada", "CA")]}
+      />
+    </FieldState>
+  ),
+  replacement: () => (
+    <Combo
+      scene="replacement"
+      hint="Fixture fill B over b"
+      rootProps={{ name: "test", items: ["a", "b", "c"], defaultValue: "b" }}
+      list={code}
+    />
+  ),
+  multiple: () => (
+    <Combo scene="multiple" fill="apple" rootProps={{ multiple: true, items: ["apple"] }} />
+  ),
+  unmatched: () => (
+    <Combo scene="unmatched" fill="orange" rootProps={{ name: "fruit", items: ["apple"] }} />
+  ),
+  "derived-value": () => (
+    <Combo scene="derived-value" fill="2" rootProps={{ name: "user", items: users }} />
+  ),
+  "derived-label": () => (
+    <Combo scene="derived-label" fill="Bob" rootProps={{ name: "user", items: users }} />
+  ),
+};
+
+// The anchor is a plain editable TextInput. Android only offers suggestions to it, and the
+// accepted dataset also attempts to fill the locked editor under test.
+function Locked({ scene, fill, children }) {
+  return (
+    <View>
+      <TextInput
+        testID="anchor"
+        placeholder={"Fixture anchor " + fill}
+        autoComplete="name"
+        onChangeText={(value) => record(scene, "anchor", { value })}
+        style={control}
+      />
+      {children}
+    </View>
+  );
+}
+
+for (const lock of ["readOnly", "disabled", "unlocked"]) {
+  for (const place of ["field", "plain"]) {
+    const scene = `combo-${lock}-${place}`;
+    scenes[scene] = () => {
+      const combo = (
+        <Combo
+          scene={scene}
+          hint="Fixture locked combobox"
+          rootProps={{
+            name: place === "field" ? undefined : "test",
+            readOnly: lock === "readOnly",
+            disabled: lock === "disabled",
+          }}
+          list={[item("a", "a"), item("b", "b")]}
+        />
+      );
+      return (
+        <Locked scene={scene} fill="b">
+          {place === "field" ? (
+            <FieldState scene={scene} name="test" errors={{ test: "server error" }}>
+              {combo}
+            </FieldState>
+          ) : (
+            combo
+          )}
+        </Locked>
+      );
+    };
+  }
+  const scene = `auto-${lock}`;
+  scenes[scene] = () => (
+    <Locked scene={scene} fill="beta">
+      <Field.Root name="auto">
+        <Autocomplete.Root
+          defaultValue=""
+          readOnly={lock === "readOnly"}
+          disabled={lock === "disabled"}
+          onValueChange={(value, details) =>
+            record(scene, "value", { value, reason: details.reason })
+          }
+        >
+          <Autocomplete.Input
+            testID="target"
+            placeholder="Fixture locked autocomplete"
+            autoComplete="name"
+            style={control}
+          />
+        </Autocomplete.Root>
+      </Field.Root>
+    </Locked>
+  );
+}
+
+export default function App() {
+  const [scene, setScene] = React.useState(null);
+  React.useEffect(() => {
+    record(scene, "ready", {
+      bundle: TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL,
+    });
+  }, [scene]);
+  return (
+    <PortalHost>
+      <View style={{ flex: 1, padding: 44 }}>
+        {scene === null ? (
+          <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+            {Object.keys(scenes).map((name) => (
+              <Pressable
+                key={name}
+                testID={"scene-" + name}
+                onPress={() => setScene(name)}
+                style={{ padding: 10, width: "50%" }}
+              >
+                <Text>{name}</Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : (
+          <View key={scene}>{scenes[scene]()}</View>
+        )}
+      </View>
+    </PortalHost>
+  );
+}

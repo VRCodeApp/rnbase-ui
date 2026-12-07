@@ -174,10 +174,40 @@ const nativeNames = {
   699: "ignores hidden-input autofill when %s",
 };
 
-function installedPickerScene(file, line) {
-  if (file === autocomplete && line === 536) return "autocomplete";
-  if (file === combobox && line === 4565) return "combobox-selection";
-  if (file === combobox && line === 4663) return "combobox-list";
+const installedScenes = {
+  [combobox]: {
+    1770: ["open-stays"],
+    4600: [
+      "combo-readOnly-field",
+      "combo-readOnly-plain",
+      "combo-disabled-field",
+      "combo-disabled-plain",
+    ],
+    4702: ["replacement"],
+    4744: ["object-value"],
+    4794: ["object-label"],
+    4855: ["rendered-case"],
+    4891: ["serialized-first"],
+    4927: ["empty-label"],
+    4962: ["items-rendered"],
+    5005: ["no-force-mount"],
+    5043: ["field-dirty"],
+    14424: ["multiple"],
+    14439: ["unmatched"],
+  },
+  [createItems]: { 1149: ["derived-value", "derived-label"] },
+  [autocomplete]: { 567: ["auto-readOnly"], 699: ["auto-disabled"] },
+};
+
+function installedPickerEvidence(file, line) {
+  const scenes = installedScenes[file]?.[line];
+  if (scenes) {
+    return { receipt: "../device/combobox-autofill-android/observations.json", scenes };
+  }
+  const receipt = "../device/android-autofill-provider/combobox-list.json";
+  if (file === autocomplete && line === 536) return { receipt, scene: "autocomplete" };
+  if (file === combobox && line === 4565) return { receipt, scene: "combobox-selection" };
+  if (file === combobox && line === 4663) return { receipt, scene: "combobox-list" };
 }
 
 function dedicated(file) {
@@ -188,16 +218,15 @@ function dedicated(file) {
         const title = `${suite} › ${name}`;
         const nativeName = nativeNames[line];
         const parameterTitles = variants ?? (nativeName ? [title] : undefined);
-        const scene = installedPickerScene(file, line);
+        const evidence = installedPickerEvidence(file, line);
         return {
           line,
           title,
-          ...(scene && {
+          ...(evidence && {
             platformEvidence: {
               platform: "android-fabric-api-36",
               status: "passed",
-              receipt: "../device/android-autofill-provider/combobox-list.json",
-              scene,
+              ...evidence,
             },
           }),
           ...(nativeName && { nativeTitle: `${suite} › ${nativeName}` }),
@@ -212,7 +241,7 @@ const declarations = originals.map(([path, , suite, name]) => ({
   title: `${suite} › ${name}`,
 }));
 const residuals = originals.flatMap(([path, line, , , html], index) =>
-  installedPickerScene(path, line)
+  installedPickerEvidence(path, line)
     ? []
     : [{ ...declarations[index], remaining: `${html} ${provider}` }],
 );

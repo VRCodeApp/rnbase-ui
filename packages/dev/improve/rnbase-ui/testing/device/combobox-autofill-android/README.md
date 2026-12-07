@@ -1,0 +1,54 @@
+# Combobox and Autocomplete autofill on installed Android
+
+On an API 36 emulator, the React Native 0.88.1 Fabric app received each fill from the Android system suggestion picker. A fixture autofill service offers the text named by the focused editor's placeholder, and the driver taps the system row. It checks Android's dataset-selection history, the public callbacks, the editor text, and the options exposed after opening the list. All 23 scenes passed. [Package hashes, served module hashes, callbacks, visible state and controls](observations.json)
+
+| Upstream case          | Installed result                                                                                                                            |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| ComboboxRoot 1770      | The default-open list stayed mounted through the `apple` fill, with `apple` selected and no close request.                                  |
+| ComboboxRoot 4744/4794 | Filling `CA` or `Canada` delivered the Canada object with reason `none`. The open list reported only Canada selected.                       |
+| ComboboxRoot 4855–4962 | `canada`, `US` and `Canada` selected the item named by the serialized value first, then by rendered label, including beside an empty label. |
+| ComboboxRoot 5005      | The `CA` fill selected CA without mounting the list. Opening it showed CA selected.                                                         |
+| ComboboxRoot 5043      | Field validated `CA` and its state changed from clean to dirty.                                                                             |
+| ComboboxRoot 4702      | Filling `B` over the selected `b` changed the editor to `B` without mounting the list. Opening it showed `a`, `b` and `c`.                  |
+| ComboboxRoot 14424     | A scalar fill in multiple mode produced no value callback.                                                                                  |
+| ComboboxRoot 14439     | The unmatched `orange` produced no value callback.                                                                                          |
+| createItems 1149       | `2` and `Bob` each delivered the derived value `2` and showed `Bob`.                                                                        |
+| ComboboxRoot 4600      | In all four arrangements the locked editor stayed empty with no callback, nothing selected, and the Field's server error unchanged.         |
+| Autocomplete 567/699   | The read-only and disabled editors stayed empty with no value callback.                                                                     |
+
+The inputs set `autoComplete`, which is how a native Combobox editor opts into autofill. Upstream's hidden HTML input is only its way of injecting the fill.
+
+## Filling a locked editor
+
+Android does not offer suggestions to a locked editor. Each locked scene therefore focuses a plain anchor `TextInput`, and the accepted dataset also names the locked editor. Android attempts that fill: the anchor receives the text while the locked editor does not. The three `unlocked` scenes use the same route and receive `b` or `beta` once, so the route reaches a Combobox editor that accepts it.
+
+## Controls
+
+`make-control.py` packs the React tarball with one safeguard broken.
+
+- `drop-fill` makes the root discard every fill. All twelve selection scenes failed.
+- `commit-any` commits scalar and unmatched text. Both `multiple` and `unmatched` reported a value callback.
+- `unlock` keeps read-only and disabled editors editable and registered. All six locked scenes received the fill. Removing only the React prop and registration was not enough, because the native key scope also locks the editor.
+
+Packed files share one fixed timestamp, and Metro then reuses a previous transform even though the source map shows the new bytes. `stage-control.sh` touches the extracted files for that reason.
+
+ComboboxRoot 5084 and 5127 are not part of this replay: upstream fills while the popup editor is unmounted, and Android needs a mounted editor.
+
+## Replay
+
+Stage a React Native 0.88.1 Fabric app with matched tarballs as in the [installed Android harness](../upstream-e2e/navigation-hover-android.md), on a dedicated API 36 emulator. Set `FIXTURE` to this directory, `APP` to the staged app, `RUN` to an empty scratch directory and `SERIAL` to the emulator.
+
+```sh
+cp "$FIXTURE/App.jsx.template" "$APP/App.jsx"
+sh "$FIXTURE/provider/build.sh" "$RUN/provider"
+(cd "$APP" && stim start --json > "$RUN/metro.json")
+adb -s "$SERIAL" install -r "$RUN/provider/provider.apk"
+adb -s "$SERIAL" shell settings put secure autofill_service org.rnbaseui.audit.comboboxfill/.FixtureService
+python3 "$FIXTURE/run.py" --app "$APP" --serial "$SERIAL" --metro "$RUN/metro.json" --evidence "$RUN/matched"
+
+python3 "$FIXTURE/make-control.py" drop-fill "$PACKS/rnbase-ui-react-0.1.0.tgz" "$RUN/drop-fill.tgz"
+(cd "$APP" && stim stop)
+sh "$FIXTURE/stage-control.sh" "$APP" "$RUN/drop-fill.tgz"
+```
+
+Restart Metro and run the scenes the control targets with a new evidence directory. The driver exits unsuccessfully when a scene fails. Restore the emulator's autofill service when finished.
