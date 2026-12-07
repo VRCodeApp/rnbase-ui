@@ -1,0 +1,781 @@
+{
+  "sourceCommit": "3fa279198ece0cbe6a4535f34e7bb2f381d63d29",
+  "packages": {
+    "react": "64f9c2e92cbbdf82da7b3247bd087a166fdeb73bd0a31421ee648e835aee88c6",
+    "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+  },
+  "cases": {
+    "autocomplete-onSubmit": {
+      "line": 3182,
+      "stages": {
+        "initial": {
+          "text": "",
+          "focused": false,
+          "errors": [],
+          "valid": null,
+          "validated": [],
+          "editCount": 0,
+          "node": {
+            "class": "android.view.View",
+            "contentInvalid": false,
+            "error": null,
+            "focused": false
+          },
+          "editorView": "86aa1a8"
+        },
+        "required": {
+          "text": "",
+          "focused": true,
+          "errors": ["missing"],
+          "valid": false,
+          "validated": [""],
+          "editCount": 0,
+          "node": {
+            "class": "android.view.View",
+            "contentInvalid": false,
+            "error": null,
+            "focused": true
+          },
+          "editorView": "86aa1a8"
+        },
+        "two": {
+          "text": "two",
+          "focused": true,
+          "errors": [],
+          "valid": true,
+          "validated": ["", "two"],
+          "editCount": 1,
+          "node": {
+            "class": "android.view.View",
+            "contentInvalid": false,
+            "error": null,
+            "focused": true
+          },
+          "editorView": "86aa1a8"
+        },
+        "before-one": {
+          "text": "",
+          "focused": true,
+          "errors": ["missing"],
+          "valid": false,
+          "validated": ["", "two", "tw", ""],
+          "editCount": 4,
+          "node": {
+            "class": "android.view.View",
+            "contentInvalid": false,
+            "error": null,
+            "focused": true
+          },
+          "editorView": "86aa1a8"
+        },
+        "one": {
+          "text": "one",
+          "focused": true,
+          "errors": ["custom"],
+          "valid": false,
+          "validated": ["", "two", "tw", "", "one"],
+          "editCount": 5,
+          "node": {
+            "class": "android.view.View",
+            "contentInvalid": false,
+            "error": null,
+            "focused": true
+          },
+          "editorView": "86aa1a8"
+        },
+        "before-three": {
+          "text": "",
+          "focused": true,
+          "errors": ["missing"],
+          "valid": false,
+          "validated": ["", "two", "tw", "", "one", ""],
+          "editCount": 8,
+          "node": {
+            "class": "android.view.View",
+            "contentInvalid": false,
+            "error": null,
+            "focused": true
+          },
+          "editorView": "86aa1a8"
+        },
+        "three": {
+          "text": "three",
+          "focused": true,
+          "errors": [],
+          "valid": true,
+          "validated": ["", "two", "tw", "", "one", "", "three"],
+          "editCount": 9,
+          "node": {
+            "class": "android.view.View",
+            "contentInvalid": false,
+            "error": null,
+            "focused": true
+          },
+          "editorView": "86aa1a8"
+        }
+      },
+      "tag": 54,
+      "events": [
+        {
+          "type": "mounted",
+          "tag": 54,
+          "fabric": true
+        },
+        {
+          "type": "validate",
+          "value": ""
+        },
+        {
+          "type": "focus"
+        },
+        {
+          "type": "edit",
+          "text": "two",
+          "count": 4
+        },
+        {
+          "type": "value",
+          "value": "two",
+          "reason": "input-change"
+        },
+        {
+          "type": "validate",
+          "value": "two"
+        },
+        {
+          "type": "edit",
+          "text": "tw",
+          "count": 8
+        },
+        {
+          "type": "value",
+          "value": "tw",
+          "reason": "input-change"
+        },
+        {
+          "type": "validate",
+          "value": "tw"
+        },
+        {
+          "type": "edit",
+          "text": "t",
+          "count": 12
+        },
+        {
+          "type": "value",
+          "value": "t",
+          "reason": "input-change"
+        },
+        {
+          "type": "edit",
+          "text": "",
+          "count": 16
+        },
+        {
+          "type": "value",
+          "value": "",
+          "reason": "input-change"
+        },
+        {
+          "type": "validate",
+          "value": ""
+        },
+        {
+          "type": "edit",
+          "text": "one",
+          "count": 20
+        },
+        {
+          "type": "value",
+          "value": "one",
+          "reason": "input-change"
+        },
+        {
+          "type": "validate",
+          "value": "one"
+        },
+        {
+          "type": "edit",
+          "text": "on",
+          "count": 24
+        },
+        {
+          "type": "value",
+          "value": "on",
+          "reason": "input-change"
+        },
+        {
+          "type": "edit",
+          "text": "o",
+          "count": 28
+        },
+        {
+          "type": "value",
+          "value": "o",
+          "reason": "input-change"
+        },
+        {
+          "type": "edit",
+          "text": "",
+          "count": 32
+        },
+        {
+          "type": "value",
+          "value": "",
+          "reason": "input-change"
+        },
+        {
+          "type": "validate",
+          "value": ""
+        },
+        {
+          "type": "edit",
+          "text": "three",
+          "count": 36
+        },
+        {
+          "type": "value",
+          "value": "three",
+          "reason": "input-change"
+        },
+        {
+          "type": "validate",
+          "value": "three"
+        }
+      ]
+    },
+    "autocomplete-onChange": {
+      "line": 3227,
+      "stages": {
+        "initial": {
+          "text": "",
+          "focused": false,
+          "errors": [],
+          "valid": null,
+          "validated": [],
+          "editCount": 0,
+          "node": {
+            "class": "android.view.View",
+            "contentInvalid": false,
+            "error": null,
+            "focused": false
+          },
+          "editorView": "18b689a"
+        },
+        "prefix": {
+          "text": "invali",
+          "focused": true,
+          "errors": [],
+          "valid": true,
+          "validated": ["invali"],
+          "editCount": 1,
+          "node": {
+            "class": "android.view.View",
+            "contentInvalid": false,
+            "error": null,
+            "focused": true
+          },
+          "editorView": "18b689a"
+        },
+        "typed": {
+          "text": "invalid",
+          "focused": true,
+          "errors": ["custom"],
+          "valid": false,
+          "validated": ["invali", "invalid"],
+          "editCount": 2,
+          "node": {
+            "class": "android.view.View",
+            "contentInvalid": false,
+            "error": null,
+            "focused": true
+          },
+          "editorView": "18b689a"
+        }
+      },
+      "tag": 54,
+      "events": [
+        {
+          "type": "mounted",
+          "tag": 54,
+          "fabric": true
+        },
+        {
+          "type": "focus"
+        },
+        {
+          "type": "edit",
+          "text": "invali",
+          "count": 4
+        },
+        {
+          "type": "value",
+          "value": "invali",
+          "reason": "input-change"
+        },
+        {
+          "type": "validate",
+          "value": "invali"
+        },
+        {
+          "type": "edit",
+          "text": "invalid",
+          "count": 8
+        },
+        {
+          "type": "value",
+          "value": "invalid",
+          "reason": "input-change"
+        },
+        {
+          "type": "validate",
+          "value": "invalid"
+        }
+      ]
+    },
+    "autocomplete-onBlur": {
+      "line": 3260,
+      "stages": {
+        "initial": {
+          "text": "",
+          "focused": false,
+          "errors": [],
+          "valid": null,
+          "validated": [],
+          "editCount": 0,
+          "node": {
+            "class": "android.view.View",
+            "contentInvalid": false,
+            "error": null,
+            "focused": false
+          },
+          "editorView": "d260db5"
+        },
+        "prefix": {
+          "text": "invali",
+          "focused": true,
+          "errors": [],
+          "valid": null,
+          "validated": [],
+          "editCount": 1,
+          "node": {
+            "class": "android.view.View",
+            "contentInvalid": false,
+            "error": null,
+            "focused": true
+          },
+          "editorView": "d260db5"
+        },
+        "typed": {
+          "text": "invalid",
+          "focused": true,
+          "errors": [],
+          "valid": null,
+          "validated": [],
+          "editCount": 2,
+          "node": {
+            "class": "android.view.View",
+            "contentInvalid": false,
+            "error": null,
+            "focused": true
+          },
+          "editorView": "d260db5"
+        },
+        "blur": {
+          "text": "invalid",
+          "focused": false,
+          "errors": ["custom"],
+          "valid": false,
+          "validated": ["invalid"],
+          "editCount": 2,
+          "node": {
+            "class": "android.view.View",
+            "contentInvalid": false,
+            "error": null,
+            "focused": false
+          },
+          "editorView": "d260db5"
+        }
+      },
+      "tag": 54,
+      "events": [
+        {
+          "type": "mounted",
+          "tag": 54,
+          "fabric": true
+        },
+        {
+          "type": "focus"
+        },
+        {
+          "type": "edit",
+          "text": "invali",
+          "count": 4
+        },
+        {
+          "type": "value",
+          "value": "invali",
+          "reason": "input-change"
+        },
+        {
+          "type": "edit",
+          "text": "invalid",
+          "count": 8
+        },
+        {
+          "type": "value",
+          "value": "invalid",
+          "reason": "input-change"
+        },
+        {
+          "type": "blur"
+        },
+        {
+          "type": "validate",
+          "value": "invalid"
+        }
+      ]
+    },
+    "combobox-onSubmit": {
+      "line": 13312,
+      "stages": {
+        "initial": {
+          "text": "",
+          "focused": false,
+          "errors": [],
+          "valid": null,
+          "validated": [],
+          "editCount": 0,
+          "node": {
+            "class": "android.view.View",
+            "contentInvalid": false,
+            "error": null,
+            "focused": false
+          },
+          "editorView": "ef6d031"
+        },
+        "required": {
+          "text": "",
+          "focused": true,
+          "errors": ["missing"],
+          "valid": false,
+          "validated": [null],
+          "editCount": 0,
+          "node": {
+            "class": "android.view.View",
+            "contentInvalid": false,
+            "error": null,
+            "focused": true
+          },
+          "editorView": "ef6d031"
+        },
+        "selected": {
+          "text": "b",
+          "focused": true,
+          "errors": [],
+          "valid": true,
+          "validated": [null, "b"],
+          "editCount": 0,
+          "node": {
+            "class": "android.view.View",
+            "contentInvalid": false,
+            "error": null,
+            "focused": true
+          },
+          "editorView": "ef6d031"
+        },
+        "cleared": {
+          "text": "",
+          "focused": true,
+          "errors": ["missing"],
+          "valid": false,
+          "validated": [null, "b", null],
+          "editCount": 0,
+          "node": {
+            "class": "android.view.View",
+            "contentInvalid": false,
+            "error": null,
+            "focused": true
+          },
+          "editorView": "ef6d031"
+        },
+        "tab": {
+          "text": "",
+          "focused": false,
+          "errors": ["missing"],
+          "valid": false,
+          "validated": [null, "b", null],
+          "editCount": 0,
+          "node": {
+            "class": "android.view.View",
+            "contentInvalid": false,
+            "error": null,
+            "focused": false
+          },
+          "editorView": "ef6d031"
+        }
+      },
+      "tag": 54,
+      "events": [
+        {
+          "type": "mounted",
+          "tag": 54,
+          "fabric": true
+        },
+        {
+          "type": "validate",
+          "value": null
+        },
+        {
+          "type": "focus"
+        },
+        {
+          "type": "highlight",
+          "value": "a",
+          "reason": "keyboard"
+        },
+        {
+          "type": "highlight",
+          "value": "b",
+          "reason": "keyboard"
+        },
+        {
+          "type": "value",
+          "value": "b",
+          "reason": "item-press"
+        },
+        {
+          "type": "validate",
+          "value": "b"
+        },
+        {
+          "type": "highlight",
+          "reason": "none"
+        },
+        {
+          "type": "value",
+          "value": null,
+          "reason": "clear-press"
+        },
+        {
+          "type": "validate",
+          "value": null
+        },
+        {
+          "type": "blur"
+        }
+      ]
+    },
+    "combobox-onChange": {
+      "line": 13359,
+      "stages": {
+        "initial": {
+          "text": "",
+          "focused": false,
+          "errors": [],
+          "valid": null,
+          "validated": [],
+          "editCount": 0,
+          "node": {
+            "class": "android.view.View",
+            "contentInvalid": false,
+            "error": null,
+            "focused": false
+          },
+          "editorView": "8dd35ec"
+        },
+        "selected": {
+          "text": "1",
+          "focused": true,
+          "errors": ["custom"],
+          "valid": false,
+          "validated": ["1"],
+          "editCount": 0,
+          "node": {
+            "class": "android.view.View",
+            "contentInvalid": false,
+            "error": null,
+            "focused": true
+          },
+          "editorView": "8dd35ec"
+        }
+      },
+      "tag": 54,
+      "events": [
+        {
+          "type": "mounted",
+          "tag": 54,
+          "fabric": true
+        },
+        {
+          "type": "focus"
+        },
+        {
+          "type": "highlight",
+          "value": "1",
+          "reason": "keyboard"
+        },
+        {
+          "type": "value",
+          "value": "1",
+          "reason": "item-press"
+        },
+        {
+          "type": "validate",
+          "value": "1"
+        },
+        {
+          "type": "highlight",
+          "reason": "none"
+        }
+      ]
+    },
+    "combobox-onBlur": {
+      "line": 13398,
+      "stages": {
+        "initial": {
+          "text": "",
+          "focused": false,
+          "errors": [],
+          "valid": null,
+          "validated": [],
+          "editCount": 0,
+          "node": {
+            "class": "android.view.View",
+            "contentInvalid": false,
+            "error": null,
+            "focused": false
+          },
+          "editorView": "34097bb"
+        },
+        "selected": {
+          "text": "1",
+          "focused": true,
+          "errors": [],
+          "valid": null,
+          "validated": [],
+          "editCount": 0,
+          "node": {
+            "class": "android.view.View",
+            "contentInvalid": false,
+            "error": null,
+            "focused": true
+          },
+          "editorView": "34097bb"
+        },
+        "blur": {
+          "text": "1",
+          "focused": false,
+          "errors": ["custom"],
+          "valid": false,
+          "validated": ["1"],
+          "editCount": 0,
+          "node": {
+            "class": "android.view.View",
+            "contentInvalid": false,
+            "error": null,
+            "focused": false
+          },
+          "editorView": "34097bb"
+        }
+      },
+      "tag": 54,
+      "events": [
+        {
+          "type": "mounted",
+          "tag": 54,
+          "fabric": true
+        },
+        {
+          "type": "focus"
+        },
+        {
+          "type": "highlight",
+          "value": "1",
+          "reason": "keyboard"
+        },
+        {
+          "type": "value",
+          "value": "1",
+          "reason": "item-press"
+        },
+        {
+          "type": "highlight",
+          "reason": "none"
+        },
+        {
+          "type": "blur"
+        },
+        {
+          "type": "validate",
+          "value": "1"
+        }
+      ]
+    }
+  },
+  "systemImage": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
+  "apkSha256": "6cff369f78aeb1572d53501cb117415b04aa78cfb90f160d2c1733eaf163252a",
+  "metro": {
+    "bundle": "http://10.0.2.2:8082/index.bundle?platform=android&dev=true&lazy=true&minify=false&app=com.rnbaseui.hoveraudit&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server",
+    "sourceMap": "http://127.0.0.1:8082/index.map?platform=android&dev=true&lazy=true&minify=false&app=com.rnbaseui.hoveraudit&modulesOnly=false&runModule=true&excludeSource=false&sourcePaths=url-server",
+    "modules": {
+      "combobox/input/ComboboxInput.native.js": "4e3d4bb3d818a14fe7b5ccd434f9fec5c8e73a73f346bbb6e34966d77973e575",
+      "combobox/root/AriaCombobox.native.js": "0de8da7af7f4c8ec3226ce2f9ec94341e7382e4341d1162f447bf55f24ffc8ae",
+      "field/root/FieldRoot.native.js": "a8ebed4321cb240c9d02dd27efe9ffc9e97d27c38d37b79aa18ef2416aec7a1f",
+      "field/root/useFieldValidation.native.js": "0a1e105cd8565ecfdce4752c0c449caf4aeb83c22997630fb5a26edf0b9113ea",
+      "form/useNativeFormSubmit.native.js": "b0adfd2c25a5ab9b5a3cbb663abeeaa766aa999857672e9f1d3cedd3c6f1765c"
+    },
+    "fixtureSha256": "c6bebcf235a063129073c61fdf498afe9e6566c0d64ed3d6ee599fba07e3a8c5"
+  },
+  "ime": "com.callstack.agentdevice.imehelper/.TestInputMethodService",
+  "swappedModes": {
+    "packages": {
+      "react": "3aeff7fc76c2530ecd4b6d6d710b8f7fa2480c1314738803a3777fb7c2e29218",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "cases": {
+      "autocomplete-onSubmit": {
+        "passedStages": ["initial", "required", "two", "before-one", "one", "before-three", "three"]
+      },
+      "autocomplete-onChange": {
+        "stage": "typed",
+        "text": "invalid",
+        "focused": true,
+        "errors": [],
+        "valid": null,
+        "validated": [],
+        "editCount": 2
+      },
+      "autocomplete-onBlur": {
+        "stage": "typed",
+        "text": "invalid",
+        "focused": true,
+        "errors": ["custom"],
+        "valid": false,
+        "validated": ["invali", "invalid"],
+        "editCount": 2
+      },
+      "combobox-onSubmit": {
+        "passedStages": ["initial", "required", "selected", "cleared", "tab"]
+      },
+      "combobox-onChange": {
+        "stage": "selected",
+        "text": "1",
+        "focused": true,
+        "errors": [],
+        "valid": null,
+        "validated": [],
+        "editCount": 0
+      },
+      "combobox-onBlur": {
+        "stage": "selected",
+        "text": "1",
+        "focused": true,
+        "errors": ["custom"],
+        "valid": false,
+        "validated": ["1"],
+        "editCount": 0
+      }
+    }
+  }
+}

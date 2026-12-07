@@ -1,0 +1,101 @@
+import * as React from "react";
+import { findNodeHandle, Pressable, Text, TurboModuleRegistry, View } from "react-native";
+import { Autocomplete } from "@rnbase-ui/react/autocomplete";
+import { Button } from "@rnbase-ui/react/button";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { Field } from "@rnbase-ui/react/field";
+import { Form } from "@rnbase-ui/react/form";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const modes = ["onSubmit", "onChange", "onBlur"];
+const hit = { minHeight: 40, minWidth: 110, justifyContent: "center" };
+
+function Validity({ family, mode, valid }) {
+  React.useLayoutEffect(() => {
+    console.log("FIELD_TRIAL " + JSON.stringify({ family, mode, type: "validity", valid }));
+  }, [family, mode, valid]);
+  return null;
+}
+
+function Trial({ family, mode }) {
+  const autocomplete = family === "autocomplete";
+  const Parts = autocomplete ? Autocomplete : Combobox;
+  const submit = mode === "onSubmit";
+  const values = autocomplete ? (submit ? ["one", "two"] : ["valid"]) : submit ? ["a", "b"] : ["1"];
+  const editor = React.useRef(null);
+  const invalidValue = autocomplete ? (submit ? "one" : "invalid") : submit ? "a" : "1";
+  const record = (type, data = {}) =>
+    console.log("FIELD_TRIAL " + JSON.stringify({ family, mode, type, ...data }));
+  const field = (
+    <Field.Root
+      validationMode={mode}
+      validate={(value) => {
+        record("validate", { value });
+        return value === invalidValue ? "error" : null;
+      }}
+    >
+      <Parts.Root
+        required={submit}
+        onValueChange={(value, details) => record("value", { value, reason: details.reason })}
+        onItemHighlighted={(value, details) => record("highlight", { value, reason: details.reason })}
+      >
+        <Parts.Input
+          ref={editor}
+          testID="editor"
+          style={hit}
+          autoCapitalize="none"
+          autoCorrect={false}
+          onChange={({ nativeEvent }) => record("edit", { text: nativeEvent.text, count: nativeEvent.eventCount })}
+          onFocus={() => record("focus")}
+          onBlur={() => record("blur")}
+        />
+        {!autocomplete && submit && <Combobox.Clear testID="clear" keepMounted style={hit}>Clear</Combobox.Clear>}
+        <Parts.Portal>
+          <Parts.Positioner>
+            <Parts.Popup style={{ backgroundColor: "white" }}>
+              <Parts.List testID="choices">
+                {values.map((value, index) => (
+                  <Parts.Item key={value} value={value} style={hit}>
+                    {autocomplete ? (submit ? "Option " + (index + 1) : "Valid Option") : submit ? value : "Option 1"}
+                  </Parts.Item>
+                ))}
+              </Parts.List>
+            </Parts.Popup>
+          </Parts.Positioner>
+        </Parts.Portal>
+      </Parts.Root>
+      <Field.Validity>
+        {({ validity }) => <Validity family={family} mode={mode} valid={validity.valid} />}
+      </Field.Validity>
+      <Field.Error testID="missing" match="valueMissing">Required</Field.Error>
+      <Field.Error testID="custom" match="customError">Error</Field.Error>
+    </Field.Root>
+  );
+  React.useEffect(() => {
+    record("mounted", {
+      tag: findNodeHandle(editor.current),
+      fabric: !!global.nativeFabricUIManager,
+      bundle: TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL,
+    });
+  }, [family, mode]);
+  return (
+    <>
+      {submit ? <Form>{field}<Button type="submit" testID="submit" style={hit}>Submit</Button></Form> : field}
+      <Button testID="outside" style={hit}>Outside</Button>
+    </>
+  );
+}
+
+export default function App() {
+  const [trial, setTrial] = React.useState(null);
+  return (
+    <View style={{ flex: 1, padding: 18, paddingTop: 40 }}>
+      {trial ? <Trial {...trial} /> :
+        ["autocomplete", "combobox"].flatMap((family) => modes.map((mode) => (
+          <Pressable key={family + mode} testID={family + "-" + mode} style={hit}
+            onPress={() => setTrial({ family, mode })}><Text>{family + " " + mode}</Text></Pressable>
+        )))}
+      <PortalHost />
+    </View>
+  );
+}

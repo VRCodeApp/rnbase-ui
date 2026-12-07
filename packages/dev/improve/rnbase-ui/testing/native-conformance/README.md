@@ -272,6 +272,8 @@ On the iPhone simulator the default Accordion header previously exposed its trig
 
 On Android and iPhone, typing into Autocomplete reset the same scrollable list from 40 points to zero. Twenty Down presses reached item 19 on Android and on the iPhone with the packaged UIKit responder. Both lists scrolled 380 points while the external editor kept focus. [Autocomplete scroll measurements](../device/collections/scroll-metrics.md)
 
+Six Autocomplete and Combobox validation cases passed their input, selection, blur and visible-error sequences on installed Android. The accessibility service continued to report a valid editor while errors were visible. [Android field validation measurements](../device/text-popup-validation-android/README.md)
+
 The installed Android accessibility service verified the Slider’s fractional step and off-step correction across nine keyboard cases. [Slider range checks](../device/slider-range-android/README.md)
 
 An installed Android API 36 Fabric app passed all 684 shared class-name registrations, covering 1,150 token checks. Dropping the render element's class from the package failed all 466 merge cases and preserved the 218 default-root cases. The 684 rows remain partial for direct inspection of a browser host's class attribute or class list. [Android class-name results and captures](../device/shared-class-selectors-android/README.md)

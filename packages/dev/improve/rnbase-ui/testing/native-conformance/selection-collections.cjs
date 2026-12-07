@@ -23,6 +23,18 @@ const { selectScrollSource, selectScrollTitleVariants } = require("#select-scrol
 const selectFollowup = require("#select-followup-catalog");
 const selectAlignedResizing = require("#select-aligned-resizing-catalog");
 const textPopupFieldObservations = require("#text-popup-field-observations");
+const installedTextPopupValidation = {
+  "src/autocomplete/root/AutocompleteRoot.test.tsx": {
+    3182: "autocomplete-onSubmit",
+    3227: "autocomplete-onChange",
+    3260: "autocomplete-onBlur",
+  },
+  "src/combobox/root/ComboboxRoot.test.tsx": {
+    13312: "combobox-onSubmit",
+    13359: "combobox-onChange",
+    13398: "combobox-onBlur",
+  },
+};
 const comboboxItemMouseFocus =
   "<Combobox.Item /> › prevents default on mousedown so pointer selection does not steal input focus";
 const autocompleteServerForm = [
@@ -4152,12 +4164,24 @@ behaviorResiduals.push(
     title,
     remaining,
   })),
-  ...textPopupFieldObservations.cases.map(({ file, title, line, remaining }) => ({
-    file,
-    title,
-    line,
-    remaining,
-  })),
+  ...textPopupFieldObservations.cases.map(({ file, title, line, remaining }) => {
+    const scene = installedTextPopupValidation[file]?.[line];
+    return scene
+      ? {
+          file,
+          title,
+          line,
+          remaining:
+            "On installed Android the field shows and clears errors at the expected times. The editor accessibility node reports contentInvalid=false even while Field.Error is visible.",
+          platformEvidence: {
+            platform: "android-fabric-api-36",
+            status: "partial",
+            receipt: "../device/text-popup-validation-android/observations.json",
+            scene,
+          },
+        }
+      : { file, title, line, remaining };
+  }),
   ...Object.values(comboboxRootResidualCases).flatMap((cases) =>
     Object.entries(cases).map(([title, remaining]) => ({
       file: "src/combobox/root/ComboboxRoot.test.tsx",
