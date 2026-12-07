@@ -24,7 +24,7 @@ final class RnbaseClipboardPaste {
   private final ReactEditText editor;
   private final RnbaseHardwareKeyScope scope;
   private final boolean numberField;
-  private final String[] mimeTypes = { ClipDescription.MIMETYPE_TEXT_PLAIN };
+  private Runnable unregister;
 
   private RnbaseClipboardPaste(ReactEditText editor, RnbaseHardwareKeyScope scope, boolean numberField) {
     this.editor = editor;
@@ -33,13 +33,9 @@ final class RnbaseClipboardPaste {
   }
 
   static RnbaseClipboardPaste attach(ReactEditText editor, RnbaseHardwareKeyScope scope, boolean numberField) {
-    if (editor.getReceiveContentMimeTypes() != null) return null;
     var paste = new RnbaseClipboardPaste(editor, scope, numberField);
-    editor.setOnReceiveContentListener(paste.mimeTypes, paste::receive);
-    if (editor.getReceiveContentMimeTypes() == paste.mimeTypes) return paste;
-    // Opt out if this implementation cannot identify our listener during cleanup.
-    editor.setOnReceiveContentListener(null, null);
-    return null;
+    paste.unregister = RnbaseTextInputContent.register(editor, ContentInfo.SOURCE_CLIPBOARD, paste::receive);
+    return paste.unregister == null ? null : paste;
   }
 
   private ContentInfo receive(View view, ContentInfo content) {
@@ -140,9 +136,9 @@ final class RnbaseClipboardPaste {
   }
 
   void release() {
-    // View returns the registered MIME array. Leave a later application listener in place.
-    if (editor.getReceiveContentMimeTypes() == mimeTypes) {
-      editor.setOnReceiveContentListener(null, null);
+    if (unregister != null) {
+      unregister.run();
+      unregister = null;
     }
   }
 }

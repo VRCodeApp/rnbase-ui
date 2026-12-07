@@ -64,12 +64,14 @@ public class NumberFieldAutofillTest {
     private static final List<Event<?>> events = new ArrayList<>();
     private static boolean active;
     private static boolean connected;
+    private static int pasteOperations;
 
     @Implementation
     protected static EventDispatcher getEventDispatcher(ReactContext context) {
       return (EventDispatcher) Proxy.newProxyInstance(EventDispatcher.class.getClassLoader(),
           new Class<?>[] { EventDispatcher.class }, (proxy, method, args) -> {
             if (method.getName().equals("dispatchEvent")) events.add((Event<?>) args[0]);
+            if (method.getName().equals("addListener")) pasteOperations++;
             return null;
           });
     }
@@ -323,6 +325,52 @@ public class NumberFieldAutofillTest {
     assertNull(input.getReceiveContentMimeTypes());
     input.autofill(AutofillValue.forText("9"));
     assertStockChange(input, "9");
+  }
+
+  @Test
+  public void clipboardFirstStillDeliversAutofill() throws Exception {
+    checkSharedContentReceiver(true);
+  }
+
+  @Test
+  public void autofillFirstStillObservesClipboard() throws Exception {
+    checkSharedContentReceiver(false);
+  }
+
+  private void checkSharedContentReceiver(boolean clipboardFirst) throws Exception {
+    if (!clipboardFirst) manager.setInputTag(registration, INPUT_TAG);
+    RnbaseHardwareKeyScope scope = new RnbaseHardwareKeyScope((ThemedReactContext) input.getContext());
+    scope.setInputTag(INPUT_TAG);
+    scope.setTextInputMode("editable");
+    scope.setNumberFieldPaste(true);
+    layout.addView(scope, 0, 0);
+    scope.attachInput();
+    if (clipboardFirst) manager.setInputTag(registration, INPUT_TAG);
+
+    input.autofill(AutofillValue.forText("7"));
+    assertEquals("7", data(only("topNumberFieldAutofill")).getString("text"));
+    assertEquals("", input.getText().toString());
+
+    ClipboardManager clipboard = activity.getSystemService(ClipboardManager.class);
+    clipboard.setPrimaryClip(ClipData.newPlainText("fixture", "4"));
+    int previous = EventBridge.pasteOperations;
+    assertTrue(input.onTextContextMenuItem(android.R.id.paste));
+    assertEquals(previous + 1, EventBridge.pasteOperations);
+    assertEquals("4", input.getText().toString());
+
+    if (clipboardFirst) {
+      manager.setInputTag(registration, 0);
+      assertTrue(input.onTextContextMenuItem(android.R.id.paste));
+      assertEquals(previous + 2, EventBridge.pasteOperations);
+      layout.removeView(scope);
+    } else {
+      layout.removeView(scope);
+      EventBridge.events.clear();
+      input.autofill(AutofillValue.forText("8"));
+      assertEquals("8", data(only("topNumberFieldAutofill")).getString("text"));
+      manager.setInputTag(registration, 0);
+    }
+    assertNull(input.getReceiveContentMimeTypes());
   }
 
   @Test

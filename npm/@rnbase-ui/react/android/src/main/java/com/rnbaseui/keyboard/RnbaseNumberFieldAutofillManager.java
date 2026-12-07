@@ -55,7 +55,7 @@ public final class RnbaseNumberFieldAutofillManager extends ReactViewManager {
   private static final class Registration extends ReactViewGroup
       implements View.OnAttachStateChangeListener, ViewTreeObserver.OnGlobalLayoutListener {
     private final ThemedReactContext context;
-    private final String[] mimeTypes = { "text/plain" };
+    private Runnable unregister;
     private int inputTag;
     private ReactEditText input;
     private ViewTreeObserver layoutObserver;
@@ -119,26 +119,17 @@ public final class RnbaseNumberFieldAutofillManager extends ReactViewManager {
       View candidate = getRootView().findViewById(inputTag);
       if (candidate == null || !candidate.isAttachedToWindow()) return;
       stopLooking();
-      if (candidate.getClass() != ReactEditText.class
-          || candidate.getReceiveContentMimeTypes() != null) {
-        return;
-      }
-
-      candidate.setOnReceiveContentListener(mimeTypes, this::receive);
-      // Use the per-registration MIME array as the ownership token for cleanup.
-      if (candidate.getReceiveContentMimeTypes() != mimeTypes) {
-        candidate.setOnReceiveContentListener(null, null);
-        return;
-      }
+      if (candidate.getClass() != ReactEditText.class) return;
+      unregister = RnbaseTextInputContent.register(candidate, ContentInfo.SOURCE_AUTOFILL, this::receive);
+      if (unregister == null) return;
       input = (ReactEditText) candidate;
       input.addOnAttachStateChangeListener(this);
     }
 
     private void releaseInput() {
       if (input == null) return;
-      if (input.getReceiveContentMimeTypes() == mimeTypes) {
-        input.setOnReceiveContentListener(null, null);
-      }
+      unregister.run();
+      unregister = null;
       input.removeOnAttachStateChangeListener(this);
       input = null;
     }
