@@ -22,8 +22,8 @@ The catalog pins `SelectRoot.test.tsx` at Base UI `ecd391a1e65ed44f4dc837ae8d5dd
 | 1499          | Primitive rendered label, case-insensitive         | Partial            | The label is advertised and its index selects `CA`. Scalar `canada` is rejected; case-insensitive rendered text matching is browser-only. |
 | 1532          | Serialized value before a colliding rendered label | Partial            | The index for `US` selects that value despite an earlier label `US`. Browser text precedence is browser-only.                             |
 | 1568          | Earlier option has no rendered label               | Partial            | The catalog falls back to `US` for the earlier label and can still address `Canada`.                                                      |
-| 1601          | Mark dirty and validate a committed fill           | Partial            | `CA` commits, sets dirty state and validates exactly once.                                                                                |
-| 1640          | Cancel fill without updating the field             | Partial            | The callback cancels `CA`. The trigger, dirty state, error and validation count stay at their prior values.                               |
+| 1601          | Mark dirty and validate a committed fill           | Complete           | `CA` commits, sets dirty state and validates exactly once.                                                                                |
+| 1640          | Cancel fill without updating the field             | Complete           | The callback cancels `CA`. The trigger, dirty state, error and validation count stay at their prior values.                               |
 | 1842          | Disabled or read-only inside or outside Field      | Partial, four rows | Locked targets reject delivery. A queued event is ignored and any existing Field error persists.                                          |
 
 ## Reproducing the off-device evidence
