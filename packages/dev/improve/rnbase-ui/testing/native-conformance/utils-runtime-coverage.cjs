@@ -30,8 +30,10 @@ const replay = [
 
 const open = {};
 
-const visuallyHiddenReceipts =
-  "See android-focus-scope/visually-hidden-window.md for mounted Android and ../device/visually-hidden/README.md for iPhone measurements.";
+const visuallyHiddenEvidence = {
+  platform: "android-fabric-api-36",
+  receipt: "../device/visually-hidden/android-metrics.md",
+};
 const visuallyHiddenRows = {};
 const directions = ["ltr", "rtl"];
 for (const name of ["visuallyHidden", "visuallyHiddenInputPinned"]) {
@@ -40,13 +42,13 @@ for (const name of ["visuallyHidden", "visuallyHiddenInputPinned"]) {
     for (const content of directions) {
       visuallyHiddenRows[
         `${suite} › does not overflow a ${scroller} scroller with ${content} content`
-      ] = {
-        partial: `Yoga and the stock API 35 horizontal scroller confirm 100-point viewport and content widths and a zero end offset for this pair of directions. The literal browser scrollWidth and clientWidth metrics remain CSS assertions. ${visuallyHiddenReceipts}`,
-      };
+      ] = { platformEvidence: visuallyHiddenEvidence };
     }
   }
   visuallyHiddenRows[`${suite} › does not scroll the page when focused`] = {
-    partial: `Programmatic editor focus moves the default stock API 35 ScrollView from 1500 to 0. With scrollsChildToFocus disabled, the same focus keeps 1500. The original default no-scroll result and window.scrollY metric remain distinct. ${visuallyHiddenReceipts}`,
+    partial:
+      "On installed Android the one-point editor takes native focus and the default ScrollView scrolls to the top. The zero-size editor keeps the offset but receives no Android focus. iOS preserves the offset with both editors focused.",
+    platformEvidence: visuallyHiddenEvidence,
   };
 }
 
@@ -83,7 +85,7 @@ const exceptions = {
   "visuallyHidden.test.tsx": {
     ...visuallyHiddenRows,
     "visuallyHidden › places visuallyHidden just above the viewport": {
-      partial: `Yoga and the mounted stock API 35 View measure a window-edge box at [0, -1, 1, 1] and a nested absolute box that takes no space in sibling layout. The original CSS fixed containing block and getBoundingClientRect metric remain browser assertions. ${visuallyHiddenReceipts}`,
+      platformEvidence: visuallyHiddenEvidence,
     },
   },
 };

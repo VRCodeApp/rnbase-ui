@@ -1,0 +1,127 @@
+import React from "react";
+import { findNodeHandle, NativeModules, PixelRatio, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { visuallyHidden, visuallyHiddenInputPinned } from "@rnbase-ui/utils/visuallyHidden";
+
+const styles = { visuallyHidden, visuallyHiddenInputPinned };
+const cases = [];
+for (const [name, style] of Object.entries(styles)) {
+  for (const scroller of ["ltr", "rtl"]) {
+    for (const content of ["ltr", "rtl"]) {
+      cases.push({ name, style, scroller, content, kind: "width" });
+    }
+  }
+}
+cases.push({ name: "wide", style: visuallyHidden, scroller: "ltr", content: "ltr", kind: "width" });
+cases.push({ name: "window", kind: "bottom" });
+for (const [name, style] of Object.entries({ ...styles, visible: { width: 40, height: 40 } })) {
+  for (const stock of [true, false]) cases.push({ name, style, stock, kind: "focus" });
+}
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const log = (event, data) => console.info("HIDDEN_METRICS " + JSON.stringify({ event, data }));
+
+function rect(host) {
+  const { x, y, width, height, bottom } = host.getBoundingClientRect();
+  return { x, y, width, height, bottom };
+}
+
+function Trial({ item, done }) {
+  const scroll = React.useRef(null);
+  const subject = React.useRef(null);
+  const root = React.useRef(null);
+  const content = React.useRef(null);
+  const focusCount = React.useRef(0);
+  const { name, style, kind, scroller, stock } = item;
+  React.useEffect(() => {
+    let active = true;
+    async function measure() {
+      await wait(160);
+      if (!active) return;
+      const host = scroll.current?.getNativeScrollRef();
+      const target = subject.current;
+      const sample = { kind, name, tag: target.tagName, connected: target.isConnected };
+      if (kind === "width") {
+        Object.assign(sample, {
+          scroller, content: item.content, scrollTag: host.tagName,
+          scrollWidth: host.scrollWidth, clientWidth: host.clientWidth,
+          initialOffset: host.scrollLeft, viewport: rect(host), inside: rect(content.current),
+          input: rect(target),
+        });
+        scroll.current.scrollToEnd({ animated: false });
+        await wait(180);
+        sample.endOffset = host.scrollLeft;
+      } else if (kind === "bottom") {
+        Object.assign(sample, { root: rect(root.current), hidden: rect(target) });
+      } else {
+        sample.stock = stock;
+        sample.editorTag = findNodeHandle(target);
+        scroll.current.scrollTo({ y: 1500, animated: false });
+        await wait(180);
+        sample.before = host.scrollTop;
+        target.focus();
+        await wait(450);
+        Object.assign(sample, {
+          after: host.scrollTop, focused: target.isFocused(), focusEvents: focusCount.current,
+          editor: rect(target), viewport: rect(host),
+        });
+      }
+      if (active) done(sample);
+    }
+    measure().catch((error) => { if (active) done({ kind, name, error: String(error) }); });
+    return () => { active = false; };
+  }, [item, done]);
+  if (kind === "bottom") {
+    return <View ref={root} collapsable={false} style={{ flex: 1 }}>
+      <Text ref={subject} style={visuallyHidden}>Hidden</Text>
+    </View>;
+  }
+  if (kind === "focus") {
+    return <ScrollView ref={scroll} keyboardShouldPersistTaps="always"
+      {...(!stock && { scrollsChildToFocus: false })} style={{ flexGrow: 0, height: 160 }}>
+      <View collapsable={false} style={{ height: 5000, paddingTop: 2000 }}>
+        <TextInput ref={subject} showSoftInputOnFocus={false} style={style}
+          onFocus={() => { focusCount.current++; }} />
+      </View>
+    </ScrollView>;
+  }
+  return <ScrollView ref={scroll} horizontal
+    style={{ width: 100, height: 100, flexGrow: 0, direction: scroller }}>
+    <View ref={content} collapsable={false} style={{
+      minWidth: name === "wide" ? 160 : 100, height: 60,
+      direction: item.content, transform: [{ translateY: 20 }],
+    }}>
+      <TextInput ref={subject} accessibilityRole="radio" showSoftInputOnFocus={false} style={style} />
+    </View>
+  </ScrollView>;
+}
+
+export default function App() {
+  const [index, setIndex] = React.useState(-1);
+  const [checkpoint, setCheckpoint] = React.useState(null);
+  const done = React.useCallback((sample) => {
+    log("row", sample);
+    if (sample.kind === "focus") {
+      setCheckpoint(sample.name + (sample.stock ? "-stock" : "-optout"));
+    } else {
+      setIndex((current) => current + 1);
+    }
+  }, []);
+  function start() {
+    log("start", {
+      bundle: NativeModules.SourceCode.getConstants().scriptURL, density: PixelRatio.get(),
+      fabric: !!global.nativeFabricUIManager, hermes: !!global.HermesInternal, count: cases.length,
+    });
+    setIndex(0);
+  }
+  if (index < 0) return <Pressable testID="start" onPress={start} style={{ marginTop: 70 }}>
+    <Text>Measure hidden controls</Text>
+  </Pressable>;
+  if (index === cases.length) return <Text testID="finished" style={{ marginTop: 70 }}>Finished</Text>;
+  return <View style={{ flex: 1 }}>
+    <Trial key={index} item={cases[index]} done={done} />
+    {checkpoint && <Pressable testID={"continue-" + checkpoint} style={{ marginTop: 24 }}
+      onPress={() => { setCheckpoint(null); setIndex((current) => current + 1); }}>
+      <Text>Continue</Text>
+    </Pressable>}
+  </View>;
+}

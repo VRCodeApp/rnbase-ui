@@ -1,0 +1,527 @@
+{
+  "identity": {
+    "source": "0409e9c2da1f794a1ebaf419c5743d4623d77ba2",
+    "utility": "b6cd53ef71021ce01cf5e3e4388c2486e10e038274bcf1b83949e8d5cb36d4fa",
+    "archive": "daca84f5d251553656d69037184114a0f8e88e502eae3b611969e21c5becc749",
+    "fixture": "d629a46ae2d4160db610b8dce596649c1ab8db9badf9a26451c2d4074d2ffaa1"
+  },
+  "api": "36",
+  "apkSha256": "6cff369f78aeb1572d53501cb117415b04aa78cfb90f160d2c1733eaf163252a",
+  "density": 2.625,
+  "rows": [
+    {
+      "kind": "width",
+      "name": "visuallyHidden",
+      "tag": "RN:TextInput",
+      "connected": true,
+      "scroller": "ltr",
+      "content": "ltr",
+      "scrollTag": "RN:ScrollView",
+      "scrollWidth": 100,
+      "clientWidth": 100,
+      "initialOffset": 0,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 100.19047546386719,
+        "height": 100.19046020507812,
+        "bottom": 100.19046020507812
+      },
+      "inside": {
+        "x": 0,
+        "y": 20,
+        "width": 100.19047546386719,
+        "height": 60.190460205078125,
+        "bottom": 80.19046020507812
+      },
+      "input": {
+        "x": 0,
+        "y": 26.857147216796875,
+        "width": 1.142852783203125,
+        "height": 1.142852783203125,
+        "bottom": 28
+      },
+      "endOffset": 0
+    },
+    {
+      "kind": "width",
+      "name": "visuallyHidden",
+      "tag": "RN:TextInput",
+      "connected": true,
+      "scroller": "ltr",
+      "content": "rtl",
+      "scrollTag": "RN:ScrollView",
+      "scrollWidth": 100,
+      "clientWidth": 100,
+      "initialOffset": 0,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 100.19047546386719,
+        "height": 100.19046020507812,
+        "bottom": 100.19046020507812
+      },
+      "inside": {
+        "x": 0,
+        "y": 20,
+        "width": 100.19047546386719,
+        "height": 60.190460205078125,
+        "bottom": 80.19046020507812
+      },
+      "input": {
+        "x": 0,
+        "y": 26.857147216796875,
+        "width": 1.142852783203125,
+        "height": 1.142852783203125,
+        "bottom": 28
+      },
+      "endOffset": 0
+    },
+    {
+      "kind": "width",
+      "name": "visuallyHidden",
+      "tag": "RN:TextInput",
+      "connected": true,
+      "scroller": "rtl",
+      "content": "ltr",
+      "scrollTag": "RN:ScrollView",
+      "scrollWidth": 100,
+      "clientWidth": 100,
+      "initialOffset": 0,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 100.19047546386719,
+        "height": 100.19046020507812,
+        "bottom": 100.19046020507812
+      },
+      "inside": {
+        "x": 0,
+        "y": 20,
+        "width": 100.19047546386719,
+        "height": 60.190460205078125,
+        "bottom": 80.19046020507812
+      },
+      "input": {
+        "x": 0,
+        "y": 26.857147216796875,
+        "width": 1.142852783203125,
+        "height": 1.142852783203125,
+        "bottom": 28
+      },
+      "endOffset": 0
+    },
+    {
+      "kind": "width",
+      "name": "visuallyHidden",
+      "tag": "RN:TextInput",
+      "connected": true,
+      "scroller": "rtl",
+      "content": "rtl",
+      "scrollTag": "RN:ScrollView",
+      "scrollWidth": 100,
+      "clientWidth": 100,
+      "initialOffset": 0,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 100.19047546386719,
+        "height": 100.19046020507812,
+        "bottom": 100.19046020507812
+      },
+      "inside": {
+        "x": 0,
+        "y": 20,
+        "width": 100.19047546386719,
+        "height": 60.190460205078125,
+        "bottom": 80.19046020507812
+      },
+      "input": {
+        "x": 0,
+        "y": 26.857147216796875,
+        "width": 1.142852783203125,
+        "height": 1.142852783203125,
+        "bottom": 28
+      },
+      "endOffset": 0
+    },
+    {
+      "kind": "width",
+      "name": "visuallyHiddenInputPinned",
+      "tag": "RN:TextInput",
+      "connected": true,
+      "scroller": "ltr",
+      "content": "ltr",
+      "scrollTag": "RN:ScrollView",
+      "scrollWidth": 100,
+      "clientWidth": 100,
+      "initialOffset": 0,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 100.19047546386719,
+        "height": 100.19046020507812,
+        "bottom": 100.19046020507812
+      },
+      "inside": {
+        "x": 0,
+        "y": 20,
+        "width": 100.19047546386719,
+        "height": 60.190460205078125,
+        "bottom": 80.19046020507812
+      },
+      "input": {
+        "x": 0,
+        "y": 20,
+        "width": 0,
+        "height": 0,
+        "bottom": 20
+      },
+      "endOffset": 0
+    },
+    {
+      "kind": "width",
+      "name": "visuallyHiddenInputPinned",
+      "tag": "RN:TextInput",
+      "connected": true,
+      "scroller": "ltr",
+      "content": "rtl",
+      "scrollTag": "RN:ScrollView",
+      "scrollWidth": 100,
+      "clientWidth": 100,
+      "initialOffset": 0,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 100.19047546386719,
+        "height": 100.19046020507812,
+        "bottom": 100.19046020507812
+      },
+      "inside": {
+        "x": 0,
+        "y": 20,
+        "width": 100.19047546386719,
+        "height": 60.190460205078125,
+        "bottom": 80.19046020507812
+      },
+      "input": {
+        "x": 0,
+        "y": 20,
+        "width": 0,
+        "height": 0,
+        "bottom": 20
+      },
+      "endOffset": 0
+    },
+    {
+      "kind": "width",
+      "name": "visuallyHiddenInputPinned",
+      "tag": "RN:TextInput",
+      "connected": true,
+      "scroller": "rtl",
+      "content": "ltr",
+      "scrollTag": "RN:ScrollView",
+      "scrollWidth": 100,
+      "clientWidth": 100,
+      "initialOffset": 0,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 100.19047546386719,
+        "height": 100.19046020507812,
+        "bottom": 100.19046020507812
+      },
+      "inside": {
+        "x": 0,
+        "y": 20,
+        "width": 100.19047546386719,
+        "height": 60.190460205078125,
+        "bottom": 80.19046020507812
+      },
+      "input": {
+        "x": 0,
+        "y": 20,
+        "width": 0,
+        "height": 0,
+        "bottom": 20
+      },
+      "endOffset": 0
+    },
+    {
+      "kind": "width",
+      "name": "visuallyHiddenInputPinned",
+      "tag": "RN:TextInput",
+      "connected": true,
+      "scroller": "rtl",
+      "content": "rtl",
+      "scrollTag": "RN:ScrollView",
+      "scrollWidth": 100,
+      "clientWidth": 100,
+      "initialOffset": 0,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 100.19047546386719,
+        "height": 100.19046020507812,
+        "bottom": 100.19046020507812
+      },
+      "inside": {
+        "x": 0,
+        "y": 20,
+        "width": 100.19047546386719,
+        "height": 60.190460205078125,
+        "bottom": 80.19046020507812
+      },
+      "input": {
+        "x": 0,
+        "y": 20,
+        "width": 0,
+        "height": 0,
+        "bottom": 20
+      },
+      "endOffset": 0
+    },
+    {
+      "kind": "width",
+      "name": "wide",
+      "tag": "RN:TextInput",
+      "connected": true,
+      "scroller": "ltr",
+      "content": "ltr",
+      "scrollTag": "RN:ScrollView",
+      "scrollWidth": 160,
+      "clientWidth": 100,
+      "initialOffset": 0,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 100.19047546386719,
+        "height": 100.19046020507812,
+        "bottom": 100.19046020507812
+      },
+      "inside": {
+        "x": 0,
+        "y": 20,
+        "width": 160,
+        "height": 60.190460205078125,
+        "bottom": 80.19046020507812
+      },
+      "input": {
+        "x": 0,
+        "y": 26.857147216796875,
+        "width": 1.1428680419921875,
+        "height": 1.142852783203125,
+        "bottom": 28
+      },
+      "endOffset": 59.80952453613281
+    },
+    {
+      "kind": "bottom",
+      "name": "window",
+      "tag": "RN:Paragraph",
+      "connected": true,
+      "root": {
+        "x": 0,
+        "y": 0,
+        "width": 411.4285583496094,
+        "height": 914.2857055664062,
+        "bottom": 914.2857055664062
+      },
+      "hidden": {
+        "x": 0,
+        "y": 6.857147216796875,
+        "width": 1.142852783203125,
+        "height": 1.142852783203125,
+        "bottom": 8
+      }
+    },
+    {
+      "kind": "focus",
+      "name": "visuallyHidden",
+      "tag": "RN:TextInput",
+      "connected": true,
+      "stock": true,
+      "editorTag": 96,
+      "before": 1500.1904296875,
+      "after": 6.857142925262451,
+      "focused": true,
+      "focusEvents": 1,
+      "editor": {
+        "x": 0,
+        "y": 3.0517578125e-5,
+        "width": 1.142852783203125,
+        "height": 1.142822265625,
+        "bottom": 1.142852783203125
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 411.4285583496094,
+        "height": 160,
+        "bottom": 160
+      }
+    },
+    {
+      "kind": "focus",
+      "name": "visuallyHidden",
+      "tag": "RN:TextInput",
+      "connected": true,
+      "stock": false,
+      "editorTag": 110,
+      "before": 1500.1904296875,
+      "after": 1500.1904296875,
+      "focused": true,
+      "focusEvents": 1,
+      "editor": {
+        "x": 0,
+        "y": -1493.333251953125,
+        "width": 1.142852783203125,
+        "height": 1.142822265625,
+        "bottom": -1492.1904296875
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 411.4285583496094,
+        "height": 160,
+        "bottom": 160
+      }
+    },
+    {
+      "kind": "focus",
+      "name": "visuallyHiddenInputPinned",
+      "tag": "RN:TextInput",
+      "connected": true,
+      "stock": true,
+      "editorTag": 124,
+      "before": 1500.1904296875,
+      "after": 1500.1904296875,
+      "focused": true,
+      "focusEvents": 0,
+      "editor": {
+        "x": 0,
+        "y": -1500.1904296875,
+        "width": 0,
+        "height": 0,
+        "bottom": -1500.1904296875
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 411.4285583496094,
+        "height": 160,
+        "bottom": 160
+      }
+    },
+    {
+      "kind": "focus",
+      "name": "visuallyHiddenInputPinned",
+      "tag": "RN:TextInput",
+      "connected": true,
+      "stock": false,
+      "editorTag": 138,
+      "before": 1500.1904296875,
+      "after": 1500.1904296875,
+      "focused": true,
+      "focusEvents": 0,
+      "editor": {
+        "x": 0,
+        "y": -1500.1904296875,
+        "width": 0,
+        "height": 0,
+        "bottom": -1500.1904296875
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 411.4285583496094,
+        "height": 160,
+        "bottom": 160
+      }
+    },
+    {
+      "kind": "focus",
+      "name": "visible",
+      "tag": "RN:TextInput",
+      "connected": true,
+      "stock": true,
+      "editorTag": 152,
+      "before": 1500.1904296875,
+      "after": 1880,
+      "focused": true,
+      "focusEvents": 1,
+      "editor": {
+        "x": 0,
+        "y": 120,
+        "width": 40,
+        "height": 40,
+        "bottom": 160
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 411.4285583496094,
+        "height": 160,
+        "bottom": 160
+      }
+    },
+    {
+      "kind": "focus",
+      "name": "visible",
+      "tag": "RN:TextInput",
+      "connected": true,
+      "stock": false,
+      "editorTag": 166,
+      "before": 1500.1904296875,
+      "after": 1500.1904296875,
+      "focused": true,
+      "focusEvents": 1,
+      "editor": {
+        "x": 0,
+        "y": 499.8095703125,
+        "width": 40,
+        "height": 40,
+        "bottom": 539.8095703125
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 411.4285583496094,
+        "height": 160,
+        "bottom": 160
+      }
+    }
+  ],
+  "androidEditors": [
+    {
+      "scene": "visuallyHidden-stock",
+      "editorTag": 96,
+      "focused": true
+    },
+    {
+      "scene": "visuallyHidden-optout",
+      "editorTag": 110,
+      "focused": true
+    },
+    {
+      "scene": "visuallyHiddenInputPinned-stock",
+      "editorTag": 124,
+      "focused": false
+    },
+    {
+      "scene": "visuallyHiddenInputPinned-optout",
+      "editorTag": 138,
+      "focused": false
+    },
+    {
+      "scene": "visible-stock",
+      "editorTag": 152,
+      "focused": true
+    },
+    {
+      "scene": "visible-optout",
+      "editorTag": 166,
+      "focused": true
+    }
+  ]
+}

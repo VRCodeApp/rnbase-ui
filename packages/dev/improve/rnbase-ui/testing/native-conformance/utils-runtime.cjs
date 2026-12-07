@@ -198,11 +198,15 @@ function plan(directory) {
         return {
           status: openReason ? "open" : exception?.partial ? "partial" : "native",
           reason: openReason ?? exception?.partial,
+          platformEvidence: exception?.platformEvidence,
         };
       });
       const [disposition] = dispositions;
       const mismatchedRow = dispositions.findIndex(
-        (row) => row.status !== disposition.status || row.reason !== disposition.reason,
+        (row) =>
+          row.status !== disposition.status ||
+          row.reason !== disposition.reason ||
+          row.platformEvidence !== disposition.platformEvidence,
       );
       if (mismatchedRow !== -1) {
         throw new Error(
@@ -224,6 +228,7 @@ function plan(directory) {
           exactNativeTitles: true,
         }),
         ...(caseReason && { reason: caseReason }),
+        ...(disposition.platformEvidence && { platformEvidence: disposition.platformEvidence }),
       });
     }
     if (fileExceptions.size) {

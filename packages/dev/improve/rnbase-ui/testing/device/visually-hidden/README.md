@@ -1,5 +1,7 @@
 # Native visually hidden styles on iPhone
 
+The installed Android replay reads the original geometry APIs directly and compares JavaScript focus with the Android View focus flag. [Android Fabric measurements](android-metrics.md)
+
 The pinned utility suite at Base UI `ecd391a1` has eleven parameter rows. On an iPhone 17e simulator running iOS 27.2 and RN 0.88.1 Fabric, the same fixture measured the public utilities from `c009baa2` and `1d3b048c`. The capture checked the loaded Metro source map against the staged fixture and the native module in each utility archive.
 
 | Upstream case                       | Preceding package                                                                                                                           | Repaired package                                                                                                                |

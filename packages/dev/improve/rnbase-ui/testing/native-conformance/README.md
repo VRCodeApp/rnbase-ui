@@ -68,7 +68,7 @@ RNBASE_UTILS_RUNTIME_REPORT_FILE=/tmp/rnbase-utils-jest.json vp run --no-cache t
 
 The utility inventory covers 183 original rows in 27 files. Each row records the pinned declaration and its exact test title, including parameter expansions. The result report adds the native test outcome. Utility counts are independent of the React inventory below.
 
-The utility replay passes all 183 original rows across 27 suites. Seventeen retain browser, hydration or platform-specific assertions. For the slot-assignment case, moving a child between two native portal destinations changes which mounted ancestor `closest` returns. The original HTML slot traversal remains browser-specific. All five Form cases resolve mounted controls by identity and order, including a bare button, a submit input, and disabled or externally associated submitters. On Fabric, `closest` finds an ancestor by role, ID or attribute, stops at a detached node and validates selectors. [Form replay](default-form-submitter.md) · [Fabric selector evidence](shadow-dom-native-boundaries.md)
+The utility replay passes all 183 original rows across 27 suites. Eight parameter rows across seven declarations retain browser, hydration or platform-specific assertions. For the slot-assignment case, moving a child between two native portal destinations changes which mounted ancestor `closest` returns. The original HTML slot traversal remains browser-specific. All five Form cases resolve mounted controls by identity and order, including a bare button, a submit input, and disabled or externally associated submitters. On Fabric, `closest` finds an ancestor by role, ID or attribute, stops at a detached node and validates selectors. [Form replay](default-form-submitter.md) · [Fabric selector evidence](shadow-dom-native-boundaries.md)
 
 All 11 visuallyHidden rows run against stock native hosts. On iPhone, neither hidden editor scrolled the page when focused, all eight layout direction combinations stayed within their 100-point viewport, and the bottom of the one-point hidden text measured zero at the window edge. The preceding package scrolled one hidden editor by 340 points and placed the text 512 points below the origin. [iPhone measurements and controls](../device/visually-hidden/README.md)
 
@@ -268,7 +268,9 @@ On the iPhone simulator the default Accordion header previously exposed its trig
 
 ## Remaining coverage
 
-7,500 of 9,825 applicable upstream declarations have complete native equivalents (76.3%). React has 7,334 complete and 2,316 partial. Utils has 166 complete and 9 partial. The installed Android accessibility service verified the Slider’s fractional step and off-step correction across nine keyboard cases. [Slider range checks](../device/slider-range-android/README.md)
+7,502 of 9,825 applicable upstream declarations have complete native equivalents (76.4%). React has 7,334 complete and 2,316 partial. Utils has 168 complete and 7 partial. The direct Fabric width and bottom-edge assertions pass for both visually hidden styles where applicable. [Android measurements](../device/visually-hidden/android-metrics.md)
+
+The installed Android accessibility service verified the Slider’s fractional step and off-step correction across nine keyboard cases. [Slider range checks](../device/slider-range-android/README.md)
 
 An installed Android API 36 Fabric app passed all 684 shared class-name registrations, covering 1,150 token checks. Dropping the render element's class from the package failed all 466 merge cases and preserved the 218 default-root cases. The 684 rows remain partial for direct inspection of a browser host's class attribute or class list. [Android class-name results and captures](../device/shared-class-selectors-android/README.md)
 
