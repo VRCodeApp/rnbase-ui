@@ -3496,7 +3496,7 @@ const behaviorGaps = [
         ...privateComboboxResiduals,
         ...comboboxAutofill.declarations,
         comboboxFilteredExitResidual,
-        ...selectAutofill.residuals,
+        ...selectAutofill.declarations,
         ...selectFollowup.behaviorResiduals,
       ].some((row) => row.file === file && row.title === title),
   ),

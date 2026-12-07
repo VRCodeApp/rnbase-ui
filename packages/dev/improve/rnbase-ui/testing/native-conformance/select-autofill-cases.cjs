@@ -67,6 +67,10 @@ const cases = [
 ];
 
 const installedProviderLines = new Set([1256, 1377, 1399, 1447, 1601, 1640]);
+const fieldScenes = new Map([
+  [1601, "field"],
+  [1640, "veto"],
+]);
 
 const parameterTitles = {
   1399: [`${nativeSuite} › should handle browser autofill with object values`],
@@ -88,21 +92,32 @@ const nativeTitles = {
 
 module.exports = {
   file,
+  declarations: cases.map(([, name]) => ({ file: `src/${file}`, title: `${suite} › ${name}` })),
   dedicated: {
     [fixture]: cases.map(([line, name]) => ({
       line,
       title: `${suite} › ${name}`,
       nativeTitle: `${nativeSuite} › ${nativeTitles[line] ?? name}`,
+      ...(fieldScenes.has(line) && {
+        platformEvidence: {
+          platform: "android-fabric-api-36",
+          status: "passed",
+          receipt: "../device/android-autofill-provider/select-field.json",
+          scene: fieldScenes.get(line),
+        },
+      }),
       ...(parameterTitles[line] && { parameterTitles: () => parameterTitles[line] }),
     })),
   },
-  residuals: cases.map(([line, name, remaining]) => ({
-    file: `src/${file}`,
-    title: `${suite} › ${name}`,
-    remaining: installedProviderLines.has(line)
-      ? `${remaining} An installed API 36 Fabric app received an index from the Android system dataset picker.`
-      : `${remaining} Provider discovery, dataset selection, and installed Fabric delivery remain unverified.`,
-  })),
+  residuals: cases
+    .filter(([line]) => !fieldScenes.has(line))
+    .map(([line, name, remaining]) => ({
+      file: `src/${file}`,
+      title: `${suite} › ${name}`,
+      remaining: installedProviderLines.has(line)
+        ? `${remaining} An installed API 36 Fabric app received an index from the Android system dataset picker.`
+        : `${remaining} Provider discovery, dataset selection, and installed Fabric delivery remain unverified.`,
+    })),
   nativeContracts: {
     [fixture]: {
       [`${nativeSuite} › keeps controlled value and Field state until the owner commits`]: 1,

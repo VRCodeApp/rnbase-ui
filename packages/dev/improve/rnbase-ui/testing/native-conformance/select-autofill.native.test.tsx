@@ -292,10 +292,13 @@ describe("<Select.Root />", () => {
         </Field.Root>,
       );
       expect(trigger()).not.toHaveProp("data-dirty");
+      const originalTrigger = ref.current;
+      expect(originalTrigger).not.toBeNull();
       await autofill("country", ref);
       expect(validate).toHaveBeenCalledTimes(1);
       expect(validate).toHaveBeenLastCalledWith("CA", expect.anything());
       expect(trigger()).toHaveProp("data-dirty", "");
+      expect(ref.current).toBe(originalTrigger);
       expect(trigger()).toHaveTextContent("Canada");
     });
 
@@ -316,9 +319,13 @@ describe("<Select.Root />", () => {
         </Form>,
       );
       expect(screen.getByTestId("error")).toHaveTextContent("server error");
+      expect(trigger()).not.toHaveProp("data-dirty");
+      const originalTrigger = ref.current;
+      expect(originalTrigger).not.toBeNull();
       await autofill("country", ref);
       expect(onValueChange).toHaveBeenCalledTimes(1);
       expect(trigger()).not.toHaveProp("data-dirty");
+      expect(ref.current).toBe(originalTrigger);
       expect(trigger()).not.toHaveTextContent("Canada");
       expect(screen.getByTestId("error")).toHaveTextContent("server error");
       expect(validate).not.toHaveBeenCalled();

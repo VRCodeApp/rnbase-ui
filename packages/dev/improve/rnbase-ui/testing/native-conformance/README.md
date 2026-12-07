@@ -268,9 +268,11 @@ On the iPhone simulator the default Accordion header previously exposed its trig
 
 ## Remaining coverage
 
-7,522 of 9,825 applicable upstream declarations have complete native equivalents (76.6%). React has 7,354 complete and 2,296 partial. Utils has 168 complete and 7 partial.
+7,524 of 9,825 applicable upstream declarations have complete native equivalents (76.6%). React has 7,356 complete and 2,294 partial. Utils has 168 complete and 7 partial.
 
 Three autofill cases now cover the installed Android system picker. A hinted Combobox editor accepts the fill with the popup closed, and opening it exposes every option with the filled value selected. A hinted Autocomplete editor displays the filled text and validates it once. [Android autofill measurements](../device/android-autofill-provider/combobox-list.json)
+
+Two Select Field cases cover accepting and canceling a system fill. Accepting marked the field dirty and validated its value once. Canceling preserved the server error and kept the field pristine. [Installed field states and packed controls](../device/android-autofill-provider/select-field.json)
 
 The direct Fabric width and bottom-edge assertions pass for both visually hidden styles where applicable. [Android measurements](../device/visually-hidden/android-metrics.md)
 

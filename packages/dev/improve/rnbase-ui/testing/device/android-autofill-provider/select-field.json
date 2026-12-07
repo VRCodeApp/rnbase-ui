@@ -1,0 +1,86 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "packageSource": "3e67a5026905068ee8d3ccdd0ecaaf95636af7bc",
+  "packages": {
+    "react": "475ce4f7385ceea2767d99473194083bd5be30e0efe2077fa6eaadfec15385f0",
+    "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+  },
+  "host": {
+    "buildFingerprint": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
+    "reactNative": "0.88.1 Fabric",
+    "appSha256": "6cff369f78aeb1572d53501cb117415b04aa78cfb90f160d2c1733eaf163252a",
+    "fixtureServiceSha256": "3f745fd6069f00500b1c096aff82e1612be762b659c5a0dd84722a5d4ff2b986"
+  },
+  "servedFixtureSha256": "8d56e89f7581248837aabd8b78ee4204822f5dc6cf84127f63d7c3d2caa97ea7",
+  "servedSelectModuleSha256": "11ea1b3a88fef9378060eeef0dae08fdec3e5b5e25c802a17cabc8aca4d472b9",
+  "scenes": {
+    "field": {
+      "upstream": "select/root/SelectRoot.test.tsx:1601",
+      "provider": ["offer Canada type=3 hints=[addressCountry] options=[United States, Canada]"],
+      "datasetSelected": true,
+      "picked": "RN fixture fill Canada",
+      "callbacks": [
+        {
+          "event": "value",
+          "value": "CA",
+          "reason": "none",
+          "sameOption": true
+        },
+        {
+          "event": "validate",
+          "value": "CA"
+        }
+      ],
+      "labelsAfterFill": ["Choice", "Canada", "Dirty"],
+      "afterPress": {
+        "option": "Canada",
+        "selected": true
+      }
+    },
+    "veto": {
+      "upstream": "select/root/SelectRoot.test.tsx:1640",
+      "provider": ["offer Canada type=3 hints=[addressCountry] options=[United States, Canada]"],
+      "datasetSelected": true,
+      "picked": "RN fixture fill Canada",
+      "callbacks": [
+        {
+          "event": "value",
+          "value": "CA",
+          "reason": "none",
+          "sameOption": true
+        }
+      ],
+      "labelsAfterFill": ["Choice", "Choose", "server error", "Clean"],
+      "afterPress": {
+        "option": "Canada",
+        "selected": false
+      }
+    }
+  },
+  "packed": {
+    "matched": {
+      "marks the field dirty and validates after successful autofill": "passed",
+      "does not update field state when autofill is canceled": "passed"
+    },
+    "controls": [
+      {
+        "changedReactMember": "dist/native/select/root/SelectRoot.native.js",
+        "change": "Always pass false to setDirty after a value change.",
+        "reactArchiveSha256": "1f79e7e4663749e6718b6c20994803621a2ade1122222b4dc3feb67fd78896ad",
+        "results": {
+          "marks the field dirty and validates after successful autofill": "failed",
+          "does not update field state when autofill is canceled": "passed"
+        }
+      },
+      {
+        "changedReactMember": "dist/native/select/root/SelectRoot.native.js",
+        "change": "Skip the eventDetails.isCanceled return after onValueChange.",
+        "reactArchiveSha256": "ad61681fd31a1b0ba00891921616eb3516e3475b652edd44cb008fa410b5c81a",
+        "results": {
+          "marks the field dirty and validates after successful autofill": "passed",
+          "does not update field state when autofill is canceled": "failed"
+        }
+      }
+    ]
+  }
+}

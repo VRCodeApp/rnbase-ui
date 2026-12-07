@@ -13,6 +13,8 @@ On the Android 16 emulator, pressing Tab on a stock control displayed a suggesti
 
 Android list datasets deliver an index and text datasets deliver a string. This replay used the system picker with keyboard acceptance. Provider save UI, vendor-specific suggestions and touch acceptance across the six arrangements remain unmeasured.
 
+For SelectRoot 1601 and 1640, the original tests check the trigger's dirty state, validation and server error. Both `field` and `veto` in the installed replay received the same Android dataset. The packed tests also checked the dirty prop on the same trigger before and after the fill. Forcing the field to stay clean failed only the accepted case. Ignoring cancellation failed only the vetoed case. [Installed responses and independent controls](select-field.json)
+
 ## Opening the list after autofill
 
 ComboboxRoot 4565 and 4663 and AutocompleteRoot 536 use a hidden HTML input to simulate a fill upstream. Their observable assertions concern the visible editor, the selection callback, and the options exposed on opening. On installed Android, the system picker delivers the value to the stock React Native editor. [Package hashes, provider offers, callbacks and option states](combobox-list.json)
