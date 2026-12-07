@@ -40,3 +40,9 @@ minimumReleaseAgeExclude:
   - "@testing-library/react-native@14.1.1"
 patchedDependencies:
   eslint-plugin-flatcap@0.1.0: patches/eslint-plugin-flatcap@0.1.0.patch
+
+# The preset loads react-native from its own package.
+packageExtensions:
+  "@react-native/jest-preset@0.88.1":
+    peerDependencies:
+      react-native: 0.88.1

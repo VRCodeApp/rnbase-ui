@@ -1,5 +1,13 @@
+const path = require("node:path");
+
 module.exports = {
   preset: "@react-native/jest-preset",
+  moduleNameMapper: {
+    "^@babel/runtime/helpers/(.*)$": path.join(
+      path.dirname(require.resolve("@babel/runtime/package.json")),
+      "helpers/$1",
+    ),
+  },
   testEnvironment: "node",
   watchman: false,
   restoreMocks: true,

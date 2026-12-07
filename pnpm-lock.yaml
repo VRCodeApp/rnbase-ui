@@ -244,6 +244,8 @@ catalogs:
 overrides:
   vite@*: npm:@voidzero-dev/vite-plus-core@8.3.8000
 
+packageExtensionsChecksum: sha256-oIn0ypR6gee39umwJI5KVaEQJMpcpWN2tdUQVJAK7xc=
+
 patchedDependencies:
   eslint-plugin-flatcap@0.1.0: b3cce63215a35b588af7864f6e8ab4054d60772c9598ea672c181e9dfe1d177d
 
@@ -2835,7 +2837,7 @@ importers:
         version: 0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1)
       '@react-native/jest-preset':
         specifier: 0.88.1
-        version: 0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)
+        version: 0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)
       '@rnbase-ui/react':
         specifier: workspace:*
         version: link:../../../../../../npm/@rnbase-ui/react
@@ -2928,7 +2930,7 @@ importers:
         version: 0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1)
       '@react-native/jest-preset':
         specifier: 0.88.1
-        version: 0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)
+        version: 0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)
       '@rnbase-ui/react':
         specifier: workspace:*
         version: link:../../../../../../npm/@rnbase-ui/react
@@ -2991,7 +2993,7 @@ importers:
         version: 0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1)
       '@react-native/jest-preset':
         specifier: 0.88.1
-        version: 0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)
+        version: 0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)
       '@rnbase-ui/react':
         specifier: workspace:*
         version: link:../../../../../../npm/@rnbase-ui/react
@@ -4339,6 +4341,7 @@ packages:
     engines: {node: '>= 22.13.0'}
     peerDependencies:
       react: ^19.2.3
+      react-native: 0.88.1
 
   '@react-native/js-polyfills@0.88.1':
     resolution: {integrity: sha512-B62O6zVMYW7kK8dxIuCwpdJ5RYcIvET6ItScm0sfsTibJs+llS0krUVSAOHnEUn3lbFMfw+o+sNdWREOAc6FfQ==}
@@ -8284,13 +8287,14 @@ snapshots:
 
   '@react-native/gradle-plugin@0.88.1': {}
 
-  '@react-native/jest-preset@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)':
+  '@react-native/jest-preset@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)':
     dependencies:
       '@jest/create-cache-key-function': 29.7.0
       '@react-native/js-polyfills': 0.88.1
       babel-jest: 29.7.0(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1)
       jest-environment-node: 29.7.0
       react: 19.3.1
+      react-native: 0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
       regenerator-runtime: 0.13.11
     transitivePeerDependencies:
       - '@babel/core'
