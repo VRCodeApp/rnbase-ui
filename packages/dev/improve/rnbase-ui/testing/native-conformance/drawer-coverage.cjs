@@ -795,6 +795,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "<Drawer.Viewport /> › does not capture an outside contact without measured popup bounds": 1,
     "<Drawer.Viewport /> › leaves an Android ScrollView available when its wrapping Content ignores drawer swipes": 1,
     "<Drawer.Viewport /> › does not reclaim a cross-axis marker after a decisive competing move": 1,
+    "<Drawer.Viewport /> › withdraws a mouse or pen contact whose touch start preceded the pointer down": 1,
   };
   nativeContracts["drawer-viewport-entry.native.test.tsx"] = {
     "<Drawer.Viewport /> › dismisses after the measured iPhone crossing with a slow continuation": 1,

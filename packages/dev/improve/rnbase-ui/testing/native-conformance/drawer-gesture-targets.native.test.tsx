@@ -408,6 +408,38 @@ describe("<Drawer.Viewport />", () => {
     expectResting();
   });
 
+  it("withdraws a mouse or pen contact whose touch start preceded the pointer down", async () => {
+    // Android dispatches the responder touch start before the Fabric pointer down.
+    const { origin, viewport, backdrop, expectResting, onOpenChange } = await openDrawer(
+      "down",
+      <Drawer.Content testID="target" />,
+    );
+    for (const [index, pointerType] of ["mouse", "pen"].entries()) {
+      const time = 100 + index * 200;
+      const pointer = { pointerType, pointerId: index + 1, button: 0, clientX: 0, clientY: 0 };
+      await nativeDrawerPointer(viewport, "down", { clientX: 0, clientY: 0, timeStamp: time });
+      await nativeBubble(origin, "onPointerDown", { nativeEvent: { ...pointer, buttons: 1 } });
+      await nativeDrawerPointer(viewport, "move", {
+        clientX: 0,
+        clientY: 40,
+        timeStamp: time + 50,
+      });
+      expectResting();
+      await nativeDrawerPointer(viewport, "up", { clientX: 0, clientY: 40, timeStamp: time + 80 });
+      await nativeBubble(origin, "onPointerUp", { nativeEvent: { ...pointer, buttons: 0 } });
+    }
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    await nativeDrawerPointer(viewport, "down", { clientX: 0, clientY: 0, timeStamp: 600 });
+    await nativeBubble(origin, "onPointerDown", {
+      nativeEvent: { pointerType: "touch", pointerId: 3, button: 0, clientX: 0, clientY: 0 },
+    });
+    await nativeDrawerPointer(viewport, "move", { clientX: 0, clientY: 40, timeStamp: 650 });
+    expect(backdrop).toHaveProp("data-swiping", "");
+    await nativeDrawerPointer(viewport, "cancel", { clientX: 0, clientY: 40, timeStamp: 680 });
+    expectResting();
+  });
+
   it("does not start a mouse drag swipe from an SVG inside scrollable content", async () => {
     const onPointerDown = jest.fn();
     const onPointerMove = jest.fn();

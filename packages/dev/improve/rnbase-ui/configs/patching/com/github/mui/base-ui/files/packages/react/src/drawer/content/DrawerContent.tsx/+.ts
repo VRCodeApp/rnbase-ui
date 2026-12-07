@@ -9,7 +9,8 @@ export default definePatch({
         `import type { NativeHostRef, NativeHostRenderProps } from "../../rn-host.native";
 
 import { useDrawerRootContext } from "../root/DrawerRootContext";
-import { markDrawerSwipeIgnore } from "../viewport/useNativeDrawerPan.native";`,
+import { markDrawerSwipeIgnore } from "../viewport/useNativeDrawerPan.native";
+import { NativeDrawerLayoutContext } from "../viewport/DrawerViewport.native";`,
       );
       module.before(
         "export const DrawerContent",
@@ -55,9 +56,10 @@ export interface DrawerContentProps extends Omit<SharedDrawerContentProps, "rend
         body.before(
           "return",
           `useDrawerRootContext();
-  const pendingPen = React.useRef<{ target: EventTarget; id: number } | null>(null);
+  const layout = React.useContext(NativeDrawerLayoutContext);
+  const pendingPointer = React.useRef<{ target: EventTarget; id: number } | null>(null);
   function endPointer(event: React.PointerEvent) {
-    if (pendingPen.current?.id === event.nativeEvent.pointerId) pendingPen.current = null;
+    if (pendingPointer.current?.id === event.nativeEvent.pointerId) pendingPointer.current = null;
   }
 
 const element = useRenderElement("div", componentProps, {
@@ -67,16 +69,19 @@ const element = useRenderElement("div", componentProps, {
       elementProps,
       {
         onPointerDown(event) {
-          pendingPen.current = event.nativeEvent.pointerType === "pen"
-            ? { target: event.target, id: event.nativeEvent.pointerId }
-            : null;
+          const { pointerType, pointerId } = event.nativeEvent;
+          // Content keeps mouse and pen drags for selection and its own controls.
+          const nonTouch = pointerType === "mouse" || pointerType === "pen";
+          pendingPointer.current = nonTouch ? { target: event.target, id: pointerId } : null;
+          // Android reports the touch start first, so withdraw a contact already tracked.
+          if (nonTouch) layout?.abandonContact();
         },
         onPointerUp: endPointer,
         onPointerCancel: endPointer,
         onTouchStart(event) {
-          // Some pen presses also deliver a touch start to the same content child.
-          if (pendingPen.current && pendingPen.current.target === event.target) {
-            pendingPen.current = null;
+          // Elsewhere the pointer down arrives before the touch start on the same child.
+          if (pendingPointer.current && pendingPointer.current.target === event.target) {
+            pendingPointer.current = null;
             markDrawerSwipeIgnore(event, true);
           } else if (swipeIgnore != null && swipeIgnore !== false) {
             markDrawerSwipeIgnore(event, swipeIgnore);

@@ -75,6 +75,7 @@ type DrawerLayout = {
   setPopupWidth(width: number): void;
   setPopupSelections(selections: Set<object>): () => void;
   markPopupTouch(event: GestureResponderEvent): void;
+  abandonContact(): void;
   dismissed: boolean;
 };
 
@@ -509,6 +510,7 @@ const viewportStyle =
           setPopupSelections,
           dismissed,
           markPopupTouch: (event) => popupTouches.current.add(event.nativeEvent),
+          abandonContact: pan.onTouchCancel,
         }}
       >
         <DrawerViewportContext.Provider value={swipe}>{children}</DrawerViewportContext.Provider>
