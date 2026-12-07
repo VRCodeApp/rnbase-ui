@@ -403,6 +403,7 @@ const nativeContracts = {
     "arms an external Combobox editor and calls its own handler before dismissal": 1,
     "arms only the innermost open popup and rearms the parent after a separate close": 1,
     "keeps the stock tree on a binary without the escape view": 1,
+    "binds list arrows only to the open editable single-line Combobox and honors caller cancellation": 1,
   },
   ...(process.env.RNBASE_MODAL_INSIDE_EXCHANGE && {
     "floating-focus-modal-android.native.test.tsx": {
