@@ -24,7 +24,7 @@ The replay begins at the framework's autofill call. Discovery by a real Android 
 
 ## Combobox and Autocomplete
 
-Set `enableNativeAutofill` on either native Input and set `autoComplete` to an Android hint such as `country` or `postal-code`. As with NumberField, the stock editor is the autofill target. API 31+ binaries with the existing `RnbaseNumberFieldAutofill` manager share its event transport. Earlier Android versions, binaries without the manager, iOS, and editors that already own their receive-content listener keep stock TextInput handling.
+Set `autoComplete` to an Android hint such as `country` or `postal-code` on either native Input. Android 31+ uses the existing `RnbaseNumberFieldAutofill` manager to identify a system fill on the stock editor. Set `enableNativeAutofill={false}` to use ordinary TextInput handling even with a hint, or set it to `true` to request autofill handling without a hint. An omitted hint and `autoComplete="off"` both leave the handler disabled by default. Earlier Android versions, binaries without the manager, iOS, and editors that already own their receive-content listener keep stock TextInput handling.
 
 An identified autofill uses the existing value setters and cancelable `none` callbacks. Single Combobox matches serialized values and configured labels first, then registered rendered labels. `Combobox.createItems()` matches in the derived-value domain. A case-only autofill of the current label can update its spelling and keep the list unfiltered. An unmatched value or a scalar fill in multiple mode leaves Combobox unchanged. Autocomplete applies the scalar directly to its input value. The popup stays in its current open state.
 

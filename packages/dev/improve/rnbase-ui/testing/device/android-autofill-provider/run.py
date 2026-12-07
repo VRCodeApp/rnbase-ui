@@ -13,7 +13,7 @@ from replay import Replay, require
 APP = "com.rnbaseui.hoveraudit"
 PROVIDER = "org.rnbaseui.audit.autofill"
 VALUES = {"select": "b", "country": "Canada", "field": "Canada", "veto": "Canada",
-          "combobox": "b", "autocomplete": "beta"}
+          "combobox": "b", "combobox-list": "b", "combobox-selection": "b", "autocomplete": "beta"}
 
 
 class ProviderReplay(Replay):
@@ -23,7 +23,7 @@ class ProviderReplay(Replay):
     def device(self, *args):
         reply = subprocess.run(["agent-device", *args, "--platform", "android", "--serial", self.args.serial,
                                 "--session", self.args.session, "--json"], cwd=self.app, capture_output=True,
-                               text=True, timeout=125)
+                               env=self.env, text=True, timeout=125)
         require(reply.returncode == 0, f"{args}: {reply.stdout} {reply.stderr}")
         return json.loads(reply.stdout)["data"]
 
@@ -61,7 +61,8 @@ class ProviderReplay(Replay):
         row = self.picker(value)
         offers = self.adb("logcat", "-d", "-s", "RnFillStart:I", "RnFixtureFill:I").split(marker)[-1]
         offers = [line.split("RnFixtureFill: ", 1)[1] for line in offers.splitlines() if "RnFixtureFill: " in line]
-        is_editor = scene in ("autocomplete", "combobox")
+        is_combo = scene in ("combobox", "combobox-list", "combobox-selection")
+        is_editor = is_combo or scene == "autocomplete"
         option_type = 1 if is_editor else 3
         require(any(line.startswith(f"offer {value} type={option_type} ") for line in offers), str(offers))
         if not is_editor:
@@ -96,13 +97,13 @@ class ProviderReplay(Replay):
         closed = self.app_nodes()
         require(not any(e["event"] == "open" for e in after), str(after))
         require(all(n.get("identifier") != "list" for n in closed), str(closed))
-        name = "input" if scene == "combobox" else "value"
+        name = "input" if is_combo else "value"
         calls = [e for e in after if e["event"] == name]
         if dropped:
             require(not calls, str(calls))
         else:
             require(len(calls) == 1 and calls[0]["reason"] == "none", str(calls))
-            if scene == "combobox":
+            if is_combo:
                 require([e["value"] for e in after if e["event"] == "value" and e["reason"] == "none"] == [value], str(after))
             if is_editor:
                 require(calls[0]["value"] == value, str(calls))
@@ -127,7 +128,21 @@ class ProviderReplay(Replay):
             e for e in after if e["event"] != "ready"], "closedNodes": [n for n in closed if n.get("label") or n.get("text")]}
         if scene != "autocomplete":
             self.device("press", "id=target")
-            if scene == "combobox":
+            if scene in ("combobox-list", "combobox-selection"):
+                require(not any(n.get("identifier", "").startswith("option-") for n in closed), str(closed))
+                self.device("wait", "id=option-b", "20000")
+                options = [n for n in self.app_nodes() if n.get("identifier", "").startswith("option-")]
+                expected = ["option-a", "option-b", "option-c"] if scene == "combobox-list" else ["option-a", "option-b"]
+                if scene == "combobox-list" and self.args.filtered_list:
+                    expected = ["option-b"]
+                require([n["identifier"] for n in options] == expected, str(options))
+                require([n.get("label") for n in options] == [item.removeprefix("option-") for item in expected], str(options))
+                require([n["identifier"] for n in options if n.get("selected")] == ["option-b"], str(options))
+                receipt["openedOptions"] = options
+                opens = [e for e in self.events(pid) if e["event"] == "open"]
+                require([e["open"] for e in opens] == [True], str(opens))
+                receipt["opening"] = opens[0]
+            elif scene == "combobox":
                 self.device("wait", "stable")
                 screenshot = self.dir / (scene + "-opened.png")
                 with screenshot.open("wb") as capture:
@@ -146,7 +161,7 @@ class ProviderReplay(Replay):
         self.save()
         if "metro" not in self.report:
             self.verify_bundle(next(e for e in before if e["event"] == "ready"),
-                               ["select/utils/nativeSelect.native.js", "combobox/input/ComboboxInput.native.js",
+                               ["select/utils/nativeSelect.native.js", "combobox/input/ComboboxInput.native.js", "combobox/root/AriaCombobox.native.js",
                                 "autocomplete/root/AutocompleteRoot.native.js"], platform="android", metro_host="10.0.2.2")
         print(scene, row["label"], calls, flush=True)
 
@@ -158,6 +173,7 @@ if __name__ == "__main__":
     parser.add_argument("--serial", required=True)
     parser.add_argument("--session", default="rn-autofill")
     parser.add_argument("--dropped-select", action="store_true", help="Expect the Select attempt to be dropped by the control archive")
+    parser.add_argument("--filtered-list", action="store_true", help="Expect the filter control archive to show only b after autofill")
     parser.add_argument("scenes", nargs="*")
     args = parser.parse_args()
     runner = ProviderReplay(args)

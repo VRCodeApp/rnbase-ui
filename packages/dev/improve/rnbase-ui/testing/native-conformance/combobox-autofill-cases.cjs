@@ -174,6 +174,12 @@ const nativeNames = {
   699: "ignores hidden-input autofill when %s",
 };
 
+function installedPickerScene(file, line) {
+  if (file === autocomplete && line === 536) return "autocomplete";
+  if (file === combobox && line === 4565) return "combobox-selection";
+  if (file === combobox && line === 4663) return "combobox-list";
+}
+
 function dedicated(file) {
   return {
     [nativeFile]: originals
@@ -182,9 +188,18 @@ function dedicated(file) {
         const title = `${suite} › ${name}`;
         const nativeName = nativeNames[line];
         const parameterTitles = variants ?? (nativeName ? [title] : undefined);
+        const scene = installedPickerScene(file, line);
         return {
           line,
           title,
+          ...(scene && {
+            platformEvidence: {
+              platform: "android-fabric-api-36",
+              status: "passed",
+              receipt: "../device/android-autofill-provider/combobox-list.json",
+              scene,
+            },
+          }),
           ...(nativeName && { nativeTitle: `${suite} › ${nativeName}` }),
           ...(parameterTitles && { parameterTitles: () => parameterTitles }),
         };
@@ -192,14 +207,15 @@ function dedicated(file) {
   };
 }
 
-const residuals = originals.map(([path, line, suite, name, html]) => ({
+const declarations = originals.map(([path, , suite, name]) => ({
   file: `src/${path}`,
   title: `${suite} › ${name}`,
-  remaining:
-    (path === combobox && line === 4565) || (path === autocomplete && line === 536)
-      ? `${html} The Android system picker delivered text through the installed Fabric editor on API 36.`
-      : `${html} ${provider}`,
 }));
+const residuals = originals.flatMap(([path, line, , , html], index) =>
+  installedPickerScene(path, line)
+    ? []
+    : [{ ...declarations[index], remaining: `${html} ${provider}` }],
+);
 
 const nativeContracts = {
   [nativeFile]: {
@@ -216,4 +232,4 @@ const nativeContracts = {
   },
 };
 
-module.exports = { dedicated, residuals, nativeContracts };
+module.exports = { dedicated, declarations, residuals, nativeContracts };

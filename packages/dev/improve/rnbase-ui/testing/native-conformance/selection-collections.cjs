@@ -3494,7 +3494,7 @@ const behaviorGaps = [
         ...autocompleteServerForm,
         ...collectionFormCases,
         ...privateComboboxResiduals,
-        ...comboboxAutofill.residuals,
+        ...comboboxAutofill.declarations,
         comboboxFilteredExitResidual,
         ...selectAutofill.residuals,
         ...selectFollowup.behaviorResiduals,

@@ -11,7 +11,15 @@ On the Android 16 emulator, pressing Tab on a stock control displayed a suggesti
 | ComboboxRoot 4565     | The editor displayed `b`. The selection and input callbacks both received `b` with reason `none`. Opening the list exposed the selected indicator beside `b`.                |
 | AutocompleteRoot 536  | The editor displayed `beta` and Field validated `beta` once.                                                                                                                 |
 
-The eight upstream cases still have browser assertions involving hidden HTML inputs, attributes or scalar changes. Android list datasets deliver an index and text datasets deliver a string. This replay used the system picker with keyboard acceptance. Provider save UI, vendor-specific suggestions and touch acceptance across the six arrangements remain unmeasured.
+Android list datasets deliver an index and text datasets deliver a string. This replay used the system picker with keyboard acceptance. Provider save UI, vendor-specific suggestions and touch acceptance across the six arrangements remain unmeasured.
+
+## Opening the list after autofill
+
+ComboboxRoot 4565 and 4663 and AutocompleteRoot 536 use a hidden HTML input to simulate a fill upstream. Their observable assertions concern the visible editor, the selection callback, and the options exposed on opening. On installed Android, the system picker delivers the value to the stock React Native editor. [Package hashes, provider offers, callbacks and option states](combobox-list.json)
+
+With the Android `country` hint on the original package, accepting `b` produced an `input-change` callback and opened the popup immediately. At `3e67a502` the same hint delivered `b` once to both selection and input callbacks with reason `none`. The popup stayed closed. Tapping the editor then exposed named options `a` and `b` in the static list, or `a`, `b` and `c` in the function-rendered list. Only `b` was selected. The fixture places both lists inside the public portal host so Android exposes each option in the Activity accessibility tree. For Autocomplete, the `name` hint placed `beta` in the editor and validated it once.
+
+Run `combobox-selection combobox-list autocomplete` with the driver below to repeat those three cases. For the filtering control, change only `dist/native/combobox/root/AriaCombobox.native.js` in the React tarball so `filterQuery` always uses `filterQueryProp ?? query`. Run `--filtered-list combobox-list autocomplete` with that package. The system still fills `b`, but opening the list exposes only `b`. Autocomplete still displays and validates `beta`.
 
 ## Replay
 

@@ -268,7 +268,11 @@ On the iPhone simulator the default Accordion header previously exposed its trig
 
 ## Remaining coverage
 
-7,519 of 9,825 applicable upstream declarations have complete native equivalents (76.5%). React has 7,351 complete and 2,299 partial. Utils has 168 complete and 7 partial. The direct Fabric width and bottom-edge assertions pass for both visually hidden styles where applicable. [Android measurements](../device/visually-hidden/android-metrics.md)
+7,522 of 9,825 applicable upstream declarations have complete native equivalents (76.6%). React has 7,354 complete and 2,296 partial. Utils has 168 complete and 7 partial.
+
+Three autofill cases now cover the installed Android system picker. A hinted Combobox editor accepts the fill with the popup closed, and opening it exposes every option with the filled value selected. A hinted Autocomplete editor displays the filled text and validates it once. [Android autofill measurements](../device/android-autofill-provider/combobox-list.json)
+
+The direct Fabric width and bottom-edge assertions pass for both visually hidden styles where applicable. [Android measurements](../device/visually-hidden/android-metrics.md)
 
 On Android and iPhone, typing into Autocomplete reset the same scrollable list from 40 points to zero. Twenty Down presses reached item 19 on Android and on the iPhone with the packaged UIKit responder. Both lists scrolled 380 points while the external editor kept focus. [Autocomplete scroll measurements](../device/collections/scroll-metrics.md)
 

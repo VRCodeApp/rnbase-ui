@@ -14,7 +14,7 @@ const countries = [
 ].map((value) => ({ value, label: value.country }));
 const control = { height: 48, width: 240, borderWidth: 1 };
 const row = { padding: 10 };
-const scenes = ["select", "country", "combobox", "autocomplete", "field", "veto"];
+const scenes = ["select", "country", "combobox", "autocomplete", "field", "veto", "combobox-list", "combobox-selection"];
 
 function record(scene, event, fields = {}) {
   console.info("AUTOFILL_SAMPLE " + JSON.stringify({ scene, event, ...fields }));
@@ -87,22 +87,26 @@ function SelectScene({ scene }) {
   return scene === "veto" ? <Form errors={{ country: "server error" }}>{field}</Form> : field;
 }
 
-function ComboScene() {
+const listValues = ["a", "b", "c"];
+
+function ComboScene({ scene }) {
+  const withItems = scene === "combobox-list";
   return (
     <Combobox.Root
       name="test"
+      items={withItems ? listValues : undefined}
       onValueChange={(value, details) =>
-        record("combobox", "value", { value, reason: details.reason })
+        record(scene, "value", { value, reason: details.reason })
       }
       onInputValueChange={(value, details) =>
-        record("combobox", "input", { value, reason: details.reason })
+        record(scene, "input", { value, reason: details.reason })
       }
-      onOpenChange={(open, details) => record("combobox", "open", { open, reason: details.reason })}
+      onOpenChange={(open, details) => record(scene, "open", { open, reason: details.reason })}
     >
       <Combobox.Input
         testID="target"
         placeholder="Fixture Combobox"
-        enableNativeAutofill
+        enableNativeAutofill={scene === "combobox" ? true : undefined}
         autoComplete="country"
         style={control}
       />
@@ -110,14 +114,20 @@ function ComboScene() {
         <Combobox.Positioner>
           <Combobox.Popup>
             <Combobox.List testID="list">
-              {letters.map(({ value }) => (
-                <Combobox.Item key={value} value={value} testID={"option-" + value} style={row}>
-                  <Text>{value}</Text>
-                  <Combobox.ItemIndicator>
-                    <Text>{"Selected " + value}</Text>
-                  </Combobox.ItemIndicator>
-                </Combobox.Item>
-              ))}
+              {withItems
+                ? (value) => (
+                    <Combobox.Item key={value} value={value} testID={"option-" + value} style={row}>
+                      <Text style={{ fontSize: 26 }}>{value}</Text>
+                    </Combobox.Item>
+                  )
+                : letters.map(({ value }) => (
+                    <Combobox.Item key={value} value={value} testID={"option-" + value} style={row}>
+                      <Text>{value}</Text>
+                      <Combobox.ItemIndicator>
+                        <Text>{"Selected " + value}</Text>
+                      </Combobox.ItemIndicator>
+                    </Combobox.Item>
+                  ))}
             </Combobox.List>
           </Combobox.Popup>
         </Combobox.Positioner>
@@ -148,7 +158,6 @@ function AutocompleteScene() {
         <Autocomplete.Input
           testID="target"
           placeholder="Fixture Autocomplete"
-          enableNativeAutofill
           autoComplete="name"
           style={control}
         />
@@ -178,7 +187,8 @@ export default function App() {
       bundle: TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL,
     });
   }, [scene]);
-  return (
+  const portalledCombo = scene === "combobox-list" || scene === "combobox-selection";
+  const content = (
     <View style={{ flex: 1, padding: 44 }}>
       {scene === null ? (
         scenes.map((name) => (
@@ -188,8 +198,8 @@ export default function App() {
         ))
       ) : (
         <View key={scene}>
-          {scene === "combobox" ? (
-            <ComboScene />
+          {scene === "combobox" || portalledCombo ? (
+            <ComboScene scene={scene} />
           ) : scene === "autocomplete" ? (
             <AutocompleteScene />
           ) : (
@@ -197,7 +207,8 @@ export default function App() {
           )}
         </View>
       )}
-      <PortalHost />
+      {!portalledCombo && <PortalHost />}
     </View>
   );
+  return portalledCombo ? <PortalHost>{content}</PortalHost> : content;
 }

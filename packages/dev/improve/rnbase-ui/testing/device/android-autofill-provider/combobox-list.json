@@ -1,0 +1,253 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "packageSource": "3e67a5026905068ee8d3ccdd0ecaaf95636af7bc",
+  "host": {
+    "buildFingerprint": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
+    "reactNative": "0.88.1 Fabric",
+    "appSha256": "6cff369f78aeb1572d53501cb117415b04aa78cfb90f160d2c1733eaf163252a",
+    "fixtureServiceSha256": "3f745fd6069f00500b1c096aff82e1612be762b659c5a0dd84722a5d4ff2b986"
+  },
+  "upstreamCases": {
+    "combobox-selection": "combobox/root/ComboboxRoot.test.tsx:4565",
+    "combobox-list": "combobox/root/ComboboxRoot.test.tsx:4663",
+    "autocomplete": "autocomplete/root/AutocompleteRoot.test.tsx:536"
+  },
+  "parent": {
+    "source": "5aef4117e7e0e4511b2cddc7da9405066869a346",
+    "packages": {
+      "react": "26d0a800a1fabdbbd81cb6578d7baf00274748f501bf8df8ca6f9ccc32bc0de1",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "hintOnlyInputCallbacks": [
+      {
+        "scene": "combobox-list",
+        "event": "input",
+        "value": "b",
+        "reason": "input-change"
+      },
+      {
+        "scene": "combobox-list",
+        "event": "open",
+        "open": true,
+        "reason": "input-change"
+      }
+    ],
+    "explicitRegistration": {
+      "combobox-list": {
+        "callbacks": [
+          {
+            "scene": "combobox-list",
+            "event": "value",
+            "value": "b",
+            "reason": "none"
+          },
+          {
+            "scene": "combobox-list",
+            "event": "input",
+            "value": "b",
+            "reason": "none"
+          }
+        ],
+        "openedOptions": ["a", "b", "c"]
+      },
+      "combobox-selection": {
+        "callbacks": [
+          {
+            "scene": "combobox-selection",
+            "event": "value",
+            "value": "b",
+            "reason": "none"
+          },
+          {
+            "scene": "combobox-selection",
+            "event": "input",
+            "value": "b",
+            "reason": "none"
+          }
+        ],
+        "openedOptions": ["a", "b"]
+      },
+      "autocomplete": {
+        "callbacks": [
+          {
+            "scene": "autocomplete",
+            "event": "value",
+            "value": "beta",
+            "reason": "none"
+          },
+          {
+            "scene": "autocomplete",
+            "event": "validate",
+            "value": "beta"
+          }
+        ],
+        "openedOptions": []
+      }
+    }
+  },
+  "matched": {
+    "packages": {
+      "react": "475ce4f7385ceea2767d99473194083bd5be30e0efe2077fa6eaadfec15385f0",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "changedReactMembersFromParent": [
+      "package/dist/combobox/input/ComboboxInput.native.tsx",
+      "package/dist/native/combobox/input/ComboboxInput.native.js",
+      "package/dist/types/native/combobox/input/ComboboxInput.native.d.ts"
+    ],
+    "servedFixtureSha256": "8d56e89f7581248837aabd8b78ee4204822f5dc6cf84127f63d7c3d2caa97ea7",
+    "servedModules": {
+      "select/utils/nativeSelect.native.js": "11ea1b3a88fef9378060eeef0dae08fdec3e5b5e25c802a17cabc8aca4d472b9",
+      "combobox/input/ComboboxInput.native.js": "3451e8d2e8df44e4b8e4276ed7580b6a624e81dc1c16f48140b1b5234fd38756",
+      "combobox/root/AriaCombobox.native.js": "0de8da7af7f4c8ec3226ce2f9ec94341e7382e4341d1162f447bf55f24ffc8ae",
+      "autocomplete/root/AutocompleteRoot.native.js": "07b4a0ecd72a87a70e41e503ccccb87d94cbe7df93cb9abad2a0530a22b54288"
+    },
+    "scenes": {
+      "combobox-selection": {
+        "provider": ["offer b type=1 hints=[addressCountry] options=null"],
+        "picker": "RN fixture fill b",
+        "systemRecordedSelection": true,
+        "editorText": "b",
+        "beforePress": [
+          {
+            "event": "value",
+            "value": "b",
+            "reason": "none"
+          },
+          {
+            "event": "input",
+            "value": "b",
+            "reason": "none"
+          }
+        ],
+        "afterPress": {
+          "event": "open",
+          "open": true,
+          "reason": "input-press"
+        },
+        "options": [
+          {
+            "name": "a",
+            "selected": false
+          },
+          {
+            "name": "b",
+            "selected": true
+          }
+        ]
+      },
+      "combobox-list": {
+        "provider": ["offer b type=1 hints=[addressCountry] options=null"],
+        "picker": "RN fixture fill b",
+        "systemRecordedSelection": true,
+        "editorText": "b",
+        "beforePress": [
+          {
+            "event": "value",
+            "value": "b",
+            "reason": "none"
+          },
+          {
+            "event": "input",
+            "value": "b",
+            "reason": "none"
+          }
+        ],
+        "afterPress": {
+          "event": "open",
+          "open": true,
+          "reason": "input-press"
+        },
+        "options": [
+          {
+            "name": "a",
+            "selected": false
+          },
+          {
+            "name": "b",
+            "selected": true
+          },
+          {
+            "name": "c",
+            "selected": false
+          }
+        ]
+      },
+      "autocomplete": {
+        "provider": ["offer beta type=1 hints=[personName] options=null"],
+        "picker": "RN fixture fill beta",
+        "systemRecordedSelection": true,
+        "editorText": "beta",
+        "beforePress": [
+          {
+            "event": "value",
+            "value": "beta",
+            "reason": "none"
+          },
+          {
+            "event": "validate",
+            "value": "beta"
+          }
+        ]
+      }
+    },
+    "otherPassedScenes": ["combobox", "select", "country", "field", "veto"]
+  },
+  "filterControl": {
+    "packages": {
+      "react": "19e690d0f95ee2e7742d17b4b5b9f012378607e89fa8872dc70d1995c92136a3",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "changedReactMembers": ["package/dist/native/combobox/root/AriaCombobox.native.js"],
+    "servedRootSha256": "1dcde9fd6492c49eac6b5f39c240835e3229da29272547b3ff6fe8a152b529b0",
+    "mutation": "Replace the autofill filter bypass with filterQueryProp ?? query.",
+    "scenes": {
+      "combobox-list": {
+        "provider": ["offer b type=1 hints=[addressCountry] options=null"],
+        "picker": "RN fixture fill b",
+        "systemRecordedSelection": true,
+        "editorText": "b",
+        "beforePress": [
+          {
+            "event": "value",
+            "value": "b",
+            "reason": "none"
+          },
+          {
+            "event": "input",
+            "value": "b",
+            "reason": "none"
+          }
+        ],
+        "afterPress": {
+          "event": "open",
+          "open": true,
+          "reason": "input-press"
+        },
+        "options": [
+          {
+            "name": "b",
+            "selected": true
+          }
+        ]
+      },
+      "autocomplete": {
+        "provider": ["offer beta type=1 hints=[personName] options=null"],
+        "picker": "RN fixture fill beta",
+        "systemRecordedSelection": true,
+        "editorText": "beta",
+        "beforePress": [
+          {
+            "event": "value",
+            "value": "beta",
+            "reason": "none"
+          },
+          {
+            "event": "validate",
+            "value": "beta"
+          }
+        ]
+      }
+    }
+  }
+}
