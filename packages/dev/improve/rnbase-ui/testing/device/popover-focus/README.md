@@ -18,15 +18,26 @@ Android reports input focus.
 
 The receipt records these under `unclosedCases` or `defaultFocusLaunches`.
 
-- Popup 111 and Root 1853 need a window outside touch mode, because a button takes default focus only
-  there. `run.py` sends a Tab key before launching those scenes. Recovery works whenever the child
-  held focus first, but Android's own default focus on the trigger can beat the popup's initial
-  focus.
 - Popup 210 and 242 behave as pinned. A package with both of the port's toolbar shields removed
   passed the same checks, so the run cannot show that the port keeps those keys from the toolbar.
 
 The tab-order cases run in all three trigger arrangements. Native has no DOM focus guards, and the
 pinned tab-order bodies assert only where focus lands and whether the popup is still present.
+
+## Default focus (Popup 111, Root 1853)
+
+[default-focus.json](default-focus.json) repeats `hidden-button` and `pointer-removal` fifteen times
+each. Both need a window outside touch mode, because a button takes default focus only there, so
+`run.py` sends a Tab key before launching them. Two races made them fail:
+
+- Fabric could run the initial focus command before it attached the views. The command returned
+  without a sound and Android's default focus took the trigger. `RnbasePopoverFocus` now retries
+  for up to three frames. `PopoverHiddenFocusTest` covers it.
+- The recovery frame after a press could run before React committed the removal it caused. It now
+  looks again for up to three frames. `overlay-pointer-focus-removal.native.test.tsx` covers it.
+
+`receipt_race.py` assembles that receipt. `popover-focus.json` was recorded before these fixes and
+keeps its failing launches as observations.
 
 ## Pixel rounding
 

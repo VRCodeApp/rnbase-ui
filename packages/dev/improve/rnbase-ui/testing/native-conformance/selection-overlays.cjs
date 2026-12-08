@@ -2900,12 +2900,6 @@ nativeContracts["popover-hidden-focus.native.test.tsx"] = {
   "native Popover hidden focus controls › preserves caller-owned editor focus while the other button hides": 1,
   "native Popover hidden focus controls › cancels recovery when the editor accepts focus before the frame": 1,
 };
-behaviorResiduals.push({
-  file: "src/popover/popup/PopoverPopup.test.tsx",
-  title: "<Popover.Popup /> › focuses the popup when the active element becomes display:none",
-  remaining:
-    "An installed Android app outside touch mode focuses the popup after a mouse press hides the focused button, in every run where the button first held focus. The original first asserts that opening focuses that button. In 6 of 12 launches Android's own default focus reached the trigger and the popup's initial focus did not replace it. See ../device/popover-focus/popover-focus.json.",
-});
 dedicatedCases[popoverGeometryFile] = {
   ...dedicatedCases[popoverGeometryFile],
   "popover-transform-origin.native.test.tsx": popoverOriginTitles,
@@ -4333,7 +4327,7 @@ behaviorResiduals.push(
 );
 
 // Rows whose pinned assertions are all focus destinations and popup presence, replayed on an installed Android app. See ../device/popover-focus/README.md.
-for (const [path, titles, scene] of [
+for (const [path, titles, scene, receipt = "popover-focus"] of [
   [popoverRootFile, popoverForwardTraversal, "after-target"],
   [popoverRootFile, popoverReverseReentry, "after-plain, after-between"],
   [popoverRootFile, popoverReverseExit, "before-trigger, before-between"],
@@ -4344,6 +4338,18 @@ for (const [path, titles, scene] of [
       "<Popover.Root /> › when using $name › nested menu interactions › keeps the popover open when a nested menu opens via Enter using a shared container",
     ],
     "nested-menu-keys",
+  ],
+  [
+    "popover/popup/PopoverPopup.test.tsx",
+    ["<Popover.Popup /> › focuses the popup when the active element becomes display:none"],
+    "hidden-button",
+    "default-focus",
+  ],
+  [
+    popoverRootFile,
+    [`<Popover.Root /> › when using $name › pointerdown removal › ${pointerRemovalMethod}`],
+    "pointer-removal",
+    "default-focus",
   ],
   [popoverRootFile, [popoverFocusOut], "outside-focus"],
   [popoverRootFile, [popoverMenuFocus], "menu-tab-out"],
@@ -4358,7 +4364,7 @@ for (const [path, titles, scene] of [
     const platformEvidence = {
       platform: "androidFabric",
       status: "passed",
-      receipt: "../device/popover-focus/popover-focus.json",
+      receipt: `../device/popover-focus/${String(receipt)}.json`,
       scene,
     };
     let registered = false;

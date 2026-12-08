@@ -1,0 +1,497 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "packageSource": "0a6787ed",
+  "host": {
+    "reactNative": "0.88.1 Fabric",
+    "android": {
+      "buildFingerprint": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
+      "appSha256": "a5130cb10d1cdbbc831a51f18aaeab38668296af2b9c696815c7a15f94aa3d12",
+      "injectorSha256": "d80a6594c720f376e01f16a83f2f7eb878666e9a8b6fe26909b4bc24ac272e37",
+      "dispatchPointerEvents": true
+    }
+  },
+  "android": {
+    "modules": {
+      "tarballs": {
+        "react": "d6af024c2707f94b56545ab04cffae77be10ac3b2a6c0c3ad86923d4e9052661",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedModules": 416,
+      "popoverModules": {
+        "@rnbase-ui/react/dist/native/@exports/popover/index.js": "af01cf361a7fb4debec469c98c5701a30a897be1eb59ef875033fe4d5b319e65",
+        "@rnbase-ui/react/dist/native/internals/useNativeAnchoredLayout.native.js": "1250aa9c2efb84204538812c05d03fa97fc08dacb2b35e2b5f2ef0a5760ad89e",
+        "@rnbase-ui/react/dist/native/popover/arrow/PopoverArrow.js": "930b43b5126fd246c7806f4bf18087efe160f8545aaea6d7881ca48999a9b154",
+        "@rnbase-ui/react/dist/native/popover/arrow/PopoverArrowDataAttributes.js": "9159c9e61736317a589299b7ebc886256450844cc00041f3469b4c12eb1539d1",
+        "@rnbase-ui/react/dist/native/popover/backdrop/PopoverBackdrop.native.js": "2a7aebef665e500d927aee2de32dfe1eef5a89ad5b8d9a4985cc7c155a21e744",
+        "@rnbase-ui/react/dist/native/popover/backdrop/PopoverBackdropDataAttributes.js": "98cb909bacdf7fb210544eea9cca60d2cbffbb565bcdf16916772d2e5c5fedca",
+        "@rnbase-ui/react/dist/native/popover/close/PopoverClose.native.js": "b51a99f5460288a560de4a762062042c507c21ffa9a1ef9777db33c1b5b8b539",
+        "@rnbase-ui/react/dist/native/popover/description/PopoverDescription.js": "ad566c91653f7e4a09b4bbf4246dc60d78fc68cb00440dc80eaae1b650778008",
+        "@rnbase-ui/react/dist/native/popover/index.js": "fa5d17d20b1b0f09a9f815c759cab1e66eb571d2db619d9f6dee973bfe6bc277",
+        "@rnbase-ui/react/dist/native/popover/index.parts.js": "457227804e6bd1272793f30cc09241c37f29fd83055fb0744f2d78a482589f94",
+        "@rnbase-ui/react/dist/native/popover/popup/PopoverPopup.native.js": "21baed6d11f7e9d199dced578d4c61db3d58178fe791b9520eda1201683cd4f1",
+        "@rnbase-ui/react/dist/native/popover/popup/PopoverPopupCssVars.js": "50ddd4b04d05804d6547214d05288f90cf1baa9170e2f8d6bedd46f985b2f070",
+        "@rnbase-ui/react/dist/native/popover/popup/PopoverPopupDataAttributes.js": "b58d6be7c422683db74c112c41676763794a456c57875b3b20284d765a8bf1b0",
+        "@rnbase-ui/react/dist/native/popover/portal/PopoverPortal.native.js": "58891d67d434271712de2b00480259f91a5d9ed4ef46c88babe6cd55474a3dcb",
+        "@rnbase-ui/react/dist/native/popover/portal/PopoverPortalContext.js": "7c768457f35eeda7400b794b37cc4bc0b6da15ff1ea8445e4a4cdc78a634a500",
+        "@rnbase-ui/react/dist/native/popover/positioner/PopoverPositioner.native.js": "e612a6095763441b038a25b9458236267347d17d06e893f0a9d52bd465eb503d",
+        "@rnbase-ui/react/dist/native/popover/positioner/PopoverPositionerContext.js": "13c8170d144acf8e642f0845a355aab10ae6ce1fb19ad66f7d51899cebbdc978",
+        "@rnbase-ui/react/dist/native/popover/positioner/PopoverPositionerCssVars.js": "aee8c968d509a3d9eaa4622fc75915d5bfc72868d401cd386b5e7edef425cb53",
+        "@rnbase-ui/react/dist/native/popover/positioner/PopoverPositionerDataAttributes.js": "e2e4b8d3cd2fcdaee614c1856a46c147188a7716d3d3098986dc541ea0bf8ced",
+        "@rnbase-ui/react/dist/native/popover/root/PopoverRoot.native.js": "e83f4a0193fda84144e09202ea1190f23c8a15beda391693649fba7e0c3fadb8",
+        "@rnbase-ui/react/dist/native/popover/root/PopoverRootContext.js": "ecd3b7a6e7b8781d7916509c59db901f6b0ff993e4299d901d13d009f74e5b4b",
+        "@rnbase-ui/react/dist/native/popover/store/PopoverHandle.js": "5c2c229d2484871b4fa903838085dcc78cb58afe8f4d2a40ef9c6c1319591740",
+        "@rnbase-ui/react/dist/native/popover/store/PopoverStore.js": "84a537d07985514dddf3717e070cac6dae5a8fab790fad8066a04b5d72404d4a",
+        "@rnbase-ui/react/dist/native/popover/title/PopoverTitle.js": "6f128b1fa69f35313b52b1de18811e0bd90acf76407d1b6d54336a47bf8511b3",
+        "@rnbase-ui/react/dist/native/popover/trigger/PopoverTrigger.native.js": "a734f7284ae36e57753339ca6f2341c97edf24514afea9815a2783a8ccecc90f",
+        "@rnbase-ui/react/dist/native/popover/trigger/PopoverTriggerDataAttributes.js": "a988395d0886c8d8fd72ce61263fe00a7bd3cdd4feb84ab5eccb0b3b9c692a30",
+        "@rnbase-ui/react/dist/native/popover/utils/closePart.js": "b420f7d6f19e36331cca4aefeab712f694ba4e0777bad29ca436d2c0c0b94846",
+        "@rnbase-ui/react/dist/native/popover/utils/constants.js": "1af64be98556f0ed1e2a6b700b04dd576fb081bac7f6a1fe2e08cdc38dd86bd4",
+        "@rnbase-ui/react/dist/native/popover/viewport/PopoverViewport.native.js": "0e3f56815f1c387ef377fabc43fccb204e1c395f3a809e90c3d5bff4f1d76768",
+        "@rnbase-ui/react/dist/native/popover/viewport/PopoverViewportCssVars.js": "f9dddda047401345f05809796e771f5a204664ff6c828c82e0eb314198a1c57a",
+        "@rnbase-ui/react/dist/native/popover/viewport/PopoverViewportDataAttributes.js": "b0692ff6a19f283b1a5861b7b6e35ee5d32feb78ef7111acf8380deadcd7ed05",
+        "@rnbase-ui/react/dist/native/utils/popups/interactions/useDismiss.native.js": "d71eb813072d8c7643037066d74066f2ed2c2b6708c8447a4ba6ec58fa43cb04",
+        "@rnbase-ui/react/dist/native/utils/popups/portal/NativeOverlayLayer.native.js": "07be5bc4de4b069125456366170a953aae55cc69a85c603db7bab8244ab8df77"
+      }
+    },
+    "cases": {
+      "hidden-button": {
+        "upstream": "src/popover/popup/PopoverPopup.test.tsx:111",
+        "scene": "hidden-button",
+        "inputs": [["mouse", "hide-button"]],
+        "marks": {
+          "opened": {
+            "focused": ["hide-button"],
+            "popupPresent": true
+          },
+          "end": {
+            "focused": ["popup"],
+            "popupPresent": true
+          }
+        },
+        "callbacks": [
+          {
+            "type": "click",
+            "name": "hide-button"
+          }
+        ],
+        "passed": true
+      },
+      "pointer-removal.contained": {
+        "upstream": "src/popover/root/PopoverRoot.test.tsx:1853",
+        "scene": "pointer-removal.contained",
+        "inputs": [
+          ["mouse", "remove"],
+          ["mouse", [360, 760]]
+        ],
+        "marks": {
+          "opened": {
+            "focused": ["remove"],
+            "popupPresent": true
+          },
+          "removed": {
+            "focused": ["popup"],
+            "popupPresent": true
+          },
+          "end": {
+            "focused": [],
+            "popupPresent": false
+          }
+        },
+        "callbacks": [
+          {
+            "type": "pointerdown",
+            "name": "remove"
+          },
+          {
+            "type": "openChange",
+            "open": false,
+            "reason": "outside-press"
+          }
+        ],
+        "passed": true
+      },
+      "pointer-removal.detached": {
+        "upstream": "src/popover/root/PopoverRoot.test.tsx:1853",
+        "scene": "pointer-removal.detached",
+        "inputs": [
+          ["mouse", "remove"],
+          ["mouse", [360, 760]]
+        ],
+        "marks": {
+          "opened": {
+            "focused": ["remove"],
+            "popupPresent": true
+          },
+          "removed": {
+            "focused": ["popup"],
+            "popupPresent": true
+          },
+          "end": {
+            "focused": [],
+            "popupPresent": false
+          }
+        },
+        "callbacks": [
+          {
+            "type": "pointerdown",
+            "name": "remove"
+          },
+          {
+            "type": "openChange",
+            "open": false,
+            "reason": "outside-press"
+          }
+        ],
+        "passed": true
+      },
+      "pointer-removal.multi": {
+        "upstream": "src/popover/root/PopoverRoot.test.tsx:1853",
+        "scene": "pointer-removal.multi",
+        "inputs": [
+          ["mouse", "remove"],
+          ["mouse", [360, 760]]
+        ],
+        "marks": {
+          "opened": {
+            "focused": ["remove"],
+            "popupPresent": true
+          },
+          "removed": {
+            "focused": ["popup"],
+            "popupPresent": true
+          },
+          "end": {
+            "focused": [],
+            "popupPresent": false
+          }
+        },
+        "callbacks": [
+          {
+            "type": "pointerdown",
+            "name": "remove"
+          },
+          {
+            "type": "openChange",
+            "open": false,
+            "reason": "outside-press"
+          }
+        ],
+        "passed": true
+      }
+    },
+    "repeats": {
+      "hidden-button": {
+        "launches": 15,
+        "passed": 15,
+        "focused": [
+          [["hide-button"], ["popup"]],
+          [["hide-button"], ["popup"]],
+          [["hide-button"], ["popup"]],
+          [["hide-button"], ["popup"]],
+          [["hide-button"], ["popup"]],
+          [["hide-button"], ["popup"]],
+          [["hide-button"], ["popup"]],
+          [["hide-button"], ["popup"]],
+          [["hide-button"], ["popup"]],
+          [["hide-button"], ["popup"]],
+          [["hide-button"], ["popup"]],
+          [["hide-button"], ["popup"]],
+          [["hide-button"], ["popup"]],
+          [["hide-button"], ["popup"]],
+          [["hide-button"], ["popup"]]
+        ]
+      },
+      "pointer-removal.contained": {
+        "launches": 15,
+        "passed": 15,
+        "focused": [
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []]
+        ]
+      },
+      "pointer-removal.detached": {
+        "launches": 15,
+        "passed": 15,
+        "focused": [
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []]
+        ]
+      },
+      "pointer-removal.multi": {
+        "launches": 15,
+        "passed": 15,
+        "focused": [
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []],
+          [["remove"], ["popup"], []]
+        ]
+      }
+    }
+  },
+  "controls": {
+    "no-removal-recovery": {
+      "change": "PopoverPopup.native.js ignores a press that removes the focused child",
+      "tarballs": {
+        "react": "1fc4f68b57033dec5ad612642e556ffc4f992cc2be97def73995bd8db59c4e4f",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "appSha256": "a5130cb10d1cdbbc831a51f18aaeab38668296af2b9c696815c7a15f94aa3d12",
+      "cases": {
+        "pointer-removal.contained": {
+          "upstream": "src/popover/root/PopoverRoot.test.tsx:1853",
+          "scene": "pointer-removal.contained",
+          "inputs": [
+            ["mouse", "remove"],
+            ["mouse", [360, 760]]
+          ],
+          "marks": {
+            "opened": {
+              "focused": ["remove"],
+              "popupPresent": true
+            },
+            "removed": {
+              "focused": [],
+              "popupPresent": true
+            },
+            "end": {
+              "focused": [],
+              "popupPresent": false
+            }
+          },
+          "callbacks": [
+            {
+              "type": "pointerdown",
+              "name": "remove"
+            },
+            {
+              "type": "openChange",
+              "open": false,
+              "reason": "outside-press"
+            }
+          ],
+          "passed": false
+        },
+        "pointer-removal.detached": {
+          "upstream": "src/popover/root/PopoverRoot.test.tsx:1853",
+          "scene": "pointer-removal.detached",
+          "inputs": [
+            ["mouse", "remove"],
+            ["mouse", [360, 760]]
+          ],
+          "marks": {
+            "opened": {
+              "focused": ["remove"],
+              "popupPresent": true
+            },
+            "removed": {
+              "focused": [],
+              "popupPresent": true
+            },
+            "end": {
+              "focused": [],
+              "popupPresent": false
+            }
+          },
+          "callbacks": [
+            {
+              "type": "pointerdown",
+              "name": "remove"
+            },
+            {
+              "type": "openChange",
+              "open": false,
+              "reason": "outside-press"
+            }
+          ],
+          "passed": false
+        },
+        "pointer-removal.multi": {
+          "upstream": "src/popover/root/PopoverRoot.test.tsx:1853",
+          "scene": "pointer-removal.multi",
+          "inputs": [
+            ["mouse", "remove"],
+            ["mouse", [360, 760]]
+          ],
+          "marks": {
+            "opened": {
+              "focused": ["remove"],
+              "popupPresent": true
+            },
+            "removed": {
+              "focused": [],
+              "popupPresent": true
+            },
+            "end": {
+              "focused": [],
+              "popupPresent": false
+            }
+          },
+          "callbacks": [
+            {
+              "type": "pointerdown",
+              "name": "remove"
+            },
+            {
+              "type": "openChange",
+              "open": false,
+              "reason": "outside-press"
+            }
+          ],
+          "passed": false
+        }
+      }
+    },
+    "no-hidden-recovery": {
+      "change": "RnbasePopoverFocus.java never moves focus to the popup",
+      "tarballs": {
+        "react": "c0c777ce584c479f7d9a8de985f5c9a3271dbba8ac0f3cc5202489e88705fd59",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "appSha256": "df3cb2d52d80e410be6d47bff33ca2d8e8ce95d8f923538c8a244b66033214f7",
+      "cases": {
+        "hidden-button": {
+          "upstream": "src/popover/popup/PopoverPopup.test.tsx:111",
+          "scene": "hidden-button",
+          "inputs": [["mouse", "hide-button"]],
+          "marks": {
+            "opened": {
+              "focused": ["hide-button"],
+              "popupPresent": true
+            },
+            "end": {
+              "focused": [],
+              "popupPresent": true
+            }
+          },
+          "callbacks": [
+            {
+              "type": "click",
+              "name": "hide-button"
+            }
+          ],
+          "passed": false
+        }
+      }
+    },
+    "before-fix": {
+      "change": "The package without the initial-focus retry and the later removal frames",
+      "tarballs": {
+        "react": "a2793f3fb5066b4f792124712b27e7c51d12fb7e2df88f6d32219f7477fb62f4",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "appSha256": "35e53021f38fbddc67e98693fb72828e15c143b4509636a5e3175c3ee78fe1a4",
+      "repeats": {
+        "hidden-button": {
+          "launches": 12,
+          "passed": 7,
+          "focused": [
+            [["hide-button"], ["popup"]],
+            [["hide-button"], ["popup"]],
+            [["trigger"], []],
+            [["hide-button"], ["popup"]],
+            [["hide-button"], ["popup"]],
+            [["hide-button"], ["popup"]],
+            [["trigger"], []],
+            [["trigger"], []],
+            [["hide-button"], ["popup"]],
+            [["hide-button"], ["popup"]],
+            [["trigger"], []],
+            [["trigger"], []]
+          ]
+        },
+        "pointer-removal.contained": {
+          "launches": 12,
+          "passed": 9,
+          "focused": [
+            [["remove"], ["popup"], []],
+            [["remove"], ["popup"], []],
+            [["trigger"], [], []],
+            [["remove"], ["popup"], []],
+            [["remove"], ["popup"], []],
+            [["trigger"], [], []],
+            [["remove"], ["popup"], []],
+            [["remove"], ["popup"], []],
+            [["remove"], ["popup"], []],
+            [["remove"], ["popup"], []],
+            [["remove"], ["popup"], []],
+            [["trigger"], [], []]
+          ]
+        },
+        "pointer-removal.detached": {
+          "launches": 12,
+          "passed": 7,
+          "focused": [
+            [["trigger"], [], []],
+            [["remove"], ["popup"], []],
+            [["trigger"], [], []],
+            [["remove"], ["popup"], []],
+            [["remove"], ["popup"], []],
+            [["remove"], ["popup"], []],
+            [["remove"], ["popup"], []],
+            [["trigger"], [], []],
+            [["trigger"], [], []],
+            [["remove"], ["popup"], []],
+            [["remove"], ["popup"], []],
+            [["trigger"], [], []]
+          ]
+        },
+        "pointer-removal.multi": {
+          "launches": 12,
+          "passed": 6,
+          "focused": [
+            [["remove"], ["popup"], []],
+            [["trigger"], [], []],
+            [["trigger"], [], []],
+            [["remove"], ["popup"], []],
+            [["remove"], ["popup"], []],
+            [["remove"], ["popup"], []],
+            [["remove"], ["popup"], []],
+            [["trigger"], [], []],
+            [["remove"], ["popup"], []],
+            [["trigger"], [], []],
+            [["trigger"], [], []],
+            [["trigger"], [], []]
+          ]
+        }
+      }
+    }
+  }
+}

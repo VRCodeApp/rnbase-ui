@@ -11,6 +11,7 @@ import tarfile
 NATIVE = "package/dist/native/"
 POPUP = NATIVE + "popover/popup/PopoverPopup.native.js"
 DISMISS = NATIVE + "utils/popups/interactions/useDismiss.native.js"
+RECOVERY = "package/android/src/main/java/com/rnbaseui/keyboard/RnbasePopoverFocus.java"
 
 CONTROLS = {
     # The popup registers no Tab boundary, so Android traverses the projected views on its own.
@@ -32,6 +33,15 @@ CONTROLS = {
     # Focus reaching the page behind the popup no longer closes it.
     "no-underlay-focus-out": (POPUP, [
         ("store.setOpen(false, createChangeEventDetails(REASONS.focusOut, event.nativeEvent));", ""),
+    ]),
+    # A press that removes the focused child no longer moves focus to the popup.
+    "no-removal-recovery": (POPUP, [
+        ("onPointerDown: restoreAfterRemoval,", ""),
+        ("onTouchStart: restoreAfterRemoval,", ""),
+    ]),
+    # Android never moves focus to the popup when a focused child is hidden. Rebuild the app.
+    "no-hidden-recovery": (RECOVERY, [
+        ("private void focusPopup(View popup) {\n", "private void focusPopup(View popup) {\n    if (popup != null) return;\n"),
     ]),
     # No popup dismisses on Escape.
     "no-escape": (DISMISS, [("if (!escapeKey) {", "if (true) {")]),
