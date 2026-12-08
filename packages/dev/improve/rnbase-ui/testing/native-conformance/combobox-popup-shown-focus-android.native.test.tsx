@@ -121,3 +121,44 @@ it("treats Android's bare view click as keyboard opening and focuses the popup",
 
   await waitFor(() => expect(requestedTags()).toContain(findNodeHandle(popup.current)));
 });
+
+// A mouse down enters touch mode, which blurs the popup View before the press is delivered.
+it("keeps the popup open when a press inside it follows its blur", async () => {
+  const onOpenChange = jest.fn();
+  await renderUnderPortalHost(
+    <Combobox.Root defaultOpen onOpenChange={onOpenChange}>
+      <Combobox.Trigger>
+        <Text>Open</Text>
+      </Combobox.Trigger>
+      <Combobox.Portal>
+        <Combobox.Positioner>
+          <Combobox.Popup testID="popup">
+            <Combobox.List>
+              <Combobox.Item value="1" testID="option">
+                <Text>Option 1</Text>
+              </Combobox.Item>
+            </Combobox.List>
+          </Combobox.Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </Combobox.Root>,
+  );
+  const popup = screen.getByTestId("popup", { includeHiddenElements: true });
+  const host = nativePublicHost(popup);
+  const blur = () =>
+    fireEvent(popup, "blur", { target: host, currentTarget: host, nativeEvent: {} });
+  const frames = () => new Promise((resolve) => setTimeout(resolve, 100));
+
+  await blur();
+  await nativeBubble(screen.getByTestId("option"), "onTouchStart", { nativeEvent: {} });
+  await frames();
+  expect(onOpenChange).not.toHaveBeenCalled();
+
+  // A blur that no press follows still closes the popup.
+  await blur();
+  await frames();
+  expect(onOpenChange).toHaveBeenLastCalledWith(
+    false,
+    expect.objectContaining({ reason: "focus-out" }),
+  );
+});

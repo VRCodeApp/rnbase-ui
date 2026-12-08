@@ -404,6 +404,7 @@ const nativeContracts = {
   "combobox-popup-shown-focus-android.native.test.tsx": {
     "asks Android's scope to focus a popup editor once it is shown": 1,
     "treats Android's bare view click as keyboard opening and focuses the popup": 1,
+    "keeps the popup open when a press inside it follows its blur": 1,
   },
   "ios-surface-presenter-modules.native.test.tsx": {
     "creates every presenter-bound iOS module through the TurboModule host": 1,

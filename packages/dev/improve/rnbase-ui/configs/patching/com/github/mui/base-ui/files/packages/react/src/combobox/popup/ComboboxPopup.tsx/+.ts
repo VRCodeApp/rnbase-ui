@@ -76,6 +76,10 @@ import { NativeInitialFocusContext, firstNativeInitialFocus, type NativeFocusTar
             store.context.inputRef.current?.focus();
           }
         },
+        onTouchStart() {
+          // Android's touch mode blurs the popup before delivering a press inside it.
+          blurFrame.cancel();
+        },
         onBlur(event) {
           // A bubbling editor blur does not establish that the popup itself lost focus.
           if (event.target == null || event.target !== event.currentTarget ||
