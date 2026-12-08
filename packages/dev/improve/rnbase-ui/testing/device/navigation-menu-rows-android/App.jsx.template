@@ -1,0 +1,275 @@
+import * as React from "react";
+import { Platform, Pressable, Text, TextInput, TurboModuleRegistry, View } from "react-native";
+import { NavigationMenu } from "@rnbase-ui/react/navigation-menu";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const collector = `http://${Platform.OS === "android" ? "10.0.2.2" : "localhost"}:8896`;
+const control = { height: 44, width: 220, borderWidth: 1, paddingHorizontal: 8 };
+const button = { padding: 12, borderWidth: 1, width: 220 };
+const row = { flexDirection: "row" };
+const triggerStyle = { padding: 12, borderWidth: 1 };
+const panel = { backgroundColor: "white", borderWidth: 1 };
+
+let scene = null;
+let sequence = 0;
+// Names this JavaScript runtime, so the replay never reads records from an earlier launch.
+const runtime = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function record(event, fields = {}) {
+  const body = JSON.stringify({ runtime, seq: ++sequence, scene, event, ...fields });
+  const send = (attempt) =>
+    fetch(collector, { method: "POST", body }).catch(() => attempt < 5 && setTimeout(send, 200, attempt + 1));
+  send(0);
+}
+const state = (name, value) => record("state", { name, value });
+
+function Button({ id }) {
+  return (
+    <Pressable testID={id} style={button} {...focusProps(id)}>
+      <Text>{id}</Text>
+    </Pressable>
+  );
+}
+
+// A control that takes input focus when it is clicked, as a browser button does.
+function FocusingButton({ id, onPress = () => {}, style }) {
+  return (
+    <TextInput
+      testID={id}
+      style={[button, style]}
+      value={id}
+      showSoftInputOnFocus={false}
+      caretHidden
+      onPressIn={onPress}
+      {...focusProps(id)}
+    />
+  );
+}
+
+const focusProps = (id) => ({
+  onFocus: () => state(id + "Focused", true),
+  onBlur: () => state(id + "Focused", false),
+});
+// Moves input focus from code, as the source tests call element.focus().
+const focusLater = (ref) => setTimeout(() => ref.current?.focus(), 3000);
+
+const trigger = (id, extra = {}) => (
+  <NavigationMenu.Trigger testID={id} style={triggerStyle} {...focusProps(id)} {...extra}>
+    <Text>{id}</Text>
+  </NavigationMenu.Trigger>
+);
+const link = (id, extra = {}) => (
+  <NavigationMenu.Link testID={id} style={button} {...focusProps(id)} {...extra}>
+    <Text>{id}</Text>
+  </NavigationMenu.Link>
+);
+const content = (id, children) => (
+  <NavigationMenu.Content testID={id} style={panel}>
+    {children}
+  </NavigationMenu.Content>
+);
+const portal = (
+  <NavigationMenu.Portal>
+    <NavigationMenu.Positioner>
+      <NavigationMenu.Popup testID="popup-root" style={panel}>
+        <NavigationMenu.Viewport />
+      </NavigationMenu.Popup>
+    </NavigationMenu.Positioner>
+  </NavigationMenu.Portal>
+);
+const changes = (value, details) => record("value", { value, reason: details?.reason });
+const completes = (open) => record("complete", { open });
+
+// The source's TestNavigationMenu.
+function TwoItems({ first, ...props }) {
+  return (
+    <NavigationMenu.Root onValueChange={changes} onOpenChangeComplete={completes} {...props}>
+      <NavigationMenu.List style={row}>
+        <NavigationMenu.Item value="item-1">
+          {trigger("trigger-1", first)}
+          {content("popup-1", <>{link("link-1")}{link("link-2")}</>)}
+        </NavigationMenu.Item>
+        <NavigationMenu.Item value="item-2">
+          {trigger("trigger-2")}
+          {content("popup-2", <>{link("link-3")}{link("link-4")}</>)}
+        </NavigationMenu.Item>
+      </NavigationMenu.List>
+      {portal}
+    </NavigationMenu.Root>
+  );
+}
+
+// NavigationMenuRoot 1725
+function KeyboardSwitch() {
+  const first = React.useRef(null);
+  return (
+    <TwoItems
+      first={{ ref: first }}
+      onValueChange={(value, details) => {
+        changes(value, details);
+        if (value === "item-1") focusLater(first);
+      }}
+    />
+  );
+}
+
+// NavigationMenuRoot 2031
+function DisabledTrigger() {
+  const first = React.useRef(null);
+  React.useEffect(() => {
+    focusLater(first);
+  }, []);
+  return (
+    <NavigationMenu.Root onValueChange={changes}>
+      <NavigationMenu.List style={row}>
+        <NavigationMenu.Item value="item-1">
+          {trigger("trigger-1", { disabled: true, ref: first })}
+          {content("popup-1", link("link-1"))}
+        </NavigationMenu.Item>
+      </NavigationMenu.List>
+      {portal}
+    </NavigationMenu.Root>
+  );
+}
+
+// NavigationMenuRoot 2184
+function ManualExit() {
+  const first = React.useRef(null);
+  const actions = React.useRef(null);
+  React.useEffect(() => {
+    setTimeout(() => first.current?.focus(), 3000);
+    setTimeout(() => {
+      state("closed", true);
+      actions.current?.close();
+    }, 6000);
+  }, []);
+  return (
+    <View>
+      <TwoItems
+        first={{ ref: first }}
+        defaultValue="item-1"
+        actionsRef={actions}
+        onValueChange={(value, details) => {
+          changes(value, details);
+          if (value == null) details.preventUnmountOnClose();
+        }}
+      />
+      <FocusingButton
+        id="outside"
+        style={{ marginTop: 300 }}
+        onPress={() => setTimeout(() => {
+          state("unmounted", true);
+          actions.current?.unmount();
+        }, 15000)}
+      />
+    </View>
+  );
+}
+
+// NavigationMenuRoot 2436
+function ArbitraryContent() {
+  const first = React.useRef(null);
+  React.useEffect(() => {
+    focusLater(first);
+  }, []);
+  return (
+    <View>
+      <NavigationMenu.Root onValueChange={changes}>
+        <NavigationMenu.List style={row}>
+          <NavigationMenu.Item value="item">
+            {trigger("trigger-1", { ref: first })}
+            {content("popup-1", <Button id="action" />)}
+          </NavigationMenu.Item>
+        </NavigationMenu.List>
+        {portal}
+      </NavigationMenu.Root>
+      <View style={{ marginTop: 200 }}>
+        <Button id="after" />
+      </View>
+    </View>
+  );
+}
+
+// NavigationMenuRoot 4216
+function NestedBoundary() {
+  const last = React.useRef(null);
+  return (
+    <NavigationMenu.Root
+      onValueChange={(value, details) => {
+        changes(value, details);
+        if (value === "item-1") focusLater(last);
+      }}
+    >
+      <NavigationMenu.List style={row}>
+        <NavigationMenu.Item value="item-1">
+          {trigger("trigger-1")}
+          {content(
+            "popup-1",
+            <NavigationMenu.Root defaultValue="nested-item-2">
+              <NavigationMenu.List style={row}>
+                <NavigationMenu.Item value="nested-item-1">
+                  {trigger("nested-trigger-1")}
+                  {content("nested-popup-1", link("releases"))}
+                </NavigationMenu.Item>
+                <NavigationMenu.Item value="nested-item-2">
+                  {trigger("nested-trigger-2")}
+                  {content(
+                    "nested-popup-2",
+                    <>{link("quick-start")}{link("menu")}{link("nested-last-link", { ref: last })}</>,
+                  )}
+                </NavigationMenu.Item>
+              </NavigationMenu.List>
+              <NavigationMenu.Viewport />
+            </NavigationMenu.Root>,
+          )}
+        </NavigationMenu.Item>
+        <NavigationMenu.Item value="item-2">
+          {trigger("trigger-2")}
+          {content("popup-2", link("learn"))}
+        </NavigationMenu.Item>
+      </NavigationMenu.List>
+      {portal}
+    </NavigationMenu.Root>
+  );
+}
+
+// NavigationMenuRoot 1520
+function ClickOutside() {
+  return (
+    <View>
+      <FocusingButton id="first" />
+      <TwoItems />
+      <FocusingButton id="last" style={{ marginTop: 300 }} />
+    </View>
+  );
+}
+
+const scenes = {
+  "outside-1520": () => <ClickOutside />,
+  "hover-1545": () => <TwoItems />,
+  "keys-1725": () => <KeyboardSwitch />,
+  "disabled-2031": () => <DisabledTrigger />,
+  "exit-2184": () => <ManualExit />,
+  "tab-2436": () => <ArbitraryContent />,
+  "tab-4216": () => <NestedBoundary />,
+};
+
+export default function App() {
+  const [current, setScene] = React.useState(null);
+  scene = current;
+  React.useEffect(() => {
+    record("ready", { bundle: TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL });
+  }, [current]);
+  return (
+    <PortalHost>
+      <View style={{ flex: 1, paddingTop: 60, paddingHorizontal: 24, alignItems: "flex-start" }}>
+        {current === null
+          ? Object.keys(scenes).map((name) => (
+              <Pressable key={name} testID={"scene-" + name} onPress={() => setScene(name)} style={{ padding: 5 }}>
+                <Text>{name}</Text>
+              </Pressable>
+            ))
+          : scenes[current]()}
+      </View>
+    </PortalHost>
+  );
+}

@@ -1684,49 +1684,21 @@ const completedNavigationFocus = new Set([
   "trigger-200-ArrowDown",
   "trigger-200-Enter",
   "trigger-200-Space",
+  // Closed on the installed app; see ../device/navigation-menu-rows-android.
+  "root-1520",
+  "root-1545",
+  "root-1725",
+  "root-2031",
+  "root-2184",
+  "root-2436",
 ]);
-const navigationFocusResiduals = {
-  "root-1520":
-    "The primary mouse release focuses the original trigger. Clicking Outside activates it once and closes the content with outside-press. The stock outside Button leaves Android input focus empty after that click.",
-  "root-1545":
-    "With Android pointer dispatch enabled, button-free mouse motion opens and closes the panel and preserves outside focus. Stock RN with pointer dispatch disabled does not expose the same hover stream. The original also checks the literal aria-expanded attribute.",
-  "root-2031":
-    "The original disabled trigger receives focus. ArrowDown leaves the content unmounted and emits no open request. The original HTML aria-expanded assertion remains browser-specific.",
-  "root-2184":
-    "The outside click blurs the trigger during the retained exit. Manual unmount removes the popup and delivers one close completion. The literal aria-expanded attribute is browser-specific.",
-  "root-2436":
-    "Tab reaches the arbitrary Pressable, then the outside Button. Outside holds input focus, the popup unmounts and the native trigger collapses. The literal aria-expanded attribute is browser-specific.",
-};
 for (const { file, line, title, remaining, variants } of navigationFocusObservations.declarations) {
   if (variants.every((variant) => completedNavigationFocus.has(variant.case))) continue;
-  const scene = variants[0].case;
-  const residual = navigationFocusResiduals[scene];
   behaviorResiduals.push({
     file,
     line,
     title,
-    remaining: residual ?? remaining,
-    ...(residual && {
-      platformEvidence: {
-        platform: "android-jvm-api-35",
-        status: "passed",
-        nativeFile: "navigation-menu-focus-window.native.test.tsx",
-        receipt: "android-focus-scope/navigation-default-focus.md",
-        scene,
-      },
-    }),
-    ...(line === 1725 &&
-      title === navigationKeyboardSwitch && {
-        remaining:
-          "A mounted API 35 window delivers a same-pointer primary mouse click and the two physical key presses. Right focuses the second native trigger without another request. Down switches once, keeps that host focused, and changes its Android node action from Expand to Collapse. Literal aria-expanded, installed Fabric and device input remain unverified.",
-        platformEvidence: {
-          platform: "android-jvm-api-35",
-          status: "passed",
-          nativeFile: "navigation-menu-focus-window.native.test.tsx",
-          receipt: "android-focus-scope/navigation-keyboard-switch-observations.json",
-          scene: "root-1725",
-        },
-      }),
+    remaining,
   });
 }
 for (const { file, titles, remaining } of [
@@ -1741,12 +1713,6 @@ for (const { file, titles, remaining } of [
     titles: navigationContentAfterHydration,
     remaining:
       "The native renderer verifies hidden content and its link on a fresh mount. The original observes the content after hydration of the server tree.",
-  },
-  {
-    file: "root/NavigationMenuRoot.test.tsx",
-    titles: [navigationLastNestedTab],
-    remaining:
-      "The last link in the nested panel takes scripted focus. Native Tab reaches the next top-level trigger while the original nested panel stays expanded. The literal aria-expanded attribute is browser-specific.",
   },
   {
     file: "root/NavigationMenuRoot.test.tsx",

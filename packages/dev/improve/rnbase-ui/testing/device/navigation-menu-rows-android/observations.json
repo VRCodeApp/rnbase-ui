@@ -1,0 +1,392 @@
+{
+  "apkSha256": "dc7a9d5423fcbe7e3cbceaf5ce64b86edea00bfeae61619b9d82a37231a54957",
+  "fixed": {
+    "packages": {
+      "react": "5176efe43eb6c2d7a25134cad515aada465469c529e12051990a288220dcd275",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "servedFixtureSha256": "846a982987c8ee538162ee6e0d0e2d8aab2e88ede29f72a8657713b5f9af37ec",
+    "servedModules": {
+      "navigation-menu/root/NavigationMenuRoot.native.js": "4066053731d8e621b8c6678ad8e3819b224660ae4eea4b0b16ba515d5f3da6cb",
+      "navigation-menu/trigger/NavigationMenuTrigger.native.js": "a2efb461e795450a660a1d104caaf3b17b4b39cb13f93b814615c842f96a610a"
+    },
+    "results": {
+      "outside-1520": "passed",
+      "hover-1545": "passed",
+      "keys-1725": "passed",
+      "disabled-2031": "passed",
+      "exit-2184": "passed",
+      "tab-2436": "passed",
+      "tab-4216": "passed"
+    },
+    "cases": {
+      "outside-1520": {
+        "steps": [
+          {
+            "action": "primary mouse press trigger-1 held 0ms",
+            "afterRecord": 4
+          },
+          {
+            "step": "a click opened the first item",
+            "popup-1Present": true
+          },
+          {
+            "step": "the trigger takes focus",
+            "focused": "trigger-1"
+          },
+          {
+            "action": "primary mouse press last held 0ms",
+            "afterRecord": 8
+          },
+          {
+            "step": "the outside click closed the menu",
+            "popup-1Present": false
+          },
+          {
+            "step": "the clicked control keeps focus",
+            "focused": "last"
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "value",
+            "value": "item-1",
+            "reason": "trigger-press"
+          },
+          {
+            "event": "value",
+            "value": null,
+            "reason": "outside-press"
+          },
+          {
+            "event": "complete",
+            "open": false
+          }
+        ]
+      },
+      "hover-1545": {
+        "steps": [
+          {
+            "action": "mouse move (567, 1417) to (167, 217)",
+            "afterRecord": 3
+          },
+          {
+            "step": "hover opened the first item",
+            "popup-1Present": true
+          },
+          {
+            "step": "the trigger is expanded",
+            "node": "trigger-1 expanded=true focused=false enabled=true"
+          },
+          {
+            "action": "mouse move (167, 217) to (567, 1417)",
+            "afterRecord": 5
+          },
+          {
+            "step": "leaving closed the menu",
+            "popup-1Present": false
+          },
+          {
+            "step": "the trigger is collapsed",
+            "node": "trigger-1 expanded=false focused=false enabled=true"
+          },
+          {
+            "step": "the trigger has no focus",
+            "focused": []
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "value",
+            "value": "item-1",
+            "reason": "trigger-hover"
+          },
+          {
+            "event": "value",
+            "value": null,
+            "reason": "trigger-hover"
+          },
+          {
+            "event": "complete",
+            "open": false
+          }
+        ]
+      },
+      "keys-1725": {
+        "steps": [
+          {
+            "action": "primary mouse press trigger-1 held 0ms",
+            "afterRecord": 3
+          },
+          {
+            "step": "a click opened the first item",
+            "valueChanges": ["item-1"]
+          },
+          {
+            "step": "the first trigger takes focus",
+            "focused": "trigger-1"
+          },
+          {
+            "action": "key right",
+            "afterRecord": 6
+          },
+          {
+            "step": "Right moves to the second trigger",
+            "focused": "trigger-2"
+          },
+          {
+            "step": "no change for the second item yet",
+            "valueChanges": ["item-1"]
+          },
+          {
+            "action": "key down",
+            "afterRecord": 7
+          },
+          {
+            "step": "Down switches once",
+            "valueChanges": ["item-1", "item-2"]
+          },
+          {
+            "step": "the second trigger keeps focus",
+            "focused": "trigger-2"
+          },
+          {
+            "step": "the second trigger is expanded",
+            "node": "trigger-2 expanded=true focused=true enabled=true"
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "value",
+            "value": "item-1",
+            "reason": "trigger-press"
+          },
+          {
+            "event": "value",
+            "value": "item-2",
+            "reason": "list-navigation"
+          }
+        ]
+      },
+      "disabled-2031": {
+        "steps": [
+          {
+            "step": "the disabled trigger takes focus",
+            "focused": "trigger-1"
+          },
+          {
+            "action": "key down",
+            "afterRecord": 3
+          },
+          {
+            "step": "the trigger stays collapsed",
+            "node": "trigger-1 expanded=false focused=true enabled=false"
+          },
+          {
+            "step": "no content mounted",
+            "popup-1Present": false
+          },
+          {
+            "step": "no value change",
+            "valueChanges": []
+          }
+        ],
+        "callbacks": []
+      },
+      "exit-2184": {
+        "steps": [
+          {
+            "step": "the trigger takes focus",
+            "focused": "trigger-1"
+          },
+          {
+            "step": "actions closed the menu",
+            "closed": true
+          },
+          {
+            "step": "the trigger is collapsed",
+            "node": "trigger-1 expanded=false focused=true enabled=true"
+          },
+          {
+            "step": "the popup is retained",
+            "popup-rootPresent": true
+          },
+          {
+            "action": "primary mouse press outside held 0ms",
+            "afterRecord": 7
+          },
+          {
+            "step": "the click blurred the trigger",
+            "focused": "outside"
+          },
+          {
+            "step": "the popup is still retained",
+            "popup-rootPresent": true
+          },
+          {
+            "step": "actions unmounted the popup",
+            "unmounted": true
+          },
+          {
+            "step": "the popup is gone",
+            "popup-rootPresent": false
+          },
+          {
+            "step": "one close completion",
+            "completions": [false]
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "value",
+            "value": null,
+            "reason": "imperative-action"
+          },
+          {
+            "event": "complete",
+            "open": false
+          }
+        ]
+      },
+      "tab-2436": {
+        "steps": [
+          {
+            "step": "the trigger takes focus",
+            "focused": "trigger-1"
+          },
+          {
+            "action": "primary mouse press trigger-1 held 0ms",
+            "afterRecord": 6
+          },
+          {
+            "step": "a click opened the menu",
+            "actionPresent": true
+          },
+          {
+            "step": "the trigger keeps focus",
+            "focused": "trigger-1"
+          },
+          {
+            "action": "key tab",
+            "afterRecord": 8
+          },
+          {
+            "step": "Tab reaches the content control",
+            "focused": "action"
+          },
+          {
+            "action": "key tab",
+            "afterRecord": 11
+          },
+          {
+            "step": "Tab leaves to the next control",
+            "focused": "after"
+          },
+          {
+            "step": "the popup is gone",
+            "popup-rootPresent": false
+          },
+          {
+            "step": "the trigger is collapsed",
+            "node": "trigger-1 expanded=false focused=false enabled=true"
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "value",
+            "value": "item",
+            "reason": "trigger-press"
+          },
+          {
+            "event": "value",
+            "value": null,
+            "reason": "focus-out"
+          }
+        ]
+      },
+      "tab-4216": {
+        "steps": [
+          {
+            "action": "primary mouse press trigger-1 held 0ms",
+            "afterRecord": 3
+          },
+          {
+            "step": "the nested panel is open",
+            "nested-popup-2Present": true
+          },
+          {
+            "step": "the nested last link takes focus",
+            "focused": "nested-last-link"
+          },
+          {
+            "action": "key tab",
+            "afterRecord": 8
+          },
+          {
+            "step": "Tab reaches the next top-level trigger",
+            "focused": "trigger-2"
+          },
+          {
+            "step": "the nested panel stays",
+            "nested-popup-2Present": true
+          },
+          {
+            "step": "the nested trigger stays expanded",
+            "node": "nested-trigger-2 expanded=true focused=false enabled=true"
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "value",
+            "value": "item-1",
+            "reason": "trigger-press"
+          }
+        ]
+      }
+    }
+  },
+  "controls": {
+    "restore-hover-focus": {
+      "reactPackageSha256": "daa62892895c278bd84cb99b066bd5acc1d3449a90638c36c1475b8fa59edcc7",
+      "results": {
+        "hover-1545": "The hover close focused the trigger"
+      }
+    },
+    "duplicate-change": {
+      "reactPackageSha256": "9a7f8827e7ba288e7fc30a98ef7da6cd8cb228e5d0ad9fcc21ab39295f0e9b10",
+      "results": {
+        "keys-1725": "a click opened the first item: expected value changes ['item-1'], observed ['item-1', 'item-1']"
+      }
+    },
+    "disabled-opens": {
+      "reactPackageSha256": "8a698038732c16b92adbf364efbf305b2284321555175e0849365113afdba9a0",
+      "results": {
+        "disabled-2031": "the trigger stays collapsed: expected trigger-1 expanded False, observed 'trigger-1 expanded=true focused=true enabled=true\\n'"
+      }
+    },
+    "blur-drops-opt-out": {
+      "reactPackageSha256": "af8dcbeb76deb283c98b06157bdf2b6c7a70124a6d7987fc9f3de15afa546262",
+      "results": {
+        "exit-2184": "the popup is still retained: popup-root present should be True"
+      }
+    },
+    "keep-open-on-focus-out": {
+      "reactPackageSha256": "9d0e5886e981dc78f1550fe7419cb9bb76a65ef18f83894ee318985058b43e96",
+      "results": {
+        "tab-2436": "the popup is gone: popup-root present should be False"
+      }
+    },
+    "no-tab-registration": {
+      "reactPackageSha256": "689a4d7de77be6f54525545c6a0b9f7493961acec3632212b4116a11d0a2a372",
+      "results": {
+        "tab-4216": "Tab reaches the next top-level trigger: expected trigger-2 focused, observed ['nested-trigger-2']"
+      }
+    },
+    "restore-hover-focus outside-1520": {
+      "reactPackageSha256": "daa62892895c278bd84cb99b066bd5acc1d3449a90638c36c1475b8fa59edcc7",
+      "results": {
+        "outside-1520": "the clicked control keeps focus: expected last focused, observed ['trigger-1']"
+      }
+    }
+  }
+}

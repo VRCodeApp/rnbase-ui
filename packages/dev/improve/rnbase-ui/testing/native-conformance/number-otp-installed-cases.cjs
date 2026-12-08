@@ -51,7 +51,22 @@ const comboboxRows = [
   ["combobox/trigger/ComboboxTrigger.test.tsx", 673, "escape-673 and escape-673-retained"],
 ].map(([file, line, scene]) => [file, line, scene, "combobox-rows-android"]);
 
-const installedRows = [...keyboardAndPointer, ...autofill, ...comboboxRows].map(
+const navigationRows = [
+  [1520, "outside-1520"],
+  [1545, "hover-1545"],
+  [1725, "keys-1725"],
+  [2031, "disabled-2031"],
+  [2184, "exit-2184"],
+  [2436, "tab-2436"],
+  [4216, "tab-4216"],
+].map(([line, scene]) => [
+  "navigation-menu/root/NavigationMenuRoot.test.tsx",
+  line,
+  scene,
+  "navigation-menu-rows-android",
+]);
+
+const installedRows = [...keyboardAndPointer, ...autofill, ...comboboxRows, ...navigationRows].map(
   ([file, line, scene, replay]) => ({
     file: `src/${file}`,
     line,
