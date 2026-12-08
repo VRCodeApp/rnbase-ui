@@ -268,6 +268,31 @@ describe("Android Dialog keyboard bridge", () => {
     ]);
     expect(mockFocusDialogTarget).not.toHaveBeenCalled();
   });
+
+  it("keeps modal dialog backdrops non-focusable so hardware Tab skips them", async () => {
+    await render(
+      <PortalHost>
+        <Dialog.Root defaultOpen modal>
+          <Dialog.Portal>
+            <Dialog.Backdrop testID="user-backdrop" />
+            <Dialog.Popup testID="popup">
+              <Dialog.Close testID="close">Close</Dialog.Close>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      </PortalHost>,
+    );
+    const userBackdrop = screen.getByTestId("user-backdrop", { includeHiddenElements: true });
+    expect(userBackdrop).toHaveProp("focusable", false);
+    const presentationBackdrops = scopes()[0]!.queryAll(
+      (node) =>
+        node.props.role === "presentation" && typeof node.props.onPointerUpCapture === "function",
+    );
+    expect(presentationBackdrops).toHaveLength(2);
+    for (const backdrop of presentationBackdrops) {
+      expect(backdrop).toHaveProp("focusable", false);
+    }
+  });
 });
 
 function WrappedPopup({

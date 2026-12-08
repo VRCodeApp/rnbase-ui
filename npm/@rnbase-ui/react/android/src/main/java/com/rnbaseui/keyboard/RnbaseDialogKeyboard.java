@@ -21,6 +21,7 @@ final class RnbaseDialogKeyboard {
   private final ViewGroup scope;
   private final Predicate<View> isDialogBoundary;
   private final BiPredicate<View, View> isTriggerPopup;
+  private final Predicate<View> isChildPopup;
   private final Map<Integer, Long> pressed = new HashMap<>();
   private final Set<Integer> modalRoots = new HashSet<>();
   private String mode;
@@ -38,10 +39,15 @@ final class RnbaseDialogKeyboard {
       };
 
   RnbaseDialogKeyboard(ViewGroup scope, Predicate<View> isDialogBoundary,
-      BiPredicate<View, View> isTriggerPopup) {
+      BiPredicate<View, View> isTriggerPopup, Predicate<View> isChildPopup) {
     this.scope = scope;
     this.isDialogBoundary = isDialogBoundary;
     this.isTriggerPopup = isTriggerPopup;
+    this.isChildPopup = isChildPopup;
+  }
+
+  boolean containsView(View view) {
+    return isInScope(view);
   }
 
   boolean isBoundary() {
@@ -197,12 +203,18 @@ final class RnbaseDialogKeyboard {
     if (root == null || focused == scope || (focused != root && !isInScope(focused, root))) return false;
 
     int direction = event.isShiftPressed() ? View.FOCUS_BACKWARD : View.FOCUS_FORWARD;
-    // Ordinary modal windows delegate traversal. When Shift+Tab wraps from an open
-    // trigger into its own portaled content, resolve the wrap within the enclosing Dialog.
+    // A modal Dialog can share its Android window with an underlay or enclosing Menu
+    // (under PortalHost, keepMounted, or a nested modal). Delegate only when stock
+    // traversal stays inside this Dialog or enters a sibling popup whose trigger is
+    // inside this Dialog (except Shift+Tab wrapping from a trigger into its own popup).
     if (root == scope && !"trap".equals(mode) && focused != popupFallback) {
-      if (direction != View.FOCUS_BACKWARD) return false;
       View candidate = focused.focusSearch(direction);
-      if (isInScope(candidate) || !isTriggerPopup.test(focused, candidate)) return false;
+      if (candidate != null && candidate != popupFallback
+          && (isInScope(candidate)
+              || (isChildPopup.test(candidate)
+                  && !(direction == View.FOCUS_BACKWARD && isTriggerPopup.test(focused, candidate))))) {
+        return false;
+      }
     }
 
     pressed.put(event.getDeviceId(), event.getDownTime());

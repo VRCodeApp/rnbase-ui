@@ -51,6 +51,7 @@ export function useNativeBackdropProps(
     }
   });
   return {
+    focusable: false,
     onClick,
     onPointerUpCapture: markNativeBackdropEvent,
     onTouchStart(event: React.TouchEvent) {
@@ -147,6 +148,7 @@ React.useLayoutEffect(() => {
               <Pressable
                 key={index}
                 accessible={false}
+                focusable={false}
                 onPress={onClick}
                 style={{ position: "absolute", ...region }}
               />

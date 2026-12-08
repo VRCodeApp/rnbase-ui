@@ -76,6 +76,10 @@ final class RnbaseMenuKeyboard {
     return isBoundary() && anchorTag == tag;
   }
 
+  int anchorTag() {
+    return isBoundary() ? anchorTag : 0;
+  }
+
   boolean isFilterBoundary() {
     return filterExcludedTags != null;
   }

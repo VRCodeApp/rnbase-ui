@@ -105,14 +105,26 @@ public class SameFrameFocusTest {
   }
 
   @Test
-  public void ordinaryModalScopeDoesNotConsumeTabTraversal() {
-    scope.dialogKeyboard.setMode("modal");
+  public void nonModalScopeDoesNotConsumeTabTraversal() {
+    scope.dialogKeyboard.setMode(null);
     assertSame(outside, FocusFinder.getInstance().findNextFocus(root, three, View.FOCUS_FORWARD));
     assertFalse(scope.dispatchKeyEvent(tab(10, KeyEvent.ACTION_DOWN, 0)));
     assertFalse(scope.dispatchKeyEvent(tab(10, KeyEvent.ACTION_UP, 0)));
     assertSame(three, root.findFocus());
     assertFalse(hasPendingAnimation());
     assertEquals(Duration.ZERO, main.getNextScheduledTaskTime());
+  }
+
+  @Test
+  public void modalScopeWrapsBeforeEscapingToOutsideControls() {
+    scope.dialogKeyboard.setMode("modal");
+    assertEquals(Duration.ZERO, main.getNextScheduledTaskTime());
+    long frameTime = SystemClock.uptimeMillis();
+    assertSame(outside, FocusFinder.getInstance().findNextFocus(root, three, View.FOCUS_FORWARD));
+    assertTab(10, 0, one);
+    assertTab(20, KeyEvent.META_SHIFT_ON, three);
+    assertFalse(outside.isFocused());
+    assertEquals(frameTime, SystemClock.uptimeMillis());
   }
 
   @Test

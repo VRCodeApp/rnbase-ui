@@ -59,6 +59,7 @@ export interface DrawerPortalProps extends Omit<
         store={store}
         modal={modal === true}
         trapFocus={modal === "trap-focus"}
+        dialogKeyboardMode={modal === "trap-focus" ? "trap" : modal === true ? "modal" : undefined}
         hidden={!mounted && !opening}
         retainContent={keepMounted || previewPortal}
         hideUnderlayForAccessibility={mounted && modal !== false}

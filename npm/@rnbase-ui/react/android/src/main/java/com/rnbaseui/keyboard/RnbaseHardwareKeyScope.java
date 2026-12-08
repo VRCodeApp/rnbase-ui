@@ -95,7 +95,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   final RnbaseDialogKeyboard dialogKeyboard = new RnbaseDialogKeyboard(this,
       view -> view instanceof RnbaseHardwareKeyScope
           && ((RnbaseHardwareKeyScope) view).dialogKeyboard.isBoundary(),
-      RnbaseHardwareKeyScope::isTriggerPopup);
+      RnbaseHardwareKeyScope::isTriggerPopup,
+      this::isChildPopup);
   final RnbaseMenuKeyboard menuKeyboard = new RnbaseMenuKeyboard(this,
       view -> view instanceof RnbaseHardwareKeyScope keyScope
           && (!keyScope.menuBindings.isEmpty() || keyScope.menuKeyboard.isFilterBoundary()),
@@ -1410,6 +1411,22 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
         RnbaseHardwareKeyScope scope = (RnbaseHardwareKeyScope) view;
         if (scope.menuKeyboard.hasAnchor(trigger.getId())
             || scope.popoverKeyboard.isInPopup(trigger.getId(), candidate)) return true;
+      }
+    }
+    return false;
+  }
+
+  private boolean isChildPopup(View candidate) {
+    if (candidate == null) return false;
+    for (View view = candidate; view != null;
+        view = view.getParent() instanceof View ? (View) view.getParent() : null) {
+      if (view instanceof RnbaseHardwareKeyScope) {
+        RnbaseHardwareKeyScope popupScope = (RnbaseHardwareKeyScope) view;
+        if (popupScope == this) return false;
+        int menuAnchor = popupScope.menuKeyboard.anchorTag();
+        if (menuAnchor > 0 && dialogKeyboard.containsView(findViewById(menuAnchor))) return true;
+        if (popupScope.popoverKeyboard.hasPopupForTriggerIn(candidate,
+            triggerTag -> dialogKeyboard.containsView(findViewById(triggerTag)))) return true;
       }
     }
     return false;

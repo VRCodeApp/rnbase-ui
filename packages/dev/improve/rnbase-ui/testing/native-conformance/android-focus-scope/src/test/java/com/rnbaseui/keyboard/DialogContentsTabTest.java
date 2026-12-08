@@ -102,14 +102,24 @@ public class DialogContentsTabTest {
   }
 
   @Test
-  public void ordinaryFocusOrderCanReachBothOutsideControls() {
-    scope.dialogKeyboard.setMode("modal");
+  public void ordinaryFocusOrderCanReachBothOutsideControlsWhenNonModal() {
+    scope.dialogKeyboard.setMode(null);
     FocusFinder finder = FocusFinder.getInstance();
     assertSame(before, finder.findNextFocus(root, first, View.FOCUS_BACKWARD));
     assertTrue(second.requestFocus());
     assertSame(after, finder.findNextFocus(root, second, View.FOCUS_FORWARD));
     assertFalse(scope.dispatchKeyEvent(tab(10, KeyEvent.ACTION_DOWN, 0)));
     assertSame(second, root.findFocus());
+  }
+
+  @Test
+  public void modalScopeTrapsTabInsidePopupWhenSharingWindow() {
+    scope.dialogKeyboard.setMode("modal");
+    assertTrue(second.requestFocus());
+    assertTab(10, 0, first);
+    assertTab(20, KeyEvent.META_SHIFT_ON, second);
+    assertFalse(before.isFocused());
+    assertFalse(after.isFocused());
   }
 
   private void assertTab(long down, int modifiers, View expected) {

@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.IntPredicate;
 import java.util.function.Predicate;
 
 /** Handles popup Tab boundaries and resolves controlled exits against committed host order. */
@@ -83,6 +84,22 @@ final class RnbasePopoverKeyboard {
     return matchesPopup(triggerBoundaries.get(trigger), trigger, candidate)
         || matchesPopup(controlledTriggers.get(trigger), trigger, candidate)
         || matchesPopup(bindings.get(trigger), trigger, candidate);
+  }
+
+  boolean hasPopupForTriggerIn(View candidate, IntPredicate ownsTrigger) {
+    for (View view = candidate; view != null; view = parentView(view)) {
+      int id = view.getId();
+      if (matchesOwner(popupBoundaries.get(id), id, ownsTrigger)
+          || matchesOwner(controlledPopups.get(id), id, ownsTrigger)
+          || matchesOwner(bindings.get(id), id, ownsTrigger)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static boolean matchesOwner(Binding binding, int popupId, IntPredicate ownsTrigger) {
+    return binding != null && binding.popup == popupId && ownsTrigger.test(binding.trigger);
   }
 
   private static boolean matchesPopup(Binding binding, int trigger, View candidate) {
