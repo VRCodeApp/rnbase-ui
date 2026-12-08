@@ -420,6 +420,8 @@ const nativeContracts = {
     "binds list arrows to a Combobox editor inside its popup and closes once per Escape": 1,
     "closes an external editor's popup on its Tab binding unless the caller cancels": 1,
     "closes a popup editor's popup on Tab and Shift+Tab": 1,
+    "cycles Tab and Shift+Tab inside a Dialog with modal=%s": 2,
+    "leaves Tab alone in a nonmodal Dialog and after the editor cancels it": 1,
   },
   ...(process.env.RNBASE_MODAL_INSIDE_EXCHANGE && {
     "floating-focus-modal-android.native.test.tsx": {

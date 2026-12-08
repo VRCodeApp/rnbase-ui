@@ -291,7 +291,7 @@ const bridged = (
 );
 
 const editorScope = store ? (
-  <NativePopupEditorEscapeScope store={store} enabled={!hidden}>
+  <NativePopupEditorEscapeScope store={store} enabled={!hidden} trapsTab={dialogKeyboardMode != null}>
     {bridged}
   </NativePopupEditorEscapeScope>
 ) : bridged;

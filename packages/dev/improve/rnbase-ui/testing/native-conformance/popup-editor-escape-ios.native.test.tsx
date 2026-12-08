@@ -20,6 +20,7 @@ registry.setRuntimeConfigProvider(() => ({ native: false, verify: false }));
 const { TextInput, TurboModuleRegistry, View } =
   require("react-native") as typeof import("react-native");
 const { Dialog } = require("@rnbase-ui/react/dialog") as typeof import("@rnbase-ui/react/dialog");
+const { Input } = require("@rnbase-ui/react/input") as typeof import("@rnbase-ui/react/input");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
 const { Combobox } =
   require("@rnbase-ui/react/combobox") as typeof import("@rnbase-ui/react/combobox");
@@ -104,7 +105,7 @@ it("routes from the original editor through popup veto and separate close attemp
       <StockEditor testID="outside" onKeyDown={() => order.push("outside")} />
     </View>,
   );
-  expect(scopeTags()).toEqual(["test-presenter"]);
+  expect(scopeTags()).toEqual(["test-presenter|trap"]);
   await send("editor");
   expect(order).toEqual(["editor", "popup"]);
   veto = "popup";
@@ -366,7 +367,7 @@ it("arms only the innermost open popup and rearms the parent after a separate cl
       </PortalHost>
     </View>,
   );
-  expect(scopeTags()).toEqual([null, "test-presenter"]);
+  expect(scopeTags()).toEqual([null, "test-presenter|trap"]);
   await send("parent");
   expect(changes).toEqual([]);
   await send("inner");
@@ -396,4 +397,77 @@ it("keeps the stock tree on a binary without the escape view", async () => {
   expect(scopeTags()).toEqual([]);
   await fabric.dispatchNode(fabric.find(surface, "editor")!, "topAccessibilityEscape");
   expect(accessible).toHaveBeenCalledTimes(1);
+});
+
+const tab = (id: string, shiftKey = false) =>
+  fabric.dispatchNode(fabric.find(surface, id)!, "topKeyDown", { key: "Tab", shiftKey });
+
+async function focusEditor(id: string) {
+  await fabric.dispatchNode(fabric.find(surface, id)!, "topFocus", {});
+  await React.act(async () => TextInput.State.focusTextInput(refs.get(id)!));
+  fabric.dispatchCommand.mockClear();
+}
+
+const focused = () =>
+  fabric.dispatchCommand.mock.calls
+    .filter(([, name]) => name === "focus")
+    .map(([node]) => (node as unknown as { props: { testID?: string } }).props.testID);
+
+const refs = new Map<string, React.ComponentRef<typeof TextInput>>();
+const editorRef = (id: string) => (node: React.ComponentRef<typeof TextInput> | null) => {
+  if (node) refs.set(id, node);
+};
+
+function TrapExample({ modal, veto }: { modal: boolean | "trap-focus"; veto?: boolean }) {
+  return (
+    <View testID="root">
+      <PortalHost>
+        <Dialog.Root open modal={modal}>
+          <Dialog.Portal>
+            <Dialog.Popup initialFocus={false}>
+              <Input testID="first" ref={editorRef("first") as never} />
+              <Input
+                testID="second"
+                ref={editorRef("second") as never}
+                onKeyDown={(event) => veto && event.preventDefault()}
+              />
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      </PortalHost>
+    </View>
+  );
+}
+
+it.each([true, "trap-focus"] as const)(
+  "cycles Tab and Shift+Tab inside a Dialog with modal=%s",
+  async (modal) => {
+    await mount(<TrapExample modal={modal} />);
+    expect(scopeTags()).toEqual(["test-presenter|trap"]);
+    for (const [from, shiftKey, to] of [
+      ["first", false, "second"],
+      ["second", false, "first"],
+      ["first", true, "second"],
+      ["second", true, "first"],
+    ] as const) {
+      await focusEditor(from);
+      await tab(from, shiftKey);
+      expect(focused()).toEqual([to]);
+    }
+  },
+);
+
+it("leaves Tab alone in a nonmodal Dialog and after the editor cancels it", async () => {
+  await mount(<TrapExample modal={false} />);
+  expect(scopeTags()).toEqual(["test-presenter"]);
+  await focusEditor("first");
+  await tab("first");
+  expect(focused()).toEqual([]);
+
+  await React.act(async () => fabric.renderer.stopSurface(surface));
+  fabric.reset();
+  await mount(<TrapExample modal veto />);
+  await focusEditor("second");
+  await tab("second");
+  expect(focused()).toEqual([]);
 });

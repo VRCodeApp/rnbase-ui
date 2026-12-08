@@ -5,8 +5,9 @@ export default createModule(
   `"use client";
 
 import * as React from "react";
-import { BackHandler, Platform, TurboModuleRegistry, View, findNodeHandle, type HostComponent, type KeyDownEvent, type TurboModule, type ViewProps } from "react-native";
+import { BackHandler, Platform, TextInput, TurboModuleRegistry, View, findNodeHandle, type HostComponent, type KeyDownEvent, type TurboModule, type ViewProps } from "react-native";
 import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.native";
+import { getNativeTabbableChildren, NativeOverlayFocusContext } from "../focus/NativeOverlayFocusContext.native";
 import { createChangeEventDetails } from "../../../internals/createBaseUIEventDetails";
 import { hasNativeUnfocusedEscape } from "../../../internals/NativeHardwareKeyScope.native";
 import type { REASONS } from "../../../internals/reasons";
@@ -429,12 +430,34 @@ function prepare() {
   }
 }
 
+type TrapTarget = { focus(): void };
+
+// Moves iPhone focus the way Tab does inside a focus trap. A View accepts focus only with React
+// Native's imperative focus, so an editor that keeps focus passes Tab on to the next control.
+function moveNativeTrapFocus(candidates: TrapTarget[], current: unknown, direction: 1 | -1) {
+  const total = candidates.length;
+  const from = candidates.indexOf(current as TrapTarget);
+  const start = from < 0 && direction < 0 ? total : from;
+  const editor = TextInput.State.currentlyFocusedInput();
+  function visit(step: number) {
+    const target = candidates[(((start + direction * step) % total) + total) % total];
+    if (!target || target === current) return;
+    target.focus();
+    if (!editor || step >= total) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (TextInput.State.currentlyFocusedInput() === editor) visit(step + 1);
+    }));
+  }
+  if (total > 0) visit(1);
+}
+
 export function NativePopupEditorEscapeScope({
   store,
   enabled,
   editor,
   listNavigation = false,
   dismisses = true,
+  trapsTab = false,
   children,
 }: {
   store: PopupInteractionStore;
@@ -443,11 +466,14 @@ export function NativePopupEditorEscapeScope({
   listNavigation?: boolean;
   /** False for an editor inside the popup, whose portal scope already dismisses. */
   dismisses?: boolean;
+  /** Keep hardware Tab inside this popup. */
+  trapsTab?: boolean;
   children: React.ReactNode;
 }) {
   const [native] = React.useState(prepare);
   const owner = React.useId();
   const external = editor !== undefined;
+  const focusScope = React.useContext(NativeOverlayFocusContext);
   const active = React.useSyncExternalStore(
     native && enabled ? subscribeToNativeDismissalLayer : subscribeToNothing,
     () => enabled && getNativeDismissalStore() === store,
@@ -489,16 +515,27 @@ export function NativePopupEditorEscapeScope({
 
   function onKeyDown(event: KeyDownEvent) {
     // The editor and popup callers saw this event on its original Fabric path.
-    if (enabled && getNativeDismissalStore() === store && isNativePopupEditorEscape(event.nativeEvent)) {
+    if (!enabled || getNativeDismissalStore() !== store) return;
+    if (isNativePopupEditorEscape(event.nativeEvent)) {
       dismissNativeKeyboardEscape(event as unknown as React.KeyboardEvent, store);
+      return;
     }
+    const { key, shiftKey } = event.nativeEvent as { key?: string; shiftKey?: boolean };
+    if (!trapsTab || key !== "Tab" || isNativeEventPrevented(event)) return;
+    const popup = (store as unknown as { select(key: "popupElement"): object | null }).select("popupElement");
+    if (!popup || !focusScope) return;
+    moveNativeTrapFocus(
+      getNativeTabbableChildren(focusScope, popup as never) as unknown as TrapTarget[],
+      TextInput.State.currentlyFocusedInput() ?? focusScope.current.focused,
+      shiftKey ? -1 : 1,
+    );
   }
   if (external) return React.createElement(View, { style: { display: "contents" }, onKeyDown: dismisses ? onKeyDown : undefined }, children);
   return React.createElement(EscapeScope, {
     collapsable: false,
     accessible: false,
     style: { display: "contents" },
-    nativeID: active ? native.token : undefined,
+    nativeID: active ? (trapsTab ? native.token + "|trap" : native.token) : undefined,
     onKeyDown,
     children,
   });

@@ -85,7 +85,19 @@ NSArray<UIKeyCommand *> *editorCommands(NSArray<UIKeyCommand *> *ancestors)
   return [ancestors ?: @[] arrayByAddingObject:escape];
 }
 
-void sendEditorKey(RCTTextInputComponentView *host, NSString *token, UIKeyCommand *command)
+// UIKit would otherwise insert a tab character into the editor.
+NSArray<UIKeyCommand *> *tabCommands(NSArray<UIKeyCommand *> *commands, SEL action)
+{
+  NSMutableArray<UIKeyCommand *> *result = [commands mutableCopy];
+  for (NSNumber *flags in @[@0, @(UIKeyModifierShift)]) {
+    UIKeyCommand *command = [UIKeyCommand keyCommandWithInput:@"\t" modifierFlags:flags.integerValue action:action];
+    command.wantsPriorityOverSystemBehavior = YES;
+    [result addObject:command];
+  }
+  return result;
+}
+
+void sendEditorKey(RCTTextInputComponentView *host, NSString *token, UIKeyCommand *command, bool trap = false)
 {
   if (!host) return;
   const bool down = [command.input isEqualToString:UIKeyInputDownArrow];
@@ -101,6 +113,14 @@ void sendEditorKey(RCTTextInputComponentView *host, NSString *token, UIKeyComman
       findComponentViewWithTag:host.tag] != host) return;
   const auto node = scheduler.uiManager->findShadowNodeByTag_DEPRECATED((Tag)host.tag);
   if (!node || !node->getEventEmitter()) return;
+
+  if (tab && trap) {
+    // A focus trap moves focus from a bubbling keyDown, which the editor's callers can cancel.
+    node->getEventEmitter()->dispatchEvent("keyDown", folly::dynamic::object
+        ("target", host.tag)("key", "Tab")("code", "Tab")("shiftKey", shift)("isComposing", false),
+        RawEvent::Category::Discrete);
+    return;
+  }
 
   if (up || down || tab) {
     // The stock editor's keyPress path runs caller cancellation before navigation.
@@ -183,21 +203,39 @@ void sendEditorKey(RCTTextInputComponentView *host, NSString *token, UIKeyComman
   return nil;
 }
 
+// JavaScript marks the native ID of a scope whose popup traps focus.
+- (BOOL)trapsTab
+{
+  return [self.nativeId hasSuffix:@"|trap"];
+}
+
+- (NSString *)presenterToken
+{
+  return [self.nativeId componentsSeparatedByString:@"|"].firstObject;
+}
+
 - (NSArray<UIKeyCommand *> *)keyCommands
 {
   if (![self editorHost]) return [super keyCommands];
-  return editorCommands([super keyCommands]);
+  NSArray<UIKeyCommand *> *commands = editorCommands([super keyCommands]);
+  return [self trapsTab] ? tabCommands(commands, @selector(handleTrapTab:)) : commands;
 }
 
 - (BOOL)canPerformAction:(SEL)action withSender:(id)sender
 {
   if (action == @selector(handleEditorEscape:)) return [self editorHost] != nil;
+  if (action == @selector(handleTrapTab:)) return [self trapsTab] && [self editorHost] != nil;
   return [super canPerformAction:action withSender:sender];
 }
 
 - (void)handleEditorEscape:(UIKeyCommand *)command
 {
-  sendEditorKey([self editorHost], self.nativeId, command);
+  sendEditorKey([self editorHost], [self presenterToken], command);
+}
+
+- (void)handleTrapTab:(UIKeyCommand *)command
+{
+  sendEditorKey([self editorHost], [self presenterToken], command, true);
 }
 
 @end
