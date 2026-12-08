@@ -49,13 +49,14 @@ export function useNativeSelectScroll(store: SelectStore, part: ViewportPart, en
   // The selection this opening started from, until the opening reveal settles.
   const openingSelection = React.useRef<number | null | undefined>(undefined);
   const needsReveal = React.useRef(false);
+  const rewindOnShow = React.useRef(false);
   const userScroll = React.useRef(false);
   const correction = React.useRef<{
     previousHeight: number;
     result: NativeSelectScrollCorrection;
   } | null>(null);
   const geometry = React.useRef<{ height: number; content: number } | null>(null);
-  const { ref, props, viewport, publish, reset } = useNativeListViewport(store, enabled, (metrics) => {
+  const { ref, props, viewport, publish, reset, rewind } = useNativeListViewport(store, enabled, (metrics) => {
     if (!store.select("open")) return;
     const { offset, height, content } = metrics;
     if (!height) return;
@@ -196,6 +197,7 @@ export function useNativeSelectScroll(store: SelectStore, part: ViewportPart, en
     if (!mounted && !open) {
       // The closed popup keeps its ScrollView, so rewind it along with the metrics. Otherwise the
       // next opening measures and aligns rows at the old offset.
+      if (viewport.metrics().offset > 0) rewindOnShow.current = true;
       viewport.scrollTo(0);
       reset();
       if (enabled) store.update({
@@ -203,8 +205,12 @@ export function useNativeSelectScroll(store: SelectStore, part: ViewportPart, en
         scrollDownArrowVisible: false,
         ...(part === "popup" && { popupScrollOffset: 0, popupScrollRemaining: 0 }),
       });
+    } else if (mounted && rewindOnShow.current) {
+      // iOS recreates a hidden ScrollView at its previous offset and drops the command above.
+      rewindOnShow.current = false;
+      rewind();
     }
-  }, [enabled, mounted, open, part, reset, store, viewport]);
+  }, [enabled, mounted, open, part, reset, rewind, store, viewport]);
 
   React.useLayoutEffect(() => {
     if (!open) {

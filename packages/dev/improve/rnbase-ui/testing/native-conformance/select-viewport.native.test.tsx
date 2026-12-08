@@ -803,6 +803,10 @@ describe("<Select.Root />", () => {
       await rerender(<Options open={false} />);
       await waitFor(() => expect(viewport.scroll).toHaveBeenLastCalledWith(0));
       expect(viewport.nativeHost()).toBe(retained);
+      // iOS restores a hidden ScrollView's offset, so showing it again rewinds once more.
+      const closed = viewport.scroll.mock.calls.length;
+      await rerender(<Options open />);
+      expect(viewport.scroll.mock.calls.slice(closed)).toEqual([[0]]);
     });
   });
 

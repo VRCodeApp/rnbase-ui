@@ -69,6 +69,12 @@ export function useNativeListViewport(
     metrics.current.offset = y;
     publish();
   });
+  // Asks the host to return to the top even before it has reported a size again.
+  const rewind = useStableCallback(() => {
+    metrics.current.offset = 0;
+    requestedOffset.current = null;
+    host.current?.scrollTo?.({ x: 0, y: 0, animated: false });
+  });
   const viewport: Viewport = React.useMemo(
     () => ({
       get node() {
@@ -109,6 +115,7 @@ export function useNativeListViewport(
   return {
     ref,
     reset,
+    rewind,
     viewport,
     publish,
     props: {
