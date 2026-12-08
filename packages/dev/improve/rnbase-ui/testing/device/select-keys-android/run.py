@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "select-installed")
 from device import ANDROID_APP, Device, require  # noqa: E402
 
 MODULES = [
+    "internals/NativeHardwareKeyScope.native.js",
     "internals/itemEquality.js",
     "select/utils/nativeSelect.native.js",
     "select/item/SelectItem.native.js",
@@ -22,9 +23,10 @@ MODULES = [
     "select/trigger/SelectTrigger.native.js",
     "select/utils/useNativeSelectAlignment.native.js",
     "utils/popups/interactions/nativePopupItemMetadata.native.js",
+    "utils/popups/portal/NativeOverlayLayer.native.js",
     "utils/popups/portal/NativePortalHost.native.js",
 ]
-KEYS = {"tab": 61, "enter": 66, "escape": 111, "up": 19, "down": 20, "right": 22}
+KEYS = {"tab": 61, "enter": 66, "escape": 111, "up": 19, "down": 20, "left": 21, "right": 22}
 
 
 def sha256(data):
@@ -68,6 +70,12 @@ class Replay:
 
     def key(self, name, settle=1.0):
         self.d.adb("shell", "input", "keyevent", str(KEYS[name]))
+        self.d.settle(settle)
+        return self.new()
+
+    def keyboard(self, name, settle=1.5):
+        """A key with a hardware keyboard source, which the registered popup Escape route requires."""
+        self.d.adb("shell", "input", "keyboard", "keyevent", str(KEYS[name]))
         self.d.settle(settle)
         return self.new()
 
@@ -351,7 +359,109 @@ class Replay:
             result[scene] = {"escape": events, "focus": "trigger"}
         return result
 
+    def stays(self, name, identifier):
+        events = self.key(name)
+        require(not calls(events, "select-open"), f"{name} changed the open state: {events}")
+        require(self.d.find("popup"), f"{name} closed the list: {events}")
+        self.expect_focus(identifier)
+        return events
+
+    def arrows(self, scene):
+        self.launch(scene, 2.5)
+        self.expect_focus("trigger")
+        record = {"enter": self.key("enter", 1.5)}
+        self.expect_focus("option-a")
+        for name in ("right", "left", "up"):
+            record[name] = self.stays(name, "option-a")
+        for identifier in ("option-b", "option-c"):
+            record["downTo" + identifier[-1].upper()] = self.key("down")
+            self.expect_focus(identifier)
+        record["downOnLast"] = self.stays("down", "option-c")
+        return record
+
+    def arrows_portal(self):
+        return self.arrows("side-keys")
+
+    def arrows_inline(self):
+        return self.arrows("side-keys-inline")
+
+    def escapes(self, scene):
+        self.launch(scene, 2.5)
+        self.expect_focus("trigger")
+        opened = self.key("enter", 1.5)
+        require(self.d.find("popup"), "The list did not open")
+        events = self.keyboard("escape")
+        require(self.closed(events) == "escape-key", str(events))
+        require(self.d.find("popup") is None, "The list stayed open")
+        self.expect_focus("trigger")
+        return {"enter": opened, "escape": events, "focus": "trigger"}
+
+    def escape_portal(self):
+        return self.escapes("side-keys")
+
+    def escape_inline(self):
+        return self.escapes("side-keys-inline")
+
+    def escape_toolbar(self):
+        return self.escapes("toolbar")
+
+    def escape_inline_popover(self):
+        self.launch("inline-popover", 3)
+        opened = self.click("trigger") + self.key("down")
+        require(self.d.find("popup"), "The list did not open")
+        first = self.keyboard("escape")
+        require(self.closed(first) == "escape-key", str(first))
+        require(not calls(first, "popover-open"), f"The Popover changed: {first}")
+        require(self.d.find("popup") is None, "The list stayed open")
+        second = self.keyboard("escape")
+        require([(c["open"], c["reason"]) for c in calls(second, "popover-open")] == [(False, "escape-key")], str(second))
+        return {"opened": opened, "firstEscape": first, "secondEscape": second}
+
     # Pointer-event host.
+
+    def press_focus(self, scene):
+        self.launch(scene, 2.5)
+        record = {"open": self.click("trigger", hover=True)}
+        self.d.settle(1)
+        require(self.d.find("popup"), "The list did not open")
+        record["press"] = self.click("option-b", hover=True)
+        require(calls(record["press"], "value"), str(record["press"]))
+        self.expect_focus("option-b")
+        record["down"] = self.key("down")
+        self.expect_focus("option-c")
+        record["up"] = self.key("up")
+        self.expect_focus("option-b")
+        require(self.d.find("popup"), "The list closed")
+        return record
+
+    def press_focus_portal(self):
+        return self.press_focus("press-focus")
+
+    def press_focus_inline(self):
+        return self.press_focus("press-focus-inline")
+
+    def root_7195(self):
+        self.launch("leave-disabled", 2.5)
+        popup = self.d.find("popup")
+        require(popup, "The list is not open")
+        a = self.d.center("option-a")
+        outside = (a[0], 40)
+        self.d.move(outside, a)
+        hovered = self.new()
+        self.expect_focus("popup")
+        down = self.key("down", 1.5)
+        self.expect_focus("option-a")
+        require(self.state("option-a")["highlighted"], "ArrowDown did not highlight a")
+        self.d.move(a, outside)
+        self.d.settle(1.5)
+        left = self.new()
+        require(any(e["event"] == "pointer-leave" and e["target"] == "option-a" for e in left),
+                f"The pointer did not leave a: {left}")
+        require(self.state("option-a")["highlighted"], "a lost its highlight")
+        require(self.d.find("popup"), "The list closed")
+        return {"hover": hovered, "down": down, "moveOut": left, "highlighted": "option-a",
+                "moves": [x for x in self.d.actions if "mouseMove" in x][-2:]}
+
 
     def root_6198(self):
         self.launch("deselect")
@@ -449,8 +559,10 @@ class Replay:
 
 STOCK = ["popup_96", "popup_1734", "popup_1824", "popup_1848", "popup_1864", "popup_1904", "root_2525",
          "root_2906", "root_3120", "root_3150", "root_6459", "trigger_29", "trigger_72",
-         "popup_49", "root_7358", "root_7419", "escape_return"]
-POINTER = ["root_6198", "root_7135", "item_956", "filter_1259"]
+         "popup_49", "root_7358", "root_7419", "escape_return", "arrows_portal", "arrows_inline",
+         "escape_portal", "escape_inline", "escape_toolbar", "escape_inline_popover"]
+POINTER = ["root_6198", "root_7135", "item_956", "filter_1259", "press_focus_portal",
+           "press_focus_inline", "root_7195"]
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)

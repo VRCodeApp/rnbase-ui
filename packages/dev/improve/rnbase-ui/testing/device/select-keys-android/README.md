@@ -1,19 +1,23 @@
 # Select keys, focus and mouse drag on installed Android
 
 This replays upstream Select cases on an installed React Native 0.88 Fabric app on an API 36
-emulator, with the packed `@rnbase-ui/react`, and closes 20 of them. `receipt.json` holds the package, APK, fixture and
+emulator, with the packed `@rnbase-ui/react`, and closes 21 of them. `receipt.json` holds the package, APK, fixture and
 served module hashes, each case's callbacks and focus, and the failing controls.
 
 Keys are injected with `adb shell input keyevent`, and focus is read from the accessibility
-snapshot. Mouse presses and drags use `../select-installed/MouseGesture.java`. This is injected
-input on an emulator, not a physical keyboard or mouse.
+snapshot. The `escape_*` cases below use `adb shell input keyboard keyevent`, because the route
+for a registered popup answers only a keyboard source, and `input keyevent` reports none. Mouse
+presses, drags and buttonless movement use `../select-installed/MouseGesture.java`. This is
+injected input on an emulator, not a physical keyboard or mouse.
 
 ## Hosts
 
 - **stock**: the unmodified template app. It runs popup 49, 96, 1734, 1824, 1848, 1864, 1904,
-  root 2525, 2906, 3120, 3150, 6459, 7358, 7419, trigger 29, 72 and `escape_return`.
+  root 2525, 2906, 3120, 3150, 6459, 7358, 7419, trigger 29, 72, `escape_return`, `arrows_*` and
+  `escape_*`.
 - **pointer**: the same app with `dispatchPointerEvents`, which stock React Native 0.88 leaves
-  off on Android. It runs root 6198, 7135, item 956 and filtered root 1259.
+  off on Android. It runs root 6198, 7135, 7195, item 956, filtered root 1259 and
+  `press_focus_*`.
 
 ## Native equivalents
 
@@ -35,7 +39,7 @@ python3 -B run.py --target <serial> --session <name> --agent-state <dir> --evide
   --app <app dir with the two tarballs> --work <scratch dir> --port <metro port> --host stock
 ```
 
-`--host pointer` runs the other four. Naming cases runs only those. Each control copies the fixed
+`--host pointer` runs the pointer cases. Naming cases runs only those. Each control copies the fixed
 react tarball, changes one member, reinstalls it and restarts Metro with
 `--reset-cache`.
 
@@ -51,6 +55,25 @@ react tarball, changes one member, reinstalls it and restarts Metro with
   and closing flattened it again. Re-parenting the content dropped the focus just returned to the
   trigger. `PortalHost` now keeps that view. This check backs no catalog row.
 
+The next three are port behaviour that no catalog row asserts on its own. Each also has a packed
+test in `native-conformance/select-list-focus.native.test.tsx`, and the arrow rule has a JVM test,
+`PopupListArrowTest`.
+
+- `arrows_portal`, `arrows_inline` (`side-keys`): ArrowRight, ArrowLeft, ArrowUp on the first
+  option and ArrowDown on the last moved Android's focus to a neighbour outside the list, which then
+  closed with focus-out. The popup now registers with the nearest `RnbaseHardwareKeyScope`, which
+  consumes an unmodified arrow whose focus search would leave it. A filterable popup and a focused
+  editor are left alone.
+- `press_focus_portal`, `press_focus_inline` (`press-focus`): a mouse press put the window in
+  touch mode and left no view focused, so the next arrow key closed the list. The option now takes
+  focus on a primary mouse down, as a browser does. This needs the pointer host, because the stock
+  app gives JavaScript no pointer type.
+- `escape_inline`, `escape_toolbar`, `escape_inline_popover`: a popup without a Portal was wrapped
+  in a `display: contents` view that bound Escape. The view had no size and no children, so the
+  popup was its sibling and Escape never reached it. Inside a Popover the first Escape closed the
+  Popover. The inline popup now registers itself as an Escape root, and an inner registered popup
+  is asked before a parent's binding. `escape_portal` checks the portaled route still works.
+
 ## Reading the other rows
 
 - root 7419 (`carry`) did not reproduce on this package: the mouse reopening focuses the popup.
@@ -59,11 +82,11 @@ react tarball, changes one member, reinstalls it and restarts Metro with
 - popup 96 (`boundary`): inside the popup this host delivers no arrow keydown to JavaScript, so
   Android's focus search makes both moves. The control breaks what the port does own, the highlight
   that stays on `a` while another control has focus.
+- root 7195 (`leave-disabled`) moves the buttonless pointer onto `a`, presses ArrowDown and moves
+  it off the popup. The option reports `pointerleave` and keeps its highlight. With
+  `focusItemOnHover` forced on, the highlight is cleared.
 
 ## Limits
 
-- ArrowRight on a focused option moves Android's focus out of the popup, which then closes with
-  focus-out. Popup 49 asserts only that the Toolbar sees no key and its next button stays unfocused.
-- A mouse press on an option leaves no view focused (Android touch mode). A following arrow key
-  closes the list. No row here asserts focus after a press.
-- root 7195 (`leave-disabled`) was not rerun with the hovering injector and stays partial.
+- Without `dispatchPointerEvents` a mouse press on an option still leaves no view focused.
+- A hardware key from a source other than a keyboard does not reach an inline popup's Escape.

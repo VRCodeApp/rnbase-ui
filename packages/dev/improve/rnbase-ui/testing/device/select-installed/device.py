@@ -111,6 +111,14 @@ class Device:
                  "MouseGesture", *map(str, (*start, *end, hold)), *(["hover"] if hover else []))
         self.settle(.9)
 
+    def move(self, start, end):
+        """Buttonless mouse movement from start to end."""
+        require(self.android, "iOS has no simulated mouse")
+        self.actions.append({"mouseMove": [list(start), list(end)]})
+        self.adb("shell", "CLASSPATH=/data/local/tmp/rnss-mouse.jar", "app_process", "/system/bin",
+                 "MouseGesture", *map(str, (*start, *end, 0)), "move")
+        self.settle(.9)
+
     def tap(self, point, pointer="touch"):
         """One contact. A mouse contact exists only on Android."""
         if pointer == "mouse":

@@ -7,7 +7,8 @@ import java.lang.reflect.Method;
 /**
  * One primary mouse press, optionally dragged to a second point, from the emulator shell. A sixth
  * "hover" argument first moves the buttonless pointer onto the target and leaves it there, as a
- * browser click does.
+ * browser click does. A sixth "move" argument only moves the buttonless pointer from the first point
+ * to the second, with no press.
  */
 public final class MouseGesture {
   public static void main(String[] args) throws Exception {
@@ -19,6 +20,14 @@ public final class MouseGesture {
     Method inject = type.getMethod("injectInputEvent", InputEvent.class, int.class);
     boolean hover = args.length > 5 && args[5].equals("hover");
     long started = SystemClock.uptimeMillis();
+    if (args.length > 5 && args[5].equals("move")) {
+      for (int step = 0; step <= 10; step++) {
+        deliver(input, inject, x + (toX - x) * step / 10, y + (toY - y) * step / 10,
+            started, MotionEvent.ACTION_HOVER_MOVE, 0);
+        Thread.sleep(40);
+      }
+      return;
+    }
     if (hover) {
       for (int step = 2; step >= 0; step--) {
         deliver(input, inject, x - step, y, started, MotionEvent.ACTION_HOVER_MOVE, 0);

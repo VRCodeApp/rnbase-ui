@@ -94,6 +94,7 @@ function Item({ value, ...props }) {
       accessibilityLabel={value}
       ref={track(name)}
       {...focusEvents(name)}
+      onPointerLeave={() => record("pointer-leave", { target: name })}
       style={(state) => note(name, { highlighted: state.highlighted, selected: state.selected }, row)}
       {...props}
     >
@@ -464,7 +465,78 @@ function FilterDrag() {
   );
 }
 
+// A list between focusable neighbors on every side, portaled or inline.
+function Neighbors({ inline, multiple }) {
+  useRequestFocus("trigger", true);
+  const popup = (
+    <Positioner alignItemWithTrigger={false}>
+      <Popup>
+        {["a", "b", "c"].map((value) => (
+          <Item key={value} value={value} />
+        ))}
+      </Popup>
+    </Positioner>
+  );
+  const neighbor = (name) => (
+    <Pressable testID={name} focusable {...focusEvents(name)} style={[control, { width: 56 }]}>
+      <Text>{name}</Text>
+    </Pressable>
+  );
+  return (
+    <View style={{ paddingTop: 40 }}>
+      {neighbor("above")}
+      <View style={{ flexDirection: "row", alignItems: "flex-start" }}>
+        {neighbor("left")}
+        <Select.Root modal={false} multiple={multiple} {...handlers}>
+          <View style={{ width: 240 }}>
+            <Trigger />
+            {inline ? popup : <Select.Portal>{popup}</Select.Portal>}
+          </View>
+        </Select.Root>
+        {neighbor("right")}
+      </View>
+      <View style={{ marginTop: 200 }}>{neighbor("below")}</View>
+    </View>
+  );
+}
+
+// An inline list inside a Popover. Each Escape belongs to the innermost open popup.
+function InlineInPopover() {
+  return (
+    <View style={{ paddingTop: 80, paddingLeft: 24 }}>
+      <Popover.Root
+        defaultOpen
+        onOpenChange={(open, details) => record("popover-open", { open, reason: details.reason })}
+      >
+        <Popover.Trigger testID="popover-trigger" style={control}>
+          <Text>Popover</Text>
+        </Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner>
+            <Popover.Popup style={[surface, { height: 240, padding: 8 }]}>
+              <Select.Root modal={false} {...handlers}>
+                <Trigger />
+                <Positioner alignItemWithTrigger={false}>
+                  <Popup>
+                    <Item value="a" />
+                    <Item value="b" />
+                  </Popup>
+                </Positioner>
+              </Select.Root>
+            </Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    </View>
+  );
+}
+
 const scenes = {
+  "inline-popover": () => <InlineInPopover />,
+  "side-keys": () => <Neighbors />,
+  "side-keys-inline": () => <Neighbors inline />,
+  "press-focus": () => <Neighbors multiple />,
+  "press-focus-inline": () => <Neighbors multiple inline />,
   toolbar: () => <ToolbarScene />,
   boundary: () => <Boundary />,
   "final-focus": () => (
