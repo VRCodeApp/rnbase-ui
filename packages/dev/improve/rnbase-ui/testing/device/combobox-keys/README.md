@@ -34,9 +34,20 @@ The iPhone runs found three faults, fixed in the commit before this receipt. The
 - A Combobox editor inside its popup had no arrow key binding.
 - A binding requested in the same commit that mounted the editor was dropped.
 
-## Android focus flake
+## Android kept popup focus
 
-In a `keepMounted` popup, the editor sometimes does not take focus after a mouse open. The `popup-escape` scene stopped at `editor focused` in the full Android run and passed on a rerun. It also happens without this package change: the parent failed 6 of 8 openings and the fixed package 3 of 8 on a heavily loaded machine. The cause is unknown. Lines 441 and 488 stay partial.
+In a `keepMounted` popup, the editor often did not take focus after a mouse open. The focus manager requested focus on the next frame. React Native's JavaScript state reported the editor as focused, but no native focus event arrived. Android's mounting layer runs view commands before pending mount items, so the command can reach a popup that is still hidden. The manager now waits three frames on Android when the popup was mounted while closed.
+
+Eight runs of each popup scene compare the package before and after on API 36. Each scene opens the popup twice. [Counts, hashes, callbacks and visible state](observations.json)
+
+| Package | popup-enter                    | popup-escape                   |
+| ------- | ------------------------------ | ------------------------------ |
+| Parent  | 6 of 8 stopped at editor focus | 7 of 8 stopped at editor focus |
+| Fixed   | 8 of 8 passed                  | 8 of 8 passed                  |
+
+All nine Android scenes also passed in one run of the fixed package. Lines 441 and 488 are complete: Android shows the whole case, and the iPhone reproduces the values after a tap on the popup editor.
+
+An earlier experiment with the three-frame wait had two `popup-escape` runs where the second typed letter did not arrive after focus had passed. The fixed package runs above did not repeat it.
 
 ## Controls
 

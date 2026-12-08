@@ -2127,5 +2127,258 @@
         "async-interrupted": "closing with 32: expected {'popup': 'ending', 'options': ['32'], 'highlighted': []}, observed {'popup': 'open', 'options': [], 'highlighted': []}"
       }
     }
+  },
+  "keptPopupFocus": {
+    "platform": "android-fabric-api-36",
+    "parentSource": "4b0b9b37",
+    "packages": {
+      "parentReact": "6762a788b074c96dcb18e62593424ff621c3b908eb56d088af5aac6d9f500de7",
+      "fixedReact": "232cbf35cce8859a8a10275b3b37e504c2e084ea1c2a9c30aeaf029ab8990740",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "focusManagerSha256": {
+      "parentPackage": "44109a503183f6ee88506d934210adaf2591e377681fc3b309aae8b6baa41ac7",
+      "fixedServed": "8e6a94a54117c72df9acfdbc61227d9786f6c83513a445a4da52281291c51ce8"
+    },
+    "servedFixtureSha256": "fb10a61ab1d59e620e0cfdca18e314c875f73fa985a40ac662615169c0c04850",
+    "runsPerScene": 8,
+    "parent": {
+      "popup-enter": {
+        "passed": 2,
+        "stoppedAt": {
+          "editor focused": 6
+        }
+      },
+      "popup-escape": {
+        "passed": 1,
+        "stoppedAt": {
+          "editor focused": 7
+        }
+      }
+    },
+    "fixed": {
+      "popup-enter": {
+        "passed": 8,
+        "stoppedAt": {}
+      },
+      "popup-escape": {
+        "passed": 8,
+        "stoppedAt": {}
+      }
+    },
+    "fixedAllScenes": {
+      "tab-after-enter": "passed",
+      "popup-enter": "passed",
+      "popup-escape": "passed",
+      "select-restore": "passed",
+      "reopen-during-close": "passed",
+      "filtered-exit": "passed",
+      "async-interrupted": "passed",
+      "read-only-browse": "passed",
+      "read-only-enter": "passed"
+    },
+    "fixedCallbacks": {
+      "popup-enter": [
+        {
+          "event": "open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "event": "complete",
+          "open": true
+        },
+        {
+          "event": "value",
+          "value": "a",
+          "reason": "input-change"
+        },
+        {
+          "event": "submit"
+        },
+        {
+          "event": "value",
+          "value": "alpha",
+          "reason": "item-press"
+        },
+        {
+          "event": "open",
+          "open": false,
+          "reason": "item-press"
+        },
+        {
+          "event": "complete",
+          "open": false
+        },
+        {
+          "event": "open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "event": "complete",
+          "open": true
+        },
+        {
+          "event": "open",
+          "open": false,
+          "reason": "escape-key"
+        },
+        {
+          "event": "complete",
+          "open": false
+        }
+      ],
+      "popup-escape": [
+        {
+          "event": "open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "event": "complete",
+          "open": true
+        },
+        {
+          "event": "value",
+          "value": "a",
+          "reason": "input-change"
+        },
+        {
+          "event": "value",
+          "value": "al",
+          "reason": "input-change"
+        },
+        {
+          "event": "open",
+          "open": false,
+          "reason": "escape-key"
+        },
+        {
+          "event": "complete",
+          "open": false
+        },
+        {
+          "event": "open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "event": "complete",
+          "open": true
+        },
+        {
+          "event": "open",
+          "open": false,
+          "reason": "escape-key"
+        },
+        {
+          "event": "complete",
+          "open": false
+        }
+      ]
+    },
+    "visibleState": {
+      "popup-enter": [
+        {
+          "step": "opened",
+          "popup": "open"
+        },
+        {
+          "step": "editor focused",
+          "inputFocused": true
+        },
+        {
+          "step": "typed",
+          "highlighted": ["alpha"]
+        },
+        {
+          "step": "Enter",
+          "popup": "closed",
+          "options": [],
+          "triggerText": "alpha"
+        },
+        {
+          "step": "trigger focused",
+          "triggerFocused": true
+        },
+        {
+          "step": "opened",
+          "popup": "open",
+          "editor": "alpha"
+        },
+        {
+          "step": "editor focused",
+          "inputFocused": true
+        },
+        {
+          "step": "reopened",
+          "editor": "alpha",
+          "options": ["alpha"]
+        },
+        {
+          "step": "Escape",
+          "popup": "closed",
+          "options": []
+        }
+      ],
+      "popup-escape": [
+        {
+          "step": "opened",
+          "popup": "open"
+        },
+        {
+          "step": "editor focused",
+          "inputFocused": true
+        },
+        {
+          "step": "typed",
+          "editor": "al",
+          "options": ["alpha", "alpine"]
+        },
+        {
+          "step": "Escape",
+          "popup": "closed",
+          "options": [],
+          "triggerText": "al"
+        },
+        {
+          "step": "value calls",
+          "valueCalls": [
+            {
+              "value": "a",
+              "reason": "input-change"
+            },
+            {
+              "value": "al",
+              "reason": "input-change"
+            }
+          ]
+        },
+        {
+          "step": "trigger focused",
+          "triggerFocused": true
+        },
+        {
+          "step": "opened",
+          "popup": "open",
+          "editor": "al"
+        },
+        {
+          "step": "editor focused",
+          "inputFocused": true
+        },
+        {
+          "step": "reopened",
+          "editor": "al",
+          "options": ["alpha", "alpine"]
+        },
+        {
+          "step": "second Escape",
+          "popup": "closed",
+          "options": []
+        }
+      ]
+    }
   }
 }

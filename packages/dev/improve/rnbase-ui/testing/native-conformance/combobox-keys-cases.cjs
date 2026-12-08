@@ -28,11 +28,6 @@ function dedicated(title) {
   return scene ? { title, platformEvidence: evidence(scene) } : title;
 }
 
-const popupFocus =
-  "Installed Android passes this case on some runs, but the editor of a keepMounted popup intermittently does not take focus after a mouse open, with or without this change. ";
-const popupTouch =
-  "The iPhone reproduces the values after a tap on the popup editor. It cannot show the trigger taking focus.";
-
 const partial = (file, title, scene, status, platform, remaining) => ({
   file,
   title,
@@ -50,22 +45,6 @@ const residuals = [
     "android-fabric-api-36",
     "Installed Android passes the whole case. On the iPhone a hardware Tab inserts a tab character into the editor, as it does in a plain TextInput, and the list stays open.",
   ),
-  partial(
-    autocompleteFile,
-    "<Autocomplete.Root /> › input inside popup composition › commits a keyboard selection, restores trigger focus, and preserves it on reopen",
-    "popup-enter",
-    "passed",
-    "android-and-ios-fabric",
-    popupFocus + popupTouch,
-  ),
-  partial(
-    autocompleteFile,
-    "<Autocomplete.Root /> › input inside popup composition › preserves the typed value when the popup is dismissed with Escape",
-    "popup-escape",
-    "passed",
-    "android-and-ios-fabric",
-    popupFocus + popupTouch,
-  ),
   ...[
     ["should browse the items with the arrow keys when readOnly", "read-only-browse"],
     ["should report arrow-key highlights as keyboard-driven when readOnly", "read-only-browse"],
@@ -82,4 +61,10 @@ const residuals = [
   ),
 ];
 
-module.exports = { scenes, dedicated, residuals };
+/** Completed generated rows that carry the installed receipt. */
+const installedRows = [
+  [441, "popup-enter"],
+  [488, "popup-escape"],
+].map(([line, scene]) => ({ file: autocompleteFile, line, platformEvidence: evidence(scene) }));
+
+module.exports = { scenes, dedicated, residuals, installedRows };

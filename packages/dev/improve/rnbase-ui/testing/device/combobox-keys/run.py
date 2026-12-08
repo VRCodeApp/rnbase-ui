@@ -21,7 +21,8 @@ IOS_CHARACTERS = {**{chr(ord("a") + i): 4 + i for i in range(26)},
                   **{str(i): 29 + i for i in range(1, 10)}, "0": 39}
 EXIT_MS = 60_000
 MODULES = ["combobox/root/AriaCombobox.native.js", "combobox/input/ComboboxInput.native.js",
-           "combobox/popup/ComboboxPopup.native.js"]
+           "combobox/popup/ComboboxPopup.native.js",
+           "utils/popups/focus/FloatingFocusManager.native.js"]
 
 
 class Collector:
