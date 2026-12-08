@@ -13,9 +13,21 @@ export default definePatch({
       "\nimport { useNativeButtonKeyboard } from '../../internals/NativeHardwareKeyScope.native';",
     );
     replace(
+      "const store = useComboboxRootContext();",
+      `const store = useComboboxRootContext();
+    const inputElement = store.useState('inputElement');
+    const popupElement = store.useState('popupElement');`,
+    );
+    replace(
       "const mergedRef = useMergedRefs(forwardedRef, buttonRef);",
       `const dismissRef = React.useRef<HTMLSpanElement>(null);
-    const { registration } = useNativeButtonKeyboard(dismissRef, false, true);
+    const traversal =
+      forwardedRef === store.context.startDismissRef
+        ? { before: inputElement }
+        : forwardedRef === store.context.endDismissRef
+          ? { after: popupElement }
+          : undefined;
+    const { registration } = useNativeButtonKeyboard(dismissRef, false, true, false, traversal);
     const mergedRef = useMergedRefs(forwardedRef, buttonRef, dismissRef);`,
     );
     const dismiss = kind(

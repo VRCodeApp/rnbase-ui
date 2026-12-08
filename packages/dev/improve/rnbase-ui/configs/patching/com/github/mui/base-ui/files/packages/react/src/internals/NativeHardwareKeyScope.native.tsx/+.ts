@@ -248,6 +248,8 @@ interface ScopeProps extends ViewProps {
   buttonActivation?: boolean | undefined;
   choiceActivation?: boolean | undefined;
   skipKeyboardTab?: boolean | undefined;
+  accessibilityTraversalBeforeTag?: number | undefined;
+  accessibilityTraversalAfterTag?: number | undefined;
   excludedTabTarget?: number | undefined;
   sliderThumb?: boolean | undefined;
   sliderContactFocus?: boolean | undefined;
@@ -320,6 +322,9 @@ const hasNativePopoverTab = scopeProps?.popoverTabBindings != null;
 const hasNativeRetainedEscapeTab = scopeProps?.retainedExitTabAnchor != null;
 const hasNativePopupTab = scopeProps?.popupTabBindings != null;
 const hasNativeKeyboardTabExclusion = scopeProps?.skipKeyboardTab != null;
+const hasNativeAccessibilityTraversal =
+  scopeProps?.accessibilityTraversalBeforeTag != null &&
+  scopeProps?.accessibilityTraversalAfterTag != null;
 const controlledPopupTabCommands = scopeProps?.controlledPopupTabBindings != null
   ? codegenNativeCommands<{
       focusControlledPopupTabTarget: (
@@ -911,25 +916,35 @@ export function useNativeButtonKeyboard(
   enabled: boolean,
   excludeFromTab: boolean,
   spaceOnly = false,
+  traversal?: { before?: HTMLElement | null | undefined; after?: HTMLElement | null | undefined },
 ) {
   const scopeRef = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
   const [tag, setTag] = React.useState<number | null>(null);
   const active = Boolean(buttonCommands && enabled);
   const skipKeyboardTab = hasNativeKeyboardTabExclusion && excludeFromTab;
+  const beforeTag = hasNativeAccessibilityTraversal && traversal?.before
+    ? findNodeHandle(traversal.before as unknown as React.Component)
+    : null;
+  const afterTag = hasNativeAccessibilityTraversal && traversal?.after
+    ? findNodeHandle(traversal.after as unknown as React.Component)
+    : null;
+  const needsScope = active || skipKeyboardTab || beforeTag != null || afterTag != null;
   React.useLayoutEffect(() => {
-    setTag(active || skipKeyboardTab ? nativeHardwareMenuTag(targetRef.current) : null);
+    setTag(needsScope ? nativeHardwareMenuTag(targetRef.current) : null);
   });
   const activate = React.useCallback((event: React.KeyboardEvent) => {
     dispatchLinkedButtonActivation(scopeRef.current, tag, event);
   }, [tag]);
   return {
     activate: active && tag != null ? activate : undefined,
-    registration: (active || skipKeyboardTab) && HardwareScope && tag != null ? (
+    registration: needsScope && HardwareScope && tag != null ? (
       <HardwareScope
         ref={scopeRef}
         inputTag={tag}
         buttonActivation={active || undefined}
         skipKeyboardTab={skipKeyboardTab || undefined}
+        accessibilityTraversalBeforeTag={hasNativeAccessibilityTraversal ? (beforeTag ?? -1) : undefined}
+        accessibilityTraversalAfterTag={hasNativeAccessibilityTraversal ? (afterTag ?? -1) : undefined}
         keyBindings={active ? (spaceOnly ? compositeButtonActivationKeys : buttonActivationKeys) : none}
         style={styles.registration}
         pointerEvents="none"

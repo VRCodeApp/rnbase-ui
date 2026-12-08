@@ -422,7 +422,10 @@ function DismissButtons({ editorOutside }) {
         onOpenChange={(open, details) => record("open", { open, reason: details.reason })}
       >
         {editorOutside ? (
-          input
+          <React.Fragment>
+            <Button id="spacer" onPress={() => {}}>Spacer</Button>
+            {input}
+          </React.Fragment>
         ) : (
           <Combobox.Trigger testID="trigger" style={button}>
             <Text>Open</Text>

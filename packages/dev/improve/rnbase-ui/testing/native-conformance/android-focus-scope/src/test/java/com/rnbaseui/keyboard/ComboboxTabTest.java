@@ -1,5 +1,6 @@
 package com.rnbaseui.keyboard;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
@@ -191,6 +192,40 @@ public class ComboboxTabTest {
     assertTrue(one.requestFocusFromTouch());
     // Nothing precedes the trigger, so the popup items must not stand in for a preceding control.
     assertConsumedTab(10, KeyEvent.META_SHIFT_ON, trigger);
+  }
+
+  @Test
+  public void setsAndClearsAccessibilityTraversalOnInternalDismissTargets() throws Exception {
+    ReactViewGroup startDismiss = button((ThemedReactContext) input.getContext());
+    ReactViewGroup endDismiss = button((ThemedReactContext) input.getContext());
+    popup.addView(startDismiss, 0);
+    scope.addView(endDismiss);
+
+    RnbaseHardwareKeyScope startReg = new RnbaseHardwareKeyScope((ThemedReactContext) input.getContext());
+    RnbaseHardwareKeyScope endReg = new RnbaseHardwareKeyScope((ThemedReactContext) input.getContext());
+    popup.addView(startReg);
+    scope.addView(endReg);
+
+    RnbaseHardwareKeyScopeManager manager = new RnbaseHardwareKeyScopeManager();
+    manager.setInputTag(startReg, startDismiss.getId());
+    manager.setAccessibilityTraversalBeforeTag(startReg, input.getId());
+    manager.setAccessibilityTraversalAfterTag(startReg, View.NO_ID);
+    startReg.attachInput();
+
+    manager.setInputTag(endReg, endDismiss.getId());
+    manager.setAccessibilityTraversalBeforeTag(endReg, View.NO_ID);
+    manager.setAccessibilityTraversalAfterTag(endReg, popup.getId());
+    endReg.attachInput();
+
+    assertEquals(input.getId(), startDismiss.getAccessibilityTraversalBefore());
+    assertEquals(View.NO_ID, startDismiss.getAccessibilityTraversalAfter());
+    assertEquals(View.NO_ID, endDismiss.getAccessibilityTraversalBefore());
+    assertEquals(popup.getId(), endDismiss.getAccessibilityTraversalAfter());
+
+    popup.removeView(startReg);
+    scope.removeView(endReg);
+    assertEquals(View.NO_ID, startDismiss.getAccessibilityTraversalBefore());
+    assertEquals(View.NO_ID, endDismiss.getAccessibilityTraversalAfter());
   }
 
   private ReactViewGroup appendTrigger() {

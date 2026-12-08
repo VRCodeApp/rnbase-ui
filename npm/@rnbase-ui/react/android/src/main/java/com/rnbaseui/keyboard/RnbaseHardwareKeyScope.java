@@ -129,6 +129,11 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private RnbaseSliderAccessibility sliderAccessibility;
   private boolean sliderContentInvalid;
   private boolean skipKeyboardTab;
+  private int accessibilityTraversalBeforeTag = View.NO_ID;
+  private int accessibilityTraversalAfterTag = View.NO_ID;
+  private View traversalTarget;
+  private ViewTreeObserver traversalObserver;
+  private final ViewTreeObserver.OnGlobalLayoutListener applyTraversal = this::applyAccessibilityTraversal;
   private View input;
   private String comboboxActiveOption;
   String comboboxChipStartKey;
@@ -173,8 +178,19 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   void setInputTag(int tag) {
-    if (inputTag != tag) releaseMenuTargetFocusability();
+    if (inputTag != tag) {
+      releaseMenuTargetFocusability();
+      releaseAccessibilityTraversal();
+    }
     inputTag = tag;
+  }
+
+  void setAccessibilityTraversalBeforeTag(int tag) {
+    accessibilityTraversalBeforeTag = tag;
+  }
+
+  void setAccessibilityTraversalAfterTag(int tag) {
+    accessibilityTraversalAfterTag = tag;
   }
 
   void setComboboxActiveOption(String label) {
@@ -824,6 +840,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     navigationMenuKeyboard.reset();
     stopLookingForInput();
     detachInput();
+    releaseAccessibilityTraversal();
     pendingFocus = false;
     cancelMenuFocus();
     cancelPopupFocus();
@@ -990,6 +1007,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   void attachInput() {
+    attachAccessibilityTraversal();
     if (sliderAccessibility != null) {
       sliderAccessibility.update(inputTag, sliderContentInvalid);
     }
@@ -1117,6 +1135,64 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     if (fieldValidity == null) return;
     fieldValidity.release();
     fieldValidity = null;
+  }
+
+  private void attachAccessibilityTraversal() {
+    stopObservingTraversal();
+    if (!isAttachedToWindow() || inputTag <= 0
+        || (accessibilityTraversalBeforeTag <= 0 && accessibilityTraversalAfterTag <= 0)) {
+      if (accessibilityTraversalBeforeTag <= 0 && accessibilityTraversalAfterTag <= 0) {
+        releaseAccessibilityTraversal();
+      }
+      return;
+    }
+    if (!applyAccessibilityTraversalNow()) {
+      traversalObserver = getViewTreeObserver();
+      traversalObserver.addOnGlobalLayoutListener(applyTraversal);
+    }
+  }
+
+  private void applyAccessibilityTraversal() {
+    if (applyAccessibilityTraversalNow()) stopObservingTraversal();
+  }
+
+  private boolean applyAccessibilityTraversalNow() {
+    if (!isAttachedToWindow() || inputTag <= 0) return false;
+    View root = getRootView();
+    View target = root.findViewById(inputTag);
+    if (target == null) return false;
+    if (accessibilityTraversalBeforeTag > 0 && root.findViewById(accessibilityTraversalBeforeTag) == null) {
+      return false;
+    }
+    if (accessibilityTraversalAfterTag > 0 && root.findViewById(accessibilityTraversalAfterTag) == null) {
+      return false;
+    }
+    if (traversalTarget != null && traversalTarget != target) {
+      traversalTarget.setAccessibilityTraversalBefore(View.NO_ID);
+      traversalTarget.setAccessibilityTraversalAfter(View.NO_ID);
+    }
+    traversalTarget = target;
+    target.setAccessibilityTraversalBefore(
+        accessibilityTraversalBeforeTag > 0 ? accessibilityTraversalBeforeTag : View.NO_ID);
+    target.setAccessibilityTraversalAfter(
+        accessibilityTraversalAfterTag > 0 ? accessibilityTraversalAfterTag : View.NO_ID);
+    return true;
+  }
+
+  private void stopObservingTraversal() {
+    if (traversalObserver != null && traversalObserver.isAlive()) {
+      traversalObserver.removeOnGlobalLayoutListener(applyTraversal);
+    }
+    traversalObserver = null;
+  }
+
+  private void releaseAccessibilityTraversal() {
+    stopObservingTraversal();
+    if (traversalTarget != null) {
+      traversalTarget.setAccessibilityTraversalBefore(View.NO_ID);
+      traversalTarget.setAccessibilityTraversalAfter(View.NO_ID);
+      traversalTarget = null;
+    }
   }
 
   private void detachInput() {

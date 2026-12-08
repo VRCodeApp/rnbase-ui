@@ -2074,5 +2074,427 @@
         }
       }
     }
+  },
+  "dismissOrder": {
+    "apkSha256": "1d7ac985fd0f61a8810443a7921a8385ea630f3d67846edf996ccc468bc29537",
+    "screenReader": "TalkBack 16.0.0 on the API 36 emulator, driven by explore, swipe next/previous, and double-tap gestures above the IME. VoiceOver was not run.",
+    "matched": {
+      "sourceCommit": "bd414319fbcf2cbef7f48416cd49f736ee9a436c",
+      "packages": {
+        "react": "feda6c8fdcb1e4725cec409d675080584578b330e0374bab1e5ba3d1c31b5f94",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedFixtureSha256": "cdd8012fab7c99110f5dec00f23e0a580adb16b371a8df7ce403bdca4c41190a",
+      "servedModules": {
+        "combobox/utils/nativeCombobox.native.js": "454855ca52d46e7744e99c5fec21275526e981e095e8d1e2581674cb27a46651",
+        "combobox/utils/ComboboxInternalDismissButton.native.js": "14b21e044b6d899929b4a06664f0f4d90f491f279d41d1a4e53d4ee767556049",
+        "combobox/root/AriaCombobox.native.js": "0de8da7af7f4c8ec3226ce2f9ec94341e7382e4341d1162f447bf55f24ffc8ae",
+        "combobox/item/ComboboxItem.native.js": "8ac33e11d3c8ffe29ca50dc9091b18a6a73177b178fe5345797ce70744d54cb5",
+        "autocomplete/root/AutocompleteRoot.native.js": "07b4a0ecd72a87a70e41e503ccccb87d94cbe7df93cb9abad2a0530a22b54288",
+        "combobox/input/ComboboxInput.native.js": "ea04d9009d6a79bc570c867e1710a2abf1c25111a3dd4e520e7e080889bea666",
+        "combobox/popup/ComboboxPopup.native.js": "0bcc0ffb5e7217953256d9ccaa0f749bfa5f8cfa533bf3a5afe881ee7c83dafe",
+        "combobox/chip-remove/ComboboxChipRemove.native.js": "3d00b11cd47fc06617b7f841560c86c957f4dd7e6653897e0d7f5b2e44a46614",
+        "internals/NativeHardwareKeyScope.native.js": "e2d8a2e8129cb5255bbb9980242071a81f0170b2178ad8323c136f2cf92e5b76",
+        "utils/popups/portal/NativePortalHost.native.js": "0f7cb0581124a79e1b61060072af63af70cca315aeb299b6c5453064a159ed4f",
+        "select/trigger/SelectTrigger.native.js": "13f24deb080646fd8eec1b7df8abba2ce15d893148299ac4cb2bcf4295e6dc7f",
+        "menu/trigger/MenuTrigger.native.js": "1ea4314d39a986e88cc87d927bb242e03aee54924931621ab2f981b042fa3e60",
+        "popover/trigger/PopoverTrigger.native.js": "a734f7284ae36e57753339ca6f2341c97edf24514afea9815a2783a8ccecc90f",
+        "menubar/Menubar.native.js": "8746750f1a29bc06ffeeadebe82fd9d60bb6b4df4f2e5e5227105bbb2b407079"
+      },
+      "results": {
+        "reader-1406": "passed",
+        "reader-1453": "passed"
+      },
+      "cases": {
+        "reader-1406": {
+          "status": "passed",
+          "callbacks": [
+            {
+              "event": "open",
+              "open": false,
+              "reason": "close-press"
+            },
+            {
+              "event": "open",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "event": "open",
+              "open": false,
+              "reason": "close-press"
+            }
+          ],
+          "steps": [
+            {
+              "step": "open on mount",
+              "option-ApplePresent": true
+            },
+            {
+              "action": "primary mouse press input held 0ms",
+              "afterRecord": 5
+            },
+            {
+              "step": "editor",
+              "focused": "input"
+            },
+            {
+              "action": "key tab",
+              "afterRecord": 7
+            },
+            {
+              "step": "Tab skips both dismiss buttons",
+              "focused": "input"
+            },
+            {
+              "action": "TalkBack explore (353, 456)",
+              "afterRecord": 7
+            },
+            {
+              "action": "TalkBack explore (352, 217)",
+              "afterRecord": 7
+            },
+            {
+              "action": "TalkBack double tap",
+              "afterRecord": 7
+            },
+            {
+              "step": "TalkBack explore and double tap at the outside button",
+              "outsidePresses": 0
+            },
+            {
+              "step": "the list is shown",
+              "option-ApplePresent": true
+            },
+            {
+              "action": "TalkBack explore (353, 456)",
+              "afterRecord": 7
+            },
+            {
+              "action": "TalkBack swipe previous",
+              "afterRecord": 7
+            },
+            {
+              "action": "TalkBack double tap",
+              "afterRecord": 7
+            },
+            {
+              "step": "the list closed",
+              "option-ApplePresent": false
+            },
+            {
+              "step": "previous items from input dismiss",
+              "utterances": [["Dismiss"]],
+              "openChange": [
+                {
+                  "open": false,
+                  "reason": "close-press"
+                }
+              ]
+            },
+            {
+              "action": "primary mouse press trigger held 0ms",
+              "afterRecord": 12
+            },
+            {
+              "step": "the list reopened",
+              "option-ApplePresent": true
+            },
+            {
+              "step": "the list is shown",
+              "option-ApplePresent": true
+            },
+            {
+              "action": "TalkBack explore (353, 456)",
+              "afterRecord": 12
+            },
+            {
+              "action": "TalkBack swipe next",
+              "afterRecord": 12
+            },
+            {
+              "action": "TalkBack swipe next",
+              "afterRecord": 12
+            },
+            {
+              "action": "TalkBack swipe next",
+              "afterRecord": 12
+            },
+            {
+              "action": "TalkBack double tap",
+              "afterRecord": 12
+            },
+            {
+              "step": "the list closed",
+              "option-ApplePresent": false
+            },
+            {
+              "step": "next items from input dismiss",
+              "utterances": [["Apple"], ["Banana"], ["Dismiss"]],
+              "openChange": [
+                {
+                  "open": false,
+                  "reason": "close-press"
+                }
+              ]
+            }
+          ]
+        },
+        "reader-1453": {
+          "status": "passed",
+          "callbacks": [
+            {
+              "event": "open",
+              "open": true,
+              "reason": "input-press"
+            },
+            {
+              "event": "open",
+              "open": false,
+              "reason": "close-press"
+            },
+            {
+              "event": "open",
+              "open": true,
+              "reason": "input-press"
+            },
+            {
+              "event": "open",
+              "open": false,
+              "reason": "close-press"
+            }
+          ],
+          "steps": [
+            {
+              "action": "primary mouse press input held 0ms",
+              "afterRecord": 6
+            },
+            {
+              "step": "editor",
+              "inputFocused": true
+            },
+            {
+              "step": "the list is shown",
+              "option-ApplePresent": true
+            },
+            {
+              "action": "TalkBack explore (352, 335)",
+              "afterRecord": 6
+            },
+            {
+              "action": "TalkBack swipe previous",
+              "afterRecord": 6
+            },
+            {
+              "action": "TalkBack double tap",
+              "afterRecord": 6
+            },
+            {
+              "step": "the list closed",
+              "option-ApplePresent": false
+            },
+            {
+              "step": "previous items from input dismiss",
+              "utterances": [["Dismiss"]],
+              "openChange": [
+                {
+                  "open": false,
+                  "reason": "close-press"
+                }
+              ]
+            },
+            {
+              "action": "primary mouse press input held 0ms",
+              "afterRecord": 8
+            },
+            {
+              "step": "the list reopened",
+              "option-ApplePresent": true
+            },
+            {
+              "step": "the list is shown",
+              "option-ApplePresent": true
+            },
+            {
+              "action": "TalkBack explore (352, 335)",
+              "afterRecord": 8
+            },
+            {
+              "action": "TalkBack swipe next",
+              "afterRecord": 8
+            },
+            {
+              "action": "TalkBack swipe next",
+              "afterRecord": 8
+            },
+            {
+              "action": "TalkBack swipe next",
+              "afterRecord": 8
+            },
+            {
+              "action": "TalkBack swipe next",
+              "afterRecord": 8
+            },
+            {
+              "action": "TalkBack double tap",
+              "afterRecord": 8
+            },
+            {
+              "step": "the list closed",
+              "option-ApplePresent": false
+            },
+            {
+              "step": "next items from input dismiss",
+              "utterances": [["Demo"], ["Apple"], ["Banana"], ["Dismiss"]],
+              "openChange": [
+                {
+                  "open": false,
+                  "reason": "close-press"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "controls": {
+      "no-dismiss-traversal": {
+        "sourceCommit": "bd414319fbcf2cbef7f48416cd49f736ee9a436c",
+        "packages": {
+          "react": "626d43ab5b3b6f07efb1506df3cde0aeabc190f3a08cecacbf12a05b56a06a6f",
+          "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+        },
+        "servedFixtureSha256": "a26b4a7102d87f5d7237a99c4996786e10b8d436b54e6383c2874d83af4796cb",
+        "servedModules": {
+          "combobox/utils/nativeCombobox.native.js": "454855ca52d46e7744e99c5fec21275526e981e095e8d1e2581674cb27a46651",
+          "combobox/utils/ComboboxInternalDismissButton.native.js": "7fd6fdba908b91d8f1795326ab50cd9c0dbc59de1b7cf0805756a79595f3e82a",
+          "combobox/root/AriaCombobox.native.js": "0de8da7af7f4c8ec3226ce2f9ec94341e7382e4341d1162f447bf55f24ffc8ae",
+          "combobox/item/ComboboxItem.native.js": "8ac33e11d3c8ffe29ca50dc9091b18a6a73177b178fe5345797ce70744d54cb5",
+          "autocomplete/root/AutocompleteRoot.native.js": "07b4a0ecd72a87a70e41e503ccccb87d94cbe7df93cb9abad2a0530a22b54288",
+          "combobox/input/ComboboxInput.native.js": "ea04d9009d6a79bc570c867e1710a2abf1c25111a3dd4e520e7e080889bea666",
+          "combobox/popup/ComboboxPopup.native.js": "0bcc0ffb5e7217953256d9ccaa0f749bfa5f8cfa533bf3a5afe881ee7c83dafe",
+          "combobox/chip-remove/ComboboxChipRemove.native.js": "3d00b11cd47fc06617b7f841560c86c957f4dd7e6653897e0d7f5b2e44a46614",
+          "internals/NativeHardwareKeyScope.native.js": "e2d8a2e8129cb5255bbb9980242071a81f0170b2178ad8323c136f2cf92e5b76",
+          "utils/popups/portal/NativePortalHost.native.js": "0f7cb0581124a79e1b61060072af63af70cca315aeb299b6c5453064a159ed4f",
+          "select/trigger/SelectTrigger.native.js": "13f24deb080646fd8eec1b7df8abba2ce15d893148299ac4cb2bcf4295e6dc7f",
+          "menu/trigger/MenuTrigger.native.js": "1ea4314d39a986e88cc87d927bb242e03aee54924931621ab2f981b042fa3e60",
+          "popover/trigger/PopoverTrigger.native.js": "a734f7284ae36e57753339ca6f2341c97edf24514afea9815a2783a8ccecc90f",
+          "menubar/Menubar.native.js": "8746750f1a29bc06ffeeadebe82fd9d60bb6b4df4f2e5e5227105bbb2b407079"
+        },
+        "results": {
+          "reader-1406": "failed",
+          "reader-1453": "failed"
+        },
+        "cases": {
+          "reader-1406": {
+            "status": "failed",
+            "failure": "reader-1406-start step 1: expected 'Dismiss' after swipe, observed ['Demo'] (all=[['Demo']])",
+            "callbacks": [
+              {
+                "event": "open",
+                "open": false,
+                "reason": "item-press"
+              }
+            ],
+            "steps": [
+              {
+                "step": "open on mount",
+                "option-ApplePresent": true
+              },
+              {
+                "action": "primary mouse press input held 0ms",
+                "afterRecord": 5
+              },
+              {
+                "step": "editor",
+                "focused": "input"
+              },
+              {
+                "action": "key tab",
+                "afterRecord": 7
+              },
+              {
+                "step": "Tab skips both dismiss buttons",
+                "focused": "input"
+              },
+              {
+                "action": "TalkBack explore (353, 456)",
+                "afterRecord": 7
+              },
+              {
+                "action": "TalkBack explore (352, 217)",
+                "afterRecord": 7
+              },
+              {
+                "action": "TalkBack double tap",
+                "afterRecord": 7
+              },
+              {
+                "step": "TalkBack explore and double tap at the outside button",
+                "outsidePresses": 0
+              },
+              {
+                "step": "the list is shown",
+                "option-ApplePresent": true
+              },
+              {
+                "action": "TalkBack explore (353, 456)",
+                "afterRecord": 7
+              },
+              {
+                "action": "TalkBack swipe previous",
+                "afterRecord": 7
+              },
+              {
+                "action": "TalkBack double tap",
+                "afterRecord": 7
+              }
+            ]
+          },
+          "reader-1453": {
+            "status": "failed",
+            "failure": "reader-1453-start step 1: expected 'Dismiss' after swipe, observed ['Spacer'] (all=[['Spacer']])",
+            "callbacks": [
+              {
+                "event": "open",
+                "open": true,
+                "reason": "input-press"
+              },
+              {
+                "event": "open",
+                "open": false,
+                "reason": "outside-press"
+              }
+            ],
+            "steps": [
+              {
+                "action": "primary mouse press input held 0ms",
+                "afterRecord": 6
+              },
+              {
+                "step": "editor",
+                "inputFocused": true
+              },
+              {
+                "step": "the list is shown",
+                "option-ApplePresent": true
+              },
+              {
+                "action": "TalkBack explore (352, 454)",
+                "afterRecord": 6
+              },
+              {
+                "action": "TalkBack swipe previous",
+                "afterRecord": 6
+              },
+              {
+                "action": "TalkBack double tap",
+                "afterRecord": 6
+              }
+            ]
+          }
+        }
+      }
+    }
   }
 }

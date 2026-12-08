@@ -135,6 +135,16 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setSkipKeyboardTab(skip);
   }
 
+  @ReactProp(name = "accessibilityTraversalBeforeTag", defaultInt = android.view.View.NO_ID)
+  public void setAccessibilityTraversalBeforeTag(ReactViewGroup view, int tag) {
+    ((RnbaseHardwareKeyScope) view).setAccessibilityTraversalBeforeTag(tag);
+  }
+
+  @ReactProp(name = "accessibilityTraversalAfterTag", defaultInt = android.view.View.NO_ID)
+  public void setAccessibilityTraversalAfterTag(ReactViewGroup view, int tag) {
+    ((RnbaseHardwareKeyScope) view).setAccessibilityTraversalAfterTag(tag);
+  }
+
   @ReactProp(name = "popoverTabBindings")
   public void setPopoverTabBindings(ReactViewGroup view, ReadableArray bindings) {
     ((RnbaseHardwareKeyScope) view).setPopoverTabBindings(bindings);

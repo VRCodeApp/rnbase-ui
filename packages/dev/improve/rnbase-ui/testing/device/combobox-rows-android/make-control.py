@@ -6,6 +6,7 @@ from pathlib import Path
 
 NATIVE = "package/dist/native/"
 AUTOCOMPLETE = NATIVE + "autocomplete/root/AutocompleteRoot.native.js"
+DISMISS = NATIVE + "combobox/utils/ComboboxInternalDismissButton.native.js"
 INPUT = NATIVE + "combobox/input/ComboboxInput.native.js"
 REMOVE = NATIVE + "combobox/chip-remove/ComboboxChipRemove.native.js"
 ROOT = NATIVE + "combobox/root/AriaCombobox.native.js"
@@ -65,6 +66,10 @@ CONTROLS = {
     "keep-highlight": {REMOVE: [("if (removedIndex !== -1 && activeIndex === removedIndex) {", "if (false) {")]},
     # The modal Tab loop visits controls registered as excluded from keyboard traversal. Needs a new APK.
     "visit-excluded": {DIALOG: [("&& !RnbaseHardwareKeyScope.skipsKeyboardTab(next) && requestFocus", "&& requestFocus")]},
+    # Dismiss buttons lose their accessibility traversal hints, falling back to position order.
+    "no-dismiss-traversal": {DISMISS: [(
+        "const { registration } = useNativeButtonKeyboard(dismissRef, false, true, false, traversal);",
+        "const { registration } = useNativeButtonKeyboard(dismissRef, false, true);")]},
 }
 
 parser = argparse.ArgumentParser(description=__doc__)

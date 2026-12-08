@@ -407,6 +407,10 @@ const nativeContracts = {
     "keeps the popup open when a press inside it follows its blur": 1,
     "focuses the popup again after a press inside it took its focus": 1,
   },
+  "combobox-dismiss-traversal-android.native.test.tsx": {
+    "orders Android internal dismiss buttons before the popup-hosted input and after the popup": 1,
+    "orders Android internal dismiss buttons around an outside input and popup": 1,
+  },
   "ios-surface-presenter-modules.native.test.tsx": {
     "creates every presenter-bound iOS module through the TurboModule host": 1,
     "keeps RCTTextInputComponentView from becoming first responder on iOS blur": 1,

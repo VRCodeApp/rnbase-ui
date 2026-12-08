@@ -34,7 +34,7 @@ TalkBack 16.0.0 was driven by its explore, swipe and double-tap gestures on the 
 | ComboboxLabel 89    | `reader-89`  | On the trigger TalkBack queues "collapsed. Fruit. Combo Box for Fruit". `no-label-relation` queues no name and fails.        |
 | ComboboxTrigger 515 | `reader-515` | A TalkBack double tap on the trigger opens the list with `trigger-press` and the input takes focus. `no-reader-focus` fails. |
 
-ComboboxRoot 1406 and 1453 stay partial. `reader-1406` and `reader-1453` activate the dismiss button that upstream clicks in each, but TalkBack orders hosts by position: in `reader-1406`'s layout a swipe back from the popup-hosted input reaches the popup, not the start button, and in `reader-1453`'s layout the end button sits at the top of the popup rather than after its items.
+ComboboxRoot 1406 and 1453 are complete on TalkBack with accessibility traversal hints (`View.setAccessibilityTraversalBefore`/`After`). On `reader-1406`, TalkBack skips `Outside` behind the modal popup, swiping backward from `input` reaches the start `Dismiss` button, and swiping forward traverses `Apple -> Banana -> Dismiss` (end). On `reader-1453` (editor outside popup), swiping backward from `input` passes over the preceding `Spacer` to reach the start `Dismiss` button, and swiping forward traverses `Demo -> Apple -> Banana -> Dismiss` (end). Double-tapping either `Dismiss` button closes with `close-press`, and `no-dismiss-traversal` fails both scenes. `combobox-dismiss-traversal-android.native.test.tsx` and `ComboboxTabTest.setsAndClearsAccessibilityTraversalOnInternalDismissTargets` cover the JS and Java halves.
 
 ## Touch scroll lock
 
@@ -52,21 +52,22 @@ Before this change, Tab from the popup editor of a modal Combobox focused the hi
 
 ## Controls
 
-| Control              | Change                                      | Failed scenes                                |
-| -------------------- | ------------------------------------------- | -------------------------------------------- |
-| `readonly-fill`      | Inline completion ignores `readOnly`        | inline-626                                   |
-| `claim-home-end`     | The key scope claims Home and End           | caret-505, caret-524                         |
-| `keep-highlight`     | Removing the highlighted chip keeps it lit  | chip-10209                                   |
-| `visit-excluded`     | The modal Tab loop visits excluded controls | tab-1284                                     |
-| `restore-selected`   | A resolved selection takes the highlight    | blur-1876, blur-1925, hover-2190, hover-2233 |
-| `keep-dialog-open`   | A single selection leaves the popup open    | dialog-11819                                 |
-| `no-anchor-restore`  | Reopening does not restore a cleared anchor | store-246                                    |
-| `release-commits`    | Every item release commits                  | touch-623                                    |
-| `commit-after-close` | A release after the popup closed commits    | escape-673, escape-673-retained              |
-| `no-drag-commit`     | A drag released on an item never commits    | escape-673, escape-673-retained              |
-| `stale-press`        | A close keeps the unreleased press          | escape-673-retained                          |
+| Control                | Change                                        | Failed scenes                                |
+| ---------------------- | --------------------------------------------- | -------------------------------------------- |
+| `readonly-fill`        | Inline completion ignores `readOnly`          | inline-626                                   |
+| `claim-home-end`       | The key scope claims Home and End             | caret-505, caret-524                         |
+| `keep-highlight`       | Removing the highlighted chip keeps it lit    | chip-10209                                   |
+| `visit-excluded`       | The modal Tab loop visits excluded controls   | tab-1284                                     |
+| `restore-selected`     | A resolved selection takes the highlight      | blur-1876, blur-1925, hover-2190, hover-2233 |
+| `keep-dialog-open`     | A single selection leaves the popup open      | dialog-11819                                 |
+| `no-anchor-restore`    | Reopening does not restore a cleared anchor   | store-246                                    |
+| `release-commits`      | Every item release commits                    | touch-623                                    |
+| `commit-after-close`   | A release after the popup closed commits      | escape-673, escape-673-retained              |
+| `no-drag-commit`       | A drag released on an item never commits      | escape-673, escape-673-retained              |
+| `stale-press`          | A close keeps the unreleased press            | escape-673-retained                          |
+| `no-dismiss-traversal` | Internal dismiss buttons drop traversal hints | reader-1406, reader-1453                     |
 
-`visit-excluded` changes Java, so it needs a rebuilt app.
+`visit-excluded` and dismiss traversal hints change Java, so they need a rebuilt app.
 
 ## Replay
 

@@ -18,9 +18,11 @@ keys = number.keys
 require = number.require
 TALKBACK = "com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService"
 MOUSE_GESTURE = "/data/local/tmp/rnbase-mouse-gesture.jar"
-keys.MODULES = ["combobox/utils/nativeCombobox.native.js", "combobox/root/AriaCombobox.native.js",
-                "combobox/item/ComboboxItem.native.js", "autocomplete/root/AutocompleteRoot.native.js", "combobox/input/ComboboxInput.native.js",
+keys.MODULES = ["combobox/utils/nativeCombobox.native.js", "combobox/utils/ComboboxInternalDismissButton.native.js",
+                "combobox/root/AriaCombobox.native.js", "combobox/item/ComboboxItem.native.js",
+                "autocomplete/root/AutocompleteRoot.native.js", "combobox/input/ComboboxInput.native.js",
                 "combobox/popup/ComboboxPopup.native.js", "combobox/chip-remove/ComboboxChipRemove.native.js",
+                "internals/NativeHardwareKeyScope.native.js",
                 "utils/popups/portal/NativePortalHost.native.js", "select/trigger/SelectTrigger.native.js",
                 "menu/trigger/MenuTrigger.native.js", "popover/trigger/PopoverTrigger.native.js",
                 "menubar/Menubar.native.js"]
@@ -273,7 +275,7 @@ class RowsReplay(number.InputReplay):
         self.adb("shell", "settings", "put", "secure", "accessibility_enabled", "1" if enabled else "0")
         time.sleep(8 if enabled else 3)
 
-    def contact(self, *points):
+    def contact(self, *points, dwell=0):
         """One finger on the emulator's own touchscreen, which TalkBack watches, through the points."""
         width, height = map(int, self.adb("shell", "wm", "size").split()[-1].split("x"))
 
@@ -288,18 +290,20 @@ class RowsReplay(number.InputReplay):
              "EV_ABS:ABS_MT_PRESSURE:200", "EV_ABS:ABS_MT_TOUCH_MAJOR:100")
         for point in points[1:]:
             send(*position(point))
+        if dwell:
+            time.sleep(dwell)
         send("EV_ABS:ABS_MT_PRESSURE:0", "EV_ABS:ABS_MT_TRACKING_ID:-1")
 
     def explore(self, point):
         """Put TalkBack's focus on the control under the finger."""
-        self.contact(point)
+        self.contact((point[0] - 25, point[1]), point, (point[0] + 25, point[1]), dwell=0.5)
         self.note(f"TalkBack explore {point}")
         time.sleep(3)
 
-    def swipe(self, forward):
-        """TalkBack's next-item or previous-item gesture, below every control."""
+    def swipe(self, forward, y=1000):
+        """TalkBack's next-item or previous-item gesture in empty space above the IME."""
         xs = [150 + 800 * step // 12 for step in range(13)]
-        self.contact(*[(x, 1800) for x in (xs if forward else xs[::-1])])
+        self.contact(*[(x, y) for x in (xs if forward else xs[::-1])])
         self.note("TalkBack swipe " + ("next" if forward else "previous"))
         time.sleep(3)
 
@@ -359,23 +363,36 @@ class RowsReplay(number.InputReplay):
         require(spoken and "Fruit" in spoken[0], f"TalkBack did not name the trigger Fruit: {spoken}")
         self.steps.append({"step": "TalkBack on the trigger", "utterance": spoken[0]})
 
-    def reader_dismiss(self, name, start, forward):
-        """A screen-reader swipe from one control reaches a dismiss button, which closes the list."""
+    def reader_dismiss(self, name, start, forward, expected="Dismiss"):
+        """Screen-reader swipes from one control traverse expected nodes to a dismiss button, which closes the list."""
         self.present("the list is shown", "option-Apple")
         point = self.center(start)
+        expected_steps = [expected] if isinstance(expected, str) else list(expected)
         before = len(self.opened())
+        self.adb("shell", "pm", "disable-user", "--user", "0", "com.google.android.tts")
+        spoken_steps = []
+        try:
+            def actions():
+                self.explore(point)
+                for _ in expected_steps:
+                    self.adb("logcat", "-c")
+                    self.swipe(forward)
+                    log = self.adb("logcat", "-d")
+                    spoken_steps.append(re.findall(r"talkback: SpeechControllerImpl.*?fragments:\[\{text:(.*?), earcons", log))
+                self.capture(name + "-focus")
+                self.double_tap()
 
-        def actions():
-            self.explore(point)
-            self.swipe(forward)
-            self.capture(name + "-focus")
-            self.double_tap()
-
-        self.with_talkback(name, actions)
+            self.with_talkback(name, actions)
+        finally:
+            self.adb("shell", "pm", "enable", "com.google.android.tts")
+        for index, (want, got) in enumerate(zip(expected_steps, spoken_steps)):
+            require(any(want in text for text in got),
+                    f"{name} step {index + 1}: expected {want!r} after swipe, observed {got} (all={spoken_steps})")
         require(self.opened()[before:] == [{"open": False, "reason": "close-press"}],
                 f"{name}: {self.opened()[before:]}")
         self.present("the list closed", "option-Apple", False)
-        self.steps.append({"step": f"{'next' if forward else 'previous'} item from {start} dismisses",
+        self.steps.append({"step": f"{'next' if forward else 'previous'} items from {start} dismiss",
+                           "utterances": spoken_steps,
                            "openChange": self.opened()[before:]})
 
     def reader_outside(self):
@@ -400,12 +417,18 @@ class RowsReplay(number.InputReplay):
         self.key("tab")
         self.expect_focus("Tab skips both dismiss buttons", "input")
         self.reader_outside()
-        self.reader_dismiss("reader-1406-end", "option-Banana", True)
+        self.reader_dismiss("reader-1406-start", "input", False, "Dismiss")
+        self.tap("trigger")
+        self.present("the list reopened", "option-Apple")
+        self.reader_dismiss("reader-1406-end", "input", True, ["Apple", "Banana", "Dismiss"])
 
     def reader_1453(self):
         self.tap("input")
         self.value("inputFocused", True, "editor")
-        self.reader_dismiss("reader-1453-start", "input", False)
+        self.reader_dismiss("reader-1453-start", "input", False, "Dismiss")
+        self.tap("input")
+        self.present("the list reopened", "option-Apple")
+        self.reader_dismiss("reader-1453-end", "input", True, ["Demo", "Apple", "Banana", "Dismiss"])
 
 
     # Touch scroll lock. Fingers come from the shell, as touch events.

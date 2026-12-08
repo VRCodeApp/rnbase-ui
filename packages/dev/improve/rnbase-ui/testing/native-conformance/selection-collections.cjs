@@ -2097,14 +2097,10 @@ const comboboxFieldBoundaryCases = {
     "Selecting autocomplete completes with the same item event in a host with no requestSubmit method. An unrelated native Form stays idle and a registered native Form receives the selected payload. The original HTML form method mutation remains browser-specific.",
 };
 
-const comboboxRootResidualCases = {
-  "combobox-dismiss-topology.native.test.tsx": {
-    "<Combobox.Root /> › renders internal dismiss buttons before the input and after the popup":
-      "Native host order and the closing press payload are asserted in the renderer. On installed Android, both dismiss buttons are exposed, Tab skips them, TalkBack cannot reach the control behind the modal popup, and a TalkBack swipe to the end button and double tap closes with close-press (device/combobox-rows-android). TalkBack orders hosts by position, so it reaches the start button after the popup-hosted input rather than before it. VoiceOver was not run.",
-    "<Combobox.Root /> › renders an internal dismiss button for the input-outside-popup pattern":
-      "Native host order and the closing press payload are asserted in the renderer. On installed Android, a TalkBack swipe back from the editor reaches the start button and a double tap closes with close-press (device/combobox-rows-android). TalkBack orders hosts by position and reaches the end button at the popup top rather than after its items. VoiceOver was not run.",
-  },
-};
+const comboboxDismissTopologyTitles = [
+  "<Combobox.Root /> › renders internal dismiss buttons before the input and after the popup",
+  "<Combobox.Root /> › renders an internal dismiss button for the input-outside-popup pattern",
+];
 
 const chipAreaFocusTitle =
   "<Combobox.Chips /> › focuses the input when clicking anywhere in the Chips area";
@@ -2714,9 +2710,7 @@ const dedicatedCases = {
     "combobox-dialog-single.native.test.tsx": comboboxDialogPattern.declarations
       .filter(({ mode }) => mode === "single")
       .map(({ title }) => title),
-    "combobox-dismiss-topology.native.test.tsx": Object.keys(
-      comboboxRootResidualCases["combobox-dismiss-topology.native.test.tsx"],
-    ),
+    "combobox-dismiss-topology.native.test.tsx": comboboxDismissTopologyTitles,
     "combobox-reopen-composite.native.test.tsx": [
       comboboxKeys.dedicated(
         "<Combobox.Root /> › prop: autoHighlight › asynchronous items › discards the request when a controlled close is interrupted",
@@ -4185,13 +4179,7 @@ behaviorResiduals.push(
         !editorValidationCases[file]?.[line] && !comboboxFieldFocus.evidence(file, line),
     )
     .map(({ file, title, line, remaining }) => ({ file, title, line, remaining })),
-  ...Object.values(comboboxRootResidualCases).flatMap((cases) =>
-    Object.entries(cases).map(([title, remaining]) => ({
-      file: "src/combobox/root/ComboboxRoot.test.tsx",
-      title,
-      remaining,
-    })),
-  ),
+  // ComboboxRoot 1406 and 1453 are complete with TalkBack; see combobox-rows-android.
   // Line 11819 is complete on installed Android; see combobox-rows-android.
   ...comboboxDialogPattern.declarations
     .filter(({ line }) => line !== 11819)

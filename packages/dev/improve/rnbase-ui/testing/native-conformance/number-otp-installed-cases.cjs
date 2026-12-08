@@ -40,6 +40,8 @@ const comboboxRows = [
   ["combobox/root/ComboboxRoot.test.tsx", 1284, "tab-1284"],
   ["combobox/root/ComboboxRoot.test.tsx", 10209, "chip-10209"],
   ["combobox/label/ComboboxLabel.test.tsx", 89, "reader-89"],
+  ["combobox/root/ComboboxRoot.test.tsx", 1406, "reader-1406"],
+  ["combobox/root/ComboboxRoot.test.tsx", 1453, "reader-1453"],
   ["combobox/trigger/ComboboxTrigger.test.tsx", 515, "reader-515"],
   ["combobox/root/ComboboxRoot.test.tsx", 1876, "blur-1876"],
   ["combobox/root/ComboboxRoot.test.tsx", 1925, "blur-1925"],
