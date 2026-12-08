@@ -153,6 +153,25 @@ const installedIosFocus = (line, title, scene) => ({
     scene,
   },
 });
+// Android key, focus and mouse-drag rows replayed in testing/device/select-keys-android.
+const installedKeys = (line, title, scene) => ({
+  line,
+  title,
+  platformEvidence: {
+    platform: "android-fabric-api-36",
+    status: "passed",
+    receipt: "../device/select-keys-android/receipt.json",
+    scene,
+  },
+});
+const installedKeyCases = [
+  "popup-1734",
+  "root-2906",
+  "root-3120",
+  "root-3150",
+  "trigger-29",
+  "trigger-72",
+];
 const triggerSides = [
   "sets data-popup-side to the current popup side",
   "sets data-popup-side to the resolved side when alignItemWithTrigger is active",
@@ -334,7 +353,7 @@ const scrollLockFixture = "select-touch-scroll-lock.native.test.tsx";
 const dedicatedCases = {
   [popupPath]: {
     [alignmentFixture]: [...popupAlignment, popupTransforms, windowResize, rtlCustomAnchor],
-    [embeddedFixture]: popupEmbedded,
+    [embeddedFixture]: [popupEmbedded[0], installedKeys(1734, popupEmbedded[1], "popup_1734")],
     [focusRoutingFixture]: [toolbarKeys],
     [heldMouseFixture]: [heldDragInstant],
     [viewportFixture]: [earlyScroll, listOwnsScroll],
@@ -347,7 +366,8 @@ const dedicatedCases = {
     [alignmentFixture]: [
       installed(377, triggerSides[0], "side-right"),
       installedAndroid(405, triggerSides[1], "side-aligned"),
-      ...triggerFocus,
+      installedKeys(29, triggerFocus[0], "trigger_29"),
+      installedKeys(72, triggerFocus[1], "trigger_72"),
     ],
     [selectionsFixture]: [
       {
@@ -379,24 +399,17 @@ const dedicatedCases = {
       ...filteredFocus,
       { line: 1169, title: filteredTab, platformEvidence: selectFilterTabEvidence[1169] },
     ],
-    [heldMouseFixture]: [
-      {
-        line: 1259,
-        title: heldFilter,
-        platformEvidence: {
-          platform: "android-jvm-api-35",
-          status: "passed",
-          nativeFile: "filterable-list-focus-window.native.test.tsx",
-          receipt: "android-focus-scope/filterable-list-focus.md",
-          scene: "select-filter-drag-germany",
-        },
-      },
-    ],
+    [heldMouseFixture]: [installedKeys(1259, heldFilter, "filter_1259")],
   },
   [itemPath]: {
     [highlightFixture]: itemFocus,
     [selectionsFixture]: [nativeTouchRelease, nativeClickCancellation],
-    [heldMouseFixture]: [genericVirtualClick, ...heldItems],
+    [heldMouseFixture]: [
+      genericVirtualClick,
+      ...heldItems.slice(0, 7),
+      installedKeys(956, heldItems[7], "item_956"),
+      ...heldItems.slice(8),
+    ],
   },
   [screenReaderPath]: {
     [selectionsFixture]: screenReader,
@@ -406,8 +419,8 @@ const dedicatedCases = {
     [scrollLockFixture]: touchScrollLock,
     [alignmentFixture]: [
       installedAndroid(6406, rootAlignment[0], "first-selected"),
-      rootAlignment[1],
-      firstAlignedHighlight,
+      installedKeys(6459, rootAlignment[1], "root_6459"),
+      installedKeys(7135, firstAlignedHighlight, "root_7135"),
       touchPositioning,
       touchReopen,
       touchReposition,
@@ -425,14 +438,16 @@ const dedicatedCases = {
     [embeddedFixture]: [
       installed(1234, rootEmbedded[0], "portalled"),
       installed(2869, rootEmbedded[1], "popover-modal"),
-      rootEmbedded[2],
+      installedKeys(2906, rootEmbedded[2], "root_2906"),
       installedIosFocus(2943, restoreOpener, "opener"),
       installedAndroid(2760, heldNested[0], "popover-gala"),
       installedAndroid(2808, heldNested[1], "popover-reopen"),
       installedAndroid(2996, heldNested[2], "popover-drag"),
     ],
     [formFixture]: [
-      ...rootForm.slice(0, 11),
+      installedKeys(3120, rootForm[0], "root_3120"),
+      installedKeys(3150, rootForm[1], "root_3150"),
+      ...rootForm.slice(2, 11),
       installedIosFocus(4652, rootForm[11], "select-label"),
       ...rootForm.slice(12),
       ...fieldValidation,
@@ -442,7 +457,7 @@ const dedicatedCases = {
     [focusRoutingFixture]: fieldFocus,
     [lifecycleFixture]: [
       "<Select.Root /> › prop: actionsRef › unmounts the select when the `unmount` method is called",
-      retainedOptionFocus,
+      installedKeys(2525, retainedOptionFocus, "root_2525"),
       "<Select.Root /> › closing › does not notify the interactions of a close that onOpenChange cancels",
     ],
   },
@@ -468,6 +483,7 @@ const behaviorResiduals = [
   ...selectFocusEvidence.cases
     .filter(
       ({ id }) =>
+        !installedKeyCases.includes(id) &&
         ![...itemFocus, ...fieldValidation].some(
           ({ platformEvidence }) => platformEvidence.scene === id,
         ),
@@ -519,16 +535,6 @@ const behaviorResiduals = [
     },
   })),
   ...residual(
-    rootPath,
-    [rootAlignment[1]],
-    "Checks keyboard opening and the first selected highlight through native event replay. Hardware key routing and browser layout remain unverified.",
-  ),
-  ...residual(
-    rootPath,
-    [firstAlignedHighlight],
-    "Checks the first option highlight after mouse opening and verified native overlap. Physical mouse-down timing and device alignment remain unverified.",
-  ),
-  ...residual(
     popupPath,
     [windowResize],
     "Closes a measured item-aligned popup on the native Dimensions notification and checks the window-resize reason. The initial CSS bottom pin and a physical window resize remain unverified.",
@@ -552,11 +558,6 @@ const behaviorResiduals = [
     rootPath,
     [touchReposition],
     "Replays touch dismissal and the zero-size layout observed on iOS when hidden. Reopening waits for the new anchor measurement before revealing the popup at the expected top offset. The physical reopen, actual viewport height and CSS animation remain unverified.",
-  ),
-  ...residual(
-    rootPath,
-    [retainedOptionFocus],
-    "Forwards Tab from the focused native option, checks the public close reason and non-focusable retained hosts, and verifies that the following editor keeps its fixture focus through unmount. Physical Tab traversal and browser tabindex remain unverified.",
   ),
   ...residual(
     filterPath,
@@ -585,11 +586,6 @@ const behaviorResiduals = [
   ),
   ...residual(
     itemPath,
-    [heldItems[7]],
-    "A mounted Android API 35 window delivers the trigger press and held mouse movement with hover highlighting disabled. Releasing on two selects it and gives it input focus. ArrowDown reaches three without changing the selection. Installed Fabric, physical mouse and keyboard delivery, iOS focus, and browser DOM event delivery remain open. See android-focus-scope/select-focus.md.",
-  ),
-  ...residual(
-    itemPath,
     [heldItems[10]],
     "The renderer replays a compatibility click delivered to the option under the opening pointer. Stock Android sends its click to the common ancestor and Pressability ends at the trigger, so the browser's option-targeted click synthesis remains open.",
   ),
@@ -597,11 +593,6 @@ const behaviorResiduals = [
     triggerPath,
     [heldTrigger[3]],
     "Delivers the (500,500) release to the public popup in a separate native portal destination. A later background release and a stale release on an option cannot cancel or select. Browser Shadow DOM retargeting and hardware hit testing remain unverified.",
-  ),
-  ...residual(
-    filterPath,
-    [heldFilter],
-    "On Android API 35, a primary mouse opens the filtered multi-select on down. After moving eight points over Germany and holding 450 ms, its release selects the same native row and leaves the same editor focused in both pointer profiles. The literal HTML aria-selected attribute remains a browser assertion.",
   ),
   ...residual(
     itemPath,

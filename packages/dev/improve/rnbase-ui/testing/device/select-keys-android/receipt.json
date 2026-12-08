@@ -1,0 +1,1544 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "packageSource": "35ecddf8 plus the same-popup portal exposure fix",
+  "reactNative": "0.88.1",
+  "device": "Android API 36 emulator",
+  "withoutControl": ["popup_96"],
+  "stock": {
+    "popup_96": {
+      "status": "passed",
+      "focusAfterEnter": ["option-a"],
+      "enter": [
+        {
+          "event": "select-open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": true,
+          "disabled": false
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "instant": "click"
+        },
+        {
+          "event": "state",
+          "target": "option-a",
+          "highlighted": true,
+          "selected": true
+        },
+        {
+          "event": "blur",
+          "target": "trigger"
+        },
+        {
+          "event": "focus",
+          "target": "option-a"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        },
+        {
+          "event": "request-focus",
+          "target": "select-all"
+        },
+        {
+          "event": "blur",
+          "target": "option-a"
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "focus",
+          "target": "select-all"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        }
+      ],
+      "down": [
+        {
+          "event": "blur",
+          "target": "select-all"
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "focus",
+          "target": "option-a"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        }
+      ],
+      "secondDown": [
+        {
+          "event": "state",
+          "target": "option-a",
+          "highlighted": false,
+          "selected": true
+        },
+        {
+          "event": "state",
+          "target": "option-b",
+          "highlighted": true,
+          "selected": false
+        },
+        {
+          "event": "blur",
+          "target": "option-a"
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "focus",
+          "target": "option-b"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        }
+      ],
+      "focus": "option-b"
+    },
+    "served": {
+      "packages": {
+        "react": "5c6037d1aed2fc6e205e0da24ef1293ee3cb9e964462a1f86e47d45202c480d3",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "apkSha256": "cbfd69ca97c35efa47f7244aa4d78842ef36b02d656c58b0b52c6587a0941322",
+      "fixtureSha256": "c4e81a753f7df3fc060d78b3ff0671a486d45fb848fb54b11b511b228172ac3e",
+      "modules": {
+        "internals/itemEquality.js": "54dfeee41b3f874d3abd07ef286b5ff67289a546c1b0fde5515552b1f314b0a0",
+        "select/utils/nativeSelect.native.js": "2444f035f56c15222145ed8254f4efa9011e03ba8a7e63ba39bcc339ca169c49",
+        "select/item/SelectItem.native.js": "fd55bb8142eeb18619f292957d80d2fedaea6a32fceb7b8d9401ce3761d040ee",
+        "select/popup/SelectPopup.native.js": "642d494857bb6c667f44b960f124576d6b1d0a1e4f681e9848dd31a42dee3db8",
+        "select/root/SelectRoot.native.js": "3ffeeaf46958edcd70fd7c9e92e7885c295651cff201a1d4fe5132286e882743",
+        "select/trigger/SelectTrigger.native.js": "0f1f7054595b9742e12a458c12fd590aafd6549f8f8fddae478bb7deb636d89e",
+        "select/utils/useNativeSelectAlignment.native.js": "d5be33fe986a01eca462d182caf40947de9d919ad33cc1eaf5571095dc4d59b0",
+        "utils/popups/interactions/nativePopupItemMetadata.native.js": "38ddd18850dec17fdaf49b22e4ec5b0b0a1db0bb4f2d302df6c4a8ceeb9cab5a"
+      }
+    },
+    "popup_1734": {
+      "status": "passed",
+      "opened": [
+        {
+          "event": "select-open",
+          "open": true,
+          "reason": "list-navigation"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": true,
+          "disabled": false
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "option-a",
+          "highlighted": true,
+          "selected": false
+        },
+        {
+          "event": "blur",
+          "target": "trigger"
+        },
+        {
+          "event": "focus",
+          "target": "option-a"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        }
+      ],
+      "chosen": [
+        {
+          "event": "value",
+          "value": "a",
+          "reason": "item-press"
+        },
+        {
+          "event": "select-open",
+          "open": false,
+          "reason": "item-press"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": false,
+          "disabled": false
+        },
+        {
+          "event": "closing",
+          "instant": "click"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "instant": "click"
+        },
+        {
+          "event": "state",
+          "target": "option-a",
+          "highlighted": false,
+          "selected": true
+        },
+        {
+          "event": "final-focus",
+          "type": "keyboard"
+        },
+        {
+          "event": "blur",
+          "target": "option-a"
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "focus",
+          "target": "trigger"
+        },
+        {
+          "event": "blur",
+          "target": "trigger"
+        },
+        {
+          "event": "focus",
+          "target": "option-a"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        },
+        {
+          "event": "blur",
+          "target": "option-a"
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "focus",
+          "target": "trigger"
+        }
+      ],
+      "finalFocus": "keyboard"
+    },
+    "popup_1824": {
+      "status": "passed",
+      "opened": [
+        {
+          "event": "select-open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": true,
+          "disabled": false
+        },
+        {
+          "event": "state",
+          "target": "positioner",
+          "side": "bottom"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "option-a",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "state",
+          "target": "option-b",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        }
+      ],
+      "escape": [
+        {
+          "event": "select-open",
+          "open": false,
+          "reason": "escape-key"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": false,
+          "disabled": false
+        },
+        {
+          "event": "closing",
+          "instant": "dismiss"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "instant": "dismiss"
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "focus",
+          "target": "trigger"
+        },
+        {
+          "event": "blur",
+          "target": "trigger"
+        },
+        {
+          "event": "focus",
+          "target": "option-a"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        },
+        {
+          "event": "blur",
+          "target": "option-a"
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "focus",
+          "target": "trigger"
+        }
+      ],
+      "closingInstant": "dismiss"
+    },
+    "popup_1848": {
+      "status": "passed",
+      "down": [
+        {
+          "event": "state",
+          "target": "option-a",
+          "highlighted": true,
+          "selected": false
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "focus",
+          "target": "option-a"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        }
+      ],
+      "enter": [
+        {
+          "event": "value",
+          "value": "a",
+          "reason": "item-press"
+        },
+        {
+          "event": "select-open",
+          "open": false,
+          "reason": "item-press"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": false,
+          "disabled": false
+        },
+        {
+          "event": "closing",
+          "instant": "click"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "instant": "click"
+        },
+        {
+          "event": "state",
+          "target": "option-a",
+          "highlighted": false,
+          "selected": true
+        },
+        {
+          "event": "blur",
+          "target": "option-a"
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "focus",
+          "target": "trigger"
+        },
+        {
+          "event": "blur",
+          "target": "trigger"
+        },
+        {
+          "event": "focus",
+          "target": "option-a"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        },
+        {
+          "event": "blur",
+          "target": "option-a"
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "focus",
+          "target": "trigger"
+        }
+      ],
+      "closingInstant": "click",
+      "triggerLabel": "a"
+    },
+    "popup_1864": {
+      "status": "passed",
+      "click": [
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "value",
+          "value": "a",
+          "reason": "item-press"
+        },
+        {
+          "event": "select-open",
+          "open": false,
+          "reason": "item-press"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": false,
+          "disabled": false
+        },
+        {
+          "event": "closing",
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "option-a",
+          "highlighted": false,
+          "selected": true
+        },
+        {
+          "event": "focus",
+          "target": "trigger"
+        },
+        {
+          "event": "blur",
+          "target": "trigger"
+        },
+        {
+          "event": "focus",
+          "target": "option-a"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        },
+        {
+          "event": "blur",
+          "target": "option-a"
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "focus",
+          "target": "trigger"
+        }
+      ],
+      "closingInstant": null,
+      "triggerLabel": "a"
+    },
+    "popup_1904": {
+      "status": "passed",
+      "escape": [
+        {
+          "event": "select-open",
+          "open": false,
+          "reason": "escape-key"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "instant": "dismiss"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": false,
+          "disabled": false
+        },
+        {
+          "event": "closing",
+          "instant": "dismiss"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "instant": "dismiss"
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "focus",
+          "target": "trigger"
+        },
+        {
+          "event": "blur",
+          "target": "trigger"
+        },
+        {
+          "event": "focus",
+          "target": "option-a"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        },
+        {
+          "event": "blur",
+          "target": "option-a"
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        }
+      ],
+      "reopened": [
+        {
+          "event": "external"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": true,
+          "disabled": false
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "instant": null
+        }
+      ],
+      "popup": {
+        "open": true,
+        "instant": null
+      }
+    },
+    "root_2525": {
+      "status": "passed",
+      "tab": [
+        {
+          "event": "select-open",
+          "open": false,
+          "reason": "focus-out"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": false,
+          "disabled": false
+        },
+        {
+          "event": "closing",
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "instant": null
+        },
+        {
+          "event": "blur",
+          "target": "option-1"
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "focus",
+          "target": "after"
+        }
+      ],
+      "shiftTab": [
+        {
+          "event": "blur",
+          "target": "after"
+        },
+        {
+          "event": "focus",
+          "target": "trigger"
+        }
+      ],
+      "retained": true,
+      "focus": ["trigger"]
+    },
+    "root_2906": {
+      "status": "passed",
+      "opened": [
+        {
+          "event": "blur",
+          "target": "trigger"
+        },
+        {
+          "event": "select-open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": true,
+          "disabled": false
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "positioner",
+          "side": "none"
+        },
+        {
+          "event": "state",
+          "target": "option-One",
+          "highlighted": true,
+          "selected": false
+        },
+        {
+          "event": "focus",
+          "target": "option-One"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        }
+      ],
+      "escape": [
+        {
+          "event": "select-open",
+          "open": false,
+          "reason": "escape-key"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": false,
+          "disabled": false
+        },
+        {
+          "event": "closing",
+          "instant": "dismiss"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "instant": "dismiss"
+        },
+        {
+          "event": "state",
+          "target": "option-One",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "state",
+          "target": "positioner",
+          "side": "bottom"
+        },
+        {
+          "event": "blur",
+          "target": "option-One"
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "focus",
+          "target": "trigger"
+        }
+      ],
+      "listOpen": false,
+      "popoverOpen": true
+    },
+    "root_3120": {
+      "status": "passed",
+      "enabled": false,
+      "tab": [
+        {
+          "event": "focus",
+          "target": "after"
+        }
+      ],
+      "click": []
+    },
+    "root_3150": {
+      "status": "passed",
+      "enabled": false,
+      "tab": [
+        {
+          "event": "focus",
+          "target": "toggle"
+        }
+      ],
+      "click": [
+        {
+          "event": "blur",
+          "target": "toggle"
+        }
+      ],
+      "toggled": [
+        {
+          "event": "focus",
+          "target": "toggle"
+        },
+        {
+          "event": "toggle"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": false,
+          "disabled": false
+        }
+      ],
+      "secondTab": [
+        {
+          "event": "blur",
+          "target": "toggle"
+        },
+        {
+          "event": "focus",
+          "target": "trigger"
+        },
+        {
+          "event": "state",
+          "target": "positioner",
+          "side": "bottom"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "option-a",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "state",
+          "target": "option-b",
+          "highlighted": false,
+          "selected": true
+        }
+      ],
+      "secondClick": [
+        {
+          "event": "blur",
+          "target": "trigger"
+        },
+        {
+          "event": "select-open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": true,
+          "disabled": false
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "option-b",
+          "highlighted": true,
+          "selected": true
+        },
+        {
+          "event": "focus",
+          "target": "option-b"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        }
+      ]
+    },
+    "root_6459": {
+      "status": "passed",
+      "tab": [
+        {
+          "event": "focus",
+          "target": "trigger"
+        },
+        {
+          "event": "state",
+          "target": "positioner",
+          "side": "bottom"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "option-a",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "state",
+          "target": "option-b",
+          "highlighted": false,
+          "selected": true
+        },
+        {
+          "event": "state",
+          "target": "option-c",
+          "highlighted": false,
+          "selected": true
+        }
+      ],
+      "down": [
+        {
+          "event": "select-open",
+          "open": true,
+          "reason": "list-navigation"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": true,
+          "disabled": false
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "option-b",
+          "highlighted": true,
+          "selected": true
+        },
+        {
+          "event": "blur",
+          "target": "trigger"
+        },
+        {
+          "event": "state",
+          "target": "positioner",
+          "side": "none"
+        },
+        {
+          "event": "focus",
+          "target": "option-b"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        }
+      ],
+      "focus": "option-b"
+    },
+    "trigger_29": {
+      "status": "passed",
+      "side": "none",
+      "events": [
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": true,
+          "disabled": false
+        },
+        {
+          "event": "state",
+          "target": "positioner",
+          "side": "bottom"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "option-a",
+          "highlighted": false,
+          "selected": true
+        },
+        {
+          "event": "state",
+          "target": "option-b",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "state",
+          "target": "option-a",
+          "highlighted": true,
+          "selected": true
+        },
+        {
+          "event": "state",
+          "target": "positioner",
+          "side": "none"
+        },
+        {
+          "event": "focus",
+          "target": "option-a"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        },
+        {
+          "event": "request-focus",
+          "target": "trigger"
+        },
+        {
+          "event": "blur",
+          "target": "option-a"
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "focus",
+          "target": "trigger"
+        },
+        {
+          "event": "select-open",
+          "open": false,
+          "reason": "none"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": false,
+          "disabled": false
+        },
+        {
+          "event": "closing",
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "option-a",
+          "highlighted": false,
+          "selected": true
+        },
+        {
+          "event": "state",
+          "target": "positioner",
+          "side": "bottom"
+        },
+        {
+          "event": "blur",
+          "target": "trigger"
+        },
+        {
+          "event": "focus",
+          "target": "option-a"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        },
+        {
+          "event": "blur",
+          "target": "option-a"
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "focus",
+          "target": "trigger"
+        }
+      ],
+      "listOpen": false
+    },
+    "trigger_72": {
+      "status": "passed",
+      "side": "bottom",
+      "events": [
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": true,
+          "disabled": false
+        },
+        {
+          "event": "state",
+          "target": "positioner",
+          "side": "bottom"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "option-a",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        },
+        {
+          "event": "request-focus",
+          "target": "trigger"
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "focus",
+          "target": "trigger"
+        }
+      ],
+      "listOpen": true
+    }
+  },
+  "pointer": {
+    "root_7135": {
+      "status": "passed",
+      "gesture": {
+        "mouse": [
+          [235, 520],
+          [235, 520]
+        ],
+        "holdMs": 150
+      },
+      "events": [
+        {
+          "event": "select-open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": true,
+          "disabled": false
+        },
+        {
+          "event": "state",
+          "target": "positioner",
+          "side": "bottom"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "option-a",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "state",
+          "target": "option-b",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "state",
+          "target": "option-c",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "state",
+          "target": "positioner",
+          "side": "none"
+        },
+        {
+          "event": "state",
+          "target": "option-a",
+          "highlighted": true,
+          "selected": false
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "focus",
+          "target": "option-a"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        }
+      ],
+      "side": "none"
+    },
+    "served": {
+      "packages": {
+        "react": "5c6037d1aed2fc6e205e0da24ef1293ee3cb9e964462a1f86e47d45202c480d3",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "apkSha256": "62c612e1fde781012e8956a77ac1ef191ddc8c894b219f021541a52d0e97c0f3",
+      "fixtureSha256": "c4e81a753f7df3fc060d78b3ff0671a486d45fb848fb54b11b511b228172ac3e",
+      "modules": {
+        "internals/itemEquality.js": "54dfeee41b3f874d3abd07ef286b5ff67289a546c1b0fde5515552b1f314b0a0",
+        "select/utils/nativeSelect.native.js": "2444f035f56c15222145ed8254f4efa9011e03ba8a7e63ba39bcc339ca169c49",
+        "select/item/SelectItem.native.js": "fd55bb8142eeb18619f292957d80d2fedaea6a32fceb7b8d9401ce3761d040ee",
+        "select/popup/SelectPopup.native.js": "642d494857bb6c667f44b960f124576d6b1d0a1e4f681e9848dd31a42dee3db8",
+        "select/root/SelectRoot.native.js": "3ffeeaf46958edcd70fd7c9e92e7885c295651cff201a1d4fe5132286e882743",
+        "select/trigger/SelectTrigger.native.js": "0f1f7054595b9742e12a458c12fd590aafd6549f8f8fddae478bb7deb636d89e",
+        "select/utils/useNativeSelectAlignment.native.js": "d5be33fe986a01eca462d182caf40947de9d919ad33cc1eaf5571095dc4d59b0",
+        "utils/popups/interactions/nativePopupItemMetadata.native.js": "38ddd18850dec17fdaf49b22e4ec5b0b0a1db0bb4f2d302df6c4a8ceeb9cab5a"
+      }
+    },
+    "item_956": {
+      "status": "passed",
+      "gesture": {
+        "mouse": [
+          [235, 520],
+          [361, 612]
+        ],
+        "holdMs": 600
+      },
+      "events": [
+        {
+          "event": "select-open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": true,
+          "disabled": false
+        },
+        {
+          "event": "state",
+          "target": "positioner",
+          "side": "bottom"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "option-one",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "state",
+          "target": "option-two",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "state",
+          "target": "option-three",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        },
+        {
+          "event": "state",
+          "target": "positioner",
+          "side": "none"
+        },
+        {
+          "event": "value",
+          "value": ["two"],
+          "reason": "item-press"
+        },
+        {
+          "event": "state",
+          "target": "option-two",
+          "highlighted": false,
+          "selected": true
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "focus",
+          "target": "option-two"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        },
+        {
+          "event": "state",
+          "target": "option-two",
+          "highlighted": true,
+          "selected": true
+        }
+      ],
+      "down": [
+        {
+          "event": "state",
+          "target": "option-two",
+          "highlighted": false,
+          "selected": true
+        },
+        {
+          "event": "state",
+          "target": "option-three",
+          "highlighted": true,
+          "selected": false
+        },
+        {
+          "event": "blur",
+          "target": "option-two"
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "focus",
+          "target": "option-three"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        }
+      ],
+      "focus": "option-three"
+    },
+    "filter_1259": {
+      "status": "passed",
+      "gesture": {
+        "mouse": [
+          [315, 520],
+          [315, 908]
+        ],
+        "holdMs": 450
+      },
+      "events": [
+        {
+          "event": "select-open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": true,
+          "disabled": false
+        },
+        {
+          "event": "state",
+          "target": "positioner",
+          "side": "bottom"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "option-Australia",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "state",
+          "target": "option-France",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "state",
+          "target": "option-Germany",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "state",
+          "target": "option-Japan",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "focus",
+          "target": "input"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        },
+        {
+          "event": "value",
+          "value": ["de"],
+          "reason": "item-press"
+        },
+        {
+          "event": "state",
+          "target": "option-Germany",
+          "highlighted": false,
+          "selected": true
+        }
+      ],
+      "focus": "input"
+    }
+  },
+  "controls": {
+    "instant-none": {
+      "host": "stock",
+      "member": "select/popup/SelectPopup.native.js",
+      "from": "const instant = store.useState(\"instantType\");",
+      "to": "const instant = undefined;",
+      "reactSha256": "5fb113f0af99a7d51deedc2c2b80918f044ff7ab4c2c556f7a125ad223309074",
+      "servedSha256": "309a6de9deb3f89e2278426db6b1c645d324274fb2b25881ebc9e2864e0ef810",
+      "failures": {
+        "popup_1824": "instant=None",
+        "popup_1848": "instant=None"
+      }
+    },
+    "instant-click": {
+      "host": "stock",
+      "member": "select/popup/SelectPopup.native.js",
+      "from": "const instant = store.useState(\"instantType\");",
+      "to": "const instant = \"click\";",
+      "reactSha256": "674346190601e9c9394e3d423b92d6979525a092edb3242f5562d193558db84d",
+      "servedSha256": "3df64c282fd9cf8125d6450b4d22fd004c5964efcd9a374683d6356c450ec9ab",
+      "failures": {
+        "popup_1824": "instant=click",
+        "popup_1864": "instant=click",
+        "popup_1904": "[{'event': 'select-open', 'open': False, 'reason': 'escape-key'}, {'event': 'state', 'target': 'trigger', 'open': False, 'disabled': False}, {'event': 'closing', 'instant': 'click'}, {'event': 'state', 'target': 'popup', 'open': False, 'instant': 'click'}, {'event': 'blur', 'target': 'popup'}, {'event': 'focus', 'target': 'trigger'}, {'event': 'blur', 'target': 'trigger'}, {'event': 'focus', 'target': 'option-a'}, {'event': 'focus', 'target': 'popup'}, {'event': 'blur', 'target': 'option-a'}, {'event': 'blur', 'target': 'popup'}]"
+      }
+    },
+    "tab-target": {
+      "host": "stock",
+      "member": "select/utils/nativeSelect.native.js",
+      "from": "const move = () => focusNativeMenuTabTarget(anchor, tag, destination);",
+      "to": "const move = () => {};",
+      "reactSha256": "9626303e56c8aa53292b2c00b9f8783cae91ae7b110bd9ab5af3a3b237193e95",
+      "servedSha256": "f6f81da12a2ce0bbb8422c23e0488026f281bfc814bb9a249e272daeb8ef0c0a",
+      "failures": {
+        "root_2525": "Focus is on ['option-1'], not after"
+      }
+    },
+    "escape-bubbles": {
+      "host": "stock",
+      "member": "select/root/SelectRoot.native.js",
+      "from": "const dismiss = useDismiss(store);",
+      "to": "const dismiss = useDismiss(store, { bubbles: true });",
+      "reactSha256": "bb20d4c9fe4e69818828d3c0c4c13acf69f0b47ecc1fc3d1bdfc7a6e9392817e",
+      "servedSha256": "28e0de11948cce4f6400fc36006e6b315f05c9e0b0ff175cc723816b1ca5360e",
+      "failures": {
+        "root_2906": "The Popover changed: [{'event': 'select-open', 'open': False, 'reason': 'escape-key'}, {'event': 'popover-open', 'open': False, 'reason': 'escape-key'}, {'event': 'state', 'target': 'trigger', 'open': False, 'disabled': False}, {'event': 'closing', 'instant': 'dismiss'}, {'event': 'state', 'target': 'popup', 'open': False, 'instant': 'dismiss'}, {'event': 'state', 'target': 'option-One', 'highlighted': False, 'selected': False}, {'event': 'state', 'target': 'positioner', 'side': 'bottom'}]"
+      }
+    },
+    "disabled-ignored": {
+      "host": "stock",
+      "member": "select/trigger/SelectTrigger.native.js",
+      "from": "const disabled = fieldDisabled || selectDisabled || disabledProp;",
+      "to": "const disabled = false;",
+      "reactSha256": "dd578e792430068b2c6e79c8cb6fa50857c5932e0b96214294c6711e3727e3fb",
+      "servedSha256": "c5354b59c966927edc1b7e792b55df97dd836a676f805138fcc5f4e95812c87f",
+      "failures": {
+        "root_3120": "Trigger {'identifier': 'trigger', 'label': 'b', 'text': '', 'rect': {'x': 105, 'y': 473, 'width': 420, 'height': 94}, 'selected': False, 'enabled': True, 'editable': False}",
+        "root_3150": "Trigger {'identifier': 'trigger', 'label': 'b', 'text': '', 'rect': {'x': 105, 'y': 568, 'width': 420, 'height': 95}, 'selected': False, 'enabled': True, 'editable': False}"
+      }
+    },
+    "last-anchor": {
+      "host": "stock",
+      "member": "internals/itemEquality.js",
+      "from": "itemValues.findIndex(createSelectionMatcher(selectedValue, comparer))",
+      "to": "itemValues.findLastIndex(createSelectionMatcher(selectedValue, comparer))",
+      "reactSha256": "b84c1636c3731b0636f933b7bf3d62f87ace7daada62ad9ead6077190f53adf7",
+      "servedSha256": "9be7989e6d784d6acf8e5f61d530ffb6103956ff6c0d80593cb063bcb05632f0",
+      "failures": {
+        "root_6459": "b is not highlighted"
+      }
+    },
+    "trigger-focus-never": {
+      "host": "stock",
+      "member": "select/trigger/SelectTrigger.native.js",
+      "from": "if (open && store.context.alignItemWithTriggerActiveRef.current && !isNativeSelectOpeningMouse(store)) {",
+      "to": "if (false) {",
+      "reactSha256": "4f2d6126023dbb4c4792d12204acd5059f80102fb58e965809cef381cdbea377",
+      "servedSha256": "ff25613c02773a8dd930b104089845b0bc07b54f843e6d6fbb50d0135bf6b60a",
+      "failures": {
+        "trigger_29": "The list did not close: [{'event': 'state', 'target': 'trigger', 'open': True, 'disabled': False}, {'event': 'state', 'target': 'positioner', 'side': 'bottom'}, {'event': 'state', 'target': 'popup', 'open': True, 'instant': None}, {'event': 'state', 'target': 'option-a', 'highlighted': False, 'selected': True}, {'event': 'state', 'target': 'option-b', 'highlighted': False, 'selected': False}, {'event': 'state', 'target': 'option-a', 'highlighted': True, 'selected': True}, {'event': 'focus', 'target': 'option-a'}, {'event': 'focus', 'target': 'popup'}, {'event': 'state', 'target': 'positioner', 'side': 'none'}, {'event': 'request-focus', 'target': 'trigger'}, {'event': 'blur', 'target': 'option-a'}, {'event': 'blur', 'target': 'popup'}, {'event': 'focus', 'target': 'trigger'}]"
+      }
+    },
+    "trigger-focus-always": {
+      "host": "stock",
+      "member": "select/trigger/SelectTrigger.native.js",
+      "from": "if (open && store.context.alignItemWithTriggerActiveRef.current && !isNativeSelectOpeningMouse(store)) {",
+      "to": "if (open) {",
+      "reactSha256": "33e4c49d3174f46b5c5dc3f0702c51a2bd26f674898a0b79e797e2f1d85a54e7",
+      "servedSha256": "c8fca3567371a332e5c8d0e58c0ac9bbf4add2646f1cb340b4ae1f4af820ccb6",
+      "failures": {
+        "trigger_72": "[{'event': 'state', 'target': 'trigger', 'open': True, 'disabled': False}, {'event': 'state', 'target': 'positioner', 'side': 'bottom'}, {'event': 'state', 'target': 'popup', 'open': True, 'instant': None}, {'event': 'state', 'target': 'option-a', 'highlighted': False, 'selected': False}, {'event': 'focus', 'target': 'popup'}, {'event': 'request-focus', 'target': 'trigger'}, {'event': 'blur', 'target': 'popup'}, {'event': 'focus', 'target': 'trigger'}, {'event': 'select-open', 'open': False, 'reason': 'none'}, {'event': 'state', 'target': 'trigger', 'open': False, 'disabled': False}, {'event': 'closing', 'instant': None}, {'event': 'state', 'target': 'popup', 'open': False, 'instant': None}, {'event': 'blur', 'target': 'trigger'}, {'event': 'focus', 'target': 'option-a'}, {'event': 'focus', 'target': 'popup'}, {'event': 'blur', 'target': 'option-a'}, {'event': 'blur', 'target': 'popup'}, {'event': 'focus', 'target': 'trigger'}]"
+      }
+    },
+    "close-type": {
+      "host": "stock",
+      "member": "utils/popups/interactions/nativePopupItemMetadata.native.js",
+      "from": "const type = keyboard ? \"keyboard\" :",
+      "to": "const type = keyboard ? \"mouse\" :",
+      "reactSha256": "293c55e5dcb4c90da3cd2b180ab239ba312450bef277a4190e15a5320048e130",
+      "servedSha256": "b57a5b17565dcf42ede740caeeb72152e0d491ff1162daa61a2e0931e8ef16f7",
+      "failures": {
+        "popup_1734": "finalFocus got ['mouse']"
+      }
+    },
+    "aligned-highlight": {
+      "host": "pointer",
+      "member": "select/utils/useNativeSelectAlignment.native.js",
+      "from": "store.set(\"activeIndex\", 0);",
+      "to": "",
+      "reactSha256": "b2d41f1b3cf2ff8c2fca251c97c90db3f485e609643448a4721ed0125edfa278",
+      "servedSha256": "68c9689bb22e26923e5c56fb0119db3d4fd0699d65ceb9c6a768c6b0ea7db50a",
+      "failures": {
+        "root_7135": "a is not highlighted"
+      }
+    },
+    "drag-focus": {
+      "host": "pointer",
+      "member": "select/item/SelectItem.native.js",
+      "from": "if (!store.context.filterable && (!multiple || !focusPopupView?.(event.currentTarget))) {",
+      "to": "if (false) {",
+      "reactSha256": "1c0afc79d028de7602bb4654d1b025286f78e83a45538457ebb6b035b509ff52",
+      "servedSha256": "55128d62ba95adf49f5fbf2052e864be4e2a5160249a9e2b582ef661e870223d",
+      "failures": {
+        "item_956": "No item focus: [('select-open', None), ('state', 'trigger'), ('state', 'positioner'), ('state', 'popup'), ('state', 'option-one'), ('state', 'option-two'), ('state', 'option-three'), ('focus', 'popup'), ('state', 'positioner'), ('value', None), ('state', 'option-two')]"
+      }
+    },
+    "filter-focus": {
+      "host": "pointer",
+      "member": "select/item/SelectItem.native.js",
+      "from": "store.context.setValue(nextValue,",
+      "to": "if (store.context.filterable) setTimeout(() => store.state.triggerElement?.focus?.(), 50);\n            store.context.setValue(nextValue,",
+      "reactSha256": "03a397857052b2511fa42136ca8ff21dd1cd5e4a7d43b0daf7b763447526fc5e",
+      "servedSha256": "c186baabfb5511101247f77ef7763d3ccee13cb32ee55c69eb74abad05f750e1",
+      "failures": {
+        "filter_1259": "Focus is on ['trigger'], not input"
+      }
+    }
+  }
+}

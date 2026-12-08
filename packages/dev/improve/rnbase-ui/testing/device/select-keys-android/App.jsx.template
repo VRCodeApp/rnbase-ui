@@ -1,0 +1,532 @@
+import * as React from "react";
+import { Dimensions, Pressable, Text, TextInput, TurboModuleRegistry, View } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Popover } from "@rnbase-ui/react/popover";
+import { Select } from "@rnbase-ui/react/select";
+import { Toolbar } from "@rnbase-ui/react/toolbar";
+
+const row = { paddingHorizontal: 12, paddingVertical: 8 };
+const control = { width: 160, height: 36, borderWidth: 1, justifyContent: "center" };
+const surface = { backgroundColor: "white", borderWidth: 1, width: 220 };
+
+let scene = null;
+function record(event, fields = {}) {
+  console.info("SELECT_SAMPLE " + JSON.stringify({ scene, event, ...fields }));
+}
+
+// Record public component state when it changes.
+const last = new Map();
+function note(name, value, style) {
+  const next = JSON.stringify(value);
+  if (last.get(name) !== next) {
+    last.set(name, next);
+    record("state", { target: name, ...value });
+  }
+  return style;
+}
+
+const refs = new Map();
+const callbacks = new Map();
+function track(name) {
+  let callback = callbacks.get(name);
+  if (!callback) {
+    callback = (element) => {
+      if (element) refs.set(name, element);
+      else refs.delete(name);
+    };
+    callbacks.set(name, callback);
+  }
+  return callback;
+}
+
+function measure(name) {
+  const element = refs.get(name);
+  const target = element?.getNativeScrollRef?.() ?? element;
+  return new Promise((resolve) => {
+    if (!target?.measureInWindow) return resolve(null);
+    target.measureInWindow((x, y, width, height) =>
+      resolve([x, y, width, height].map((value) => Math.round(value * 100) / 100)),
+    );
+  });
+}
+
+// Report the listed refs whenever their window bounds change.
+function Probe({ names }) {
+  React.useEffect(() => {
+    let previous = "";
+    const timer = setInterval(async () => {
+      const bounds = {};
+      for (const name of names) bounds[name] = await measure(name);
+      const next = JSON.stringify(bounds);
+      if (next === previous) return;
+      previous = next;
+      record("measure", { bounds });
+    }, 200);
+    return () => clearInterval(timer);
+  }, [names]);
+  return null;
+}
+
+const focusEvents = (target) => ({
+  onFocus: () => record("focus", { target }),
+  onBlur: () => record("blur", { target }),
+});
+
+// Ask a ref for focus once, after the scene has had time to settle.
+function useRequestFocus(name, when, delay = 1500) {
+  React.useEffect(() => {
+    if (!when) return undefined;
+    const timer = setTimeout(() => {
+      record("request-focus", { target: name });
+      refs.get(name)?.focus?.();
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [name, when, delay]);
+}
+
+function Item({ value, ...props }) {
+  const name = "option-" + value;
+  return (
+    <Select.Item
+      value={value}
+      testID={name}
+      accessibilityLabel={value}
+      ref={track(name)}
+      {...focusEvents(name)}
+      style={(state) => note(name, { highlighted: state.highlighted, selected: state.selected }, row)}
+      {...props}
+    >
+      <Select.ItemText>{value}</Select.ItemText>
+    </Select.Item>
+  );
+}
+
+function Trigger({ style = control, children, ...props }) {
+  return (
+    <Select.Trigger
+      testID="trigger"
+      ref={track("trigger")}
+      {...focusEvents("trigger")}
+      style={(state) =>
+        note("trigger", { open: state.open, disabled: state.disabled }, style)
+      }
+      {...props}
+    >
+      {children ?? <Select.Value placeholder="Pick one" />}
+    </Select.Trigger>
+  );
+}
+
+function Popup({ style = surface, children, ...props }) {
+  return (
+    <Select.Popup
+      testID="popup"
+      ref={track("popup")}
+      {...focusEvents("popup")}
+      style={(state) => {
+        if (!state.open && last.get("popup-open") === true) {
+          record("closing", { instant: state.instant ?? null });
+        }
+        last.set("popup-open", state.open);
+        return note("popup", { open: state.open, instant: state.instant ?? null }, style);
+      }}
+      {...props}
+    >
+      {children}
+    </Select.Popup>
+  );
+}
+
+function Positioner({ children, ...props }) {
+  return (
+    <Select.Positioner
+      testID="positioner"
+      ref={track("positioner")}
+      style={(state) => note("positioner", { side: state.side }, undefined)}
+      {...props}
+    >
+      {children}
+    </Select.Positioner>
+  );
+}
+
+const handlers = {
+  onOpenChange: (open, details) => record("select-open", { open, reason: details.reason }),
+  onValueChange: (value, details) => record("value", { value, reason: details.reason }),
+};
+
+function Choices({ values, align = false, popupProps }) {
+  return (
+    <Select.Portal>
+      <Positioner alignItemWithTrigger={align}>
+        <Popup {...popupProps}>
+          {values.map((value) => (
+            <Item key={value} value={value} />
+          ))}
+        </Popup>
+      </Positioner>
+    </Select.Portal>
+  );
+}
+
+function Simple({ values = ["a", "b"], root, align, popupProps, focus, children }) {
+  useRequestFocus("trigger", focus);
+  return (
+    <View style={{ paddingTop: 120, paddingLeft: 24 }}>
+      <Select.Root {...handlers} {...root}>
+        <Trigger />
+        <Choices values={values} align={align} popupProps={popupProps} />
+      </Select.Root>
+      {children}
+    </View>
+  );
+}
+
+function ToolbarScene() {
+  useRequestFocus("trigger", true);
+  return (
+    <Toolbar.Root onKeyDown={(event) => record("toolbar-key", { key: event.nativeEvent.key })}>
+      <Select.Root defaultValue="a" {...handlers}>
+        <Toolbar.Button
+          ref={track("trigger")}
+          {...focusEvents("trigger")}
+          style={control}
+          render={<Select.Trigger testID="trigger" />}
+        >
+          <Select.Value />
+        </Toolbar.Button>
+        <Positioner alignItemWithTrigger={false}>
+          <Popup>
+            <Item value="a" />
+            <Item value="b" />
+          </Popup>
+        </Positioner>
+      </Select.Root>
+      <Toolbar.Button testID="next" {...focusEvents("next")} style={control}>
+        <Text>Next</Text>
+      </Toolbar.Button>
+    </Toolbar.Root>
+  );
+}
+
+function Boundary() {
+  const [open, setOpen] = React.useState(false);
+  useRequestFocus("trigger", true);
+  useRequestFocus("select-all", open, 2500);
+  return (
+    <View style={{ paddingTop: 120, paddingLeft: 24 }}>
+      <Select.Root
+        defaultValue="a"
+        {...handlers}
+        onOpenChange={(next, details) => {
+          handlers.onOpenChange(next, details);
+          setOpen(next);
+        }}
+      >
+        <Trigger />
+        <Select.Portal>
+          <Positioner alignItemWithTrigger={false}>
+            <Popup>
+              <Button testID="select-all" ref={track("select-all")} {...focusEvents("select-all")} style={control}>
+                <Text>Select all</Text>
+              </Button>
+              <Select.List>
+                <Item value="a" />
+                <Item value="b" />
+                <Item value="c" />
+              </Select.List>
+            </Popup>
+          </Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </View>
+  );
+}
+
+function Controlled() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <View style={{ paddingTop: 120, paddingLeft: 24 }}>
+      <Button
+        testID="open-externally"
+        style={control}
+        onPress={() => {
+          record("external", {});
+          setOpen(true);
+        }}
+      >
+        <Text>Open externally</Text>
+      </Button>
+      <Select.Root
+        open={open}
+        onOpenChange={(next, details) => {
+          handlers.onOpenChange(next, details);
+          setOpen(next);
+        }}
+      >
+        <Trigger />
+        <Choices values={["a"]} />
+      </Select.Root>
+    </View>
+  );
+}
+
+function KeptMounted() {
+  const actions = React.useRef(null);
+  const [open, setOpen] = React.useState(false);
+  useRequestFocus("option-1", open, 1500);
+  return (
+    <View style={{ paddingTop: 60, paddingLeft: 24 }}>
+      <TextInput testID="before" {...focusEvents("before")} style={control} />
+      <Select.Root
+        defaultValue="1"
+        modal={false}
+        actionsRef={actions}
+        onOpenChange={(next, details) => {
+          details.preventUnmountOnClose();
+          handlers.onOpenChange(next, details);
+          setOpen(next);
+        }}
+      >
+        <Trigger>
+          <Text>Open</Text>
+        </Trigger>
+        <Choices values={["1", "2"]} />
+      </Select.Root>
+      <TextInput testID="after" {...focusEvents("after")} style={[control, { marginTop: 200 }]} />
+    </View>
+  );
+}
+
+function InPopover() {
+  return (
+    <Popover.Root defaultOpen onOpenChange={(open, details) => record("popover-open", { open, reason: details.reason })}>
+      <Popover.Trigger testID="popover-trigger" style={control}>
+        <Text>Open popover</Text>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner sideOffset={8}>
+          <Popover.Popup testID="popover-popup" style={[surface, { padding: 12 }]}>
+            <Select.Root modal={false} {...handlers}>
+              <Trigger />
+              <Choices values={["One", "Two"]} align />
+            </Select.Root>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
+function Disabled({ toggle }) {
+  const [disabled, setDisabled] = React.useState(true);
+  return (
+    <View style={{ paddingTop: 120, paddingLeft: 24 }}>
+      {toggle && (
+        <Button
+          testID="toggle"
+          ref={track("toggle")}
+          {...focusEvents("toggle")}
+          // A browser click focuses the button it presses.
+          onPressIn={() => refs.get("toggle")?.focus?.()}
+          onPress={() => {
+            record("toggle", {});
+            setDisabled((value) => !value);
+          }}
+          style={control}
+        >
+          <Text>toggle</Text>
+        </Button>
+      )}
+      <Select.Root defaultValue="b" disabled={disabled} {...handlers}>
+        <Trigger />
+        <Choices values={["a", "b"]} />
+      </Select.Root>
+      <TextInput testID="after" {...focusEvents("after")} style={control} />
+    </View>
+  );
+}
+
+function Carry() {
+  const [value, setValue] = React.useState("b");
+  useRequestFocus("trigger", true);
+  return (
+    <View style={{ paddingTop: 120, paddingLeft: 24 }}>
+      <Button
+        testID="clear"
+        style={control}
+        onPress={() => {
+          record("clear", {});
+          setValue(null);
+        }}
+      >
+        <Text>Clear</Text>
+      </Button>
+      <Select.Root
+        value={value}
+        {...handlers}
+        onValueChange={(next, details) => {
+          handlers.onValueChange(next, details);
+          setValue(next);
+        }}
+      >
+        <Trigger />
+        <Choices values={["a", "b", "c"]} />
+      </Select.Root>
+    </View>
+  );
+}
+
+const numbered = Array.from({ length: 40 }, (_, index) => `Item ${index}`);
+const grownProbe = ["trigger", "positioner", "popup", "option-Item 0", "option-Item 9", "option-Item 25"];
+
+function Growth() {
+  useRequestFocus("trigger", true);
+  return (
+    <View style={{ position: "absolute", left: 20, bottom: 160 }}>
+      <Probe names={grownProbe} />
+      <Select.Root defaultValue="Item 1" {...handlers}>
+        <Trigger style={[control, { height: 30 }]} />
+        <Select.Portal>
+          <Positioner>
+            <Popup style={[surface, { maxHeight: 400 }]}>
+              {numbered.map((value) => (
+                <Item key={value} value={value} style={{ height: 30, justifyContent: "center" }} />
+              ))}
+            </Popup>
+          </Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </View>
+  );
+}
+
+function FocusOpen({ align }) {
+  const [open, setOpen] = React.useState(true);
+  useRequestFocus("trigger", true, 10000);
+  return (
+    <View style={{ paddingTop: 200, paddingLeft: 24 }}>
+      <Select.Root
+        defaultOpen
+        defaultValue={align ? "a" : undefined}
+        onOpenChange={(next, details) => {
+          handlers.onOpenChange(next, details);
+          setOpen(next);
+        }}
+      >
+        <Trigger />
+        <Choices values={align ? ["a", "b"] : ["a"]} align={align} />
+      </Select.Root>
+    </View>
+  );
+}
+
+const countries = [
+  { value: "au", label: "Australia" },
+  { value: "fr", label: "France" },
+  { value: "de", label: "Germany" },
+  { value: "jp", label: "Japan" },
+];
+
+function FilterDrag() {
+  return (
+    <View style={{ paddingTop: 120, paddingLeft: 24 }}>
+      <Select.FilterProvider>
+        <Select.Root items={countries} multiple highlightItemOnHover={false} {...handlers}>
+          <Trigger />
+          <Select.Portal>
+            <Positioner>
+              <Popup>
+                <Select.Input testID="input" aria-label="Filter countries" {...focusEvents("input")} style={{ height: 40 }} />
+                <Select.List>
+                  {countries.map((country) => (
+                    <Select.Item
+                      key={country.value}
+                      value={country.value}
+                      testID={"option-" + country.label}
+                      accessibilityLabel={country.label}
+                      {...focusEvents("option-" + country.label)}
+                      style={(state) =>
+                        note("option-" + country.label, { highlighted: state.highlighted, selected: state.selected }, row)
+                      }
+                    >
+                      <Select.ItemText>{country.label}</Select.ItemText>
+                    </Select.Item>
+                  ))}
+                </Select.List>
+              </Popup>
+            </Positioner>
+          </Select.Portal>
+        </Select.Root>
+      </Select.FilterProvider>
+    </View>
+  );
+}
+
+const scenes = {
+  toolbar: () => <ToolbarScene />,
+  boundary: () => <Boundary />,
+  "final-focus": () => (
+    <Simple
+      focus
+      popupProps={{
+        finalFocus: (type) => {
+          record("final-focus", { type });
+          return true;
+        },
+      }}
+    />
+  ),
+  instant: () => <Simple />,
+  controlled: () => <Controlled />,
+  "kept-mounted": () => <KeptMounted />,
+  popover: () => <InPopover />,
+  disabled: () => <Disabled />,
+  "disabled-toggle": () => <Disabled toggle />,
+  "first-selected-key": () => <Simple values={["a", "b", "c"]} root={{ multiple: true, defaultValue: ["b", "c"] }} align />,
+  "first-aligned": () => <Simple values={["a", "b", "c"]} align />,
+  carry: () => <Carry />,
+  growth: () => <Growth />,
+  "focus-aligned": () => <FocusOpen align />,
+  "focus-side": () => <FocusOpen />,
+  "filter-drag": () => <FilterDrag />,
+  deselect: () => <Simple values={["a", "b", "c"]} root={{ multiple: true, value: ["a"] }} align />,
+  "leave-disabled": () => (
+    <Simple values={["a", "b", "c"]} root={{ defaultOpen: true, highlightItemOnHover: false }} align />
+  ),
+  "drag-focus": () => <Simple values={["one", "two", "three"]} root={{ multiple: true, highlightItemOnHover: false }} align />,
+};
+
+export default function App() {
+  const [current, setCurrent] = React.useState(null);
+  React.useEffect(() => {
+    record("ready", {
+      bundle: TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL,
+      window: Dimensions.get("window"),
+    });
+  }, [current]);
+  return (
+    <PortalHost style={{ flex: 1 }}>
+      <View style={{ flex: 1, paddingTop: 60, paddingHorizontal: 16 }}>
+        {current === null ? (
+          Object.keys(scenes).map((name) => (
+            <Pressable
+              key={name}
+              testID={"scene-" + name}
+              style={{ paddingVertical: 6 }}
+              onPress={() => {
+                scene = name;
+                setCurrent(name);
+              }}
+            >
+              <Text>{name}</Text>
+            </Pressable>
+          ))
+        ) : (
+          <View style={{ flex: 1 }}>{scenes[current]()}</View>
+        )}
+      </View>
+    </PortalHost>
+  );
+}

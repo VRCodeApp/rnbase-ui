@@ -1479,6 +1479,21 @@ const selectPopupInstantCases = [
   const { name, ...evidence } = typeof test === "string" ? { name: test } : test;
   return { title: `<Select.Popup /> › data-instant › ${name}`, ...evidence };
 });
+// The lined rows are replayed on the installed app in testing/device/select-keys-android.
+const selectPopupInstantDedicated = selectPopupInstantCases.map(({ title, line }) =>
+  line
+    ? {
+        line,
+        title,
+        platformEvidence: {
+          platform: "android-fabric-api-36",
+          status: "passed",
+          receipt: "../device/select-keys-android/receipt.json",
+          scene: `popup_${line}`,
+        },
+      }
+    : title,
+);
 
 const comboboxPopupInstantCases = [
   'is "dismiss" when Escape closes the popup',
@@ -2575,7 +2590,7 @@ const dedicatedCases = {
     ],
   },
   [selectPopupInstantPath]: {
-    "select-popup-lifecycle.native.test.tsx": selectPopupInstantCases.map(({ title }) => title),
+    "select-popup-lifecycle.native.test.tsx": selectPopupInstantDedicated,
   },
   "combobox/chip/ComboboxChip.test.tsx": {
     "combobox-editor-mounts.native.test.tsx": Object.keys(
@@ -4465,34 +4480,14 @@ for (const [path, titles] of Object.entries(selectKeyboardCases)) {
   }
 }
 behaviorResiduals.push(
-  ...selectPopupInstantCases.flatMap(({ title, line, observation, control }) => {
-    if (control) return [];
-    const file = `src/${selectPopupInstantPath}`;
-    return line
-      ? [
-          {
-            file,
-            title,
-            line,
-            remaining: `The Android API 35 window's primary mouse click focuses the shown popup. ${observation} Literal HTML data-open and data-instant, browser focus and event ordering, installed Fabric transport, physical input and iOS remain outside the replay.`,
-            platformEvidence: {
-              platform: "android-jvm-api-35",
-              status: "passed",
-              nativeFile: "select-focus-window.native.test.tsx",
-              receipt: "android-focus-scope/select-popup-instant-observations.json",
-              scene: `popup-${line}`,
-            },
-          },
-        ]
-      : [
-          {
-            file,
-            title,
-            remaining:
-              "The renderer verifies the native ending phase through public transition state and consumer-requested retention. The browser case observes this phase during a CSS keyframe animation.",
-          },
-        ];
-  }),
+  ...selectPopupInstantCases
+    .filter(({ line, control }) => !line && !control)
+    .map(({ title }) => ({
+      file: `src/${selectPopupInstantPath}`,
+      title,
+      remaining:
+        "The renderer verifies the native ending phase through public transition state and consumer-requested retention. The browser case observes this phase during a CSS keyframe animation.",
+    })),
 );
 const selectFilterBehavior = behaviorCases[selectFilterListPath];
 selectFilterBehavior.platformEvidenceByLine = {
