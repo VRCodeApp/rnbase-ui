@@ -27,6 +27,9 @@ const { installedMenuRows } = require("#menu-installed-android-catalog");
 const { installedRows: installedComboboxRows } = require("#combobox-keys-cases");
 const { installedRows: installedNumberOtpRows } = require("#number-otp-installed-cases");
 const { installedDialogCompletionRows } = require("#dialog-completion-installed-cases");
+const {
+  installedDrawerKeyboardGeometryRows,
+} = require("#drawer-keyboard-geometry-installed-cases");
 const { installedDialogToastRows } = require("#dialog-toast-installed-cases");
 const { installedScrollAreaTabRows } = require("#scroll-area-tab-installed-cases");
 const {
@@ -866,6 +869,7 @@ function inventory() {
   rows.push(...temporalRows());
   completeInstalledPartials(rows, [
     ...installedDialogCompletionRows,
+    ...installedDrawerKeyboardGeometryRows,
     ...installedDialogToastRows,
     ...installedScrollAreaTabRows,
   ]);

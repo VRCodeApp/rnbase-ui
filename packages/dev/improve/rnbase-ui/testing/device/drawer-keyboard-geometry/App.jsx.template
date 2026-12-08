@@ -1,0 +1,119 @@
+import * as React from "react";
+import { Dimensions, Linking, Platform, ScrollView, Settings, StyleSheet, TextInput, View } from "react-native";
+import { Drawer } from "@rnbase-ui/react/drawer";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+let count = 0;
+const log = (type, detail) =>
+  console.log(`DRAWER_KB ${JSON.stringify({ n: ++count, t: Date.now(), type, ...detail })}`);
+
+const styles = StyleSheet.create({
+  viewport: { flex: 1, justifyContent: "flex-end" },
+  popup: { height: "90%", backgroundColor: "#fff" },
+  fill: { flex: 1 },
+  field: { height: 44, marginHorizontal: 20, borderWidth: 1 },
+});
+
+// DrawerVirtualKeyboardProvider.test.tsx:2794 and :4851.
+function Scene({ kind }) {
+  const scroll = React.useRef(null);
+  const field = React.useRef(null);
+  const [frame, setFrame] = React.useState(0);
+  const moving = kind === "settle";
+
+  // The field's position changes on every frame, so no two samples of it can agree.
+  React.useEffect(() => {
+    if (!moving) return undefined;
+    let request = requestAnimationFrame(function step() {
+      setFrame((value) => value + 1);
+      request = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(request);
+  }, [moving]);
+
+  React.useEffect(() => {
+    const samples = [];
+    const timer = setTimeout(() => {
+      // The same spy upstream installs, forwarding to the real command.
+      const instance = scroll.current;
+      const original = instance.scrollTo.bind(instance);
+      instance.scrollTo = (options) => {
+        log("scrollTo", { y: options?.y });
+        original(options);
+      };
+      field.current.focus();
+      log("focus", { window: Dimensions.get("window") });
+      let frames = 0;
+      requestAnimationFrame(function wait() {
+        frames += 1;
+        field.current?.measureInWindow((x, y) => {
+          if (samples.length < 20) samples.push(Math.round(y));
+        });
+        if (frames < 65) requestAnimationFrame(wait);
+        else log("frames", { frames, samples, focused: field.current.isFocused() });
+      });
+    }, 4000);
+    const resize = Dimensions.addEventListener("change", ({ window }) => log("window", { window }));
+    return () => {
+      clearTimeout(timer);
+      resize.remove();
+    };
+  }, []);
+
+  return (
+    <Drawer.Root open modal={false}>
+      <Drawer.VirtualKeyboardProvider>
+        <Drawer.Portal>
+          <Drawer.Viewport style={styles.viewport}>
+            <Drawer.Popup style={styles.popup}>
+              <Drawer.Content style={styles.fill}>
+                <ScrollView
+                  ref={scroll}
+                  onScroll={(event) => log("offset", { y: Math.round(event.nativeEvent.contentOffset.y) })}
+                  scrollEventThrottle={16}
+                >
+                  <View style={{ height: 520 }} />
+                  <View style={{ transform: [{ translateY: moving ? (frame * 9) % 63 : 0 }] }}>
+                    <TextInput
+                      ref={field}
+                      style={styles.field}
+                      showSoftInputOnFocus={moving}
+                      onFocus={() => log("focused", {})}
+                    />
+                  </View>
+                  <View style={{ height: 900 }} />
+                </ScrollView>
+              </Drawer.Content>
+            </Drawer.Popup>
+          </Drawer.Viewport>
+        </Drawer.Portal>
+      </Drawer.VirtualKeyboardProvider>
+    </Drawer.Root>
+  );
+}
+
+export default function App() {
+  const [name, setName] = React.useState(null);
+  React.useEffect(() => {
+    const keyboard = require("react-native").Keyboard.addListener("keyboardDidShow", (event) =>
+      log("keyboard", { frame: event.endCoordinates }),
+    );
+    const read =
+      Platform.OS === "ios"
+        ? Promise.resolve(Settings.get("scene"))
+        : Linking.getInitialURL().then((url) => url?.split("scene/")[1]);
+    read.then((value) => {
+      log("ready", { scene: value, platform: Platform.OS, fabric: !!global.nativeFabricUIManager });
+      setName(value);
+    });
+    return () => keyboard.remove();
+  }, []);
+  if (!name) return null;
+  return (
+    <PortalHost>
+      <View style={styles.fill}>
+        <Scene kind={name} />
+      </View>
+    </PortalHost>
+  );
+}
