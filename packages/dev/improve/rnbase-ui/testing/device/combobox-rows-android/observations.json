@@ -1172,5 +1172,244 @@
         }
       }
     }
+  },
+  "touchScrollLock": {
+    "apkSha256": "dc7a9d5423fcbe7e3cbceaf5ce64b86edea00bfeae61619b9d82a37231a54957",
+    "before": {
+      "reactPackageSha256": "be1c8ef5a2826e3897b058d87e698728d8e230959088fd77d54da3574aabd76b",
+      "results": {
+        "scroll-5195": "The page scrolled to 111 under a full-width popup",
+        "scroll-5224": "passed"
+      }
+    },
+    "fixed": {
+      "packages": {
+        "react": "5176efe43eb6c2d7a25134cad515aada465469c529e12051990a288220dcd275",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedFixtureSha256": "0b4b8b86f025d332a55a41d96058b1ce06a56d2e3c4907bd0147c4195f598401",
+      "servedModules": {
+        "combobox/utils/nativeCombobox.native.js": "454855ca52d46e7744e99c5fec21275526e981e095e8d1e2581674cb27a46651",
+        "combobox/root/AriaCombobox.native.js": "0de8da7af7f4c8ec3226ce2f9ec94341e7382e4341d1162f447bf55f24ffc8ae",
+        "combobox/item/ComboboxItem.native.js": "8ac33e11d3c8ffe29ca50dc9091b18a6a73177b178fe5345797ce70744d54cb5",
+        "autocomplete/root/AutocompleteRoot.native.js": "07b4a0ecd72a87a70e41e503ccccb87d94cbe7df93cb9abad2a0530a22b54288",
+        "combobox/input/ComboboxInput.native.js": "ea04d9009d6a79bc570c867e1710a2abf1c25111a3dd4e520e7e080889bea666",
+        "combobox/popup/ComboboxPopup.native.js": "0bcc0ffb5e7217953256d9ccaa0f749bfa5f8cfa533bf3a5afe881ee7c83dafe",
+        "combobox/chip-remove/ComboboxChipRemove.native.js": "3d00b11cd47fc06617b7f841560c86c957f4dd7e6653897e0d7f5b2e44a46614"
+      },
+      "results": {
+        "scroll-5195": "passed"
+      },
+      "cases": {
+        "scroll-5195": {
+          "steps": [
+            {
+              "action": "finger tap trigger",
+              "afterRecord": 2
+            },
+            {
+              "step": "a touch opened the popup",
+              "option-ApplePresent": true
+            },
+            {
+              "action": "finger pan up from input",
+              "afterRecord": 5
+            },
+            {
+              "step": "page offset after a pan on the editor",
+              "offset": 0,
+              "open": [true]
+            },
+            {
+              "action": "finger pan up from input",
+              "afterRecord": 5
+            },
+            {
+              "action": "finger pan up from input",
+              "afterRecord": 12
+            },
+            {
+              "step": "page offset after the popup closed",
+              "offset": 98
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "open",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "event": "open",
+              "open": false,
+              "reason": "escape-key"
+            },
+            {
+              "event": "open",
+              "open": true,
+              "reason": "input-press"
+            }
+          ]
+        }
+      }
+    },
+    "narrow": "passed",
+    "controls": {
+      "no-scroll-hold": {
+        "reactPackageSha256": "e317a3b1c6f55fbe4ad42c2b1b59c15f1dde120bcde3e0941d10cef345de9ac4",
+        "results": {
+          "scroll-5195": "The page scrolled to 112 under a full-width popup"
+        }
+      },
+      "keep-scroll-hold": {
+        "reactPackageSha256": "8e38258565e432abc750d3b14fa3914b1ba0fd47ad53c040a56e7a744fd067a9",
+        "results": {
+          "scroll-5195": "The page stayed locked after the popup closed"
+        }
+      },
+      "lock-any-width": {
+        "reactPackageSha256": "6c39aa7a87064bef832cd6d5a87cdc1ef4af16d5f044e2a89a8be84768437a56",
+        "results": {
+          "scroll-5224": "The page did not scroll under a narrow popup"
+        }
+      }
+    }
+  },
+  "clickBlurRows": {
+    "note": "The click target is an input with no keyboard, because an Android Pressable does not take focus when clicked.",
+    "fixed": {
+      "packages": {
+        "react": "5176efe43eb6c2d7a25134cad515aada465469c529e12051990a288220dcd275",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "blur-1876": {
+          "status": "passed",
+          "steps": [
+            {
+              "step": "initial selection",
+              "highlighted": ["banana"]
+            },
+            {
+              "action": "primary mouse press input held 0ms",
+              "afterRecord": 10
+            },
+            {
+              "step": "editor",
+              "focused": "input"
+            },
+            {
+              "action": "primary mouse press change held 0ms",
+              "afterRecord": 15
+            },
+            {
+              "step": "the click moved focus to the button",
+              "focused": "change"
+            },
+            {
+              "step": "the value changed to cherry",
+              "changed": true
+            },
+            {
+              "step": "no active descendant",
+              "active": null
+            },
+            {
+              "step": "no highlight after the value change",
+              "highlighted": []
+            }
+          ]
+        },
+        "blur-1925": {
+          "status": "passed",
+          "steps": [
+            {
+              "action": "primary mouse press input held 0ms",
+              "afterRecord": 7
+            },
+            {
+              "step": "editor",
+              "focused": "input"
+            },
+            {
+              "action": "primary mouse press blur-target held 0ms",
+              "afterRecord": 9
+            },
+            {
+              "step": "a click blurred the editor",
+              "focused": "blur-target"
+            },
+            {
+              "action": "primary mouse press resolve held 0ms",
+              "afterRecord": 12
+            },
+            {
+              "step": "the selection resolved",
+              "resolved": true
+            },
+            {
+              "step": "no active descendant",
+              "active": null
+            },
+            {
+              "step": "banana is not highlighted",
+              "highlighted": []
+            },
+            {
+              "step": "no scroll to the resolved selection",
+              "listScrolled": false
+            }
+          ]
+        }
+      }
+    },
+    "controls": {
+      "restore-selected": {
+        "reactPackageSha256": "5d22d998b77d110905afeaf5b6d1a882d758745fa8a022e5d0b9d3e25df9bdd4",
+        "results": {
+          "blur-1876": "no active descendant: expected active None, observed 'base-ui-_r_0_-2'",
+          "blur-1925": "no active descendant: expected active None, observed 'base-ui-_r_0_-1'"
+        }
+      }
+    }
+  },
+  "allScenes": {
+    "packages": {
+      "react": "5176efe43eb6c2d7a25134cad515aada465469c529e12051990a288220dcd275",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "servedFixtureSha256": "369ac50f4e41bf4218ceaba501ac881fd925cb46666401db502cf964bc70be5a",
+    "servedModules": {
+      "combobox/utils/nativeCombobox.native.js": "454855ca52d46e7744e99c5fec21275526e981e095e8d1e2581674cb27a46651",
+      "combobox/root/AriaCombobox.native.js": "0de8da7af7f4c8ec3226ce2f9ec94341e7382e4341d1162f447bf55f24ffc8ae",
+      "combobox/item/ComboboxItem.native.js": "8ac33e11d3c8ffe29ca50dc9091b18a6a73177b178fe5345797ce70744d54cb5",
+      "autocomplete/root/AutocompleteRoot.native.js": "07b4a0ecd72a87a70e41e503ccccb87d94cbe7df93cb9abad2a0530a22b54288",
+      "combobox/input/ComboboxInput.native.js": "ea04d9009d6a79bc570c867e1710a2abf1c25111a3dd4e520e7e080889bea666",
+      "combobox/popup/ComboboxPopup.native.js": "0bcc0ffb5e7217953256d9ccaa0f749bfa5f8cfa533bf3a5afe881ee7c83dafe",
+      "combobox/chip-remove/ComboboxChipRemove.native.js": "3d00b11cd47fc06617b7f841560c86c957f4dd7e6653897e0d7f5b2e44a46614"
+    },
+    "results": {
+      "scroll-5195": "passed",
+      "scroll-5224": "passed",
+      "reader-515": "passed",
+      "reader-89": "passed",
+      "reader-1406": "passed",
+      "reader-1453": "passed",
+      "blur-1876": "passed",
+      "blur-1925": "passed",
+      "hover-2190": "passed",
+      "hover-2233": "passed",
+      "dialog-11819": "passed",
+      "store-246": "passed",
+      "touch-623": "passed",
+      "escape-673": "passed",
+      "escape-673-retained": "passed",
+      "inline-626": "passed",
+      "inline-626-editable": "passed",
+      "caret-505": "passed",
+      "caret-524": "passed",
+      "tab-1284": "passed",
+      "chip-10209": "passed"
+    }
   }
 }

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Platform, Pressable, Text, TextInput, TurboModuleRegistry, View } from "react-native";
+import { Dimensions, Platform, Pressable, ScrollView, Text, TextInput, TurboModuleRegistry, View } from "react-native";
 import { Autocomplete } from "@rnbase-ui/react/autocomplete";
 import { Combobox } from "@rnbase-ui/react/combobox";
 import { Dialog } from "@rnbase-ui/react/dialog";
@@ -47,6 +47,23 @@ function Button({ id, onPress = () => {}, children = id }) {
     >
       <Text>{children}</Text>
     </Pressable>
+  );
+}
+
+// A control that takes input focus when it is clicked, as a browser button does. An Android
+// Pressable does not.
+function FocusingButton({ id, onPress = () => {} }) {
+  return (
+    <TextInput
+      testID={id}
+      style={button}
+      value={id}
+      showSoftInputOnFocus={false}
+      caretHidden
+      onPressIn={onPress}
+      onFocus={() => state(id + "Focused", true)}
+      onBlur={() => state(id + "Focused", false)}
+    />
   );
 }
 
@@ -215,7 +232,7 @@ function BlurThenChange() {
   return (
     <Combobox.Root items={["apple", "banana", "cherry"]} inline open value={value} onValueChange={setValue}>
       <InlineItems />
-      <Button id="change" onPress={() => { state("changed", true); setValue("cherry"); }} />
+      <FocusingButton id="change" onPress={() => { state("changed", true); setValue("cherry"); }} />
     </Combobox.Root>
   );
 }
@@ -228,8 +245,8 @@ function ResolveAfterBlur() {
       <Combobox.Root items={["apple", "banana", "cherry"]} inline open value={value} onValueChange={setValue}>
         <InlineItems />
       </Combobox.Root>
-      <Button id="blur-target" />
-      <Button id="resolve" onPress={() => { state("resolved", true); setValue("banana"); }} />
+      <FocusingButton id="blur-target" />
+      <FocusingButton id="resolve" onPress={() => { state("resolved", true); setValue("banana"); }} />
     </View>
   );
 }
@@ -420,7 +437,39 @@ function DismissButtons({ editorOutside }) {
   );
 }
 
+// ComboboxRoot 5195 and 5224. The page behind the popup is a ScrollView.
+function PagePan({ narrow }) {
+  const width = narrow ? 240 : Dimensions.get("window").width - 10;
+  return (
+    <ScrollView
+      testID="page"
+      style={{ alignSelf: "stretch" }}
+      keyboardShouldPersistTaps="always"
+      onScroll={(event) => state("offset", Math.round(event.nativeEvent.contentOffset.y))}
+      scrollEventThrottle={16}
+    >
+      <View style={{ paddingTop: 200, height: 2000 }}>
+        <Combobox.Root modal items={["Apple"]} onOpenChange={(open, details) => record("open", { open, reason: details.reason })}>
+          <Combobox.Input {...editor} {...editorProps("input")} />
+          <Combobox.Trigger testID="trigger" style={button}>
+            <Text>Open</Text>
+          </Combobox.Trigger>
+          <Combobox.Portal>
+            <Combobox.Positioner testID="positioner" style={{ width }}>
+              <Combobox.Popup style={{ backgroundColor: "white", borderWidth: 1 }}>
+                <Combobox.List>{(value) => option(value)}</Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      </View>
+    </ScrollView>
+  );
+}
+
 const scenes = {
+  "scroll-5195": () => <PagePan />,
+  "scroll-5224": () => <PagePan narrow />,
   "reader-515": () => <ReaderTrigger />,
   "reader-89": () => <ReaderLabel />,
   "reader-1406": () => <DismissButtons />,

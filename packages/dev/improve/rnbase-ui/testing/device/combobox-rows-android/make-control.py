@@ -13,6 +13,7 @@ ITEM = NATIVE + "combobox/item/ComboboxItem.native.js"
 UTILS = NATIVE + "combobox/utils/nativeCombobox.native.js"
 STORE = NATIVE + "utils/popups/value-popup/ValuePopupStore.js"
 TRIGGER = NATIVE + "combobox/trigger/ComboboxTrigger.native.js"
+PORTAL = NATIVE + "utils/popups/portal/NativePortalHost.native.js"
 DIALOG = "package/android/src/main/java/com/rnbaseui/keyboard/RnbaseDialogKeyboard.java"
 
 CONTROLS = {
@@ -50,6 +51,12 @@ CONTROLS = {
     # A close keeps the item whose press never released.
     "stale-press": {ROOT: [("pointerDownItemRef.current = null;\n            clearNativeComboboxOpeningDrag(store);",
                             "clearNativeComboboxOpeningDrag(store);")]},
+    # Android takes no scroll hold.
+    "no-scroll-hold": {PORTAL: [("module.hold(tag);", "")]},
+    # The scroll hold is never released.
+    "keep-scroll-hold": {PORTAL: [("return () => module.release(tag);", "return () => { };")]},
+    # A popup of any width takes the scroll hold.
+    "lock-any-width": {PORTAL: [("popupWidth >= viewportWidth - VIEWPORT_WIDTH_TOLERANCE))", "popupWidth > 0))")]},
     # Inline completion ignores readOnly.
     "readonly-fill": {AUTOCOMPLETE: [("&& !props.readOnly;", ";")]},
     # The key scope claims Home and End from the editor.

@@ -10,7 +10,9 @@ import java.util.List;
 public final class RnbaseHardwareKeyboardPackage implements ReactPackage {
   @Override
   public List<NativeModule> createNativeModules(ReactApplicationContext context) {
-    return Arrays.asList(new RnbaseMouseModifiers(context), new RnbaseDrawerTextSelection(context));
+    return Arrays.asList(
+        new RnbaseMouseModifiers(context), new RnbaseDrawerTextSelection(context),
+        new RnbaseScrollHold(context));
   }
 
   @Override

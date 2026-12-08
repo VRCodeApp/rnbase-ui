@@ -23,7 +23,7 @@ These scenes run with `ReactFeatureFlags.dispatchPointerEvents` set to true in t
 | ComboboxTrigger 623 | `touch-623`    | A second finger on Beta while the first is on Alpha commits Alpha once.                                                                                                |
 | ComboboxTrigger 673 | `escape-673`   | Escape closes the popup under a held finger. Lifting commits nothing, and a later mouse drag from the trigger commits Alpha once. `-retained` keeps the popup mounted. |
 
-ComboboxRoot 1876 and 1925 stay partial. `blur-1876` and `blur-1925` pass when Tab moves focus out of the editor, but upstream moves it with a click, and an Android mouse click does not take focus.
+ComboboxRoot 1876 and 1925: `blur-1876` and `blur-1925` click a control that takes input focus (a `TextInput` with no keyboard), because an Android `Pressable` does not take focus when clicked and upstream's point is that focus has left the editor. After the click the changed or resolved value gets no active descendant, highlight or scroll. `restore-selected` fails both.
 
 ## Screen reader rows
 
@@ -35,6 +35,14 @@ TalkBack 16.0.0 was driven by its explore, swipe and double-tap gestures on the 
 | ComboboxTrigger 515 | `reader-515` | A TalkBack double tap on the trigger opens the list with `trigger-press` and the input takes focus. `no-reader-focus` fails. |
 
 ComboboxRoot 1406 and 1453 stay partial. `reader-1406` and `reader-1453` activate the dismiss button that upstream clicks in each, but TalkBack orders hosts by position: in `reader-1406`'s layout a swipe back from the popup-hosted input reaches the popup, not the start button, and in `reader-1453`'s layout the end button sits at the top of the popup rather than after its items.
+
+## Touch scroll lock
+
+`scroll-5195` and `scroll-5224` put an external editor and trigger on a `ScrollView` page. A finger tap opens the modal popup and a finger pans up from the editor. The earlier package scrolled the page under the full-width popup (111 dp). Now the page stays at 0 for two contacts, and pans again once Escape closes the popup. Under a 240 dp popup it still pans.
+
+The hold is a new `RnbaseScrollHold` module that turns `scrollEnabled` off on the enclosing React Native scroll views for the length of the contact. Holding the JS responder, as the iOS path does, would not do: `ReactEditText` gives its parents their intercept permission back on its first move. The same portal hook serves Menu, Popover, Select and Menubar, which this replay did not measure. Scroll views that are not React Native's `ReactScrollView` or `ReactHorizontalScrollView` are not held.
+
+`combobox-touch-scroll-lock-android.native.test.tsx` and `ScrollHoldTest` cover the JavaScript and Java halves. The rows stay partial because the source reads document lock styles.
 
 ## Fixed
 

@@ -13,10 +13,12 @@ import {
   findNodeHandle,
   Platform,
   StyleSheet,
+  TurboModuleRegistry,
   View,
   type GestureResponderEvent,
   type KeyDownEvent,
   type PointerEvent,
+  type TurboModule,
   type ViewProps,
 } from "react-native";
 import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.native";
@@ -109,6 +111,19 @@ function holdNativePortalScrollForTouch(target: HTMLElement) {
   };
 }
 
+type ScrollHold = TurboModule & {
+  hold: (viewTag: number) => void;
+  release: (viewTag: number) => void;
+};
+
+function holdAndroidScrollForTouch(target: HTMLElement) {
+  const module = TurboModuleRegistry.get<ScrollHold>("RnbaseScrollHold");
+  const tag = findNodeHandle(target as unknown as React.Component);
+  if (!module || tag == null) return undefined;
+  module.hold(tag);
+  return () => module.release(tag);
+}
+
 export function useNativePortalTouchScrollLock(
   owner: PopupInteractionStore,
   enabled: boolean,
@@ -142,7 +157,7 @@ export function useNativeCutoutTouchScrollLock(
     }
   }
 
-  if (Platform.OS !== "ios" || !enabled) return undefined;
+  if ((Platform.OS !== "ios" && Platform.OS !== "android") || !enabled) return undefined;
   return {
     onTouchStartCapture(event: React.TouchEvent<HTMLElement>) {
       const { touches, changedTouches } = event.nativeEvent;
@@ -156,7 +171,9 @@ export function useNativeCutoutTouchScrollLock(
       const popupWidth = positioner?.offsetWidth ?? 0;
       if (!(viewportWidth > 0 && popupWidth > 0 && popupWidth >= viewportWidth - VIEWPORT_WIDTH_TOLERANCE)) return;
 
-      const releaseScroll = holdNativePortalScrollForTouch(event.currentTarget);
+      const releaseScroll = Platform.OS === "android"
+        ? holdAndroidScrollForTouch(event.currentTarget)
+        : holdNativePortalScrollForTouch(event.currentTarget);
       if (releaseScroll) held.current = { id: changedTouches[0].identifier, release: releaseScroll };
     },
     onTouchEndCapture: finish,

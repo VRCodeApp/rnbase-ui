@@ -3309,6 +3309,10 @@ const nativeContracts = {
   "combobox-touch-scroll-lock.native.test.tsx": {
     "leaves a wide nonmodal Combobox editor free to pan": 1,
   },
+  "combobox-touch-scroll-lock-android.native.test.tsx": {
+    "holds the Android page scroll for a contact on the editor of a full-width popup": 1,
+    "takes no Android scroll hold under a narrow popup": 1,
+  },
   "combobox-filtered-exit.native.test.tsx": {
     "<Combobox.Root /> › prop: multiple › retains a nonempty filtered list until a completed native exit is released": 1,
     "<Combobox.Root /> › prop: multiple › completes the native close without waiting for an unretained exit": 1,
@@ -3592,7 +3596,7 @@ behaviorResiduals.push(
     file: "src/combobox/root/ComboboxRoot.test.tsx",
     title,
     remaining:
-      "After a stock trigger touch, ReactFabric delivers a contact to the external editor. The owning page responder blocks a 380-point modal and permits a 240-point modal. The iPhone replay measured zero and 93.67 points of scrolling. Browser document lock state and Android behavior remain open.",
+      "After a stock trigger touch, ReactFabric delivers a contact to the external editor. A full-width modal popup holds the enclosing ScrollView and a 240-point one does not. The iPhone replay measured zero and 93.67 points of scrolling. The installed Android app measured zero under the wide popup, a pan again after it closed, and a pan under the narrow one; see testing/device/combobox-rows-android. Only the HTML document lock styles and attribute that the source reads remain unproven.",
   })),
 );
 
@@ -4145,16 +4149,6 @@ behaviorResiduals.push({
 behaviorResiduals.push(
   {
     file: "src/combobox/root/ComboboxRoot.test.tsx",
-    title: inlineFocusExitTitle,
-    platformEvidence: comboboxRestorationIndexEvidence(
-      1876,
-      "android-focus-scope/combobox-restoration-index.md",
-    ),
-    remaining:
-      "On the installed Android app with pointer dispatch enabled, every assertion holds after Tab leaves the editor: no active descendant and no highlight after the value changes (device/combobox-rows-android). The same holds in both mounted Android key profiles. An Android mouse click on the button does not take focus from the editor, so the upstream click-induced blur remains open.",
-  },
-  {
-    file: "src/combobox/root/ComboboxRoot.test.tsx",
     title: comboboxPasteInputTitle,
     remaining:
       "The renderer verifies the committed native text and resulting open callback. The separate iOS replay verifies the system Paste action on the focused stock TextInput while the list is closed. The browser inputType classifier remains browser-specific.",
@@ -4270,14 +4264,6 @@ behaviorResiduals.push(
         "The mounted API 35 Window verifies the highlighted Beta option, focus and one selection on release in both pointer profiles. The original also reads the literal DOM data-highlighted attribute.",
     })),
 );
-behaviorResiduals.push({
-  file: "src/combobox/root/ComboboxRoot.test.tsx",
-  line: 1925,
-  title: comboboxInlineRegistrationCases[0],
-  platformEvidence: inlineSelectionEvidence("late-blur"),
-  remaining:
-    "On the installed Android app with pointer dispatch enabled, every assertion holds after Tab leaves the editor: the resolved banana gets no active descendant, highlight or scroll (device/combobox-rows-android). An Android mouse click does not take focus from the editor, so the upstream click-induced blur remains open.",
-});
 const comboboxPopupInstantObservations = {
   231: "Stock editor mouse input opens the popup; Escape unmounts it after a first closed state of dismiss.",
   245: "The same native hosts stay shown with dismiss during a caller-owned Animated exit, then detach on completion.",

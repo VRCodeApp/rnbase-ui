@@ -54,7 +54,7 @@ export async function openTouchPopup(
 ) {
   positionerWidths =
     typeof measuredWidth === "number" ? { positioner: measuredWidth } : measuredWidth;
-  expect(Platform.OS).toBe("ios");
+  expect(["ios", "android"]).toContain(Platform.OS);
   const size = Dimensions.get("window");
   jest.spyOn(Dimensions, "get").mockReturnValue({ ...size, width: 390, height: 844 });
   await React.act(async () => {
