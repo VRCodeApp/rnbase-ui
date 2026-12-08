@@ -87,7 +87,8 @@ export function useNativeSelectAlignment(
     const bounds = growth.current;
     if (!bounds) return false;
     const nextHeight = Math.min(Math.max(requiredHeight, bounds.height), bounds.limit);
-    if (nextHeight <= measuredHeight) return false;
+    // Two native measurements of one layout can differ by a fraction of a point.
+    if (nextHeight - measuredHeight <= SCROLL_EDGE_TOLERANCE_PX) return false;
     if (nextHeight > bounds.height) {
       bounds.height = nextHeight;
       setOffset((previous) => previous && {

@@ -524,13 +524,16 @@ async function verifyAlignedReplacement(replacement: Replacement, modal = true) 
 
 describe("<Select.Root />", () => {
   describe("item-aligned popup interaction", () => {
-    it("keeps the highlighted item visible while keyboard navigation grows the popup", async () => {
+    async function growsWithKeyboard(noise: number) {
       const originalWindow = Dimensions.get("window");
       const originalScreen = Dimensions.get("screen");
       const window = { ...originalWindow, height: 720, width: 400 };
       const updateWindow = (size: typeof window) =>
         act(() =>
-          DeviceEventEmitter.emit("didUpdateDimensions", { window: size, screen: originalScreen }),
+          DeviceEventEmitter.emit("didUpdateDimensions", {
+            window: size,
+            screen: originalScreen,
+          }),
         );
       const rowHeight = 30;
       const triggerTop = window.height - 160 - rowHeight;
@@ -538,7 +541,8 @@ describe("<Select.Root />", () => {
       const parent = React.createRef<React.ComponentRef<typeof View>>();
       let positionerStyle: ViewStyle = {};
       const maxHeight = 400;
-      const height = () => Number(positionerStyle.height ?? maxHeight);
+      // Layout snaps to the pixel grid, so the viewport never reports the stray fraction.
+      const height = () => Math.round(Number(positionerStyle.height ?? maxHeight) * 100) / 100;
       const top = () => Number(positionerStyle.top ?? 0);
       const viewport = measuredViewport(height, rowHeight, top);
 
@@ -571,7 +575,7 @@ describe("<Select.Root />", () => {
                   testID="positioner"
                   ref={(host) =>
                     measureViewportPositioner(host, parent, (receive) =>
-                      receive(20, top(), 180, height()),
+                      receive(20, top(), 180, height() + noise),
                     )
                   }
                   render={(props) => {
@@ -624,7 +628,7 @@ describe("<Select.Root />", () => {
         expectSelectKeyboardFocus(node("growth-1"));
         await viewport.report(items.length * rowHeight);
         const initialHeight = height();
-        expect(initialHeight).toBe(220);
+        expect(initialHeight).toBeCloseTo(220, 3);
 
         const isInsidePopup = (index: number) => {
           const bounds = viewport.visibleBounds(index);
@@ -640,19 +644,29 @@ describe("<Select.Root />", () => {
 
         await navigate(1, 9);
         expect(height()).toBeGreaterThan(initialHeight);
-        expect(height()).toBe(300);
+        expect(height()).toBeCloseTo(300, 3);
         expect(viewport.scroll).not.toHaveBeenCalled();
         expect(isInsidePopup(0)).toBe(true);
         expect(isInsidePopup(9)).toBe(true);
 
         await navigate(9, 25);
         expect(height()).toBeGreaterThan(initialHeight + 100);
-        expect(height()).toBe(maxHeight);
-        expect(viewport.scroll).toHaveBeenLastCalledWith(380);
+        expect(height()).toBeCloseTo(maxHeight, 3);
+        expect(viewport.scroll).toHaveBeenCalled();
+        expect(viewport.scroll.mock.lastCall[0]).toBeCloseTo(380, 3);
         expect(isInsidePopup(25)).toBe(true);
       } finally {
         await updateWindow(originalWindow);
       }
+    }
+
+    it("keeps the highlighted item visible while keyboard navigation grows the popup", async () => {
+      await growsWithKeyboard(0);
+    });
+
+    // Android measured a 400 point popup as 400.00006 and its viewport as 400.
+    it("scrolls a grown popup measured fractionally taller than its viewport", async () => {
+      await growsWithKeyboard(0.00006);
     });
 
     it("does not move the popup or its list when hovering items at its edges", async () => {

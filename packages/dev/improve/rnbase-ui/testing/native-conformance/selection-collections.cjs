@@ -3417,6 +3417,7 @@ const nativeContracts = {
   "select-viewport.native.test.tsx": {
     "<Select.Root /> › dynamic items › resets a retained non-modal viewport after replacing its selected option": 1,
     "<Select.Root /> › dynamic items › rewinds a retained viewport when the popup closes without a selection": 1,
+    "<Select.Root /> › item-aligned popup interaction › scrolls a grown popup measured fractionally taller than its viewport": 1,
   },
   "select-popup-lifecycle.native.test.tsx": {
     "commits one value request and one close request from an externally opened controlled Select": 1,
