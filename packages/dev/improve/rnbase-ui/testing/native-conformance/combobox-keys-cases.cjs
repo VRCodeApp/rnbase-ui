@@ -68,4 +68,29 @@ const installedRows = [
     ].map(([file, line, scene]) => ({ file, line, platformEvidence: evidence(scene) })),
   );
 
+// Chip keys, trigger typeahead, mouse vetoes and Clear motion have their own installed replay.
+for (const [file, line, scene] of [
+  ["chips/ComboboxChips.test.tsx", 96, "chips-96"],
+  ["chips/ComboboxChips.test.tsx", 134, "chips-134"],
+  ["chips/ComboboxChips.test.tsx", 306, "chips-306"],
+  ["input/ComboboxInput.test.tsx", 611, "input-611"],
+  ["input/ComboboxInput.test.tsx", 1114, "input-1114"],
+  ["chip/ComboboxChip.test.tsx", 476, "chip-476"],
+  ["trigger/ComboboxTrigger.test.tsx", 1058, "trigger-1058-unmounted and trigger-1058-mounted"],
+  ["trigger/ComboboxTrigger.test.tsx", 1100, "trigger-1100"],
+  ["clear/ComboboxClear.test.tsx", 256, "clear-256"],
+  ["clear/ComboboxClear.test.tsx", 312, "clear-312"],
+]) {
+  installedRows.push({
+    file: `src/combobox/${file}`,
+    line,
+    platformEvidence: {
+      platform: "android-fabric-api-36",
+      status: "passed",
+      receipt: "../device/combobox-chips/observations.json",
+      scene,
+    },
+  });
+}
+
 module.exports = { scenes, dedicated, residuals, installedRows };

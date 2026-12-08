@@ -1,0 +1,263 @@
+import * as React from "react";
+import { Animated, Platform, Pressable, Text, TurboModuleRegistry, View } from "react-native";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const collector = `http://${Platform.OS === "android" ? "10.0.2.2" : "localhost"}:8896`;
+const control = { height: 44, width: 220, borderWidth: 1, paddingHorizontal: 8 };
+const button = { padding: 12, borderWidth: 1, width: 220 };
+const popupStyle = { backgroundColor: "white", width: 220, borderWidth: 1 };
+
+let scene = null;
+let sequence = 0;
+// Names this JavaScript runtime, so the replay never reads records from an earlier launch.
+const runtime = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function record(event, fields = {}) {
+  const body = JSON.stringify({ runtime, seq: ++sequence, scene, event, ...fields });
+  const send = (attempt) =>
+    fetch(collector, { method: "POST", body }).catch(() => attempt < 5 && setTimeout(send, 200, attempt + 1));
+  send(0);
+}
+
+// Records a named piece of component state each time it changes.
+const last = new Map();
+function observe(name, value) {
+  const next = JSON.stringify(value);
+  if (last.get(name) === next) return;
+  last.set(name, next);
+  record("state", { name, value });
+}
+
+const presenceRefs = new Map();
+function presence(name) {
+  if (!presenceRefs.has(name)) {
+    presenceRefs.set(name, (node) => {
+      if (!node) return undefined;
+      record("state", { name, value: true });
+      return () => record("state", { name, value: false });
+    });
+  }
+  return presenceRefs.get(name);
+}
+
+function focusProps(name) {
+  return {
+    onFocus: () => record("state", { name: name + "Focused", value: true }),
+    onBlur: () => record("state", { name: name + "Focused", value: false }),
+  };
+}
+
+const callbacks = {
+  onOpenChange: (open, details) => record("open", { open, reason: details.reason }),
+  onValueChange: (value, details) => record("value", { value, reason: details.reason }),
+};
+
+function Popup({ children, keepMounted }) {
+  return (
+    <Combobox.Portal keepMounted={keepMounted}>
+      <Combobox.Positioner>
+        <Combobox.Popup aria-label="Options" testID="popup" style={popupStyle}>
+          <Combobox.List ref={presence("list")}>{children}</Combobox.List>
+        </Combobox.Popup>
+      </Combobox.Positioner>
+    </Combobox.Portal>
+  );
+}
+
+const item = (value) => (
+  <Combobox.Item key={value} value={value} testID={"option-" + value} style={{ padding: 10 }}>
+    <Text>{value}</Text>
+  </Combobox.Item>
+);
+
+const chip = (name, props) => (
+  <Combobox.Chip
+    key={name}
+    testID={"chip-" + name}
+    aria-label={name}
+    style={{ padding: 10, borderWidth: 1 }}
+    {...focusProps(name)}
+    {...props}
+  >
+    <Text>{name}</Text>
+  </Combobox.Chip>
+);
+
+const editor = (inputRef) => (
+  <Combobox.Input
+    ref={inputRef}
+    testID="input"
+    autoCapitalize="none"
+    autoCorrect={false}
+    style={[control, { width: 100 }]}
+    {...focusProps("input")}
+  />
+);
+
+const chipsStyle = { flexDirection: "row", flexWrap: "wrap", gap: 4, padding: 16, borderWidth: 1, width: 300 };
+
+// A script moves focus, as the upstream tests call focus() on an element.
+function Script({ id, run }) {
+  return (
+    <Pressable testID={id} role="button" onPress={run} style={[button, { marginTop: 8 }]}>
+      <Text>{id}</Text>
+    </Pressable>
+  );
+}
+
+// ComboboxChips 306, ComboboxInput 611 and 1114, ComboboxChip 476
+function Chips({ values, popup, rootProps, direction, derived }) {
+  const inputRef = React.useRef(null);
+  const chipRef = React.useRef(null);
+  const root = (
+    <Combobox.Root multiple defaultValue={values} {...callbacks} {...rootProps}>
+      <Combobox.Chips style={chipsStyle}>
+        {derived ? (
+          <Combobox.Value>
+            {(selected) => (
+              <React.Fragment>
+                {selected.map((name) => chip(name))}
+                {editor(inputRef)}
+              </React.Fragment>
+            )}
+          </Combobox.Value>
+        ) : (
+          <React.Fragment>
+            {values.map((name, index) => chip(name, index === 0 ? { ref: chipRef } : undefined))}
+            {editor(inputRef)}
+          </React.Fragment>
+        )}
+      </Combobox.Chips>
+      {popup && <Popup>{popup.map(item)}</Popup>}
+    </Combobox.Root>
+  );
+  return (
+    <>
+      <Script id="focus-input" run={() => inputRef.current?.focus()} />
+      <Script id="focus-first-chip" run={() => chipRef.current?.focus()} />
+      <View style={{ marginTop: 16 }}>
+        {direction ? <DirectionProvider direction={direction}>{root}</DirectionProvider> : root}
+      </View>
+    </>
+  );
+}
+
+// ComboboxTrigger 1058 and 1100
+function Typeahead({ keepMounted, reorder }) {
+  const [order, setOrder] = React.useState(["apple", "apricot", "banana"]);
+  const timer = React.useRef(null);
+  return (
+    <Combobox.Root
+      defaultValue="apple"
+      onValueChange={callbacks.onValueChange}
+      onOpenChange={(open, details) => {
+        callbacks.onOpenChange(open, details);
+        // The reorder runs after the close, without a press that would move focus.
+        if (!open && reorder && !timer.current) {
+          timer.current = setTimeout(() => {
+            setOrder(["apricot", "apple", "banana"]);
+            record("reordered");
+          }, 4000);
+        }
+      }}
+    >
+      <Combobox.Trigger testID="trigger" style={button} {...focusProps("trigger")}>
+        <Text testID="value">
+          <Combobox.Value />
+        </Text>
+      </Combobox.Trigger>
+      <Popup keepMounted={keepMounted}>{order.map(item)}</Popup>
+    </Combobox.Root>
+  );
+}
+
+// ComboboxChips 96 and 134. A native pointer down stands for the browser's mouse down.
+function Veto({ on }) {
+  const veto = (event) => {
+    record("down", { pointerType: event.nativeEvent.pointerType, button: event.nativeEvent.button });
+    event.preventBaseUIHandler();
+  };
+  return (
+    <Combobox.Root items={["apple", "banana"]} multiple defaultValue={["apple"]} {...callbacks}>
+      <Combobox.Chips
+        testID="chips"
+        style={chipsStyle}
+        onPointerDown={on === "chips" ? veto : undefined}
+      >
+        {chip("apple", on === "chip" ? { onPointerDown: veto } : undefined)}
+        {editor()}
+      </Combobox.Chips>
+      <Popup>{["apple", "banana"].map(item)}</Popup>
+    </Combobox.Root>
+  );
+}
+
+// ComboboxClear 256 and 312. A long React Native animation stands for the CSS transition.
+const MOTION_MS = 6000;
+function ClearMotion({ exit }) {
+  const [opacity] = React.useState(() => new Animated.Value(exit ? 1 : 0));
+  const animate = (phase, toValue) => (complete) => {
+    record("motion", { phase, state: "started" });
+    const animation = Animated.timing(opacity, { toValue, duration: MOTION_MS, useNativeDriver: true });
+    animation.start(({ finished }) => {
+      record("motion", { phase, state: "ended", finished });
+      if (finished) complete();
+    });
+    return () => animation.stop();
+  };
+  return (
+    <Combobox.Root defaultValue={exit ? "a" : null} {...callbacks}>
+      {editor()}
+      <Combobox.Clear
+        testID="clear"
+        aria-label="Clear"
+        keepMounted={exit}
+        onEnter={animate("enter", 1)}
+        onExit={animate("exit", 0)}
+        ref={presence("clear")}
+        style={{ width: 80, height: 80, marginTop: 8 }}
+      >
+        <Animated.View style={{ width: 80, height: 80, backgroundColor: "black", opacity }} />
+      </Combobox.Clear>
+      <Popup>{item("a")}</Popup>
+    </Combobox.Root>
+  );
+}
+
+const fruit = ["apple", "banana", "cherry"];
+const scenes = {
+  "chips-306": () => <Chips values={["apple"]} popup={["banana"]} />,
+  "input-611": () => <Chips values={fruit} />,
+  "input-1114": () => <Chips derived values={fruit} rootProps={{ open: false }} />,
+  "chip-476": () => <Chips values={["apple", "banana"]} direction="rtl" />,
+  "trigger-1058-unmounted": () => <Typeahead keepMounted={false} />,
+  "trigger-1058-mounted": () => <Typeahead keepMounted />,
+  "trigger-1100": () => <Typeahead reorder />,
+  "chips-96": () => <Veto on="chips" />,
+  "chips-134": () => <Veto on="chip" />,
+  "chips-allowed": () => <Veto />,
+  "clear-256": () => <ClearMotion />,
+  "clear-312": () => <ClearMotion exit />,
+};
+
+export default function App() {
+  const [current, setScene] = React.useState(null);
+  scene = current;
+  React.useEffect(() => {
+    record("ready", { bundle: TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL });
+  }, [current]);
+  return (
+    <PortalHost>
+      <View style={{ flex: 1, paddingTop: 80, paddingHorizontal: 44, alignItems: "flex-start" }}>
+        {current === null
+          ? Object.keys(scenes).map((name) => (
+              <Pressable key={name} testID={"scene-" + name} onPress={() => setScene(name)} style={{ padding: 9 }}>
+                <Text>{name}</Text>
+              </Pressable>
+            ))
+          : scenes[current]()}
+      </View>
+    </PortalHost>
+  );
+}

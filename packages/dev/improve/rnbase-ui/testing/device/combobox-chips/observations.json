@@ -1,0 +1,634 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamCases": {
+    "chips-306": "combobox/chips/ComboboxChips.test.tsx:306",
+    "input-611": "combobox/input/ComboboxInput.test.tsx:611",
+    "input-1114": "combobox/input/ComboboxInput.test.tsx:1114",
+    "chip-476": "combobox/chip/ComboboxChip.test.tsx:476",
+    "trigger-1058-unmounted": "combobox/trigger/ComboboxTrigger.test.tsx:1058 (keepMounted false)",
+    "trigger-1058-mounted": "combobox/trigger/ComboboxTrigger.test.tsx:1058 (keepMounted true)",
+    "trigger-1100": "combobox/trigger/ComboboxTrigger.test.tsx:1100",
+    "chips-96": "combobox/chips/ComboboxChips.test.tsx:96",
+    "chips-134": "combobox/chips/ComboboxChips.test.tsx:134",
+    "chips-allowed": "positive control for 96 and 134",
+    "clear-256": "combobox/clear/ComboboxClear.test.tsx:256",
+    "clear-312": "combobox/clear/ComboboxClear.test.tsx:312"
+  },
+  "host": {
+    "device": "API 36 emulator (google/sdk_gphone64_arm64)",
+    "reactNative": "0.88.1 Fabric debug, W3C pointer events",
+    "androidAppSha256": "005e217dde4f6401c00e0aeb746eabcf864775d187b69a5b5da85fd5305b049b",
+    "input": "adb keyboard keys; primary mouse presses from slider-otp/MouseInput.java; screencap pixels",
+    "ios": "Not run. A stock View takes no keyboard focus on the iPhone, so no iPhone View focus was observed."
+  },
+  "android": {
+    "packages": {
+      "react": "2b186460d95cb6d7fa5d454050fe5f1148feccdf3d475b1fd728656d93dd9f1b",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "servedFixtureSha256": "c90cb366c343d258edcada6b5f3ad3484e2543fb96a8fdf39a9ca76c82d7b2b4",
+    "servedModules": {
+      "combobox/chip/ComboboxChip.native.js": "72f0b822caac6444627d5474d7c6ac2cf3cc30cfa51e40e2052ce0f49ebe4398",
+      "combobox/chips/ComboboxChips.native.js": "eb0b0d7a13029be3ff981a05520b719863dfb013fb6b45d7b91024d6f15d93b1",
+      "combobox/input/ComboboxInput.native.js": "ea04d9009d6a79bc570c867e1710a2abf1c25111a3dd4e520e7e080889bea666",
+      "combobox/trigger/ComboboxTrigger.native.js": "1ed568c3d4d569a6cff87ec12dbef7d497eb3e54b7e65a02b2130af2a70af39b",
+      "combobox/clear/ComboboxClear.native.js": "616b6603ba5c1786c18417cf3d58f5ccab7451a775201b735d54bf1d35b1a80b"
+    },
+    "results": {
+      "chips-306": "passed",
+      "input-611": "passed",
+      "input-1114": "passed",
+      "chip-476": "passed",
+      "trigger-1058-unmounted": "passed",
+      "trigger-1058-mounted": "passed",
+      "trigger-1100": "passed",
+      "chips-96": "passed",
+      "chips-134": "passed",
+      "chips-allowed": "passed",
+      "clear-256": "passed",
+      "clear-312": "passed"
+    },
+    "cases": {
+      "chips-306": {
+        "steps": [
+          {
+            "action": "primary mouse press focus-input held 0ms",
+            "afterRecord": 3
+          },
+          {
+            "step": "input focused",
+            "focused": "input"
+          },
+          {
+            "action": "key left",
+            "afterRecord": 5
+          },
+          {
+            "step": "Left",
+            "focused": "apple"
+          },
+          {
+            "action": "key down",
+            "afterRecord": 9
+          },
+          {
+            "step": "Down",
+            "options": ["banana"]
+          },
+          {
+            "action": "primary mouse press focus-input held 0ms",
+            "afterRecord": 11
+          },
+          {
+            "step": "input focused again",
+            "focused": "input"
+          },
+          {
+            "action": "key left",
+            "afterRecord": 13
+          },
+          {
+            "step": "Left again",
+            "focused": "apple"
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "open",
+            "open": true,
+            "reason": "list-navigation"
+          },
+          {
+            "event": "open",
+            "open": false,
+            "reason": "outside-press"
+          }
+        ]
+      },
+      "input-611": {
+        "steps": [
+          {
+            "action": "primary mouse press focus-input held 0ms",
+            "afterRecord": 3
+          },
+          {
+            "step": "input focused",
+            "focused": "input"
+          },
+          {
+            "action": "key left left",
+            "afterRecord": 7
+          },
+          {
+            "step": "Left Left",
+            "focused": "banana"
+          },
+          {
+            "action": "primary mouse press focus-input held 0ms",
+            "afterRecord": 9
+          },
+          {
+            "step": "input focused again",
+            "focused": "input"
+          },
+          {
+            "action": "key left",
+            "afterRecord": 11
+          },
+          {
+            "step": "Left",
+            "focused": "cherry"
+          }
+        ],
+        "callbacks": []
+      },
+      "input-1114": {
+        "steps": [
+          {
+            "action": "primary mouse press input held 0ms",
+            "afterRecord": 4
+          },
+          {
+            "step": "input pressed",
+            "focused": "input"
+          },
+          {
+            "action": "key left",
+            "afterRecord": 6
+          },
+          {
+            "step": "Left",
+            "focused": "cherry"
+          },
+          {
+            "action": "key tab",
+            "afterRecord": 8
+          },
+          {
+            "step": "Tab",
+            "focused": "input"
+          },
+          {
+            "action": "key left",
+            "afterRecord": 10
+          },
+          {
+            "step": "Left again",
+            "focused": "cherry"
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "open",
+            "open": true,
+            "reason": "input-press"
+          }
+        ]
+      },
+      "chip-476": {
+        "steps": [
+          {
+            "action": "primary mouse press focus-input held 0ms",
+            "afterRecord": 3
+          },
+          {
+            "step": "input focused",
+            "focused": "input"
+          },
+          {
+            "action": "key right",
+            "afterRecord": 5
+          },
+          {
+            "step": "Right",
+            "focused": "banana"
+          },
+          {
+            "action": "key right",
+            "afterRecord": 7
+          },
+          {
+            "step": "Right again",
+            "focused": "apple"
+          },
+          {
+            "action": "key right",
+            "afterRecord": 9
+          },
+          {
+            "step": "Right to the editor",
+            "focused": "input"
+          },
+          {
+            "action": "primary mouse press focus-first-chip held 0ms",
+            "afterRecord": 11
+          },
+          {
+            "step": "the first chip focused by script",
+            "focused": "apple"
+          },
+          {
+            "action": "key left",
+            "afterRecord": 13
+          },
+          {
+            "step": "Left",
+            "focused": "banana"
+          },
+          {
+            "action": "key left",
+            "afterRecord": 15
+          },
+          {
+            "step": "Left to the editor",
+            "focused": "input"
+          }
+        ],
+        "callbacks": []
+      },
+      "trigger-1058-unmounted": {
+        "steps": [
+          {
+            "action": "primary mouse press trigger held 0ms",
+            "afterRecord": 4
+          },
+          {
+            "step": "opened",
+            "options": ["apple", "apricot", "banana"]
+          },
+          {
+            "action": "key escape",
+            "afterRecord": 6
+          },
+          {
+            "step": "Escape",
+            "options": []
+          },
+          {
+            "step": "trigger focused",
+            "focused": "trigger"
+          },
+          {
+            "action": "type a",
+            "afterRecord": 6
+          },
+          {
+            "step": "typed a",
+            "triggerText": "apricot"
+          },
+          {
+            "step": "committed",
+            "valueCalls": [
+              {
+                "value": "apricot",
+                "reason": "none"
+              }
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "open",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "event": "open",
+            "open": false,
+            "reason": "escape-key"
+          },
+          {
+            "event": "value",
+            "value": "apricot",
+            "reason": "none"
+          }
+        ]
+      },
+      "trigger-1058-mounted": {
+        "steps": [
+          {
+            "action": "primary mouse press trigger held 0ms",
+            "afterRecord": 4
+          },
+          {
+            "step": "opened",
+            "options": ["apple", "apricot", "banana"]
+          },
+          {
+            "action": "key escape",
+            "afterRecord": 6
+          },
+          {
+            "step": "Escape",
+            "options": []
+          },
+          {
+            "step": "trigger focused",
+            "focused": "trigger"
+          },
+          {
+            "action": "type a",
+            "afterRecord": 6
+          },
+          {
+            "step": "typed a",
+            "triggerText": "apricot"
+          },
+          {
+            "step": "committed",
+            "valueCalls": [
+              {
+                "value": "apricot",
+                "reason": "none"
+              }
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "open",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "event": "open",
+            "open": false,
+            "reason": "escape-key"
+          },
+          {
+            "event": "value",
+            "value": "apricot",
+            "reason": "none"
+          }
+        ]
+      },
+      "trigger-1100": {
+        "steps": [
+          {
+            "action": "primary mouse press trigger held 0ms",
+            "afterRecord": 5
+          },
+          {
+            "step": "opened",
+            "options": ["apple", "apricot", "banana"]
+          },
+          {
+            "action": "key escape",
+            "afterRecord": 7
+          },
+          {
+            "step": "Escape",
+            "options": []
+          },
+          {
+            "step": "trigger focused",
+            "focused": "trigger"
+          },
+          {
+            "step": "focus kept through the reorder",
+            "focused": "trigger"
+          },
+          {
+            "action": "type a",
+            "afterRecord": 8
+          },
+          {
+            "step": "typed a",
+            "triggerText": "apricot"
+          },
+          {
+            "step": "committed",
+            "valueCalls": [
+              {
+                "value": "apricot",
+                "reason": "none"
+              }
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "open",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "event": "open",
+            "open": false,
+            "reason": "escape-key"
+          },
+          {
+            "event": "value",
+            "value": "apricot",
+            "reason": "none"
+          }
+        ]
+      },
+      "chips-96": {
+        "steps": [
+          {
+            "step": "idle",
+            "openCalls": []
+          },
+          {
+            "action": "primary mouse press chips held 3000ms",
+            "afterRecord": 3
+          },
+          {
+            "step": "one down",
+            "downCalls": [
+              {
+                "pointerType": "mouse",
+                "button": 0
+              }
+            ]
+          },
+          {
+            "step": "never opened",
+            "openCalls": []
+          },
+          {
+            "step": "vetoed",
+            "whileHeld": {
+              "held": true,
+              "focused": [],
+              "list": false
+            },
+            "afterRelease": {
+              "focused": [],
+              "list": false,
+              "options": []
+            }
+          }
+        ],
+        "callbacks": []
+      },
+      "chips-134": {
+        "steps": [
+          {
+            "step": "idle",
+            "openCalls": []
+          },
+          {
+            "action": "primary mouse press chip-apple held 3000ms",
+            "afterRecord": 3
+          },
+          {
+            "step": "one down",
+            "downCalls": [
+              {
+                "pointerType": "mouse",
+                "button": 0
+              }
+            ]
+          },
+          {
+            "step": "never opened",
+            "openCalls": []
+          },
+          {
+            "step": "vetoed",
+            "whileHeld": {
+              "held": true,
+              "focused": [],
+              "list": false
+            },
+            "afterRelease": {
+              "focused": [],
+              "list": false,
+              "options": []
+            }
+          }
+        ],
+        "callbacks": []
+      },
+      "chips-allowed": {
+        "steps": [
+          {
+            "action": "primary mouse press chip-apple held 0ms",
+            "afterRecord": 5
+          },
+          {
+            "step": "chip pressed",
+            "focused": "input"
+          },
+          {
+            "step": "opened",
+            "options": ["apple", "banana"]
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "open",
+            "open": true,
+            "reason": "input-press"
+          }
+        ]
+      },
+      "clear-256": {
+        "steps": [
+          {
+            "action": "primary mouse press input held 0ms",
+            "afterRecord": 5
+          },
+          {
+            "step": "opened",
+            "options": ["a"]
+          },
+          {
+            "action": "primary mouse press option-a held 0ms",
+            "afterRecord": 10
+          },
+          {
+            "screenshot": "android-clear-entered.png"
+          },
+          {
+            "step": "entered",
+            "redWhileEntering": 184,
+            "redAfter": 0
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "open",
+            "open": true,
+            "reason": "input-press"
+          },
+          {
+            "event": "value",
+            "value": "a",
+            "reason": "item-press"
+          },
+          {
+            "event": "open",
+            "open": false,
+            "reason": "item-press"
+          }
+        ]
+      },
+      "clear-312": {
+        "steps": [
+          {
+            "action": "primary mouse press clear held 0ms",
+            "afterRecord": 6
+          },
+          {
+            "step": "cleared",
+            "valueCalls": [
+              {
+                "value": null,
+                "reason": "clear-press"
+              }
+            ]
+          },
+          {
+            "step": "exited",
+            "redBefore": 0,
+            "redWhileExiting": 54,
+            "redAfter": 250
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "value",
+            "value": null,
+            "reason": "clear-press"
+          }
+        ]
+      }
+    }
+  },
+  "negativeControls": {
+    "no-chip-entry": {
+      "reactPackageSha256": "d82f5c84592166c8765d8cecd436da48a4cf43f30df618f5b525c8e60b8e5a71",
+      "results": {
+        "chips-306": "Left: expected apple focused, observed ['input']",
+        "input-611": "Left Left: expected banana focused, observed ['input']",
+        "input-1114": "Left: expected cherry focused, observed ['input']",
+        "chip-476": "Right: expected banana focused, observed ['input']"
+      }
+    },
+    "no-typeahead": {
+      "reactPackageSha256": "83c46ca1553744c6a087e732614fdc996ae8c3e74809cf92c6a8cb8ea0ddd444",
+      "results": {
+        "trigger-1058-unmounted": "Trigger text: apple",
+        "trigger-1058-mounted": "Trigger text: apple",
+        "trigger-1100": "Trigger text: apple"
+      }
+    },
+    "no-release-guard": {
+      "reactPackageSha256": "aab112d7f3ef70a6732f5b56655d68ac50ea1cfed78996cf107c8878045ef9ae",
+      "results": {
+        "chips-96": "After release: {'focused': ['input'], 'list': True, 'options': ['apple', 'banana']}",
+        "chips-134": "After release: {'focused': ['input'], 'list': True, 'options': ['apple', 'banana']}"
+      }
+    },
+    "no-motion": {
+      "reactPackageSha256": "b752fc4ce2b207ad1d584d7c035e2182edb53ee0a10f07458c9bbbca0ad8ed4c",
+      "results": {
+        "clear-256": "enter motion: expected [('started', None)], observed []",
+        "clear-312": "exit motion: expected [('started', None)], observed []"
+      }
+    }
+  }
+}
