@@ -35,6 +35,7 @@ const iosMarkedText: IOSMarkedText | undefined =
     const backspaceHandled = React.useRef(false);
     const markedBackspaceTime = React.useRef<number | undefined>(undefined);
     const selectionPress = React.useRef<GestureResponderEvent['nativeEvent']['identifier'] | null>(null);
+    const vetoedPress = React.useRef<GestureResponderEvent['nativeEvent']['identifier'] | null>(null);
     const observedTag = React.useRef<number | null>(null);
     const clearComposition = useStableCallback(() => {
       if (composition.current) {
@@ -191,6 +192,7 @@ const iosMarkedText: IOSMarkedText | undefined =
       "onMouseDown",
       `onPressIn(event: GestureResponderEvent) {
       selectionPress.current = null;
+      vetoedPress.current = isNativeEventPrevented(event) ? event.nativeEvent.identifier ?? null : null;
       if (isNativeEventPrevented(event) || disabled) return;
       if (index > value.length) {
         focusInput(value.length);
@@ -200,6 +202,18 @@ const iosMarkedText: IOSMarkedText | undefined =
       }
     },
     onPress(event: GestureResponderEvent) {
+      const vetoed = vetoedPress.current;
+      vetoedPress.current = null;
+      const host = inputRef.current as unknown as { focus?: () => void } | null;
+      if (host && vetoed != null && vetoed === event.nativeEvent.identifier) {
+        // TextInput calls focus() right after this handler returns. Ignore only that call.
+        const own = Object.getOwnPropertyDescriptor(host, 'focus');
+        Object.defineProperty(host, 'focus', { configurable: true, writable: true, value: () => {} });
+        queueMicrotask(() => {
+          if (own) Object.defineProperty(host, 'focus', own);
+          else delete host.focus;
+        });
+      }
       const identifier = selectionPress.current;
       selectionPress.current = null;
       // The stock editor can place its caret on release even after the press selected the slot.
@@ -266,6 +280,7 @@ const iosMarkedText: IOSMarkedText | undefined =
       `const { onKeyDown } = element.props as { onKeyDown?: React.KeyboardEventHandler<HTMLInputElement> };
   return (
     <NativeHardwareInput targetRef={inputRef} keys={getNativeOTPKeys(disabled, readOnly)} onKeyDown={onKeyDown} textInput={hardwareInput} onOtpComposition={onOtpComposition}
+      deferReleaseFocus={elementProps.onPressIn != null}
       onOtpBatchBackspace={(event) => {
         const { marked, timeStamp } = event.nativeEvent;
         markedBackspaceTime.current = marked ? timeStamp : undefined;

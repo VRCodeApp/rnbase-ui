@@ -137,6 +137,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private RnbaseViewKeyCapture viewKeyCapture;
   private RnbaseViewKeyCapture composingKeyCapture;
   private String textInputMode;
+  private boolean defersReleaseFocus;
+  private RnbaseReleaseFocusGuard releaseFocusGuard;
   private boolean editorContentInvalid;
   private boolean viewContentInvalid;
   private RnbaseFieldValidity fieldValidity;
@@ -739,6 +741,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     receivesOtpPaste = enabled;
   }
 
+  void setDeferReleaseFocus(boolean enabled) {
+    defersReleaseFocus = enabled;
+  }
+
   void setNumberFieldPaste(boolean enabled) {
     observesNumberFieldPaste = enabled;
   }
@@ -1044,6 +1050,11 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     } else {
       releaseOtpComposition();
     }
+    if (defersReleaseFocus && "editable".equals(textInputMode) && input instanceof ReactEditText) {
+      if (releaseFocusGuard == null) releaseFocusGuard = new RnbaseReleaseFocusGuard(input);
+    } else {
+      releaseFocusGuard();
+    }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && (receivesOtpPaste || observesNumberFieldPaste)
         && "editable".equals(textInputMode) && input instanceof ReactEditText editor) {
       boolean numberField = observesNumberFieldPaste && !receivesOtpPaste;
@@ -1053,6 +1064,13 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       if (clipboardPaste == null) clipboardPaste = RnbaseClipboardPaste.attach(editor, this, numberField);
     } else {
       releaseClipboardPaste();
+    }
+  }
+
+  private void releaseFocusGuard() {
+    if (releaseFocusGuard != null) {
+      releaseFocusGuard.release();
+      releaseFocusGuard = null;
     }
   }
 
@@ -1097,6 +1115,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
     releaseOtpComposition();
     releaseClipboardPaste();
+    releaseFocusGuard();
     if (readOnlyInput != null) {
       readOnlyInput.release(null);
       readOnlyInput = null;

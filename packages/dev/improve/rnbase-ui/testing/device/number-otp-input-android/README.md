@@ -30,6 +30,10 @@ A React Native 0.88.1 Fabric app replays these upstream cases on an API 36 emula
 
 These rows rest on Android. The iPhone was not run for them.
 
+## Vetoed press
+
+OTPFieldInput 309 stays partial: Android holds, the iPhone simulator does not. In `otp-309` the consumer's `onPressIn` calls `preventDefault()`. No slot takes focus while a mouse button is down, after its release, or after a 60 ms or 900 ms touch, and the public ref still focuses the slot. `otp-309-later` vetoes a later empty slot and focus stays on the first slot. `otp-309-accept` presses with the same handler and no veto, and the slot takes focus on release. The controls `native-release-focus` (Android focuses the editor itself) and `release-refocus` (the `TextInput` press handler focuses it) each fail `otp-309` and `otp-309-later`. On the iPhone simulator one tap focused the vetoed slot, because UIKit focuses the field itself.
+
 ## Controls
 
 `make-control.py` packs the React tarball with one behavior broken. Each failed its own scenes on a behavior check. Three weaker packages still passed, so they are not listed as controls:

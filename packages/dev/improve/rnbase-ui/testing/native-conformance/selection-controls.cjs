@@ -2435,7 +2435,7 @@ const behaviorResiduals = [
   ...[
     [
       "allows a composed mousedown handler to prevent focus",
-      "The composed press-in veto keeps input focus off the empty first slot on window mouse-down. Stock Android independently focuses it on mouse-up. When pressing a later empty slot, the veto preserves the current filled slot through down and the stock release briefly focuses the pressed slot before OTP redirects to the earliest reachable slot. The browser event return value and installed input delivery remain open.",
+      "Installed Android keeps a vetoed slot unfocused through mouse down, mouse release and touch release (device/number-otp-input-android). On the iPhone simulator a tap still focuses the vetoed slot, because UIKit focuses the field itself, so iOS and the browser event return value remain open.",
     ],
     [
       "allows a composed focus handler to prevent internal focus state",

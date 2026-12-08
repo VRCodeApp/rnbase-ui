@@ -35,6 +35,10 @@ CONTROLS = {
          "function finishPointerFromResponder(event, released = false) {\n        return;"),
         ("hold.paused = true;\n            timer.clear();", ""),
     ]},
+    # Android focuses a vetoed slot itself on release.
+    "native-release-focus": {OTP_INPUT: [("deferReleaseFocus: elementProps.onPressIn != null,", "deferReleaseFocus: false,")]},
+    # TextInput's press handler focuses a vetoed slot on release.
+    "release-refocus": {OTP_INPUT: [("if (host && vetoed != null && vetoed === event.nativeEvent.identifier) {", "if (false) {")]},
     "caret-at-start": {FOCUS: [(CARET, "nativeInput?.setSelection?.(0, 0);\n    nativeInput?.focus();")]},
     # The field restores its own caret after the consumer's onFocus selection.
     "reapply-caret": {FOCUS: [(CARET, CARET + "\n    setTimeout(() => nativeInput?.setSelection?.(length, length), 500);")]},

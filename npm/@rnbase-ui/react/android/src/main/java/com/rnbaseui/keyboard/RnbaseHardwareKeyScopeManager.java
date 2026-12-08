@@ -319,6 +319,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setOtpPaste(enabled);
   }
 
+  @ReactProp(name = "deferReleaseFocus")
+  public void setDeferReleaseFocus(ReactViewGroup view, boolean enabled) {
+    ((RnbaseHardwareKeyScope) view).setDeferReleaseFocus(enabled);
+  }
+
   @ReactProp(name = "numberFieldPaste")
   public void setNumberFieldPaste(ReactViewGroup view, boolean enabled) {
     ((RnbaseHardwareKeyScope) view).setNumberFieldPaste(enabled);

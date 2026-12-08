@@ -2195,5 +2195,278 @@
         "otp-672": "passed"
       }
     }
+  },
+  "pressVeto": {
+    "androidAppSha256": "2da1935911e043c5a343abb957bc3ca1fcaf4bf04faaf467e8abf31458cb9659",
+    "android": {
+      "packages": {
+        "react": "98553e9bd80586f70ce5288d08d7753933b9e5e06981e46b4142a2479d574da5",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedFixtureSha256": "6f77f2a8b9687018a8fb1a2b6db86513a4a4b388c6dd7d08c4a228e0e2054fad",
+      "servedModules": {
+        "number-field/input/NumberFieldInput.native.js": "3c74b6310ba8f4b9f9a364fa1ee752657f300bc68bf3581376c408c4e78c2da5",
+        "number-field/input/useNativeNumberFieldInput.native.js": "3125bf801943c6f342e041041fccf51fc18ba80cec14f394caa4a1f0f0930e34",
+        "number-field/root/NumberFieldRoot.native.js": "481a3c9ed8ec968f0126795cc738c77d6a285cd29a7dad0d637f17d90057c844",
+        "number-field/root/useNumberFieldStepperButton.native.js": "4c4bb02eb5be9a6e45f88cdea69b6ca2072d3a5536a73e5d81cb266439ff6d81",
+        "number-field/scrub-area/NumberFieldScrubArea.native.js": "a637801003c59e90e46edfef437d51ade7e6e2f539ee05c46e614a43f9f9f7db",
+        "otp-field/root/OTPFieldRoot.native.js": "765c10b28edc1645ecec160a541cdcca1253e689cde553d5aab649c5bb4d2068",
+        "otp-field/input/OTPFieldInput.native.js": "fbadf22fdaf69c1efbb247cd0512657653b22fa7d316faf1512f9056735610ba",
+        "otp-field/root/nativeOTPFocus.native.js": "e2cd9be6d0a51a8332dc5f6ebb3c2626c509236baf3a10c732e8fdb24ec39651",
+        "internals/NativeHardwareKeyScope.native.js": "f9939b94c4e648ad948ca3abae56864f6e893e9da89bc16d6cafbb8acaf317a8"
+      },
+      "results": {
+        "otp-309": "passed",
+        "otp-309-accept": "passed",
+        "otp-309-later": "passed",
+        "otp-298": "passed",
+        "otp-93": "passed",
+        "otp-672": "passed"
+      },
+      "cases": {
+        "otp-309": {
+          "steps": [
+            {
+              "action": "primary mouse down slot0 for 8000ms",
+              "afterRecord": 2
+            },
+            {
+              "step": "mouse button down on slot0",
+              "focused": []
+            },
+            {
+              "step": "after the mouse release on slot0",
+              "focused": [],
+              "slotFocusEvents": []
+            },
+            {
+              "action": "touch slot0 for 60ms",
+              "afterRecord": 4
+            },
+            {
+              "step": "after a 60ms touch on slot0",
+              "focused": [],
+              "slotFocusEvents": []
+            },
+            {
+              "action": "touch slot0 for 900ms",
+              "afterRecord": 5
+            },
+            {
+              "step": "after a 900ms touch on slot0",
+              "focused": [],
+              "slotFocusEvents": []
+            },
+            {
+              "step": "every press was vetoed",
+              "press-inCalls": [
+                {
+                  "prevented": true
+                },
+                {
+                  "prevented": true
+                },
+                {
+                  "prevented": true
+                }
+              ]
+            },
+            {
+              "step": "no value change",
+              "valueCalls": []
+            },
+            {
+              "action": "primary mouse press focus-slot held 0ms",
+              "afterRecord": 6
+            },
+            {
+              "step": "the public ref still focuses the vetoed slot",
+              "focused": "slot0"
+            }
+          ],
+          "callbacks": []
+        },
+        "otp-309-accept": {
+          "steps": [
+            {
+              "action": "primary mouse down slot0 for 8000ms",
+              "afterRecord": 2
+            },
+            {
+              "step": "mouse button down on slot0",
+              "focused": []
+            },
+            {
+              "step": "after the mouse release on slot0",
+              "focused": ["slot0"],
+              "slotFocusEvents": ["slot0Focused"]
+            },
+            {
+              "action": "key tab",
+              "afterRecord": 6
+            },
+            {
+              "step": "left the field",
+              "focused": "next"
+            },
+            {
+              "action": "touch slot0 for 60ms",
+              "afterRecord": 6
+            },
+            {
+              "step": "after a 60ms touch on slot0",
+              "focused": ["slot0"],
+              "slotFocusEvents": ["slot0Focused"]
+            },
+            {
+              "step": "neither press was vetoed",
+              "press-inCalls": [
+                {
+                  "prevented": false
+                },
+                {
+                  "prevented": false
+                }
+              ]
+            }
+          ],
+          "callbacks": []
+        },
+        "otp-309-later": {
+          "steps": [
+            {
+              "action": "primary mouse press focus-slot held 0ms",
+              "afterRecord": 4
+            },
+            {
+              "step": "first slot",
+              "focused": "slot0"
+            },
+            {
+              "action": "primary mouse down slot2 for 8000ms",
+              "afterRecord": 5
+            },
+            {
+              "step": "mouse button down on slot2",
+              "focused": ["slot0"]
+            },
+            {
+              "step": "after the mouse release on slot2",
+              "focused": ["slot0"],
+              "slotFocusEvents": []
+            },
+            {
+              "action": "touch slot2 for 60ms",
+              "afterRecord": 7
+            },
+            {
+              "step": "after a 60ms touch on slot2",
+              "focused": ["slot0"],
+              "slotFocusEvents": []
+            },
+            {
+              "step": "both presses were vetoed",
+              "press-inCalls": [
+                {
+                  "prevented": true
+                },
+                {
+                  "prevented": true
+                }
+              ]
+            }
+          ],
+          "callbacks": []
+        },
+        "otp-298": {
+          "steps": [
+            {
+              "action": "primary mouse down slot0 for 12000ms",
+              "afterRecord": 2
+            },
+            {
+              "step": "selected while the button is down",
+              "slot0Selection": [0, 1]
+            }
+          ],
+          "callbacks": []
+        },
+        "otp-93": {
+          "steps": [
+            {
+              "action": "primary mouse press focus-slot held 0ms",
+              "afterRecord": 5
+            },
+            {
+              "step": "the fifth slot ref lands on the third slot",
+              "focused": "slot2"
+            },
+            {
+              "step": "no value change",
+              "valueCalls": []
+            }
+          ],
+          "callbacks": []
+        },
+        "otp-672": {
+          "steps": [
+            {
+              "action": "primary mouse press focus-slot held 0ms",
+              "afterRecord": 3
+            },
+            {
+              "step": "first slot",
+              "focused": "slot0"
+            },
+            {
+              "action": "type 1",
+              "afterRecord": 3
+            },
+            {
+              "step": "typing advanced",
+              "focused": "slot1"
+            },
+            {
+              "action": "key tab",
+              "afterRecord": 10
+            },
+            {
+              "step": "Tab left the field",
+              "focused": "next"
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "value",
+              "value": "1",
+              "reason": "input-change"
+            }
+          ]
+        }
+      }
+    },
+    "negativeControls": {
+      "native-release-focus": {
+        "reactPackageSha256": "fd3172f977677ad8b77a76044e4225c86c0ab9c4ec519a7f2fa41db0ce7e21c8",
+        "results": {
+          "otp-309": "after the mouse release on slot0: expected [] focused, observed ['slot0'] after ['slot0Focused']",
+          "otp-309-later": "after the mouse release on slot2: expected ['slot0'] focused, observed ['slot1'] after ['slot2Focused', 'slot1Focused']"
+        }
+      },
+      "release-refocus": {
+        "reactPackageSha256": "113d26ccfd8f593f79f6e33979d531226d955e09f9053871465e7de360d1ecb5",
+        "results": {
+          "otp-309": "after the mouse release on slot0: expected [] focused, observed ['slot0'] after ['slot0Focused']",
+          "otp-309-later": "after the mouse release on slot2: expected ['slot0'] focused, observed ['slot1'] after ['slot2Focused', 'slot1Focused']"
+        }
+      }
+    },
+    "iosSimulator": {
+      "result": "A tap focused the vetoed slot after one prevented press-in, the same as the accepted press.",
+      "records": {
+        "otp-309": ["slot0Focused"],
+        "otp-309-accept": ["slot0Focused"]
+      }
+    }
   }
 }

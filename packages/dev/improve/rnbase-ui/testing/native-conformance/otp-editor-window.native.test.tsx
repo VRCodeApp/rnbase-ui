@@ -32,6 +32,7 @@ const editorProps = [
   "otpComposition",
   "otpBatchBackspace",
   "otpPaste",
+  "deferReleaseFocus",
   "compositeEndpointTags",
   "compositeTabOrientation",
   "compositeTabStop",
@@ -1267,7 +1268,8 @@ const cases: [string, string, Settings, Parameters<typeof run>[3]][] = [
       const down = await f.mouse("down", 0);
       const up = await f.mouse("up", 0);
       expect(down.settled.focus).not.toBe(f.tag(0));
-      f.expectFocus(up.reply, 0);
+      // The press handler focuses the editor after the release, not Android itself.
+      expect(up.reply.focus).toBe(-1);
       f.expectFocus(up.settled, 0, [0, 1]);
       expect(down.settled.editors[f.tag(0)]!.selection).toEqual([0, 1]);
       f.expectValues(up.settled, "1");
@@ -1316,9 +1318,10 @@ const cases: [string, string, Settings, Parameters<typeof run>[3]][] = [
       const up = await f.mouse("up", 0);
       expect(down.reply.focus).toBe(-1);
       expect(down.settled.focus).toBe(-1);
-      expect(down.reply.events.some(({ type }) => type === "topFocus")).toBe(false);
-      f.expectFocus(up.reply, 0, [0, 0]);
-      f.expectFocus(up.settled, 0, [0, 0]);
+      for (const checkpoint of [down.reply, down.settled, up.reply, up.settled])
+        expect(checkpoint.events.some(({ type }) => type === "topFocus")).toBe(false);
+      expect(up.reply.focus).toBe(-1);
+      expect(up.settled.focus).toBe(-1);
       expect(f.presses).toEqual([{ slot: 0, canceled: true }]);
       f.expectValues(up.settled, "", [0, 1]);
       expect(f.changes).toEqual([]);
@@ -1333,11 +1336,12 @@ const cases: [string, string, Settings, Parameters<typeof run>[3]][] = [
       const down = await f.mouse("down", 2);
       const up = await f.mouse("up", 2);
       f.expectFocus(down.settled, vetoPress ? 0 : 1);
-      expect(up.reply.events).toContainEqual(
-        expect.objectContaining({ tag: f.tag(2), type: "topFocus" }),
-      );
-      f.expectFocus(up.reply, 2, [0, 0]);
-      f.expectFocus(up.settled, 1, [0, 0]);
+      const topFocus = expect.objectContaining({ tag: f.tag(2), type: "topFocus" });
+      f.expectFocus(up.reply, vetoPress ? 0 : 1);
+      expect(up.reply.events).not.toContainEqual(topFocus);
+      // An accepted release focuses the pressed slot, which OTP then redirects.
+      if (vetoPress) expect(up.settled.events).not.toContainEqual(topFocus);
+      f.expectFocus(up.settled, vetoPress ? 0 : 1);
       expect(f.presses).toEqual([{ slot: 2, canceled: vetoPress }]);
       f.expectValues(up.settled, "1", [0, 1, 2]);
       expect(f.changes).toEqual([]);

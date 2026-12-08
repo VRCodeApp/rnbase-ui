@@ -81,6 +81,40 @@ function Otp({ defaultValue, focusSlot }) {
   );
 }
 
+// OTPFieldInput 309: the consumer's press-in handler can veto the press
+function OtpVeto({ veto, later }) {
+  const refs = React.useRef([]);
+  return (
+    <View>
+      <Button id="focus-slot" onPress={() => refs.current[0]?.focus()} />
+      <OTPField.Root
+        length={3}
+        defaultValue={later ? "1" : ""}
+        onValueChange={callbacks.onValueChange}
+        style={{ flexDirection: "row" }}
+      >
+        {[0, 1, 2].map((index) => (
+          <OTPField.Input
+            key={index}
+            ref={(node) => {
+              refs.current[index] = node;
+            }}
+            {...editorProps("slot" + index)}
+            {...(index === (later ? 2 : 0) && {
+              onPressIn: (event) => {
+                if (veto) event.preventDefault();
+                record("press-in", { prevented: event.isDefaultPrevented() });
+              },
+            })}
+            style={{ width: 48, height: 48, borderWidth: 1, textAlign: "center" }}
+          />
+        ))}
+      </OTPField.Root>
+      <Button id="next" />
+    </View>
+  );
+}
+
 // NumberFieldRoot 3014 and 3027, with a stock editor as the reference
 function Keys({ stock, defaultValue }) {
   const ref = React.useRef(null);
@@ -270,6 +304,9 @@ function Paste({ readOnly }) {
 const scenes = {
   "otp-93": () => <Otp defaultValue="12" focusSlot={4} />,
   "otp-298": () => <Otp defaultValue="1" focusSlot={0} />,
+  "otp-309": () => <OtpVeto veto />,
+  "otp-309-accept": () => <OtpVeto veto={false} />,
+  "otp-309-later": () => <OtpVeto veto later />,
   "otp-672": () => <Otp defaultValue="" focusSlot={0} />,
   "stock-keys": () => <Keys stock />,
   "number-keys": () => <Keys />,

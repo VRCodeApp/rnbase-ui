@@ -94,6 +94,7 @@ jest.mock("react-native", () => {
       otpComposition: "boolean",
       ...(!process.env.RNBASE_OTP_LEGACY_BATCH_BRIDGE && { otpBatchBackspace: "boolean" }),
       ...(!process.env.RNBASE_OTP_PASTE_FALLBACK && { otpPaste: "boolean" }),
+      deferReleaseFocus: "boolean",
       compositeEndpointTags: "Array",
       compositeTabOrientation: "String",
       compositeTabStop: "number",

@@ -24,7 +24,13 @@ jest.mock("react-native", () => {
           ...native.UIManager,
           getViewManagerConfig: (name: string) =>
             name === "RnbaseHardwareKeyScope"
-              ? { NativeProps: { textInputMode: "String", otpPaste: "boolean" } }
+              ? {
+                  NativeProps: {
+                    textInputMode: "String",
+                    otpPaste: "boolean",
+                    deferReleaseFocus: "boolean",
+                  },
+                }
               : native.UIManager.getViewManagerConfig(name),
           hasViewManagerConfig: (name: string) =>
             name === "RnbaseHardwareKeyScope" || native.UIManager.hasViewManagerConfig(name),
@@ -203,6 +209,7 @@ async function renderOTP({
       expect(hosts.some((host) => host?.isFocused())).toBe(false);
     },
     selection: (index: number) => selections[index],
+    host: (index: number) => hosts[index]!,
     settleFocus,
     async update(props: Partial<OTPField.Root.Props>, keys = slotKeys) {
       slotKeys = keys;
@@ -388,6 +395,62 @@ describe("<OTPField.Input />", () => {
     await press();
     otp.expectFocus(1);
     expect(onPressIn).toHaveBeenCalledTimes(2);
+  });
+
+  it("ignores only the release focus of a vetoed press", async () => {
+    let cancel = true;
+    const otp = await renderOTP({
+      defaultValue: "1",
+      slotKeys: [0, 1],
+      inputProps: {
+        onPressIn: (event: { preventDefault(): void }) => {
+          if (cancel) event.preventDefault();
+        },
+      },
+    });
+    const tag = findNodeHandle(otp.host(1))!;
+    expect(screen.getByTestId(`keys-${tag}`, { includeHiddenElements: true })).toHaveProp(
+      "deferReleaseFocus",
+      true,
+    );
+    await otp.focus(0);
+    // TextInput's press handler calls the public onPress and then focus() in the same task.
+    const release = async (identifier: number | undefined) => {
+      await act(() => {
+        otp.slot(1).props.onPress({ nativeEvent: { identifier }, preventDefault() {} });
+        otp.host(1).focus();
+      });
+      await otp.settleFocus();
+    };
+    const pressIn = async () => {
+      await fireEvent(otp.slot(1), "pressIn", {
+        nativeEvent: { identifier: 3 },
+        defaultPrevented: false,
+        preventDefault() {
+          this.defaultPrevented = true;
+        },
+      });
+      await otp.settleFocus();
+    };
+    await pressIn();
+    await release(3);
+    otp.expectFocus(0);
+    // A later focus request, and an accepted press, still reach the editor.
+    await otp.focus(1);
+    otp.expectFocus(1);
+    await otp.focus(0);
+    cancel = false;
+    await pressIn();
+    await release(3);
+    otp.expectFocus(1);
+  });
+
+  it("leaves Android release focus alone without a consumer press-in handler", async () => {
+    const otp = await renderOTP({ slotKeys: [0] });
+    const tag = findNodeHandle(otp.host(0))!;
+    expect(screen.getByTestId(`keys-${tag}`, { includeHiddenElements: true })).not.toHaveProp(
+      "deferReleaseFocus",
+    );
   });
 
   it("allows a composed focus handler to prevent internal focus state", async () => {

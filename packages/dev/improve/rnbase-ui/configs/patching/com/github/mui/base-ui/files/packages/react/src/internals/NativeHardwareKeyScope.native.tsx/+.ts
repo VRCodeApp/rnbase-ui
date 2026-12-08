@@ -267,6 +267,7 @@ interface ScopeProps extends ViewProps {
   otpBatchBackspace?: boolean | undefined;
   onOtpBatchBackspace?: ((event: NativeOtpBatchBackspaceEvent) => void) | undefined;
   otpPaste?: boolean | undefined;
+  deferReleaseFocus?: boolean | undefined;
   numberFieldPaste?: boolean | undefined;
   onOtpPaste?: ((event: NativeOtpPasteEvent) => void) | undefined;
   toastViewports?: readonly ToastViewportBinding[] | undefined;
@@ -298,6 +299,7 @@ export const hasNativeReadOnlyInput = scopeProps?.textInputMode != null;
 const hasNativeOtpComposition = scopeProps?.otpComposition != null;
 const hasNativeOtpBatchBackspace = scopeProps?.otpBatchBackspace != null;
 const hasNativeOtpPaste = scopeProps?.otpPaste != null;
+const hasNativeDeferReleaseFocus = scopeProps?.deferReleaseFocus != null;
 export const hasNativeNumberFieldPaste =
   Platform.OS === "android" && Platform.Version >= 31 && scopeProps?.numberFieldPaste != null;
 export type NativeNumberFieldPasteEvent = NativeSyntheticEvent<{
@@ -583,6 +585,8 @@ export interface NativeHardwareInputProps<T extends Element> {
   editorContentInvalid?: boolean | undefined;
   comboboxActiveOption?: string | undefined;
   comboboxChipStartKey?: ScopeProps["comboboxChipStartKey"];
+  /** Android leaves release focus to the TextInput press handler, so JavaScript can veto it. */
+  deferReleaseFocus?: boolean | undefined;
   numberFieldPaste?: boolean | undefined;
   onOtpComposition?: ((event: NativeOtpCompositionEvent) => void) | undefined;
   onOtpBatchBackspace?: ((event: NativeOtpBatchBackspaceEvent) => void) | undefined;
@@ -632,6 +636,7 @@ function LinkedInput<T extends Element>({
   onOtpBatchBackspace,
   onOtpPaste,
   numberFieldPaste,
+  deferReleaseFocus,
   scope: Scope,
 }: NativeHardwareInputProps<T> & { scope: NonNullable<typeof HardwareScope> }) {
   const [tag, setTag] = React.useState<number | null>(null);
@@ -711,6 +716,9 @@ function LinkedInput<T extends Element>({
                 onOtpPaste(event);
               }
             },
+          })}
+          {...(textInputMode === "editable" && hasNativeDeferReleaseFocus && deferReleaseFocus && {
+            deferReleaseFocus: true,
           })}
           {...(textInputMode === "editable" && hasNativeNumberFieldPaste && numberFieldPaste && {
             numberFieldPaste: true,

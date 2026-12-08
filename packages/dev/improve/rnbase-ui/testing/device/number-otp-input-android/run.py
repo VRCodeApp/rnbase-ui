@@ -23,7 +23,8 @@ keys.MODULES = ["number-field/input/NumberFieldInput.native.js",
                 "number-field/root/useNumberFieldStepperButton.native.js",
                 "number-field/scrub-area/NumberFieldScrubArea.native.js",
                 "otp-field/root/OTPFieldRoot.native.js", "otp-field/input/OTPFieldInput.native.js",
-                "otp-field/root/nativeOTPFocus.native.js"]
+                "otp-field/root/nativeOTPFocus.native.js",
+                "internals/NativeHardwareKeyScope.native.js"]
 INPUT = "/data/local/tmp/rnbase-number-input.jar"
 
 
@@ -95,6 +96,64 @@ class InputReplay(field.FieldReplay):
             require(press.poll() is None, "The button was released before the selection was read")
         finally:
             press.wait(timeout=30)
+
+    def slot_focuses(self):
+        return [record["name"] for record in self.records("state")
+                if record["name"].startswith("slot") and record["name"].endswith("Focused") and record["value"]]
+
+    def press_and_watch(self, identifier, held, released):
+        """Slot focus while a mouse button is down and after it comes up."""
+        before = len(self.slot_focuses())
+        press = self.hold(identifier, 8000)
+        try:
+            time.sleep(4)
+            actual = self.focused()
+            require(press.poll() is None, "The button was released before focus was read")
+            require(actual == held, f"held: expected {held} focused, observed {actual}")
+            self.steps.append({"step": f"mouse button down on {identifier}", "focused": actual})
+        finally:
+            press.wait(timeout=30)
+        time.sleep(3)
+        self.expect_released(f"after the mouse release on {identifier}", released, before)
+
+    def expect_released(self, step, released, before):
+        actual, events = self.focused(), self.slot_focuses()[before:]
+        require(actual == released, f"{step}: expected {released} focused, observed {actual} after {events}")
+        self.steps.append({"step": step, "focused": actual, "slotFocusEvents": events})
+
+    def touch(self, identifier, hold_ms, released):
+        before = len(self.slot_focuses())
+        x, y = self.center(identifier)
+        self.adb("shell", "input", "swipe", *map(str, (x, y, x, y, hold_ms)))
+        self.note(f"touch {identifier} for {hold_ms}ms")
+        time.sleep(3)
+        self.expect_released(f"after a {hold_ms}ms touch on {identifier}", released, before)
+
+    def otp_309(self):
+        self.press_and_watch("slot0", [], [])
+        self.touch("slot0", 60, [])
+        self.touch("slot0", 900, [])
+        self.check_calls("every press was vetoed", "press-in", [{"prevented": True}] * 3)
+        require(not self.slot_focuses(), f"A slot took focus: {self.slot_focuses()}")
+        self.check_calls("no value change", "value", [])
+        # A veto stops the press, not a focus request.
+        self.tap("focus-slot")
+        self.expect_focus("the public ref still focuses the vetoed slot", "slot0")
+
+    def otp_309_accept(self):
+        self.press_and_watch("slot0", [], ["slot0"])
+        self.key("tab")
+        self.expect_focus("left the field", "next")
+        self.touch("slot0", 60, ["slot0"])
+        self.check_calls("neither press was vetoed", "press-in", [{"prevented": False}] * 2)
+
+    def otp_309_later(self):
+        self.tap("focus-slot")
+        self.expect_focus("first slot", "slot0")
+        self.press_and_watch("slot2", ["slot0"], ["slot0"])
+        self.touch("slot2", 60, ["slot0"])
+        require(self.slot_focuses() == ["slot0Focused"], f"Focus moved: {self.slot_focuses()}")
+        self.check_calls("both presses were vetoed", "press-in", [{"prevented": True}] * 2)
 
     def otp_672(self):
         self.tap("focus-slot")
@@ -291,7 +350,7 @@ class InputReplay(field.FieldReplay):
         self.steps.append({"step": "pasted", "editor": "9"})
 
 
-SCENES = ["otp-93", "otp-298", "otp-672", "stock-keys", "number-keys", "stock-ends", "number-ends",
+SCENES = ["otp-93", "otp-298", "otp-309", "otp-309-accept", "otp-309-later", "otp-672", "stock-keys", "number-keys", "stock-ends", "number-ends",
           "inc-34", "inc-133", "inc-133-digit", "scrub-128", "wheel-1502", "wheel-1519",
           "click-641", "click-667", "touch-75", "touch-83", "paste-readonly", "paste-editable"]
 
