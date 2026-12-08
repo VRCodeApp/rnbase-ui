@@ -5,6 +5,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
+import android.widget.EditText;
 import com.facebook.react.uimanager.ReactAccessibilityDelegate.Role;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -13,7 +14,10 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-/** Connects an external editor to the controls in its portaled, nonmodal popup. */
+/**
+ * Connects an external editor to the controls in its portaled, nonmodal popup. A popup that holds
+ * its editor is bound to its trigger instead.
+ */
 final class RnbaseComboboxKeyboard {
   private final Map<Integer, Integer> bindings = new HashMap<>();
   private final Map<Integer, Long> pressed = new HashMap<>();
@@ -77,13 +81,33 @@ final class RnbaseComboboxKeyboard {
     FocusFinder finder = FocusFinder.getInstance();
     if (backward || focused == input) {
       View first = edge(popup, View.FOCUS_FORWARD);
-      if (backward) return focused == first ? input : null;
-      return first;
+      if (!backward) return first;
+      if (focused != first) return null;
+      if (input instanceof EditText) return input;
+      // Shift+Tab from a popup editor passes its trigger, as the browser's focus guard does.
+      View preceding = preceding(host, input, popup);
+      return preceding != null ? preceding : input;
     }
     if (focused != edge(popup, View.FOCUS_BACKWARD)) return null;
     // At the end of the popup, continue after its editor in the underlay.
     View following = finder.findNextFocus(host, input, View.FOCUS_FORWARD);
     return following == input || inside(popup, following) ? null : following;
+  }
+
+  /** The control before the trigger in the Tab order, or null when the trigger comes first. */
+  private static View preceding(ViewGroup host, View trigger, ViewGroup popup) {
+    FocusFinder finder = FocusFinder.getInstance();
+    Set<View> visited = new HashSet<>();
+    View last = null;
+    // Walking forward from the start never wraps around to a view behind the trigger.
+    for (View next = finder.findNextFocus(host, null, View.FOCUS_FORWARD);
+        next != null && visited.add(next);
+        next = finder.findNextFocus(host, next, View.FOCUS_FORWARD)) {
+      if (next == trigger) return last;
+      if (!inside(popup, next) && !RnbaseHardwareKeyScope.skipsKeyboardTab(next)
+          && next.isEnabled() && next.isShown()) last = next;
+    }
+    return null;
   }
 
   private static View edge(ViewGroup popup, int direction) {

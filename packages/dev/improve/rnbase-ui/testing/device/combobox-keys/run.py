@@ -368,6 +368,14 @@ class KeysReplay(Replay):
     def popup_shift_tab(self):
         self.open_popup_editor()
         self.leave_by_tab(True)
+        if not self.ios:
+            # A browser moves past the trigger to the control before it.
+            deadline = time.monotonic() + 15
+            while not self.state().get("beforeFocused"):
+                require(time.monotonic() < deadline, "Focus never reached the control before the trigger")
+                time.sleep(.25)
+            require(not self.state().get("triggerFocused"), "The trigger kept focus")
+            self.steps.append({"step": "previous control focused", "beforeFocused": True})
 
     def external_shift_tab(self):
         self.tap("input")
@@ -515,9 +523,8 @@ class KeysReplay(Replay):
 SCENES = ["tab-after-enter", "popup-enter", "popup-escape", "select-restore", "reopen-during-close",
           "filtered-exit", "async-interrupted", "read-only-browse", "read-only-enter",
           "escape-query", "remove-focus", "remove-open",
-          "popup-tab", "external-shift-tab"]
-# Android Shift+Tab from a popup editor stops at the trigger with the popup open. See the README.
-IOS_SCENES = ["stock-tab", *SCENES, "popup-shift-tab"]
+          "popup-tab", "popup-shift-tab", "external-shift-tab"]
+IOS_SCENES = ["stock-tab", *SCENES]
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)

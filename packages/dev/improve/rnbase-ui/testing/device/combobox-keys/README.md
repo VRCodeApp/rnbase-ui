@@ -41,15 +41,15 @@ The iPhone runs found three faults, fixed in the commit before this receipt. The
 
 A browser moves from a popup's editor to the control after the trigger and closes the popup.
 
-| Scene              | Android                                                                      | iPhone                                        |
-| ------------------ | ---------------------------------------------------------------------------- | --------------------------------------------- |
-| popup-tab          | The popup closes with `focus-out` and the control after the trigger focuses. | The popup closes and the editor leaves focus. |
-| popup-shift-tab    | Not matched. See below.                                                      | The popup closes and the editor leaves focus. |
-| external-shift-tab | The list closes and the control before the editor focuses.                   | The list closes and the editor leaves focus.  |
+| Scene              | Android                                                                       | iPhone                                        |
+| ------------------ | ----------------------------------------------------------------------------- | --------------------------------------------- |
+| popup-tab          | The popup closes with `focus-out` and the control after the trigger focuses.  | The popup closes and the editor leaves focus. |
+| popup-shift-tab    | The popup closes with `focus-out` and the control before the trigger focuses. | The popup closes and the editor leaves focus. |
+| external-shift-tab | The list closes and the control before the editor focuses.                    | The list closes and the editor leaves focus.  |
 
 Android used to keep the editor focused and the popup open on Tab. The popup now registers its trigger as its Tab anchor, as an external editor does. The package without that registration fails popup-tab.
 
-Android Shift+Tab from a popup editor moves to the trigger and the popup stays open. A browser moves to the control before the trigger and closes. This difference is not fixed.
+Android Shift+Tab from a popup editor also stopped at the trigger with the popup open. The keyboard scope now passes the trigger, as the browser's focus guard does, and keeps the trigger only when nothing precedes it. The parent Java fails popup-shift-tab and passes popup-tab and external-shift-tab. `ComboboxTabTest` covers both cases on the JVM. See `popupShiftTab` in `observations.json`. The iPhone was not rerun for this change.
 
 ## Android popup editor focus
 

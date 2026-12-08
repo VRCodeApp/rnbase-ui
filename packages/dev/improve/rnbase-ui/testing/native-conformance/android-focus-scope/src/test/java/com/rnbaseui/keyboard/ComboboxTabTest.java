@@ -172,6 +172,52 @@ public class ComboboxTabTest {
     assertSame(input, host.findFocus());
   }
 
+  @Test
+  public void shiftTabFromAPopupEditorPassesItsTrigger() throws Exception {
+    // A popup that holds its editor is bound to its trigger, which follows `after` here.
+    ReactViewGroup trigger = appendTrigger();
+    register(trigger);
+    assertTrue(one.requestFocusFromTouch());
+    assertConsumedTab(10, KeyEvent.META_SHIFT_ON, after);
+  }
+
+  @Test
+  public void shiftTabFromAPopupEditorKeepsALeadingTrigger() throws Exception {
+    ReactViewGroup trigger = button((ThemedReactContext) input.getContext());
+    LinearLayout underlay = (LinearLayout) input.getParent();
+    underlay.addView(trigger, 0, new LinearLayout.LayoutParams(240, 45));
+    layoutUnderlay(underlay);
+    register(trigger);
+    assertTrue(one.requestFocusFromTouch());
+    // Nothing precedes the trigger, so the popup items must not stand in for a preceding control.
+    assertConsumedTab(10, KeyEvent.META_SHIFT_ON, trigger);
+  }
+
+  private ReactViewGroup appendTrigger() {
+    ReactViewGroup trigger = button((ThemedReactContext) input.getContext());
+    LinearLayout underlay = (LinearLayout) input.getParent();
+    underlay.addView(trigger, 240, 45);
+    layoutUnderlay(underlay);
+    return trigger;
+  }
+
+  private static void layoutUnderlay(LinearLayout underlay) {
+    underlay.measure(View.MeasureSpec.makeMeasureSpec(360, View.MeasureSpec.EXACTLY),
+        View.MeasureSpec.makeMeasureSpec(640, View.MeasureSpec.EXACTLY));
+    underlay.layout(0, 0, 360, 640);
+    // ReactViewGroup does not measure itself in a plain LinearLayout.
+    for (int index = 0; index < underlay.getChildCount(); index++) {
+      underlay.getChildAt(index).layout(0, index * 45, 240, (index + 1) * 45);
+    }
+  }
+
+  private void register(View key) throws Exception {
+    Method setter = RnbaseHardwareKeyScopeManager.class.getMethod(
+        "setComboboxTabBindings", ReactViewGroup.class, ReadableArray.class);
+    setter.invoke(new RnbaseHardwareKeyScopeManager(), host, JavaOnlyArray.of(
+        JavaOnlyMap.of("inputTag", key.getId(), "popupTag", popup.getId())));
+  }
+
   private void registerPopup() throws Exception {
     // Use the real React prop setter so this same test compiles against the baseline tarball.
     Method setter;
