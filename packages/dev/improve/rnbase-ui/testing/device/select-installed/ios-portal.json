@@ -1,0 +1,155 @@
+{
+  "packageSource": "35ecddf8 plus the same-popup portal exposure fix",
+  "reactNative": "0.88.1 Fabric",
+  "device": "iOS 27.2 simulator",
+  "packages": {
+    "react": "5c6037d1aed2fc6e205e0da24ef1293ee3cb9e964462a1f86e47d45202c480d3",
+    "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+  },
+  "fixtureSha256": "3eb1fdc0b8860004f52b140437d5237b58e4917f0c60dd7612c625692bc10e9b",
+  "servedModules": {
+    "select/root/SelectRoot.native.js": "3ffeeaf46958edcd70fd7c9e92e7885c295651cff201a1d4fe5132286e882743",
+    "select/trigger/SelectTrigger.native.js": "0f1f7054595b9742e12a458c12fd590aafd6549f8f8fddae478bb7deb636d89e",
+    "select/positioner/SelectPositioner.native.js": "fa786f4f3e1d946fa54e655cd89fe34e1e1b1294d52e70ee5688b574f1db8949",
+    "select/popup/SelectPopup.native.js": "642d494857bb6c667f44b960f124576d6b1d0a1e4f681e9848dd31a42dee3db8",
+    "select/item/SelectItem.native.js": "fd55bb8142eeb18619f292957d80d2fedaea6a32fceb7b8d9401ce3761d040ee",
+    "select/utils/nativeSelect.native.js": "2444f035f56c15222145ed8254f4efa9011e03ba8a7e63ba39bcc339ca169c49",
+    "select/utils/useNativeSelectScroll.native.js": "ce08e8ee194e3972dfd9ccfab0e026e4f1edaa8b8a49f33ed7c07f1dcd9efa32",
+    "utils/popups/viewport/nativeListViewport.native.js": "4351bef878e1a3ca3b6d7c87a537f4141c882182f29fbba2f0c28381d14eb4ea",
+    "popover/root/PopoverRoot.native.js": "e83f4a0193fda84144e09202ea1190f23c8a15beda391693649fba7e0c3fadb8",
+    "utils/popups/interactions/useDismiss.native.js": "d71eb813072d8c7643037066d74066f2ed2c2b6708c8447a4ba6ec58fa43cb04",
+    "utils/popups/portal/NativeOverlayLayer.native.js": "39dae085b6f507fcef605da8dbea3925ee7731458c9564d8d4652dfa0064ec34",
+    "utils/popups/portal/NativePortalHost.native.js": "b7495e48bf90203b40b2d6d7bad81fcf57ebaa4e565fc806b1be3cba0b510543",
+    "internals/itemEquality.js": "54dfeee41b3f874d3abd07ef286b5ff67289a546c1b0fde5515552b1f314b0a0"
+  },
+  "scenes": {
+    "popover-gala": {
+      "status": "passed",
+      "scene": "popover-gala",
+      "heldRelease": null,
+      "popover": [[false, "outside-press"]],
+      "select": [
+        [true, "trigger-press"],
+        [false, "item-press"]
+      ],
+      "values": [["fuji", "item-press"]],
+      "inputs": [
+        {
+          "tap": [98, 135],
+          "pointer": "touch"
+        },
+        {
+          "tap": [98, 204],
+          "pointer": "touch"
+        },
+        {
+          "tap": [320, 700],
+          "pointer": "touch"
+        }
+      ]
+    },
+    "popover-modal": {
+      "status": "passed",
+      "select": [
+        [true, "trigger-press"],
+        [false, "item-press"]
+      ],
+      "values": [["two", "item-press"]],
+      "popover": [],
+      "inputs": [
+        {
+          "tap": [98, 135],
+          "pointer": "touch"
+        },
+        {
+          "tap": [98, 204],
+          "pointer": "touch"
+        }
+      ]
+    },
+    "portalled": {
+      "status": "passed",
+      "portalled": {
+        "x": 40,
+        "y": 520,
+        "width": 145,
+        "height": 51
+      },
+      "presses": 1,
+      "select": [],
+      "listOpen": true,
+      "option": [65.33, 97, 61.33, 33],
+      "optionInAccessibilityTree": true,
+      "inputs": [
+        {
+          "tap": [112, 546],
+          "pointer": "touch"
+        }
+      ]
+    },
+    "filter-scroll": {
+      "status": "passed",
+      "offset": 920,
+      "list": [11, 193, 218, 100],
+      "selected": [11, 273, 218, 20],
+      "node": {
+        "x": 11,
+        "y": 273,
+        "width": 218,
+        "height": 20
+      },
+      "inputs": [
+        {
+          "tap": [120, 138],
+          "pointer": "touch"
+        }
+      ]
+    },
+    "side-right": {
+      "status": "passed",
+      "before": {
+        "open": false,
+        "popupSide": null
+      },
+      "open": {
+        "open": true,
+        "popupSide": "right"
+      },
+      "bounds": {
+        "trigger": [16, 60, 100, 36],
+        "popup": [116, 60.67, 61.67, 35]
+      },
+      "closed": {
+        "open": false,
+        "popupSide": null
+      },
+      "select": [
+        [true, "trigger-press"],
+        [false, "outside-press"]
+      ],
+      "inputs": [
+        {
+          "tap": [66, 78],
+          "pointer": "touch"
+        },
+        {
+          "tap": [320, 700],
+          "pointer": "touch"
+        }
+      ]
+    }
+  },
+  "control": {
+    "changedReactMember": "dist/native/utils/popups/portal/NativePortalHost.native.js",
+    "change": "Hide a popup's earlier portals from accessibility again.",
+    "reactArchiveSha256": "d6c6daa4377db6ad930c47d6ea27dfb80f7e9df5ab2ca0d45c143807229c7bc4",
+    "servedMemberSha256": "a5f91d6a1eca5f7b9676d19c381c958a4ef43c4eaaaa4fa3e3ebdb1c5aea0610",
+    "scenes": {
+      "portalled": {
+        "status": "failed",
+        "error": "The Select list did not open",
+        "inputs": []
+      }
+    }
+  }
+}

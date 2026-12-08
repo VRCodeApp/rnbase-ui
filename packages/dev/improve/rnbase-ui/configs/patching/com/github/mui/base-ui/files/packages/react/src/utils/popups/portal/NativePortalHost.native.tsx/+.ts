@@ -225,7 +225,9 @@ function createDestination() {
     const next = ordered.map((entry, index) => {
       // A descendant ref cannot safely exempt its enclosing entry and other children.
       const root = accessibilityRoots.get(entry.key);
-      const exempt = entry.visible && !entry.modal && root != null && inside?.includes(root);
+      // A popup's other portals are part of it, such as the list under a later portal of the same Select.
+      const exempt = entry.visible && ((modal?.store != null && entry.store === modal.store) ||
+        (!entry.modal && root != null && inside?.includes(root)));
       return { ...entry, accessibilityHidden: index < modalIndex && !exempt };
     });
     if (!slotsChanged && !next.some((entry, index) =>

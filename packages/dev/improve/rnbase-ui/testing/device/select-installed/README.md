@@ -76,10 +76,6 @@ failing control: it was marked complete on its passing runs alone.
 The driver holds the mouse for 150 ms when it reopens an aligned popup. A release
 on the selected row more than 400 ms after opening selects it.
 
-On iOS, the second portal in `portalled` hides the open list from the
-accessibility tree, so the driver reads the row's public ref there. That has not
-been investigated.
-
 ## Port fix found here
 
 After a selection near the end of a scrolled list, the closed popup kept its
@@ -93,3 +89,9 @@ An opening drag released on a modal Select's backdrop left the popup open: the
 portal claimed the whole surface, backdrop included. The release now cancels the
 opening with `cancel-open`. The package from before that change fails
 `popover-drag`.
+
+A second `Select.Portal` inside an open popup hid the popup's own list from
+accessibility: the later modal entry hid every earlier portal, including those of
+its own popup. [`ios-portal.json`](ios-portal.json) records `portalled` passing
+with the row in the iOS accessibility tree, and failing with the old rule.
+Android's `uiautomator` dump includes hidden views, so it did not show this.

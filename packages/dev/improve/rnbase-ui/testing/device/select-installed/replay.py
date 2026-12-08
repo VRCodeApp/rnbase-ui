@@ -203,12 +203,8 @@ class Scenes:
         return {"select": calls(self.d, "select-open"), "values": values(self.d), "popover": []}
 
     def apple_listed(self):
-        """Whether the portalled scene still shows its list."""
-        if self.d.android:
-            return has(self.d, "option-Apple")
-        # iOS exposes only the later overlay to accessibility here, so read the row's public ref.
-        measured = latest(self.d)
-        return "option-Apple" in measured["bounds"] and measured["state"]["trigger"]["open"]
+        """Whether the list stays exposed to accessibility beside the popup's second portal."""
+        return has(self.d, "option-Apple")
 
     def portalled(self):
         self.d.launch("portalled")
@@ -224,7 +220,7 @@ class Scenes:
         self.shot("portalled-pressed")
         listed = latest(self.d)
         return {"portalled": node["rect"], "presses": 1, "select": [], "listOpen": True,
-                "option": listed["bounds"]["option-Apple"], "optionInAccessibilityTree": has(self.d, "option-Apple")}
+                "option": listed["bounds"]["option-Apple"], "optionInAccessibilityTree": True}
 
     def reach(self, identifier):
         """Scroll the open popup until a row is wholly inside it."""

@@ -183,6 +183,37 @@ function EmbeddedSelect({
 }
 
 describe("<Select.Root />", () => {
+  it("keeps its list exposed when a second portal of the popup mounts above it", async () => {
+    await renderFixture(
+      <PortalHost>
+        <View testID="underlay">
+          <Select.Root defaultOpen>
+            <Select.Trigger>Open</Select.Trigger>
+            <Select.Portal>
+              <Select.Positioner anchor={selectAnchor} alignItemWithTrigger={false}>
+                <Select.Popup testID="select-popup">
+                  <Select.List>
+                    <Select.Item value="apple" testID="apple">
+                      Apple
+                    </Select.Item>
+                  </Select.List>
+                  <Select.Portal>
+                    <Button testID="portalled">Portalled content</Button>
+                  </Select.Portal>
+                </Select.Popup>
+              </Select.Positioner>
+            </Select.Portal>
+          </Select.Root>
+        </View>
+      </PortalHost>,
+    );
+    await waitFor(() => expect(screen.getByTestId("portalled")).toBeOnTheScreen());
+    expect(screen.getByTestId("apple")).toBeOnTheScreen();
+    // The modal popup still hides what it does not own.
+    expect(screen.queryByTestId("underlay")).toBeNull();
+    expect(screen.queryByTestId("underlay", { includeHiddenElements: true })).not.toBeNull();
+  });
+
   it("does not dismiss when pressing portalled content inside the popup but outside the list", async () => {
     const onOpenChange = jest.fn();
     const press = jest.fn();

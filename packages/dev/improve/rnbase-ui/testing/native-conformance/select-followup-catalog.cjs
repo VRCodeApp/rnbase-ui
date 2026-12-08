@@ -698,6 +698,9 @@ const triggerReleaseContracts = {
   "discards asynchronous bounds after %s": 3,
 };
 const nativeContracts = {
+  [embeddedFixture]: {
+    "<Select.Root /> › keeps its list exposed when a second portal of the popup mounts above it": 1,
+  },
   [scrollLockFixture]: {
     "checks the iOS responder at width 370 with modal=true": 1,
     "checks the iOS responder at width 369 with modal=true": 1,
