@@ -4,7 +4,7 @@ export default createModule(
   "Measure anchor and popup views in window coordinates for native positioning.",
   `"use client";
 import * as React from "react";
-import { Keyboard, useWindowDimensions } from "react-native";
+import { Keyboard, PixelRatio, useWindowDimensions } from "react-native";
 import type { LayoutChangeEvent, LayoutRectangle, View, ViewStyle } from "react-native";
 import { arrow, computePosition, flip, hide, limitShift, offset, shift, size } from "@floating-ui/core";
 import type {
@@ -82,8 +82,15 @@ function sameRect(previous: NativeRect | null, next: NativeRect | null) {
 function useMeasuredRect() {
   const [rect, setRect] = React.useState<NativeRect | null>(null);
   const latest = React.useRef(rect);
-  const publish = React.useCallback((next: NativeRect | null, onlyIfEmpty = false) => {
-    if ((!onlyIfEmpty || latest.current === null) && !sameRect(latest.current, next)) {
+  const publish = React.useCallback((next: NativeRect | null, onlyIfEmpty = false, tolerance = 0) => {
+    const previous = latest.current;
+    const withinTolerance =
+      tolerance > 0 &&
+      previous !== null &&
+      next !== null &&
+      Math.abs(previous.width - next.width) <= tolerance &&
+      Math.abs(previous.height - next.height) <= tolerance;
+    if ((!onlyIfEmpty || previous === null) && !withinTolerance && !sameRect(previous, next)) {
       latest.current = next;
       setRect(next);
     }
@@ -249,7 +256,10 @@ export function useNativeAnchoredLayout({
   });
 
   const setSize = useStableCallback((nextWidth: number, nextHeight: number) => {
-    setFloating({ ...emptyRect, width: nextWidth, height: nextHeight });
+    // Android rounds a view's edges to whole pixels, so a size that is a fraction of a pixel can
+    // be reported one pixel apart as the view moves. Repositioning for that never settles.
+    const onePixel = 1 / PixelRatio.get() + 0.001;
+    setFloating({ ...emptyRect, width: nextWidth, height: nextHeight }, false, onePixel);
     update();
   });
 

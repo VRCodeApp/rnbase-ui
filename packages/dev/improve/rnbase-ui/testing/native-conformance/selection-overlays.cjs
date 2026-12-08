@@ -2880,6 +2880,13 @@ dedicatedCases["popover/popup/PopoverPopup.test.tsx"] = {
     "<Popover.Popup /> › openOnHover: delay + click › returns focus to the trigger if opened by click before the hover delay completes",
   ],
 };
+nativeContracts["popover-mouse-popup-focus.native.test.tsx"] = {
+  "asks a mouse-opened nonmodal popup to take focus without becoming a Tab stop": 1,
+  "leaves a popup with an explicit initial focus on the ordinary command": 1,
+};
+nativeContracts["popover-positioning-rounding.native.test.tsx"] = {
+  "keeps a popup in place when its reported size differs by one physical pixel": 1,
+};
 nativeContracts["popover-hidden-focus.native.test.tsx"] = {
   "native Popover hidden focus controls › honors explicit initial focus suppression on an initially open Popover": 1,
   "native Popover hidden focus controls › preserves the popup focus fallback on a later controlled reopen": 1,
