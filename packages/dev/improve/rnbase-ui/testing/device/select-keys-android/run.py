@@ -22,8 +22,9 @@ MODULES = [
     "select/trigger/SelectTrigger.native.js",
     "select/utils/useNativeSelectAlignment.native.js",
     "utils/popups/interactions/nativePopupItemMetadata.native.js",
+    "utils/popups/portal/NativePortalHost.native.js",
 ]
-KEYS = {"tab": 61, "enter": 66, "escape": 111, "down": 20}
+KEYS = {"tab": 61, "enter": 66, "escape": 111, "up": 19, "down": 20, "right": 22}
 
 
 def sha256(data):
@@ -75,9 +76,9 @@ class Replay:
         self.d.settle(1.0)
         return self.new()
 
-    def click(self, identifier):
-        """A primary mouse click."""
-        self.d.mouse(self.d.center(identifier))
+    def click(self, identifier, hover=False):
+        """A primary mouse click, with the pointer first moved onto the target when hover is set."""
+        self.d.mouse(self.d.center(identifier), hover=hover)
         self.d.settle()
         return self.new()
 
@@ -273,7 +274,100 @@ class Replay:
         require(self.d.find("popup"), "The list closed")
         return {"side": side, "events": events, "listOpen": True}
 
+    def popup_49(self):
+        self.launch("toolbar", 2)
+        self.expect_focus("trigger")
+        opened = self.key("enter", 1.5)
+        self.expect_focus("option-a")
+        right = self.key("right", 1.5)
+        require(not calls(opened + right, "toolbar-key"), f"The Toolbar saw a key: {opened + right}")
+        require(not any(e["event"] == "focus" and e["target"] == "next" for e in right), str(right))
+        found = self.focused()
+        require("next" not in found, "ArrowRight focused the next toolbar button")
+        return {"enter": opened, "right": right, "focusAfterRight": found}
+
+    def growth_bounds(self):
+        found = self.d.events("measure")
+        require(found, "No measurements")
+        return found[-1]["bounds"]
+
+    def inside_popup(self, bounds, name):
+        _, top, _, height = bounds["popup"]
+        _, y, _, item = bounds["option-" + name]
+        require(y >= top - 1.5 and y + item <= top + height + 1.5, f"{name} is outside the popup: {bounds}")
+
+    def root_7358(self):
+        self.launch("growth", 2.5)
+        self.expect_focus("trigger")
+        self.key("down", 2)
+        self.expect_focus("option-Item 1")
+        initial = self.growth_bounds()
+        height = initial["popup"][3]
+        record = {"initial": initial}
+        for index in range(2, 26):
+            self.key("down", .7)
+            if index not in (9, 25):
+                continue
+            self.d.settle(1.5)
+            bounds = self.growth_bounds()
+            self.expect_focus(f"option-Item {index}")
+            self.inside_popup(bounds, f"Item {index}")
+            grown = bounds["popup"][3]
+            if index == 9:
+                require(grown > height, f"The popup did not grow: {bounds}")
+                self.inside_popup(bounds, "Item 0")
+            else:
+                require(grown > height + 100, f"The popup did not keep growing: {bounds}")
+            record[f"item{index}"] = bounds
+        return record
+
+    def root_7419(self):
+        self.launch("carry", 2)
+        self.expect_focus("trigger")
+        opened = self.key("up", 1.5)
+        self.expect_focus("option-b")
+        escaped = self.key("escape", 1.5)
+        require(self.closed(escaped) == "escape-key", str(escaped))
+        require(self.state("trigger")["open"] is False, "Trigger still expanded")
+        cleared = self.click("clear")
+        require(calls(cleared, "clear"), str(cleared))
+        reopened = self.click("trigger")
+        self.d.settle(1)
+        reopened += self.new()
+        self.expect_focus("popup")
+        require(not self.state("option-c")["highlighted"], "c is highlighted")
+        return {"arrowUp": opened, "escape": escaped, "clear": cleared, "reopened": reopened, "focus": "popup"}
+
+    def escape_return(self):
+        """Closing a modal list leaves the returned focus on its trigger."""
+        result = {}
+        for scene in ("controlled", "carry"):
+            self.launch(scene)
+            self.click("trigger")
+            require(self.d.find("popup"), "The list did not open")
+            events = self.key("escape", 2)
+            require(self.closed(events) == "escape-key", str(events))
+            self.expect_focus("trigger")
+            result[scene] = {"escape": events, "focus": "trigger"}
+        return result
+
     # Pointer-event host.
+
+    def root_6198(self):
+        self.launch("deselect")
+        self.click("trigger", hover=True)
+        self.d.settle(1.5)
+        self.new()
+        presses = []
+        for _ in range(2):
+            events = self.click("option-b", hover=True)
+            self.d.settle(1.5)
+            events += self.new()
+            require(calls(events, "value"), f"No press: {events}")
+            require(self.state("option-b")["highlighted"], "b lost its highlight")
+            require(self.state("option-a")["selected"], "a is not selected")
+            presses.append(events)
+        return {"presses": presses, "highlighted": "option-b"}
 
     def root_7135(self):
         self.launch("first-aligned")
@@ -354,8 +448,9 @@ class Replay:
 
 
 STOCK = ["popup_96", "popup_1734", "popup_1824", "popup_1848", "popup_1864", "popup_1904", "root_2525",
-         "root_2906", "root_3120", "root_3150", "root_6459", "trigger_29", "trigger_72"]
-POINTER = ["root_7135", "item_956", "filter_1259"]
+         "root_2906", "root_3120", "root_3150", "root_6459", "trigger_29", "trigger_72",
+         "popup_49", "root_7358", "root_7419", "escape_return"]
+POINTER = ["root_6198", "root_7135", "item_956", "filter_1259"]
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)

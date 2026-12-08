@@ -165,10 +165,14 @@ const installedKeys = (line, title, scene) => ({
   },
 });
 const installedKeyCases = [
+  "popup-49",
+  "popup-96",
   "popup-1734",
   "root-2906",
   "root-3120",
   "root-3150",
+  "root-6198",
+  "root-7419",
   "trigger-29",
   "trigger-72",
 ];
@@ -353,8 +357,11 @@ const scrollLockFixture = "select-touch-scroll-lock.native.test.tsx";
 const dedicatedCases = {
   [popupPath]: {
     [alignmentFixture]: [...popupAlignment, popupTransforms, windowResize, rtlCustomAnchor],
-    [embeddedFixture]: [popupEmbedded[0], installedKeys(1734, popupEmbedded[1], "popup_1734")],
-    [focusRoutingFixture]: [toolbarKeys],
+    [embeddedFixture]: [
+      installedKeys(96, popupEmbedded[0], "popup_96"),
+      installedKeys(1734, popupEmbedded[1], "popup_1734"),
+    ],
+    [focusRoutingFixture]: [installedKeys(49, toolbarKeys, "popup_49")],
     [heldMouseFixture]: [heldDragInstant],
     [viewportFixture]: [earlyScroll, listOwnsScroll],
     [formFixture]: [
@@ -433,7 +440,7 @@ const dedicatedCases = {
       installedAndroid(5247, replacedOptions[1], "replace-reset"),
       installedAndroid(5315, replacedOptions[2], "replace-stale"),
       alignedHover,
-      alignedGrowth,
+      installedKeys(7358, alignedGrowth, "root_7358"),
     ],
     [embeddedFixture]: [
       installed(1234, rootEmbedded[0], "portalled"),
@@ -453,7 +460,13 @@ const dedicatedCases = {
       ...fieldValidation,
       serializeEmptyMultiple,
     ],
-    [highlightFixture]: [...rootHighlight, touchHighlight],
+    [highlightFixture]: [
+      installedKeys(6198, rootHighlight[0], "root_6198"),
+      rootHighlight[1],
+      installedKeys(7419, rootHighlight[2], "root_7419"),
+      ...rootHighlight.slice(3),
+      touchHighlight,
+    ],
     [focusRoutingFixture]: fieldFocus,
     [lifecycleFixture]: [
       "<Select.Root /> › prop: actionsRef › unmounts the select when the `unmount` method is called",
@@ -634,20 +647,6 @@ const behaviorResiduals = [
     [alignedHover],
     "Verifies measured native popup geometry and ScrollView commands at both edges, then checks that ArrowUp still reveals its focus target. Physical mouse movement, platform focus and browser geometry remain unverified.",
   ),
-  {
-    file: `src/${rootPath}`,
-    line: 7358,
-    title: alignedGrowth,
-    remaining:
-      "The mounted Android window dispatches the 25 ArrowDown presses through the packed Select scope, focuses each highlighted option, and measures the stock popup growing from 220 to 300 to 400 points. Items 0 and 9 are fully visible together, and offset 380 fully reveals Item 25. The iPhone relay matched the sizes and offset. Installed hardware delivery and OS item focus on iOS remain open.",
-    platformEvidence: {
-      platform: "android-jvm-api-35",
-      status: "passed",
-      nativeFile: "select-aligned-growth-window.native.test.tsx",
-      receipt: "android-focus-scope/select-arrow-edges-and-aligned-growth-observations.json",
-      scene: "aligned-growth",
-    },
-  },
   ...residual(
     rootPath,
     [touchHighlight],

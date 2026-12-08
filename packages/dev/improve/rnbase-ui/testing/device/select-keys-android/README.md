@@ -1,7 +1,7 @@
 # Select keys, focus and mouse drag on installed Android
 
 This replays upstream Select cases on an installed React Native 0.88 Fabric app on an API 36
-emulator, with the packed `@rnbase-ui/react`, and closes 15 of them. `receipt.json` holds the package, APK, fixture and
+emulator, with the packed `@rnbase-ui/react`, and closes 20 of them. `receipt.json` holds the package, APK, fixture and
 served module hashes, each case's callbacks and focus, and the failing controls.
 
 Keys are injected with `adb shell input keyevent`, and focus is read from the accessibility
@@ -10,10 +10,10 @@ input on an emulator, not a physical keyboard or mouse.
 
 ## Hosts
 
-- **stock**: the unmodified template app. It runs popup 96, 1734, 1824, 1848, 1864, 1904, root
-  2525, 2906, 3120, 3150, 6459 and trigger 29, 72. Popup 96 also runs here and stays partial.
+- **stock**: the unmodified template app. It runs popup 49, 96, 1734, 1824, 1848, 1864, 1904,
+  root 2525, 2906, 3120, 3150, 6459, 7358, 7419, trigger 29, 72 and `escape_return`.
 - **pointer**: the same app with `dispatchPointerEvents`, which stock React Native 0.88 leaves
-  off on Android. It runs root 7135, item 956 and filtered root 1259.
+  off on Android. It runs root 6198, 7135, item 956 and filtered root 1259.
 
 ## Native equivalents
 
@@ -35,29 +35,35 @@ python3 -B run.py --target <serial> --session <name> --agent-state <dir> --evide
   --app <app dir with the two tarballs> --work <scratch dir> --port <metro port> --host stock
 ```
 
-`--host pointer` runs the other three. Naming cases runs only those. Each control copies the fixed
+`--host pointer` runs the other four. Naming cases runs only those. Each control copies the fixed
 react tarball, changes one member, reinstalls it and restarts Metro with
 `--reset-cache`.
 
-## Not closed
+## Fixed by this replay
 
-Popup 96 (`boundary`) passes its focus assertions but has no failing control. Sending the port's
-boundary focus call to the last item, removing item focusability and making the list focusable
-all still passed, so Android's own focus search produces the result.
+- popup 49 (`toolbar`): a popup without a Portal stays mounted while closed, so the focus request
+  reached a view that was not yet shown and was dropped. `RnbaseHardwareKeyScope` now resolves it
+  after layout. The control is the same package on an APK without that change.
+- root 7358 (`growth`): the popup's limit measured 400.00006 points and its viewport 400, so the
+  alignment kept treating the popup as able to grow and never scrolled. The JVM replay measures
+  whole numbers, which is why it passed.
+- `escape_return`: opening a modal popup made the view around the app content a real native view,
+  and closing flattened it again. Re-parenting the content dropped the focus just returned to the
+  trigger. `PortalHost` now keeps that view. This check backs no catalog row.
 
-These were run on the same fixture and do not meet the upstream assertion. The scenes are kept in
-the template.
+## Reading the other rows
 
-- popup 49 (`toolbar`): a Select without a Portal that is opened from the keyboard leaves focus on
-  the trigger. In a Toolbar the next ArrowDown moves focus to the following toolbar button. The
-  same happens for an inline popup without a toolbar.
-- root 7358 (`growth`): the aligned popup grows from 220 to 300 to 400 points but does not scroll,
-  so Item 25 takes focus while off screen.
-- root 7419 (`carry`): after an ArrowUp opening, Escape and clearing the value, a mouse reopening
-  leaves the popup without focus. A first mouse opening focuses it.
-- root 6198 (`deselect`): the highlight on the deselected item is lost when the mouse is released.
-- root 7195 (`leave-disabled`): needs mouse hover without a button, which the injector does not
-  send.
+- root 7419 (`carry`) did not reproduce on this package: the mouse reopening focuses the popup.
+- root 6198 (`deselect`) needs the pointer over the row before each press, as a browser click does.
+  Without that hover the row is never highlighted.
+- popup 96 (`boundary`): inside the popup this host delivers no arrow keydown to JavaScript, so
+  Android's focus search makes both moves. The control breaks what the port does own, the highlight
+  that stays on `a` while another control has focus.
 
-After Escape in a controlled Select, focus can also move to a hidden option and end on the first
-focusable view instead of the trigger. No row here asserts where it lands.
+## Limits
+
+- ArrowRight on a focused option moves Android's focus out of the popup, which then closes with
+  focus-out. Popup 49 asserts only that the Toolbar sees no key and its next button stays unfocused.
+- A mouse press on an option leaves no view focused (Android touch mode). A following arrow key
+  closes the list. No row here asserts focus after a press.
+- root 7195 (`leave-disabled`) was not rerun with the hovering injector and stays partial.

@@ -102,13 +102,13 @@ class Device:
                         "--output", jar, *classes.glob("*.class")], cwd=classes, env=java, check=True)
         self.adb("push", str(jar), "/data/local/tmp/rnss-mouse.jar")
 
-    def mouse(self, start, end=None, hold=60):
+    def mouse(self, start, end=None, hold=60, hover=False):
         """A primary mouse press with button state, dragged to end when given."""
         require(self.android, "iOS has no simulated mouse")
         end = end or start
-        self.actions.append({"mouse": [list(start), list(end)], "holdMs": hold})
+        self.actions.append({"mouse": [list(start), list(end)], "holdMs": hold, **({"hover": True} if hover else {})})
         self.adb("shell", "CLASSPATH=/data/local/tmp/rnss-mouse.jar", "app_process", "/system/bin",
-                 "MouseGesture", *map(str, (*start, *end, hold)))
+                 "MouseGesture", *map(str, (*start, *end, hold)), *(["hover"] if hover else []))
         self.settle(.9)
 
     def tap(self, point, pointer="touch"):

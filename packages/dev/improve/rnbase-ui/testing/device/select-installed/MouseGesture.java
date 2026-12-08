@@ -4,7 +4,11 @@ import android.view.InputEvent;
 import android.view.MotionEvent;
 import java.lang.reflect.Method;
 
-/** One primary mouse press, optionally dragged to a second point, from the emulator shell. */
+/**
+ * One primary mouse press, optionally dragged to a second point, from the emulator shell. A sixth
+ * "hover" argument first moves the buttonless pointer onto the target and leaves it there, as a
+ * browser click does.
+ */
 public final class MouseGesture {
   public static void main(String[] args) throws Exception {
     float x = Float.parseFloat(args[0]), y = Float.parseFloat(args[1]);
@@ -13,7 +17,16 @@ public final class MouseGesture {
     Class<?> type = Class.forName("android.hardware.input.InputManagerGlobal");
     Object input = type.getMethod("getInstance").invoke(null);
     Method inject = type.getMethod("injectInputEvent", InputEvent.class, int.class);
+    boolean hover = args.length > 5 && args[5].equals("hover");
     long started = SystemClock.uptimeMillis();
+    if (hover) {
+      for (int step = 2; step >= 0; step--) {
+        deliver(input, inject, x - step, y, started, MotionEvent.ACTION_HOVER_MOVE, 0);
+        Thread.sleep(50);
+      }
+      Thread.sleep(250);
+      started = SystemClock.uptimeMillis();
+    }
     deliver(input, inject, x, y, started, MotionEvent.ACTION_DOWN, MotionEvent.BUTTON_PRIMARY);
     int steps = x == toX && y == toY ? 0 : 10;
     Thread.sleep(holdMs);
@@ -23,6 +36,10 @@ public final class MouseGesture {
       Thread.sleep(16);
     }
     deliver(input, inject, toX, toY, started, MotionEvent.ACTION_UP, 0);
+    if (hover) {
+      Thread.sleep(50);
+      deliver(input, inject, toX, toY, started, MotionEvent.ACTION_HOVER_MOVE, 0);
+    }
   }
 
   private static void deliver(
