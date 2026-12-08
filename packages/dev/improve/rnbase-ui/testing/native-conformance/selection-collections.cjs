@@ -3423,6 +3423,9 @@ const nativeContracts = {
     "routes Escape from the %s Select list to one scope": 2,
     "asks the option a mouse presses to take focus, and leaves touch alone": 1,
   },
+  "view-keys-ios.native.test.tsx": {
+    "declares View key events on iOS and runs the Select trigger's own key handling": 1,
+  },
   "select-popup-lifecycle.native.test.tsx": {
     "commits one value request and one close request from an externally opened controlled Select": 1,
   },

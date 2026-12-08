@@ -14,6 +14,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  TurboModuleRegistry,
   UIManager,
   View,
   type GestureResponderEvent,
@@ -26,12 +27,36 @@ import {
   type TextInputProps,
   type TextProps,
   type TextStyle,
+  type TurboModule,
   type ViewProps,
   type ViewStyle,
 } from "react-native";
 // Both templates are copied beside each other in the public package.
 // oxlint-disable-next-line flatcap/no-relative-imports
 import { NativeFocusHiddenContext } from "./native-focus-visibility.native";
+
+// React Native 0.88.1 sends no View key events on iOS. The package's bridge turns hardware presses on
+// the focused View into the keyDown and keyUp events an Android View sends, so the same handlers run.
+function enableNativeViewKeys() {
+  if (Platform.OS !== "ios") return false;
+  const bridge = TurboModuleRegistry.get<TurboModule & { enable?: () => boolean }>(
+    "RnbaseViewKeys",
+  );
+  if (typeof bridge?.enable !== "function") return false;
+  const name = "RnbaseViewKeyEvents";
+  const phases = (bubbled: string) => ({
+    phasedRegistrationNames: { bubbled, captured: bubbled + "Capture" },
+  });
+  // No View of this name is mounted. Its config declares the two event names to the renderer.
+  require("react-native/Libraries/NativeComponent/NativeComponentRegistry").get(name, () => ({
+    uiViewClassName: name,
+    bubblingEventTypes: { topKeyDown: phases("onKeyDown"), topKeyUp: phases("onKeyUp") },
+    validAttributes: {},
+  }));
+  require("react-native/Libraries/Renderer/shims/ReactNativeViewConfigRegistry").get(name);
+  return bridge.enable();
+}
+export const hasNativeViewKeys = enableNativeViewKeys();
 
 type TextTag =
   | "abbr"
