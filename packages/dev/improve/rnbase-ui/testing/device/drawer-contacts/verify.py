@@ -72,6 +72,16 @@ def in_place(v):
     }
 
 
+def size_threshold(v):
+    short = v.marks["short"]["after"]
+    return {
+        "short swipe leaves the area closed": v.area(short)["closed"],
+        "short swipe leaves no popup": not v.shows("Drawer popup", "short"),
+        "long swipe opens": v.area()["open"] and v.shows("Drawer popup"),
+        "one swipe open request and no other": v.opens == [OPENED],
+    }
+
+
 def settles(point):
     def check(v):
         return {
@@ -105,6 +115,7 @@ CHECKS = {
     "released-flick-finger": outside_dismissal,
     "released-flick-once": stays_open,
     "in-place-release": in_place,
+    "size-threshold": size_threshold,
     "tap-content": lambda v: {"one click": len(v.of("click")) == 1, **idle(v)},
     "legacy-marker": lambda v: {**swipes(v), "no open request": v.opens == []},
     "event-target": swipes,

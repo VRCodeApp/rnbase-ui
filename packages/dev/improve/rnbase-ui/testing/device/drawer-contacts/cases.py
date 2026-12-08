@@ -72,6 +72,13 @@ def case(key, file, number, scene, steps, platforms=("android",)):
     }
 
 
+# Upstream steps swipeUp(area, 200, 130) and (200, 80) so slowly that distance alone decides. At
+# 14 ms per point the release stays under 0.1 points per millisecond, also for the iOS pan driver,
+# which cannot pause before it lifts.
+def slow(distance):
+    return line((200, 680), (200, 680 - distance), duration=distance * 14, steps=20)
+
+
 # Each step is ("contact", tool, samples), ("key", name), ("wait", seconds) or ("mark", name).
 # Observations between marks are judged separately by verify.py.
 CASES = [
@@ -79,7 +86,7 @@ CASES = [
         "reenables-outside-press",
         AREA,
         946,
-        "swipe-open",
+        "swipe-open-content",
         [("contact", "finger", OPEN), ("mark", "opened"), ("contact", "finger", OUTSIDE)],
         ("android", "ios"),
     ),
@@ -117,6 +124,20 @@ CASES = [
         1608,
         "swipe-area-only",
         [("contact", "mouse", IN_PLACE), ("wait", 1.0), ("mark", "released")],
+    ),
+    case(
+        "size-threshold",
+        AREA,
+        1336,
+        "swipe-open",
+        [
+            ("contact", "finger", slow(70)),
+            ("wait", 1.0),
+            ("mark", "short"),
+            ("contact", "finger", slow(120)),
+            ("wait", 1.0),
+        ],
+        ("android", "ios"),
     ),
     case(
         "tap-content",

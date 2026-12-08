@@ -80,14 +80,14 @@ function Area({ style }) {
 }
 
 /** An uncontrolled drawer that a swipe on the area opens. */
-function SwipeOpen({ popup = true }) {
+function SwipeOpen({ popup = true, popupStyle }) {
   return (
     <Drawer.Root onOpenChange={change}>
       <Area />
       {popup && (
         <Drawer.Portal>
           <Drawer.Viewport>
-            <Popup>
+            <Popup style={popupStyle}>
               <Text>Drawer popup</Text>
             </Popup>
           </Drawer.Viewport>
@@ -229,6 +229,8 @@ function CanceledSnap() {
 
 const scenes = {
   "swipe-open": () => <SwipeOpen />,
+  // Upstream's popup is sized by its content.
+  "swipe-open-content": () => <SwipeOpen popupStyle={{ height: "auto" }} />,
   "swipe-area-only": () => <SwipeOpen popup={false} />,
   "tap-content": () => (
     <Open>

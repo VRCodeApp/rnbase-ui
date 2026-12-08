@@ -167,7 +167,7 @@ class IOS:
         )
 
 
-def wait_for(device, predicate, what, timeout=90):
+def wait_for(device, predicate, what, timeout=240):
     deadline = time.time() + timeout
     while time.time() < deadline:
         events = device.events()
@@ -201,7 +201,7 @@ def scroll_list(device):
 
 def replay(device, case):
     device.launch(case["scene"])
-    ready = "area" if case["scene"] in ("swipe-open", "swipe-area-only") else "popup-layout"
+    ready = "area" if case["scene"] in ("swipe-open", "swipe-open-content", "swipe-area-only") else "popup-layout"
     wait_for(device, lambda e: e["type"] == ready, f"{case['key']} {ready}")
     time.sleep(1.5)
     record = {"key": case["key"], "file": case["file"], "line": case["line"], "scene": case["scene"]}

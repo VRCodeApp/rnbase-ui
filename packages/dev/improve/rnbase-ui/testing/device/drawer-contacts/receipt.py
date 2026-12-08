@@ -2,6 +2,7 @@
 """Assemble contacts.json from the recorded replays, module comparisons and controls.
 
 receipt.py scratch-dir android-fingerprint > contacts.json
+receipt.py scratch-dir android-fingerprint --measure commit > size-threshold.json
 
 scratch-dir holds android.json, ios.json, modules-<platform>.json, one control-<name>.json,
 modules-control-<name>.json and control-<name>/ tarballs for each control, packs-fix2/ with the
@@ -69,6 +70,27 @@ def observed(record):
     return result
 
 
+def measure(scratch, host, commit):
+    """The full replay on the package that measures unretained popups, against its parent."""
+    receipt = {
+        "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+        "packageSource": commit,
+        "host": host,
+    }
+    for platform, short in (("android", "a"), ("ios", "i")):
+        records = load(scratch / f"{platform}-measure.json")
+        parent = load(scratch / f"ctl-{short}.json")
+        receipt[platform] = {
+            "modules": load(scratch / f"modules-{platform}-measure.json"),
+            "cases": {key: observed(record) for key, record in records.items()},
+            "parent": {
+                "tarballs": load(scratch / f"modules-ctl-{platform}.json")["tarballs"],
+                "cases": {key: observed(record) for key, record in parent.items()},
+            },
+        }
+    return receipt
+
+
 def main():
     scratch, fingerprint = pathlib.Path(sys.argv[1]), sys.argv[2]
     receipt = {
@@ -91,6 +113,10 @@ def main():
             },
         },
     }
+    if "--measure" in sys.argv:
+        json.dump(measure(scratch, receipt["host"], sys.argv[-1]), sys.stdout, indent=1)
+        print()
+        return
     for platform in ("android", "ios"):
         records = load(scratch / f"{platform}.json")
         receipt[platform] = {

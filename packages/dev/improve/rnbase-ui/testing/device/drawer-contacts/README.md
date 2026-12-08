@@ -11,6 +11,12 @@ Two defects found here are fixed in the tested package:
 - Fabric flattened the viewport's `style.pointerEvents: undefined` over its `box-none` prop, so a touch outside the popup never reached the backdrop.
 - Android delivers responder touch start before the pointer down event. A mouse or stylus drag on `Drawer.Content` therefore swiped the drawer.
 
+## Opening threshold
+
+[size-threshold.json](size-threshold.json) replays every case again on the package from `67280e01`: 27 on Android and 10 on iOS. It is the record for `DrawerSwipeArea.test.tsx` lines 946, 1010, 1336, 1466, 1515 and 1608. Before that commit a vertical opening drag mounted no popup, so an unretained 200-point drawer opened on a slow 70-point swipe. The parent archive still does on both platforms, and the record keeps that as the control for line 1336.
+
+The port now mounts the popup invisibly under the drag, requires half its height, and otherwise accepts upstream's release speed of 0.1 points per millisecond. A vertical popup does not follow the finger before release, as upstream's does. Line 946 uses upstream's popup sized by its content.
+
 ## Limits
 
 - The Android host sets `ReactFeatureFlags.dispatchPointerEvents` to true. Stock React Native leaves it false and delivers no pointer type, so there `Drawer.Content` cannot tell a mouse or stylus from a finger (lines 1010 and 1216 were not observed in that configuration).

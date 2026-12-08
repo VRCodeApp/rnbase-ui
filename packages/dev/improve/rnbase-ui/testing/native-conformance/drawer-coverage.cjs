@@ -57,6 +57,9 @@ const scrollTitles = [
 // Installed contact replays recorded in device/drawer-contacts/contacts.json.
 const androidFabric = "android-fabric-api-36";
 const bothFabric = "android-and-ios-fabric";
+// SwipeArea rows replayed again after the port began measuring unretained popups.
+const measured = "size-threshold.json";
+const measuredLines = new Set([946, 1010, 1336, 1466, 1515, 1608]);
 /** @type {[path: string, line: number, name: string, scenes: string[], platform: string][]} */
 const installedContacts = [
   [
@@ -73,6 +76,7 @@ const installedContacts = [
     ["release-click-finger", "release-click-mouse", "release-click-stylus"],
     bothFabric,
   ],
+  [swipeArea, 1336, "uses a size-based swipe threshold by default", ["size-threshold"], bothFabric],
   [
     swipeArea,
     1466,
@@ -215,7 +219,7 @@ function registerInstalledContacts(behaviorCases, behaviorResiduals, dedicatedCa
     const platformEvidence = {
       platform,
       status: "passed",
-      receipt: "../device/drawer-contacts/contacts.json",
+      receipt: `../device/drawer-contacts/${path === swipeArea && measuredLines.has(line) ? measured : "contacts.json"}`,
       scene: scenes.join(", "),
     };
     for (let index = behaviorResiduals.length - 1; index >= 0; index -= 1) {
@@ -1064,12 +1068,6 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       title: `<Drawer.SwipeArea /> › ${title}`,
       remaining,
     })),
-    {
-      file: `src/${swipeArea}`,
-      title: `<Drawer.SwipeArea /> › ${measuredSwipeTitle}`,
-      remaining:
-        "The renderer and Fabric iPhone replay reject a 70pt opening gesture and accept a 120pt gesture on a measured 200pt retained popup. The browser's during-drag popup mount and Android geometry remain open.",
-    },
     {
       file: `src/${swipeArea}`,
       title: `<Drawer.SwipeArea /> › ${unmeasuredHeightTitle}`,
