@@ -20,7 +20,10 @@ TALKBACK = "com.google.android.marvin.talkback/com.google.android.marvin.talkbac
 MOUSE_GESTURE = "/data/local/tmp/rnbase-mouse-gesture.jar"
 keys.MODULES = ["combobox/utils/nativeCombobox.native.js", "combobox/root/AriaCombobox.native.js",
                 "combobox/item/ComboboxItem.native.js", "autocomplete/root/AutocompleteRoot.native.js", "combobox/input/ComboboxInput.native.js",
-                "combobox/popup/ComboboxPopup.native.js", "combobox/chip-remove/ComboboxChipRemove.native.js"]
+                "combobox/popup/ComboboxPopup.native.js", "combobox/chip-remove/ComboboxChipRemove.native.js",
+                "utils/popups/portal/NativePortalHost.native.js", "select/trigger/SelectTrigger.native.js",
+                "menu/trigger/MenuTrigger.native.js", "popover/trigger/PopoverTrigger.native.js",
+                "menubar/Menubar.native.js"]
 
 
 class RowsReplay(number.InputReplay):
@@ -445,8 +448,103 @@ class RowsReplay(number.InputReplay):
         offset = self.page_pan()
         require(offset > 0, "The page did not scroll under a narrow popup")
 
+    def trigger_scroll_wide(self, trigger_id="trigger", open_key="open", extra_pan=None):
+        self.finger(trigger_id)
+        self.value(open_key, True, "a touch opened the popup")
+        require([r["reason"] for r in self.records("open")] == ["trigger-press"], str(self.records("open")))
+        time.sleep(1.5)
+        offset = self.pan(trigger_id)
+        self.steps.append({"step": f"page offset after a pan on {trigger_id}", "offset": offset,
+                           "open": [r["open"] for r in self.records("open")]})
+        require(offset == 0, f"The page scrolled to {offset} under a full-width popup")
+        require(self.pan(trigger_id) == 0, "A second contact scrolled the page")
+        if extra_pan:
+            cutout_offset = self.pan(extra_pan)
+            self.steps.append({"step": f"page offset after a pan on {extra_pan}", "offset": cutout_offset})
+            require(cutout_offset == 0, f"The page scrolled to {cutout_offset} on {extra_pan}")
+        require([r["open"] for r in self.records("open")] == [True], str(self.records("open")))
+        self.key("escape")
+        time.sleep(1.5)
+        require(not self.records("open")[-1]["open"], "Escape did not close the popup")
+        released = self.pan(trigger_id)
+        self.steps.append({"step": "page offset after the popup closed", "offset": released})
+        require(released > 0, "The page stayed locked after the popup closed")
+
+    def trigger_scroll_narrow(self, trigger_id="trigger", open_key="open", extra_pan=None):
+        self.finger(trigger_id)
+        self.value(open_key, True, "a touch opened the popup")
+        require([r["reason"] for r in self.records("open")] == ["trigger-press"], str(self.records("open")))
+        time.sleep(1.5)
+        offset = self.pan(trigger_id)
+        self.steps.append({"step": f"page offset after a pan on {trigger_id}", "offset": offset})
+        require(offset > 0, "The page did not scroll under a narrow popup")
+        if extra_pan:
+            extra_offset = self.pan(extra_pan)
+            self.steps.append({"step": f"page offset after a pan on {extra_pan}", "offset": extra_offset})
+            require(extra_offset > offset, f"The page did not scroll further on {extra_pan}: {extra_offset} vs {offset}")
+
+    def scroll_select_wide(self):
+        self.trigger_scroll_wide()
+
+    def scroll_select_narrow(self):
+        self.trigger_scroll_narrow()
+
+    def scroll_menu_wide(self):
+        self.trigger_scroll_wide()
+
+    def scroll_menu_wide_kept(self):
+        self.trigger_scroll_wide()
+
+    def scroll_menu_narrow(self):
+        self.trigger_scroll_narrow()
+
+    def scroll_menu_narrow_kept(self):
+        self.trigger_scroll_narrow()
+
+    def scroll_popover_wide(self):
+        self.trigger_scroll_wide()
+
+    def scroll_popover_wide_kept(self):
+        self.trigger_scroll_wide()
+
+    def scroll_popover_narrow(self):
+        self.trigger_scroll_narrow()
+
+    def scroll_popover_narrow_kept(self):
+        self.trigger_scroll_narrow()
+
+    def scroll_menubar_wide(self):
+        self.trigger_scroll_wide("file-trigger", open_key="fileOpen", extra_pan="blank")
+
+    def scroll_menubar_wide_kept(self):
+        self.trigger_scroll_wide("file-trigger", open_key="fileOpen", extra_pan="blank")
+
+    def scroll_menubar_narrow(self):
+        self.trigger_scroll_narrow("file-trigger", open_key="fileOpen", extra_pan="blank")
+
+    def scroll_menubar_handoff(self):
+        self.finger("file-trigger")
+        self.value("fileOpen", True, "File menu opened")
+        time.sleep(1.5)
+        file_offset = self.pan("file-trigger")
+        blank_offset = self.pan("blank")
+        self.steps.append({"step": "page offset under wide File menu", "fileOffset": file_offset, "blankOffset": blank_offset})
+        require(file_offset == 0 and blank_offset == 0, f"The page scrolled under the wide File menu: {(file_offset, blank_offset)}")
+        self.finger("edit-trigger")
+        self.value("editOpen", True, "Edit menu opened")
+        self.value("fileOpen", False, "File menu closed")
+        time.sleep(1.5)
+        offset = self.pan("edit-trigger")
+        self.steps.append({"step": "page offset after handoff to narrow Edit menu", "offset": offset})
+        require(offset > 0, "The page stayed locked after handing off to the narrow Edit menu")
+
 keys.ANDROID_KEYS.update({"home": "MOVE_HOME", "end": "MOVE_END", "left": "DPAD_LEFT"})
-SCENES = ["scroll-5195", "scroll-5224", "reader-515", "reader-89", "reader-1406", "reader-1453", "blur-1876", "blur-1925", "hover-2190", "hover-2233", "dialog-11819", "store-246", "touch-623",
+SCENES = ["scroll-5195", "scroll-5224",
+          "scroll-select-wide", "scroll-select-narrow",
+          "scroll-menu-wide", "scroll-menu-wide-kept", "scroll-menu-narrow", "scroll-menu-narrow-kept",
+          "scroll-popover-wide", "scroll-popover-wide-kept", "scroll-popover-narrow", "scroll-popover-narrow-kept",
+          "scroll-menubar-wide", "scroll-menubar-wide-kept", "scroll-menubar-narrow", "scroll-menubar-handoff",
+          "reader-515", "reader-89", "reader-1406", "reader-1453", "blur-1876", "blur-1925", "hover-2190", "hover-2233", "dialog-11819", "store-246", "touch-623",
           "escape-673", "escape-673-retained", "inline-626", "inline-626-editable", "caret-505", "caret-524", "tab-1284", "chip-10209"]
 
 if __name__ == "__main__":

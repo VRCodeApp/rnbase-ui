@@ -4302,14 +4302,25 @@ nativeContracts["popover-interactions.native.test.tsx"] = {
   " › preserves an open native popup after a vetoed activation on the enclosing host"]: 3,
 };
 
+const popoverScrollScenes = [
+  ["scroll-popover-wide", "scroll-popover-wide-kept"],
+  ["scroll-popover-narrow", "scroll-popover-narrow-kept"],
+];
 dedicatedCases[anchoredTouchScroll.popoverFile][anchoredTouchScroll.nativeFile] =
-  anchoredTouchScroll.popoverRows;
-behaviorResiduals.push(
-  ...anchoredTouchScroll.residuals(
-    anchoredTouchScroll.popoverFile,
-    anchoredTouchScroll.popoverRows,
-  ),
-);
+  anchoredTouchScroll.popoverRows.map((row, index) => ({
+    ...row,
+    platformEvidence: {
+      platform: "android-fabric-api-36",
+      status: "passed",
+      receipt: "../device/combobox-rows-android/observations.json",
+      scenes: popoverScrollScenes[index],
+      note: "Rests on the measured page offset on Android and iPhone, not on document scroll-lock styles.",
+      ios: {
+        status: "passed",
+        receipt: "../device/menu-popover-ios-page-pan/repaired/observations.json",
+      },
+    },
+  }));
 
 // Rows whose pinned assertions are all focus destinations and popup presence, replayed on an installed Android app. See ../device/popover-focus/README.md.
 for (const [path, titles, scene, receipt = "popover-focus"] of [

@@ -759,6 +759,26 @@ const installedState = new Map(
     },
   ]),
 );
+for (const [title, line, scene] of [
+  [touchScrollLock[0], 2344, "scroll-select-wide"],
+  [touchScrollLock[1], 2369, "scroll-select-narrow"],
+]) {
+  installedState.set(title, {
+    line,
+    title,
+    platformEvidence: {
+      platform: "android-fabric-api-36",
+      status: "passed",
+      receipt: "../device/combobox-rows-android/observations.json",
+      scene,
+      note: "Rests on the measured page offset on Android and iPhone, not on document scroll-lock styles.",
+      ios: {
+        status: "passed",
+        receipt: "../device/combobox-ios-page-pan/select/observations.json",
+      },
+    },
+  });
+}
 for (const fixtures of Object.values(dedicatedCases)) {
   for (const [fixture, rows] of Object.entries(fixtures)) {
     fixtures[fixture] = rows.map((row) => installedState.get(row.title ?? row) ?? row);

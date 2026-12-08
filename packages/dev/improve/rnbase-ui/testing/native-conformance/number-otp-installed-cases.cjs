@@ -51,6 +51,28 @@ const comboboxRows = [
   ["combobox/trigger/ComboboxTrigger.test.tsx", 673, "escape-673 and escape-673-retained"],
 ].map(([file, line, scene]) => [file, line, scene, "combobox-rows-android"]);
 
+const scrollLockNote =
+  "Rests on the measured page offset on Android and iPhone, not on document scroll-lock styles.";
+
+const comboboxScrollLockRows = [
+  [5195, "scroll-5195"],
+  [5224, "scroll-5224"],
+].map(([line, scene]) => ({
+  file: "src/combobox/root/ComboboxRoot.test.tsx",
+  line,
+  platformEvidence: {
+    platform: "android-fabric-api-36",
+    status: "passed",
+    receipt: "../device/combobox-rows-android/observations.json",
+    scene,
+    note: scrollLockNote,
+    ios: {
+      status: "passed",
+      receipt: "../device/combobox-ios-page-pan/fixed/observations.json",
+    },
+  },
+}));
+
 const navigationRows = [
   [1520, "outside-1520"],
   [1545, "hover-1545"],
@@ -78,5 +100,6 @@ const installedRows = [...keyboardAndPointer, ...autofill, ...comboboxRows, ...n
     },
   }),
 );
+installedRows.push(...comboboxScrollLockRows);
 
 module.exports = { installedRows };

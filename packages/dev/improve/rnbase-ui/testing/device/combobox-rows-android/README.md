@@ -40,9 +40,9 @@ ComboboxRoot 1406 and 1453 stay partial. `reader-1406` and `reader-1453` activat
 
 `scroll-5195` and `scroll-5224` put an external editor and trigger on a `ScrollView` page. A finger tap opens the modal popup and a finger pans up from the editor. The earlier package scrolled the page under the full-width popup (111 dp). Now the page stays at 0 for two contacts, and pans again once Escape closes the popup. Under a 240 dp popup it still pans.
 
-The hold is a new `RnbaseScrollHold` module that turns `scrollEnabled` off on the enclosing React Native scroll views for the length of the contact. Holding the JS responder, as the iOS path does, would not do: `ReactEditText` gives its parents their intercept permission back on its first move. The same portal hook serves Menu, Popover, Select and Menubar, which this replay did not measure. Scroll views that are not React Native's `ReactScrollView` or `ReactHorizontalScrollView` are not held.
+The hold is a new `RnbaseScrollHold` module that turns `scrollEnabled` off on the enclosing React Native scroll views for the length of the contact. Holding the JS responder, as the iOS path does, would not do: `ReactEditText` gives its parents their intercept permission back on its first move. The same portal hook also serves Select, Menu, Popover and Menubar (`scroll-select-*`, `scroll-menu-*`, `scroll-popover-*`, `scroll-menubar-*`), all of which hold at 0 under wide modal popups and pan under narrow ones and after Escape, failing `no-scroll-hold` and `lock-any-width` accordingly. Scroll views that are not React Native's `ReactScrollView` or `ReactHorizontalScrollView` are not held.
 
-`combobox-touch-scroll-lock-android.native.test.tsx` and `ScrollHoldTest` cover the JavaScript and Java halves. The rows stay partial because the source reads document lock styles.
+`combobox-touch-scroll-lock-android.native.test.tsx` and `ScrollHoldTest` cover the JavaScript and Java halves. All eleven scroll-lock rows rest on the measured page offset on Android and iPhone, not on document scroll-lock styles.
 
 ## Fixed
 

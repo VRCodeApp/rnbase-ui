@@ -621,7 +621,7 @@ function menubarPagePanEvidence(upstreamCommit) {
     line,
     title,
     nativeTitle,
-    rendererStatus: "dedicated-partial",
+    rendererStatus: "dedicated",
     nativeFile: "menubar-touch-scroll.native.test.tsx",
     fixture: {
       id: `ios-menubar-page-pan-${line}`,
@@ -631,6 +631,7 @@ function menubarPagePanEvidence(upstreamCommit) {
       identity,
       verifier: `${directory}/verify.py`,
       deviceSteps: deviceSteps[index],
+      remaining: [],
     },
   }));
 }

@@ -25,7 +25,7 @@ void test("accounts for renderer and device evidence for both Drawer selection d
   );
   assert.deepEqual(report.unportedPublicDeviceEvidence, {});
   assert.deepEqual(report.rendererPartialPublicDeviceEvidence, {
-    "device-backed-partial": { declarations: 46, knownRows: 66, unresolvedDeclarations: 0 },
+    "device-backed-partial": { declarations: 41, knownRows: 52, unresolvedDeclarations: 0 },
   });
   assert.deepEqual(
     rows.map(({ line, deviceFixture }) => [line, deviceFixture.id]),
@@ -94,8 +94,8 @@ void test("accounts for renderer and device evidence for both Drawer selection d
     assert.equal(remaining, undefined);
     assert.deepEqual(deviceFixture.remaining, []);
   }
-  const menubarPans = rendererPartials.filter(({ deviceFixture }) =>
-    deviceFixture.id.startsWith("ios-menubar-page-pan-"),
+  const menubarPans = cases.filter(({ deviceFixture }) =>
+    deviceFixture?.id.startsWith("ios-menubar-page-pan-"),
   );
   assert.deepEqual(
     menubarPans.map(({ line, parameterRows }) => [line, parameterRows]),
@@ -105,9 +105,11 @@ void test("accounts for renderer and device evidence for both Drawer selection d
       [962, 3],
     ],
   );
-  for (const { exactNativeTitles, remaining } of menubarPans) {
+  for (const { status, exactNativeTitles, remaining, deviceFixture } of menubarPans) {
+    assert.equal(status, "dedicated");
     assert.equal(exactNativeTitles, true);
-    assert.match(remaining, /Browser document lock styles/);
+    assert.equal(remaining, undefined);
+    assert.deepEqual(deviceFixture.remaining, []);
   }
   const otpFocus = cases.filter(({ deviceFixture }) =>
     deviceFixture?.id.startsWith("ios-otp-controlled-clear-"),
@@ -197,6 +199,7 @@ void test("accounts for renderer and device evidence for both Drawer selection d
     ...portableIndicators,
     portableStepper,
     ...portalledCombobox,
+    ...menubarPans,
     otpFocus[2],
   ].map(({ file, line, title, status, nativeFile, nativeTitle, remaining }) => ({
     file,

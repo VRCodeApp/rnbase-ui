@@ -3599,16 +3599,7 @@ const behaviorGaps = [
 ];
 
 const behaviorResiduals = [];
-behaviorResiduals.push(
-  ...menuAccessibilityResiduals,
-  ...menuFilterSelectionResiduals,
-  ...touchScrollLockTitles.Combobox.map((title) => ({
-    file: "src/combobox/root/ComboboxRoot.test.tsx",
-    title,
-    remaining:
-      "After a stock trigger touch, ReactFabric delivers a contact to the external editor. A full-width modal popup holds the enclosing ScrollView and a 240-point one does not. The iPhone replay measured zero and 93.67 points of scrolling. The installed Android app measured zero under the wide popup, a pan again after it closed, and a pan under the narrow one; see testing/device/combobox-rows-android. Only the HTML document lock styles and attribute that the source reads remain unproven.",
-  })),
-);
+behaviorResiduals.push(...menuAccessibilityResiduals, ...menuFilterSelectionResiduals);
 
 behaviorResiduals.push(
   ...menuFilterFallbackCases.map((title) => ({
@@ -4630,23 +4621,52 @@ const {
   menubarFile,
   menubarRows,
 } = anchoredTouchScroll;
+const scrollLockNote =
+  "Rests on the measured page offset on Android and iPhone, not on document scroll-lock styles.";
+const menubarScrollScenes = [
+  ["scroll-menubar-wide", "scroll-menubar-wide-kept"],
+  ["scroll-menubar-narrow"],
+  ["scroll-menubar-handoff"],
+];
+const menuScrollScenes = [
+  ["scroll-menu-wide", "scroll-menu-wide-kept"],
+  ["scroll-menu-narrow", "scroll-menu-narrow-kept"],
+];
 dedicatedCases[menubarFile] = {
   ...dedicatedCases[menubarFile],
-  "menubar-touch-scroll.native.test.tsx": menubarRows,
-};
-behaviorResiduals.push(
-  ...menubarRows.map(({ title }) => ({
-    file: `src/${menubarFile}`,
-    title,
-    remaining:
-      "The renderer verifies touch ownership, and the retained iPhone measures stock page scrolling through the menubar triggers and bar cutout for wide, narrow, and handed-off menus. Browser document lock styles and other platform input routes remain open.",
+  "menubar-touch-scroll.native.test.tsx": menubarRows.map((row, index) => ({
+    ...row,
+    platformEvidence: {
+      platform: "android-fabric-api-36",
+      status: "passed",
+      receipt: "../device/combobox-rows-android/observations.json",
+      scenes: menubarScrollScenes[index],
+      note: scrollLockNote,
+      ios: {
+        status: "passed",
+        receipt: "../device/menubar-ios-page-pan/arrangements/observations.json",
+      },
+    },
   })),
-);
+};
 nativeContracts["menubar-touch-scroll.native.test.tsx"] = {
   "lets the page pan on the bar beneath a wide nonmodal menu": 1,
   "leaves an inline menu free to scroll inside the locked menubar cutout": 1,
 };
-dedicatedCases[menuFile][anchoredTouchFile] = menuRows;
+dedicatedCases[menuFile][anchoredTouchFile] = menuRows.map((row, index) => ({
+  ...row,
+  platformEvidence: {
+    platform: "android-fabric-api-36",
+    status: "passed",
+    receipt: "../device/combobox-rows-android/observations.json",
+    scenes: menuScrollScenes[index],
+    note: scrollLockNote,
+    ios: {
+      status: "passed",
+      receipt: "../device/menu-popover-ios-page-pan/repaired/observations.json",
+    },
+  },
+}));
 behaviorResiduals.push({
   file: "src/menu/filter-root/MenuFilterRoot.test.tsx",
   line: 4779,
@@ -4662,7 +4682,6 @@ behaviorResiduals.push({
     receipt: "android-focus-scope/filter-mouse-open-veto.md",
   },
 });
-behaviorResiduals.push(...anchoredTouchScroll.residuals(menuFile, menuRows));
 nativeContracts[anchoredTouchFile] = {
   "does not hold a nonmodal %s trigger contact": 2,
   "leaves the parent %s trigger unheld while its nested Popover is open": 2,

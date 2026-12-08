@@ -3,6 +3,10 @@ import { Dimensions, Platform, Pressable, ScrollView, Text, TextInput, TurboModu
 import { Autocomplete } from "@rnbase-ui/react/autocomplete";
 import { Combobox } from "@rnbase-ui/react/combobox";
 import { Dialog } from "@rnbase-ui/react/dialog";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Menubar } from "@rnbase-ui/react/menubar";
+import { Popover } from "@rnbase-ui/react/popover";
+import { Select } from "@rnbase-ui/react/select";
 import { PortalHost } from "@rnbase-ui/react/host";
 // The private store that upstream's store test reads.
 import { useComboboxRootContext } from "./node_modules/@rnbase-ui/react/dist/native/combobox/root/ComboboxRootContext";
@@ -437,9 +441,7 @@ function DismissButtons({ editorOutside }) {
   );
 }
 
-// ComboboxRoot 5195 and 5224. The page behind the popup is a ScrollView.
-function PagePan({ narrow }) {
-  const width = narrow ? 240 : Dimensions.get("window").width - 10;
+function ScrollPage({ children }) {
   return (
     <ScrollView
       testID="page"
@@ -449,27 +451,162 @@ function PagePan({ narrow }) {
       scrollEventThrottle={16}
     >
       <View style={{ paddingTop: 200, height: 2000 }}>
-        <Combobox.Root modal items={["Apple"]} onOpenChange={(open, details) => record("open", { open, reason: details.reason })}>
-          <Combobox.Input {...editor} {...editorProps("input")} />
-          <Combobox.Trigger testID="trigger" style={button}>
-            <Text>Open</Text>
-          </Combobox.Trigger>
-          <Combobox.Portal>
-            <Combobox.Positioner testID="positioner" style={{ width }}>
-              <Combobox.Popup style={{ backgroundColor: "white", borderWidth: 1 }}>
-                <Combobox.List>{(value) => option(value)}</Combobox.List>
-              </Combobox.Popup>
-            </Combobox.Positioner>
-          </Combobox.Portal>
-        </Combobox.Root>
+        {children}
       </View>
     </ScrollView>
+  );
+}
+
+// ComboboxRoot 5195 and 5224. The page behind the popup is a ScrollView.
+function PagePan({ narrow }) {
+  const width = narrow ? 240 : Dimensions.get("window").width - 10;
+  return (
+    <ScrollPage>
+      <Combobox.Root modal items={["Apple"]} onOpenChange={(open, details) => record("open", { open, reason: details.reason })}>
+        <Combobox.Input {...editor} {...editorProps("input")} />
+        <Combobox.Trigger testID="trigger" style={button}>
+          <Text>Open</Text>
+        </Combobox.Trigger>
+        <Combobox.Portal>
+          <Combobox.Positioner testID="positioner" style={{ width }}>
+            <Combobox.Popup style={{ backgroundColor: "white", borderWidth: 1 }}>
+              <Combobox.List>{(value) => option(value)}</Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    </ScrollPage>
+  );
+}
+
+// SelectRoot 2344 and 2369
+function SelectPagePan({ narrow }) {
+  const width = narrow ? 240 : Dimensions.get("window").width - 10;
+  return (
+    <ScrollPage>
+      <Select.Root modal onOpenChange={(open, details) => { state("open", open); record("open", { open, reason: details.reason }); }}>
+        <Select.Trigger testID="trigger" style={button}>
+          <Text>Open</Text>
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner testID="positioner" style={{ width }}>
+            <Select.Popup style={{ backgroundColor: "white", borderWidth: 1 }}>
+              <Select.List>
+                <Select.Item testID="option-1" value="1" style={{ padding: 10 }}>
+                  <Select.ItemText>Item 1</Select.ItemText>
+                </Select.Item>
+              </Select.List>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </ScrollPage>
+  );
+}
+
+// MenuRoot 2367 and 2400
+function MenuPagePan({ narrow, keepMounted = false }) {
+  const width = narrow ? 240 : Dimensions.get("window").width - 10;
+  return (
+    <ScrollPage>
+      <Menu.Root modal onOpenChange={(open, details) => { state("open", open); record("open", { open, reason: details.reason }); }}>
+        <Menu.Trigger testID="trigger" style={button}>
+          <Text>Open</Text>
+        </Menu.Trigger>
+        <Menu.Portal keepMounted={keepMounted}>
+          <Menu.Positioner testID="positioner" style={{ width }}>
+            <Menu.Popup style={{ backgroundColor: "white", borderWidth: 1 }}>
+              <Menu.Item testID="option-1" style={{ padding: 10 }}>
+                <Text>Item 1</Text>
+              </Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    </ScrollPage>
+  );
+}
+
+// PopoverRoot 2550 and 2585
+function PopoverPagePan({ narrow, keepMounted = false }) {
+  const width = narrow ? 240 : Dimensions.get("window").width - 10;
+  return (
+    <ScrollPage>
+      <Popover.Root modal onOpenChange={(open, details) => { state("open", open); record("open", { open, reason: details.reason }); }}>
+        <Popover.Trigger testID="trigger" style={button}>
+          <Text>Open</Text>
+        </Popover.Trigger>
+        <Popover.Portal keepMounted={keepMounted}>
+          <Popover.Positioner testID="positioner" style={{ width }}>
+            <Popover.Popup testID="popup" style={{ backgroundColor: "white", borderWidth: 1, padding: 10 }}>
+              <Text>Content</Text>
+            </Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    </ScrollPage>
+  );
+}
+
+// Menubar 902, 936 and 962
+function MenubarPagePan({ narrow, keepMounted = false, handoff = false }) {
+  const fileWidth = narrow ? 240 : Dimensions.get("window").width - 10;
+  return (
+    <ScrollPage>
+      <Menubar modal testID="menubar" style={{ flexDirection: "row", alignItems: "center", borderWidth: 1, width: 320 }}>
+        <Menu.Root onOpenChange={(open, details) => { state("fileOpen", open); record("open", { menu: "file", open, reason: details.reason }); }}>
+          <Menu.Trigger testID="file-trigger" style={{ padding: 12, borderWidth: 1 }}>
+            <Text>File</Text>
+          </Menu.Trigger>
+          <Menu.Portal keepMounted={keepMounted}>
+            <Menu.Positioner testID="file-menu" style={{ width: fileWidth }}>
+              <Menu.Popup style={{ backgroundColor: "white", borderWidth: 1 }}>
+                <Menu.Item testID="file-open" style={{ padding: 10 }}>
+                  <Text>Open</Text>
+                </Menu.Item>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+        {handoff ? (
+          <Menu.Root onOpenChange={(open, details) => { state("editOpen", open); record("open", { menu: "edit", open, reason: details.reason }); }}>
+            <Menu.Trigger testID="edit-trigger" style={{ padding: 12, borderWidth: 1 }}>
+              <Text>Edit</Text>
+            </Menu.Trigger>
+            <Menu.Portal>
+              <Menu.Positioner testID="edit-menu" style={{ width: 240 }}>
+                <Menu.Popup style={{ backgroundColor: "white", borderWidth: 1 }}>
+                  <Menu.Item testID="edit-copy" style={{ padding: 10 }}>
+                    <Text>Copy</Text>
+                  </Menu.Item>
+                </Menu.Popup>
+              </Menu.Positioner>
+            </Menu.Portal>
+          </Menu.Root>
+        ) : null}
+        <View testID="blank" collapsable={false} style={{ width: 80, height: 44 }} />
+      </Menubar>
+    </ScrollPage>
   );
 }
 
 const scenes = {
   "scroll-5195": () => <PagePan />,
   "scroll-5224": () => <PagePan narrow />,
+  "scroll-select-wide": () => <SelectPagePan />,
+  "scroll-select-narrow": () => <SelectPagePan narrow />,
+  "scroll-menu-wide": () => <MenuPagePan />,
+  "scroll-menu-wide-kept": () => <MenuPagePan keepMounted />,
+  "scroll-menu-narrow": () => <MenuPagePan narrow />,
+  "scroll-menu-narrow-kept": () => <MenuPagePan narrow keepMounted />,
+  "scroll-popover-wide": () => <PopoverPagePan />,
+  "scroll-popover-wide-kept": () => <PopoverPagePan keepMounted />,
+  "scroll-popover-narrow": () => <PopoverPagePan narrow />,
+  "scroll-popover-narrow-kept": () => <PopoverPagePan narrow keepMounted />,
+  "scroll-menubar-wide": () => <MenubarPagePan />,
+  "scroll-menubar-wide-kept": () => <MenubarPagePan keepMounted />,
+  "scroll-menubar-narrow": () => <MenubarPagePan narrow />,
+  "scroll-menubar-handoff": () => <MenubarPagePan handoff />,
   "reader-515": () => <ReaderTrigger />,
   "reader-89": () => <ReaderLabel />,
   "reader-1406": () => <DismissButtons />,
@@ -500,13 +637,17 @@ export default function App() {
   return (
     <PortalHost>
       <View style={{ flex: 1, paddingTop: 60, paddingHorizontal: 24, alignItems: "flex-start" }}>
-        {current === null
-          ? Object.keys(scenes).map((name) => (
-              <Pressable key={name} testID={"scene-" + name} onPress={() => setScene(name)} style={{ padding: 5 }}>
+        {current === null ? (
+          <View style={{ flexDirection: "row", flexWrap: "wrap", alignSelf: "stretch" }}>
+            {Object.keys(scenes).map((name) => (
+              <Pressable key={name} testID={"scene-" + name} onPress={() => setScene(name)} style={{ width: "50%", padding: 5 }}>
                 <Text>{name}</Text>
               </Pressable>
-            ))
-          : scenes[current]()}
+            ))}
+          </View>
+        ) : (
+          scenes[current]()
+        )}
       </View>
     </PortalHost>
   );
