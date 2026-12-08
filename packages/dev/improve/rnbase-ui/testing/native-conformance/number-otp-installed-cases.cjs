@@ -1,4 +1,4 @@
-// NumberField and OTPField rows verified on installed Android Fabric.
+// NumberField, OTPField and Combobox rows verified on installed Android Fabric.
 const keyboardAndPointer = [
   ["otp-field/input/OTPFieldInput.test.tsx", 93, "otp-93"],
   ["otp-field/input/OTPFieldInput.test.tsx", 298, "otp-298"],
@@ -32,15 +32,25 @@ const autofill = [
   "combobox-autofill-android",
 ]);
 
-const installedRows = [...keyboardAndPointer, ...autofill].map(([file, line, scene, replay]) => ({
-  file: `src/${file}`,
-  line,
-  platformEvidence: {
-    platform: "android-fabric-api-36",
-    status: "passed",
-    receipt: `../device/${replay}/observations.json`,
-    scene,
-  },
-}));
+const comboboxRows = [
+  ["autocomplete/root/AutocompleteRoot.test.tsx", 626, "inline-626"],
+  ["combobox/input/ComboboxInput.test.tsx", 505, "caret-505"],
+  ["combobox/input/ComboboxInput.test.tsx", 524, "caret-524"],
+  ["combobox/root/ComboboxRoot.test.tsx", 1284, "tab-1284"],
+  ["combobox/root/ComboboxRoot.test.tsx", 10209, "chip-10209"],
+].map(([file, line, scene]) => [file, line, scene, "combobox-rows-android"]);
+
+const installedRows = [...keyboardAndPointer, ...autofill, ...comboboxRows].map(
+  ([file, line, scene, replay]) => ({
+    file: `src/${file}`,
+    line,
+    platformEvidence: {
+      platform: "android-fabric-api-36",
+      status: "passed",
+      receipt: `../device/${replay}/observations.json`,
+      scene,
+    },
+  }),
+);
 
 module.exports = { installedRows };

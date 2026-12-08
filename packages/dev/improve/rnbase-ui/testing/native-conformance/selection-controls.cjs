@@ -2293,6 +2293,8 @@ const nativeContracts = {
     "<Form /> › renders multiple validation errors as native list items": 1,
   },
   "otp-input.native.test.tsx": {
+    "<OTPField.Input /> › ignores only the release focus of a vetoed press": 1,
+    "<OTPField.Input /> › leaves Android release focus alone without a consumer press-in handler": 1,
     "<OTPField.Input /> › reports rejected characters in an ordinary native text change": 1,
     "<OTPField.Input /> › ignores a final native text change after the field becomes $prop": 2,
     "<OTPField.Input /> › respects the composing flag on a delivered native Backspace": 1,

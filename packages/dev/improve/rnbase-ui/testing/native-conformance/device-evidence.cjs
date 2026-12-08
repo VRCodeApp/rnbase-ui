@@ -513,17 +513,8 @@ function comboboxCaretEvidence(upstreamCommit) {
   ) {
     throw new Error(`Invalid Android Combobox caret or viewport evidence in ${identity}`);
   }
+  // Lines 505 and 524 are complete rows; their evidence is in combobox-rows-android.
   return [
-    {
-      line: 505,
-      title: "pressing Home moves caret to start",
-      deviceSteps: ["banana-typed", "banana-home"],
-    },
-    {
-      line: 524,
-      title: "pressing End moves caret to end",
-      deviceSteps: ["apple-typed", "apple-end", "apple-end-from-interior"],
-    },
     {
       line: 543,
       title: "scrolls to the start and end when pressing Home/End on overflowing input",

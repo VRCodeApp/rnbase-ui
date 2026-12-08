@@ -1,0 +1,280 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "host": {
+    "device": "API 36 emulator",
+    "reactNative": "0.88.1 Fabric",
+    "androidAppSha256": "823615731d5a694f8ee643db69b53d4e1aa5b675a573f0bf15290fa9c5445c0d"
+  },
+  "android": {
+    "packages": {
+      "react": "1714ca119709b4d5674c0040b5e7e4ac781e540f55506f772d4bda806dc4dd23",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "servedFixtureSha256": "f4dac6ff64c1ea61b7e56ff691fa4781b9bea7c5588f2ce52750c60f57006b56",
+    "servedModules": {
+      "autocomplete/root/AutocompleteRoot.native.js": "07b4a0ecd72a87a70e41e503ccccb87d94cbe7df93cb9abad2a0530a22b54288",
+      "combobox/input/ComboboxInput.native.js": "ea04d9009d6a79bc570c867e1710a2abf1c25111a3dd4e520e7e080889bea666",
+      "combobox/popup/ComboboxPopup.native.js": "0bcc0ffb5e7217953256d9ccaa0f749bfa5f8cfa533bf3a5afe881ee7c83dafe",
+      "combobox/chip-remove/ComboboxChipRemove.native.js": "3d00b11cd47fc06617b7f841560c86c957f4dd7e6653897e0d7f5b2e44a46614"
+    },
+    "results": {
+      "inline-626": "passed",
+      "inline-626-editable": "passed",
+      "caret-505": "passed",
+      "caret-524": "passed",
+      "tab-1284": "passed",
+      "chip-10209": "passed"
+    },
+    "cases": {
+      "inline-626": {
+        "steps": [
+          {
+            "action": "primary mouse press focus-input held 0ms",
+            "afterRecord": 3
+          },
+          {
+            "step": "focused by ref",
+            "focused": "input"
+          },
+          {
+            "action": "key down",
+            "afterRecord": 5
+          },
+          {
+            "action": "key down",
+            "afterRecord": 5
+          },
+          {
+            "step": "two Down presses",
+            "highlighted": ["alpha"]
+          },
+          {
+            "step": "editor after highlighting",
+            "editorText": ""
+          },
+          {
+            "step": "no value change",
+            "valueCalls": []
+          }
+        ],
+        "callbacks": []
+      },
+      "inline-626-editable": {
+        "steps": [
+          {
+            "action": "primary mouse press focus-input held 0ms",
+            "afterRecord": 3
+          },
+          {
+            "step": "focused by ref",
+            "focused": "input"
+          },
+          {
+            "action": "key down",
+            "afterRecord": 5
+          },
+          {
+            "action": "key down",
+            "afterRecord": 7
+          },
+          {
+            "step": "two Down presses",
+            "highlighted": ["alpha"]
+          },
+          {
+            "step": "editor after highlighting",
+            "editorText": "alpha"
+          }
+        ],
+        "callbacks": []
+      },
+      "caret-505": {
+        "steps": [
+          {
+            "action": "primary mouse press input held 0ms",
+            "afterRecord": 5
+          },
+          {
+            "step": "editor",
+            "focused": "input"
+          },
+          {
+            "action": "type banana",
+            "afterRecord": 15
+          },
+          {
+            "step": "typed",
+            "inputText": "banana",
+            "inputSelection": [6, 6]
+          },
+          {
+            "action": "key home",
+            "afterRecord": 18
+          },
+          {
+            "step": "Home",
+            "inputSelection": [0, 0],
+            "inputText": "banana"
+          }
+        ],
+        "callbacks": []
+      },
+      "caret-524": {
+        "steps": [
+          {
+            "action": "primary mouse press input held 0ms",
+            "afterRecord": 5
+          },
+          {
+            "step": "editor",
+            "focused": "input"
+          },
+          {
+            "action": "type apple",
+            "afterRecord": 7
+          },
+          {
+            "step": "typed",
+            "inputText": "apple",
+            "inputSelection": [5, 5]
+          },
+          {
+            "action": "key end",
+            "afterRecord": 15
+          },
+          {
+            "step": "End at the end",
+            "inputSelection": [5, 5]
+          },
+          {
+            "action": "key left",
+            "afterRecord": 16
+          },
+          {
+            "action": "key left",
+            "afterRecord": 17
+          },
+          {
+            "step": "caret moved inside",
+            "inputSelection": [3, 3]
+          },
+          {
+            "action": "key end",
+            "afterRecord": 18
+          },
+          {
+            "step": "End",
+            "inputSelection": [5, 5],
+            "inputText": "apple"
+          }
+        ],
+        "callbacks": []
+      },
+      "tab-1284": {
+        "steps": [
+          {
+            "action": "primary mouse press input held 0ms",
+            "afterRecord": 4
+          },
+          {
+            "step": "editor",
+            "focused": "input"
+          },
+          {
+            "action": "key tab",
+            "afterRecord": 6
+          },
+          {
+            "step": "Tab",
+            "focused": "extra"
+          },
+          {
+            "action": "key tab",
+            "afterRecord": 8
+          },
+          {
+            "step": "Tab from the last control returns to the editor",
+            "focused": "input"
+          }
+        ],
+        "callbacks": []
+      },
+      "chip-10209": {
+        "steps": [
+          {
+            "action": "primary mouse press input held 0ms",
+            "afterRecord": 7
+          },
+          {
+            "step": "editor",
+            "focused": "input"
+          },
+          {
+            "action": "key down",
+            "afterRecord": 11
+          },
+          {
+            "step": "ArrowDown highlighted an item",
+            "highlight": "TypeScript"
+          },
+          {
+            "action": "primary mouse press remove-TypeScript held 0ms",
+            "afterRecord": 14
+          },
+          {
+            "step": "removing the highlighted chip",
+            "highlighted": []
+          },
+          {
+            "step": "highlight cleared",
+            "highlight": null
+          },
+          {
+            "step": "one removal",
+            "valueCalls": [
+              {
+                "value": ["JavaScript"],
+                "reason": "chip-remove-press"
+              }
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "value",
+            "value": ["JavaScript"],
+            "reason": "chip-remove-press"
+          }
+        ]
+      }
+    }
+  },
+  "negativeControls": {
+    "readonly-fill": {
+      "reactPackageSha256": "ae2ed52326f46c309d267338b52d52473c217a14d39502bb0efb5bac5223338d",
+      "results": {
+        "inline-626": "editor after highlighting: expected editor text '', observed 'alpha'"
+      }
+    },
+    "claim-home-end": {
+      "reactPackageSha256": "cb7bba850f54f830e7dbefbc99e3208abf928fc87eb68bf4f3a592bb8c583bd4",
+      "results": {
+        "caret-505": "Home: expected {'inputSelection': [0, 0], 'inputText': 'banana'}, observed {'inputSelection': [6, 6], 'inputText': 'banana'}",
+        "caret-524": "End: expected {'inputSelection': [5, 5], 'inputText': 'apple'}, observed {'inputSelection': [3, 3], 'inputText': 'apple'}"
+      }
+    },
+    "keep-highlight": {
+      "reactPackageSha256": "e5218176a425cd66ed9d63be36abef18ad7ae6f9d2357e25f8a390de87dd7147",
+      "results": {
+        "chip-10209": "removing the highlighted chip: expected [] highlighted, observed ['TypeScript']"
+      }
+    },
+    "visit-excluded": {
+      "reactPackageSha256": "db1f5f834eb4964d504c307dfd17efcb2d7e11d3c82662222f030a0b781352ff",
+      "results": {
+        "tab-1284": "Tab: expected extra focused, observed []"
+      }
+    }
+  },
+  "visitExcludedAppSha256": "ab0a1dbaf1075078de11f9cc62b985a09b2ab94dc69d8146d96db265a59e1d06"
+}

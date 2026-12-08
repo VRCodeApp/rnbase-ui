@@ -2067,6 +2067,8 @@ function gridKeyEvidence(line) {
     scene: String(line),
   };
 }
+const removedChipHighlightTitle =
+  "<Combobox.Root /> › prop: autoHighlight › clears active highlight when removing the highlighted chip item";
 const comboboxSelectionOwnershipCases = {
   "<Combobox.Root /> › prop: multiple › keeps the active item when the post-selection input clear is canceled":
     "The renderer observes each committed active-descendant prop and verifies the option stays selected and highlighted with its original native press event. Browser attribute mutation records and physical delivery remain unverified.",
@@ -4157,22 +4159,18 @@ behaviorResiduals.push(
   },
   {
     file: "src/combobox/root/ComboboxRoot.test.tsx",
-    title: comboboxModalFocusTitle,
-    remaining:
-      "The mounted Android bridge registers the shipped Tab trap around the editor and extra control in their original order. Options and accessibility dismiss controls stay out of the keyboard sequence. Physical keyboard and first-responder delivery remain unverified.",
-  },
-  {
-    file: "src/combobox/root/ComboboxRoot.test.tsx",
     title: comboboxExternalEditorVisibilityTitle,
     remaining:
       "On the retained iPhone the same UIKit trigger left AX while open and returned after each close. The external editor held first responder through filtering and selection. The covered trigger center lost the native hit, its uncovered edge could close the list, and Outside remained exposed and actionable. The one-module control restored open trigger AX exposure with the same touch route. HTML inert remains browser-specific.",
   },
-  ...Object.entries(comboboxSelectionOwnershipCases).map(([title, remaining]) => ({
-    file: "src/combobox/root/ComboboxRoot.test.tsx",
-    title,
-    remaining,
-    ...(title === gridTypeaheadTitle && { line: 9794, platformEvidence: gridKeyEvidence(9794) }),
-  })),
+  ...Object.entries(comboboxSelectionOwnershipCases)
+    .filter(([title]) => title !== removedChipHighlightTitle)
+    .map(([title, remaining]) => ({
+      file: "src/combobox/root/ComboboxRoot.test.tsx",
+      title,
+      remaining,
+      ...(title === gridTypeaheadTitle && { line: 9794, platformEvidence: gridKeyEvidence(9794) }),
+    })),
   ...Object.entries(comboboxFieldBoundaryCases).map(([title, remaining]) => ({
     file: "src/combobox/root/ComboboxRoot.test.tsx",
     title,
@@ -4210,11 +4208,14 @@ behaviorResiduals.push(
       },
     };
   }),
-  ...Object.entries(comboboxNativeCaretCases).map(([title, remaining]) => ({
-    file: "src/combobox/input/ComboboxInput.test.tsx",
-    title,
-    remaining,
-  })),
+  // Home and End are complete on installed Android; see combobox-rows-android.
+  ...Object.entries(comboboxNativeCaretCases)
+    .filter(([title]) => !/pressing (Home|End) moves caret/.test(title))
+    .map(([title, remaining]) => ({
+      file: "src/combobox/input/ComboboxInput.test.tsx",
+      title,
+      remaining,
+    })),
   {
     file: "src/combobox/input/ComboboxInput.test.tsx",
     title: multilineEditorAccessibilityTitle,

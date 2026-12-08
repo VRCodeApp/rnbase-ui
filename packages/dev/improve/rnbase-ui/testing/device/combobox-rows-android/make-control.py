@@ -1,0 +1,41 @@
+"""Pack a React tarball with one behavior deliberately broken."""
+import argparse
+import io
+import tarfile
+from pathlib import Path
+
+NATIVE = "package/dist/native/"
+AUTOCOMPLETE = NATIVE + "autocomplete/root/AutocompleteRoot.native.js"
+INPUT = NATIVE + "combobox/input/ComboboxInput.native.js"
+REMOVE = NATIVE + "combobox/chip-remove/ComboboxChipRemove.native.js"
+DIALOG = "package/android/src/main/java/com/rnbaseui/keyboard/RnbaseDialogKeyboard.java"
+
+CONTROLS = {
+    # Inline completion ignores readOnly.
+    "readonly-fill": {AUTOCOMPLETE: [("&& !props.readOnly;", ";")]},
+    # The key scope claims Home and End from the editor.
+    "claim-home-end": {INPUT: [("const hardwareKeys = [];", "const hardwareKeys = ['Home', 'End'];")]},
+    # Removing the highlighted chip item keeps the highlight.
+    "keep-highlight": {REMOVE: [("if (removedIndex !== -1 && activeIndex === removedIndex) {", "if (false) {")]},
+    # The modal Tab loop visits controls registered as excluded from keyboard traversal. Needs a new APK.
+    "visit-excluded": {DIALOG: [("&& !RnbaseHardwareKeyScope.skipsKeyboardTab(next) && requestFocus", "&& requestFocus")]},
+}
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("control", choices=CONTROLS)
+parser.add_argument("source", type=Path)
+parser.add_argument("output", type=Path)
+args = parser.parse_args()
+edits = dict(CONTROLS[args.control])
+with tarfile.open(args.source) as source, tarfile.open(args.output, "w:gz") as output:
+    for member in source.getmembers():
+        data = source.extractfile(member).read() if member.isfile() else None
+        for before, after in edits.pop(member.name, ()):
+            text = data.decode()
+            if text.count(before) != 1:
+                raise SystemExit(f"Expected one {before!r} in {member.name}")
+            data = text.replace(before, after).encode()
+            member.size = len(data)
+        output.addfile(member, None if data is None else io.BytesIO(data))
+if edits:
+    raise SystemExit(f"Members not found: {list(edits)}")

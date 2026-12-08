@@ -1,0 +1,201 @@
+import * as React from "react";
+import { Platform, Pressable, Text, TextInput, TurboModuleRegistry, View } from "react-native";
+import { Autocomplete } from "@rnbase-ui/react/autocomplete";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const collector = `http://${Platform.OS === "android" ? "10.0.2.2" : "localhost"}:8896`;
+const control = { height: 44, width: 220, borderWidth: 1, paddingHorizontal: 8 };
+const button = { padding: 12, borderWidth: 1, width: 220 };
+
+let scene = null;
+let sequence = 0;
+// Names this JavaScript runtime, so the replay never reads records from an earlier launch.
+const runtime = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function record(event, fields = {}) {
+  const body = JSON.stringify({ runtime, seq: ++sequence, scene, event, ...fields });
+  const send = (attempt) =>
+    fetch(collector, { method: "POST", body }).catch(() => attempt < 5 && setTimeout(send, 200, attempt + 1));
+  send(0);
+}
+const state = (name, value) => record("state", { name, value });
+
+// Records focus, text and selection of one editor.
+function editorProps(name) {
+  return {
+    testID: name,
+    onFocus: () => state(name + "Focused", true),
+    onBlur: () => state(name + "Focused", false),
+    onSelectionChange: (event) => {
+      const { start, end } = event.nativeEvent.selection;
+      state(name + "Selection", [start, end]);
+    },
+  };
+}
+
+function Button({ id, onPress = () => {}, children = id }) {
+  return (
+    <Pressable
+      testID={id}
+      style={button}
+      onPress={onPress}
+      onFocus={() => state(id + "Focused", true)}
+      onBlur={() => state(id + "Focused", false)}
+    >
+      <Text>{children}</Text>
+    </Pressable>
+  );
+}
+
+const popup = { backgroundColor: "white", width: 220, borderWidth: 1 };
+const editor = { autoCapitalize: "none", autoCorrect: false, spellCheck: false, style: control };
+
+// Records a value each time it changes, from render.
+const last = new Map();
+function observe(name, value) {
+  const next = JSON.stringify(value);
+  if (last.get(name) === next) return;
+  last.set(name, next);
+  state(name, value);
+}
+
+function Popup({ Parts, children }) {
+  return (
+    <Parts.Portal>
+      <Parts.Positioner sideOffset={4}>
+        <Parts.Popup testID="popup" style={popup}>
+          <Parts.List>{children}</Parts.List>
+        </Parts.Popup>
+      </Parts.Positioner>
+    </Parts.Portal>
+  );
+}
+
+function item(Parts, value) {
+  return (
+    <Parts.Item
+      key={value}
+      value={value}
+      style={(itemState) => {
+        observe(value + "Highlighted", itemState.highlighted);
+        return { padding: 10, backgroundColor: itemState.highlighted ? "#ddd" : "white" };
+      }}
+    >
+      <Text>{value}</Text>
+    </Parts.Item>
+  );
+}
+
+// AutocompleteRoot 626
+function Inline({ readOnly }) {
+  const ref = React.useRef(null);
+  return (
+    <View>
+      <Button id="focus-input" onPress={() => ref.current?.focus()} />
+      <Autocomplete.Root
+        defaultValue=""
+        readOnly={readOnly}
+        mode="both"
+        onValueChange={(value, details) => record("value", { value, reason: details.reason })}
+      >
+        <Autocomplete.Input ref={ref} {...editor} {...editorProps("input")} />
+        <Popup Parts={Autocomplete}>{["alpha", "beta"].map((value) => item(Autocomplete, value))}</Popup>
+      </Autocomplete.Root>
+    </View>
+  );
+}
+
+// ComboboxInput 505 and 524
+function Caret() {
+  return (
+    <Combobox.Root items={["apple", "banana"]}>
+      <Combobox.Input {...editor} {...editorProps("input")} onChangeText={(value) => state("inputText", value)} />
+      <Popup Parts={Combobox}>{(value) => item(Combobox, value)}</Popup>
+    </Combobox.Root>
+  );
+}
+
+// ComboboxRoot 1284
+function ModalTab() {
+  return (
+    <View>
+      <Combobox.Root defaultOpen modal>
+        <Combobox.Trigger style={button}>
+          <Text>Open</Text>
+        </Combobox.Trigger>
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup style={popup}>
+              <Combobox.Input {...editor} {...editorProps("input")} />
+              <Button id="extra" />
+              <Combobox.List>{item(Combobox, "apple")}</Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    </View>
+  );
+}
+
+// ComboboxRoot 10209
+const languages = ["JavaScript", "TypeScript", "Python"];
+function RemoveChip() {
+  return (
+    <Combobox.Root
+      items={languages}
+      multiple
+      defaultValue={["JavaScript", "TypeScript"]}
+      onValueChange={(value, details) => record("value", { value, reason: details.reason })}
+      onItemHighlighted={(value) => state("highlight", value ?? null)}
+    >
+      <Combobox.Chips style={{ width: 300 }}>
+        <Combobox.Value>
+          {(selected) => (
+            <React.Fragment>
+              {selected.map((name) => (
+                <Combobox.Chip key={name} aria-label={name} style={{ flexDirection: "row" }}>
+                  <Text>{name}</Text>
+                  <Combobox.ChipRemove testID={"remove-" + name} aria-label={"Remove " + name} style={{ padding: 10 }}>
+                    <Text>x</Text>
+                  </Combobox.ChipRemove>
+                </Combobox.Chip>
+              ))}
+              <Combobox.Input {...editor} {...editorProps("input")} />
+            </React.Fragment>
+          )}
+        </Combobox.Value>
+      </Combobox.Chips>
+      <Popup Parts={Combobox}>{(value) => item(Combobox, value)}</Popup>
+    </Combobox.Root>
+  );
+}
+
+const scenes = {
+  "inline-626": () => <Inline readOnly />,
+  "inline-626-editable": () => <Inline />,
+  "caret-505": () => <Caret />,
+  "caret-524": () => <Caret />,
+  "tab-1284": () => <ModalTab />,
+  "chip-10209": () => <RemoveChip />,
+};
+
+export default function App() {
+  const [current, setScene] = React.useState(null);
+  scene = current;
+  React.useEffect(() => {
+    record("ready", { bundle: TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL });
+  }, [current]);
+  return (
+    <PortalHost>
+      <View style={{ flex: 1, paddingTop: 60, paddingHorizontal: 24, alignItems: "flex-start" }}>
+        {current === null
+          ? Object.keys(scenes).map((name) => (
+              <Pressable key={name} testID={"scene-" + name} onPress={() => setScene(name)} style={{ padding: 5 }}>
+                <Text>{name}</Text>
+              </Pressable>
+            ))
+          : scenes[current]()}
+      </View>
+    </PortalHost>
+  );
+}
