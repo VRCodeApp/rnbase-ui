@@ -245,6 +245,44 @@ class InputReplay(field.FieldReplay):
         finally:
             press.wait(timeout=30)
 
+    def step_438(self):
+        for step, identifier, value in (("one mouse press increments once", "increment", "6"),
+                                        ("one mouse press decrements once", "decrement", "5")):
+            self.tap(identifier, hold_ms=100)
+            time.sleep(2)
+            self.settled(step, targetValue=value)
+        for step, identifier, value in (("one touch increments once", "increment", "6"),
+                                        ("one touch decrements once", "decrement", "5")):
+            x, y = self.center(identifier)
+            self.adb("shell", "input", "swipe", *map(str, (x, y, x, y, 100)))
+            time.sleep(2)
+            self.settled(step, targetValue=value)
+        values = [call["value"] for call in self.calls("value")]
+        require(values == [6, 5, 6, 5], f"Changes: {values}")
+        require(len(self.records("click")) == 2, f"Increment clicks: {len(self.records('click'))}")
+        self.steps.append({"step": "four presses, four changes", "values": values})
+
+    def cursors(self, areas):
+        names = [f"cursor{index}" for index in areas]
+        time.sleep(1)
+        require(not any(self.state().get(name) for name in names), "A cursor is mounted before the press")
+        press = self.hold("area1", 9000)
+        try:
+            time.sleep(4)
+            mounted = [name for name in names if self.state().get(name)]
+            require(press.poll() is None, "The button was released before the cursor was read")
+            require(mounted == ["cursor1"], f"Mounted cursors while the button is down: {mounted}")
+            self.steps.append({"step": "mouse button down on the first area", "mounted": mounted})
+        finally:
+            press.wait(timeout=30)
+        self.settled("released", cursor1=False)
+
+    def cursor_64(self):
+        self.cursors([1])
+
+    def cursor_94(self):
+        self.cursors([1, 2])
+
     def click(self):
         self.tap("scrub", hold_ms=100)
         time.sleep(2)
@@ -351,7 +389,8 @@ class InputReplay(field.FieldReplay):
 
 
 SCENES = ["otp-93", "otp-298", "otp-309", "otp-309-accept", "otp-309-later", "otp-672", "stock-keys", "number-keys", "stock-ends", "number-ends",
-          "inc-34", "inc-133", "inc-133-digit", "scrub-128", "wheel-1502", "wheel-1519",
+          "inc-34", "inc-133", "inc-133-digit", "scrub-128", "step-438", "cursor-64", "cursor-94",
+          "wheel-1502", "wheel-1519",
           "click-641", "click-667", "touch-75", "touch-83", "paste-readonly", "paste-editable"]
 
 if __name__ == "__main__":

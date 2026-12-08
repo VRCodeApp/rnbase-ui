@@ -39,6 +39,16 @@ CONTROLS = {
     "native-release-focus": {OTP_INPUT: [("deferReleaseFocus: elementProps.onPressIn != null,", "deferReleaseFocus: false,")]},
     # TextInput's press handler focuses a vetoed slot on release.
     "release-refocus": {OTP_INPUT: [("if (host && vetoed != null && vetoed === event.nativeEvent.identifier) {", "if (false) {")]},
+    # The click that ends a press steps again.
+    "click-steps": {STEPPER: [
+        ("if (press.current?.pointerId !== undefined || press.current?.responderMouse || ignoredPointer.current !== undefined)\n                return;", ""),
+        ("if (skipPress.current) {", "if (false) {"),
+        ("canceledContact.current === event.nativeEvent.identifier) {", "false) {"),
+    ]},
+    # The scrub never places a cursor.
+    "no-cursor": {SCRUB: [("setCursor({ x, y });", "void 0;")]},
+    # Every area shows a cursor, active or not.
+    "all-cursors": {SCRUB: [("value: cursor, children: element", "value: cursor ?? { x: 0, y: 0 }, children: element")]},
     "caret-at-start": {FOCUS: [(CARET, "nativeInput?.setSelection?.(0, 0);\n    nativeInput?.focus();")]},
     # The field restores its own caret after the consumer's onFocus selection.
     "reapply-caret": {FOCUS: [(CARET, CARET + "\n    setTimeout(() => nativeInput?.setSelection?.(length, length), 500);")]},

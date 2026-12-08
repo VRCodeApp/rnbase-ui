@@ -2,23 +2,26 @@
 
 A React Native 0.88.1 Fabric app replays these upstream cases on an API 36 emulator. Keys arrive as `adb input` events and primary mouse presses from [`MouseInput.java`](../slider-otp/MouseInput.java). [`Input.java`](Input.java) injects the wheel with both axes and Shift, and one- or two-finger drags. The app records focus, selection, text and callbacks. The driver reads editor text from the accessibility tree. [Steps, package hashes and controls](observations.json)
 
-| Upstream line            | Scene                      | Result                                                                                                            |
-| ------------------------ | -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| OTPFieldInput 93         | `otp-93`                   | A ref focus on the fifth slot of `12` ends on the third slot, with no value change.                               |
-| OTPFieldInput 298        | `otp-298`                  | While the mouse button is held, the first slot's selection is 0–1.                                                |
-| OTPFieldInput 672        | `otp-672`                  | Typing `1` moves to the second slot, and Tab moves to the button after the field.                                 |
-| NumberFieldRoot 3014     | `number-keys`              | Left, Backspace, forward Delete, Right, Tab and Enter act as in a stock editor (`stock-keys`).                    |
-| NumberFieldRoot 3027     | `number-ends`              | Home and End move the caret and leave `5`, as in a stock editor (`stock-ends`).                                   |
-| NumberFieldIncrement 34  | `inc-34`                   | With an ancestor stopping pointer-up, a mouse release leaves `1` three seconds later, with one change and commit. |
-| NumberFieldIncrement 133 | `inc-133`, `inc-133-digit` | While the button is held, the editor is focused with its caret at the end, also when `9` becomes `10`.            |
-| NumberFieldScrubArea 128 | `scrub-128`                | The selection set in `onFocus` stays while the button is held on the scrub area.                                  |
-| NumberFieldRoot 1502     | `wheel-1502`               | Wheels with horizontal noise step 5 → 4 → 5 → 4 and the page stays; the same wheel beside the editor scrolls it.  |
-| NumberFieldRoot 1519     | `wheel-1519`               | Shift with a horizontal wheel steps by 10 in each direction, also against opposing vertical noise.                |
-| NumberFieldScrubArea 641 | `click-641`                | One mouse click calls `onClick` once.                                                                             |
-| NumberFieldScrubArea 667 | `click-667`                | One mouse click on a child label calls the label and the area once each.                                          |
-| NumberFieldScrubArea 75  | `touch-75`                 | A one-finger drag on the area scrubs and leaves the page still; the same drag beside it scrolls.                  |
-| NumberFieldScrubArea 83  | `touch-83`                 | A two-finger drag on the area scrolls the page, with no change or commit.                                         |
-| NumberFieldRoot 2965     | `paste-readonly`           | The focused, selected read-only editor ignores the paste key. `paste-editable` receives `9` by the same route.    |
+| Upstream line                   | Scene                      | Result                                                                                                            |
+| ------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| OTPFieldInput 93                | `otp-93`                   | A ref focus on the fifth slot of `12` ends on the third slot, with no value change.                               |
+| OTPFieldInput 298               | `otp-298`                  | While the mouse button is held, the first slot's selection is 0–1.                                                |
+| OTPFieldInput 672               | `otp-672`                  | Typing `1` moves to the second slot, and Tab moves to the button after the field.                                 |
+| NumberFieldRoot 3014            | `number-keys`              | Left, Backspace, forward Delete, Right, Tab and Enter act as in a stock editor (`stock-keys`).                    |
+| NumberFieldRoot 3027            | `number-ends`              | Home and End move the caret and leave `5`, as in a stock editor (`stock-ends`).                                   |
+| NumberFieldIncrement 34         | `inc-34`                   | With an ancestor stopping pointer-up, a mouse release leaves `1` three seconds later, with one change and commit. |
+| NumberFieldIncrement 133        | `inc-133`, `inc-133-digit` | While the button is held, the editor is focused with its caret at the end, also when `9` becomes `10`.            |
+| NumberFieldScrubArea 128        | `scrub-128`                | The selection set in `onFocus` stays while the button is held on the scrub area.                                  |
+| NumberFieldRoot 1502            | `wheel-1502`               | Wheels with horizontal noise step 5 → 4 → 5 → 4 and the page stays; the same wheel beside the editor scrolls it.  |
+| NumberFieldRoot 1519            | `wheel-1519`               | Shift with a horizontal wheel steps by 10 in each direction, also against opposing vertical noise.                |
+| NumberFieldScrubArea 641        | `click-641`                | One mouse click calls `onClick` once.                                                                             |
+| NumberFieldScrubArea 667        | `click-667`                | One mouse click on a child label calls the label and the area once each.                                          |
+| NumberFieldScrubArea 75         | `touch-75`                 | A one-finger drag on the area scrubs and leaves the page still; the same drag beside it scrolls.                  |
+| NumberFieldScrubArea 83         | `touch-83`                 | A two-finger drag on the area scrolls the page, with no change or commit.                                         |
+| useNumberFieldStepperButton 438 | `step-438`                 | One mouse press and one touch on each of Increment and Decrement each change the value once.                      |
+| NumberFieldScrubAreaCursor 64   | `cursor-64`                | The cursor is mounted while a mouse button is held on the area, and unmounted after release.                      |
+| NumberFieldScrubAreaCursor 94   | `cursor-94`                | With two areas, only the pressed area's cursor mounts.                                                            |
+| NumberFieldRoot 2965            | `paste-readonly`           | The focused, selected read-only editor ignores the paste key. `paste-editable` receives `9` by the same route.    |
 
 ## Native equivalents
 
@@ -53,6 +56,9 @@ OTPFieldInput 309 stays partial: Android holds, the iPhone simulator does not. I
 | `reapply-caret`     | The field restores its caret after `onFocus` | scrub-128                |
 | `no-wheel`          | The editor does not register for the wheel   | wheel-1502, wheel-1519   |
 | `double-click`      | The area calls `onClick` twice               | click-641, click-667     |
+| `click-steps`       | The click ending a press steps again         | step-438                 |
+| `no-cursor`         | The scrub never places a cursor              | cursor-64, cursor-94     |
+| `all-cursors`       | Every area shows a cursor                    | cursor-94                |
 | `no-block`          | The scrub leaves the contact to the scroller | touch-75                 |
 | `no-handoff`        | A second finger keeps the scrub              | touch-83                 |
 | `unlock-number`     | Read-only editors stay editable              | paste-readonly           |

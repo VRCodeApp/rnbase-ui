@@ -2592,10 +2592,6 @@ const behaviorResiduals = [
       "Both directions step twice on genuine quick iPhone contacts. The renderer supplies a touch click on either side of native responder release. The original browser pointer and compatibility mouse events, including touchend before click, have no matching sequence in this iPhone receipt.",
     ],
     [
-      "press and hold › does not step twice with pointerdown and click",
-      "The packed Android Fabric renderer steps once through the stock touch, mouse pointer and click sequence. Android emits click detail 0. Browser synthesis with detail 1 and installed mouse delivery remain open.",
-    ],
-    [
       "press and hold › cancels the compatibility click from a touch press when disabled",
       "Checks rejection of the stale native touch release and acceptance of the next clean press after re-enabling. Physical compatibility-event delivery remains unverified.",
     ],
@@ -2649,14 +2645,6 @@ const behaviorResiduals = [
     remaining:
       "Delivers two mouse moves with the same sample deltas through stock Fabric. The packed cursor's center wraps to surface x=50 and x=170. Physical movement, native painting, and browser Pointer Lock remain outside the renderer.",
   },
-  ...["renders when using mouse input", "only renders a cursor for the active scrub area"].map(
-    (title) => ({
-      file: "src/number-field/scrub-area-cursor/NumberFieldScrubAreaCursor.test.tsx",
-      title: "<NumberField.ScrubAreaCursor /> › " + title,
-      remaining:
-        "Delivers a primary mouse press through the stock Fabric view and observes the mounted cursor of its area. Physical mouse delivery and web Pointer Lock remain outside this verification.",
-    }),
-  ),
   {
     file: "src/radio-group/RadioGroup.test.tsx",
     title:

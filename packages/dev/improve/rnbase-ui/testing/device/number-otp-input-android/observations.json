@@ -2468,5 +2468,142 @@
         "otp-309-accept": ["slot0Focused"]
       }
     }
+  },
+  "stepAndCursor": {
+    "androidAppSha256": "2da1935911e043c5a343abb957bc3ca1fcaf4bf04faaf467e8abf31458cb9659",
+    "android": {
+      "packages": {
+        "react": "98553e9bd80586f70ce5288d08d7753933b9e5e06981e46b4142a2479d574da5",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedFixtureSha256": "34a86cf0451023f64a610dbc235c4db08058bbc192e235dc318bdf7c67d3dbdc",
+      "servedModules": {
+        "number-field/input/NumberFieldInput.native.js": "3c74b6310ba8f4b9f9a364fa1ee752657f300bc68bf3581376c408c4e78c2da5",
+        "number-field/input/useNativeNumberFieldInput.native.js": "3125bf801943c6f342e041041fccf51fc18ba80cec14f394caa4a1f0f0930e34",
+        "number-field/root/NumberFieldRoot.native.js": "481a3c9ed8ec968f0126795cc738c77d6a285cd29a7dad0d637f17d90057c844",
+        "number-field/root/useNumberFieldStepperButton.native.js": "4c4bb02eb5be9a6e45f88cdea69b6ca2072d3a5536a73e5d81cb266439ff6d81",
+        "number-field/scrub-area/NumberFieldScrubArea.native.js": "a637801003c59e90e46edfef437d51ade7e6e2f539ee05c46e614a43f9f9f7db",
+        "otp-field/root/OTPFieldRoot.native.js": "765c10b28edc1645ecec160a541cdcca1253e689cde553d5aab649c5bb4d2068",
+        "otp-field/input/OTPFieldInput.native.js": "fbadf22fdaf69c1efbb247cd0512657653b22fa7d316faf1512f9056735610ba",
+        "otp-field/root/nativeOTPFocus.native.js": "e2cd9be6d0a51a8332dc5f6ebb3c2626c509236baf3a10c732e8fdb24ec39651",
+        "internals/NativeHardwareKeyScope.native.js": "f9939b94c4e648ad948ca3abae56864f6e893e9da89bc16d6cafbb8acaf317a8"
+      },
+      "results": {
+        "step-438": "passed",
+        "cursor-64": "passed",
+        "cursor-94": "passed"
+      },
+      "cases": {
+        "step-438": {
+          "steps": [
+            {
+              "action": "primary mouse press increment held 100ms",
+              "afterRecord": 7
+            },
+            {
+              "step": "one mouse press increments once",
+              "targetValue": "6"
+            },
+            {
+              "action": "primary mouse press decrement held 100ms",
+              "afterRecord": 10
+            },
+            {
+              "step": "one mouse press decrements once",
+              "targetValue": "5"
+            },
+            {
+              "step": "one touch increments once",
+              "targetValue": "6"
+            },
+            {
+              "step": "one touch decrements once",
+              "targetValue": "5"
+            },
+            {
+              "step": "four presses, four changes",
+              "values": [6, 5, 6, 5]
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "value",
+              "value": 6,
+              "reason": "increment-press"
+            },
+            {
+              "event": "value",
+              "value": 5,
+              "reason": "decrement-press"
+            },
+            {
+              "event": "value",
+              "value": 6,
+              "reason": "increment-press"
+            },
+            {
+              "event": "value",
+              "value": 5,
+              "reason": "decrement-press"
+            }
+          ]
+        },
+        "cursor-64": {
+          "steps": [
+            {
+              "action": "primary mouse down area1 for 9000ms",
+              "afterRecord": 2
+            },
+            {
+              "step": "mouse button down on the first area",
+              "mounted": ["cursor1"]
+            },
+            {
+              "step": "released",
+              "cursor1": false
+            }
+          ],
+          "callbacks": []
+        },
+        "cursor-94": {
+          "steps": [
+            {
+              "action": "primary mouse down area1 for 9000ms",
+              "afterRecord": 2
+            },
+            {
+              "step": "mouse button down on the first area",
+              "mounted": ["cursor1"]
+            },
+            {
+              "step": "released",
+              "cursor1": false
+            }
+          ],
+          "callbacks": []
+        }
+      }
+    },
+    "negativeControls": {
+      "click-steps": {
+        "reactPackageSha256": "a09dd20efdb3572409fae248b2dd6b42ab76c0329c48fb13e3607e542e6c74f9",
+        "results": {
+          "step-438": "one mouse press increments once: expected {'targetValue': '6'}, observed {'targetValue': '7'}"
+        }
+      },
+      "no-cursor": {
+        "reactPackageSha256": "991c456189d1293c4537eadbb621db793857f85c018ef81028e1ce73b9d35910",
+        "results": {
+          "cursor-64": "Mounted cursors while the button is down: []",
+          "cursor-94": "Mounted cursors while the button is down: []"
+        }
+      },
+      "all-cursors": {
+        "reactPackageSha256": "36a4b4f9dc33080e131288d938f86bda02076750fa007b9f771b954dc5ab7aa0",
+        "results": {
+          "cursor-94": "A cursor is mounted before the press"
+        }
+      }
+    }
   }
 }

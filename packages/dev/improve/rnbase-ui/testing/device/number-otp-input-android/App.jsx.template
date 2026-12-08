@@ -180,6 +180,56 @@ function Stepper({ defaultValue, stopPointerUp }) {
   );
 }
 
+// useNumberFieldStepperButton 438: one press steps once, in each direction
+function PressOnce() {
+  return (
+    <NumberField.Root
+      defaultValue={5}
+      {...callbacks}
+    >
+      <NumberField.Decrement testID="decrement" style={button}>
+        <Text>-</Text>
+      </NumberField.Decrement>
+      <NumberField.Increment testID="increment" style={button} onClick={() => record("click")}>
+        <Text>+</Text>
+      </NumberField.Increment>
+      <NumberField.Input
+        testID="target"
+        style={control}
+        render={(props) => {
+          state("targetValue", props.value);
+          return <TextInput {...props} />;
+        }}
+      />
+    </NumberField.Root>
+  );
+}
+
+// NumberFieldScrubAreaCursor 64 and 94
+function Mounted({ name }) {
+  React.useEffect(() => {
+    state(name, true);
+    return () => state(name, false);
+  }, [name]);
+  return <Text>↔</Text>;
+}
+
+function Cursors({ areas }) {
+  return (
+    <NumberField.Root defaultValue={0}>
+      <NumberField.Input style={control} />
+      {areas.map((index) => (
+        <NumberField.ScrubArea key={index} testID={"area" + index} style={[button, { marginTop: 48 }]}>
+          <Text>Scrub {index}</Text>
+          <NumberField.ScrubAreaCursor>
+            <Mounted name={"cursor" + index} />
+          </NumberField.ScrubAreaCursor>
+        </NumberField.ScrubArea>
+      ))}
+    </NumberField.Root>
+  );
+}
+
 // NumberFieldScrubArea 128
 function SelectOnFocus() {
   const ref = React.useRef(null);
@@ -316,6 +366,9 @@ const scenes = {
   "inc-133": () => <Stepper defaultValue={100} />,
   "inc-133-digit": () => <Stepper defaultValue={9} />,
   "scrub-128": () => <SelectOnFocus />,
+  "step-438": () => <PressOnce />,
+  "cursor-64": () => <Cursors areas={[1]} />,
+  "cursor-94": () => <Cursors areas={[1, 2]} />,
   "wheel-1502": () => <Wheel defaultValue={5} />,
   "wheel-1519": () => <Wheel defaultValue={0} />,
   "click-641": () => <Click />,
