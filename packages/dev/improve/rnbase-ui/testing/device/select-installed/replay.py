@@ -22,6 +22,7 @@ MODULES = [
     "select/positioner/SelectPositioner.native.js",
     "select/popup/SelectPopup.native.js",
     "select/item/SelectItem.native.js",
+    "select/utils/nativeSelect.native.js",
     "select/utils/useNativeSelectScroll.native.js",
     "utils/popups/viewport/nativeListViewport.native.js",
     "popover/root/PopoverRoot.native.js",
@@ -125,7 +126,8 @@ class Scenes:
         if not self.d.android:
             self.d.tap(point)
             return None
-        self.d.mouse(point, hold=600)
+        # Stay inside the 400 ms delay after which releasing on the selected row selects it.
+        self.d.mouse(point, hold=150)
         row = self.d.wait_node("option-" + selected)
         require(inside(point, row["rect"]), f"Release point {point} misses {row}")
         require(values(self.d) == before[1], str(values(self.d)))
@@ -167,6 +169,24 @@ class Scenes:
         require(values(self.d) == [("gala", "item-press"), ("fuji", "item-press")], str(values(self.d)))
         self.popover_dismissal(result)
         return result
+
+    def popover_drag(self):
+        """Drag a modal Select's opening press outside every popup, then press outside once."""
+        self.d.launch("popover-drag")
+        require(has(self.d, "popover-popup"), "No default-open Popover")
+        start = self.d.center("select-trigger")
+        self.d.mouse(start, self.outside, hold=600)
+        self.d.settle()
+        opened = calls(self.d, "select-open")
+        require(opened == [(True, "trigger-press"), (False, "cancel-open")], str(opened))
+        require(not has(self.d, "select-popup"), "The Select stayed open")
+        require(has(self.d, "popover-popup"), "The drag release closed the Popover")
+        require(calls(self.d, "popover-open") == [] and values(self.d) == [], str(calls(self.d, "popover-open")))
+        self.shot("popover-drag-released")
+        self.press_outside()
+        require(not has(self.d, "popover-popup"), "The Popover stayed open after the next outside press")
+        require(calls(self.d, "popover-open") == [(False, "outside-press")], str(calls(self.d, "popover-open")))
+        return {"drag": [start, list(self.outside)], "select": opened, "popover": calls(self.d, "popover-open"), "values": []}
 
     def popover_modal(self):
         self.d.launch("popover-modal")
@@ -348,7 +368,7 @@ class Scenes:
 
 BOTH = ["popover-gala", "popover-reopen", "popover-modal", "portalled", "replace-closed", "replace-reset",
         "replace-stale", "filter-scroll", "side-right"]
-MOUSE_ONLY = ["side-aligned", "first-selected", "release-later"]
+MOUSE_ONLY = ["popover-drag", "side-aligned", "first-selected", "release-later"]
 
 
 def run(scenes, name):

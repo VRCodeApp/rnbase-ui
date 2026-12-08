@@ -8,6 +8,7 @@ imports only the public `@rnbase-ui/react` exports.
 | -------------------------------------------------- | ------------------------------------------------- | ------------ |
 | `popover-gala`                                     | `root/SelectRoot.test.tsx:2760`                   | mouse, touch |
 | `popover-reopen`                                   | `root/SelectRoot.test.tsx:2808`                   | mouse, touch |
+| `popover-drag`                                     | `root/SelectRoot.test.tsx:2996`                   | mouse        |
 | `popover-modal`                                    | `root/SelectRoot.test.tsx:2869`                   | mouse, touch |
 | `portalled`                                        | `root/SelectRoot.test.tsx:1234`                   | mouse, touch |
 | `replace-closed`, `replace-reset`, `replace-stale` | `root/SelectRoot.test.tsx:5185`, `:5247`, `:5315` | mouse, touch |
@@ -19,6 +20,14 @@ imports only the public `@rnbase-ui/react` exports.
 
 The mouse scenes run on Android only: aligned item positioning needs a mouse
 opening, and the iOS simulator delivers touch only.
+
+## Pointer-event host
+
+Stock React Native 0.88 does not send pointer events on Android, so a Select
+without a filter opens when the press is released. Behaviors of the held opening
+press need a debug host that sets
+`ReactFeatureFlags.dispatchPointerEvents = true` before `loadReactNative()` in
+`MainApplication.kt`. `popover-drag` runs only there.
 
 ## Run
 
@@ -51,13 +60,21 @@ Android reads them from logcat.
 
 ## Results
 
-[`receipt.json`](receipt.json) holds the package and served module hashes,
-callbacks, visible state and controls. Android passed all twelve scenes on the
-packages from `6b5d1b95`. iOS passed its nine on the packages from `12942bde`.
+[`receipt.json`](receipt.json) holds the first run: Android on the packages from
+`6b5d1b95`, iOS on those from `12942bde`, with its iOS controls.
 
-The catalog marks six declarations complete. The replacement scenes still need an
-Android run on `12942bde`. The three mouse-only scenes passed but have no
-negative control, so their declarations stay partial.
+[`android-pointer.json`](android-pointer.json) holds the Android rerun on the
+packages from `1c9a5543`. All thirteen scenes passed in the pointer-event host,
+and the twelve other than `popover-drag` passed in the stock host. Controls failed
+the Popover scenes, the replacement scenes, `side-aligned`, `first-selected` and
+`release-later`. The replacement control ran in the stock host, the others in the
+pointer-event host. iOS was not rerun on these packages.
+
+The catalog marks thirteen declarations complete. `popover-modal` (`:2869`) has no
+failing control: it was marked complete on its passing runs alone.
+
+The driver holds the mouse for 150 ms when it reopens an aligned popup. A release
+on the selected row more than 400 ms after opening selects it.
 
 On iOS, the second portal in `portalled` hides the open list from the
 accessibility tree, so the driver reads the row's public ref there. That has not
@@ -71,3 +88,8 @@ at that offset. The popup now rewinds when it unmounts, and an opening that drop
 its selection in the same update no longer reveals the old row. iOS recreates
 a hidden `ScrollView` from its saved offset and drops that command, so a popup
 that closed scrolled rewinds again when shown.
+
+An opening drag released on a modal Select's backdrop left the popup open: the
+portal claimed the whole surface, backdrop included. The release now cancels the
+opening with `cancel-open`. The package from before that change fails
+`popover-drag`.

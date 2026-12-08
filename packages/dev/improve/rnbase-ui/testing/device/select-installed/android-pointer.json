@@ -1,0 +1,1192 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "packageSource": "1c9a5543",
+  "packages": {
+    "react": "2453ee49bc9a308f53b9bbb1f3e06a178ad47b054bacb1220e6d854a12a50791",
+    "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+  },
+  "reactNative": "0.88.1 Fabric",
+  "device": "API 36 arm64 emulator",
+  "fixtureSha256": "3eb1fdc0b8860004f52b140437d5237b58e4917f0c60dd7612c625692bc10e9b",
+  "servedModules": {
+    "select/root/SelectRoot.native.js": "3ffeeaf46958edcd70fd7c9e92e7885c295651cff201a1d4fe5132286e882743",
+    "select/trigger/SelectTrigger.native.js": "0f1f7054595b9742e12a458c12fd590aafd6549f8f8fddae478bb7deb636d89e",
+    "select/positioner/SelectPositioner.native.js": "fa786f4f3e1d946fa54e655cd89fe34e1e1b1294d52e70ee5688b574f1db8949",
+    "select/popup/SelectPopup.native.js": "642d494857bb6c667f44b960f124576d6b1d0a1e4f681e9848dd31a42dee3db8",
+    "select/item/SelectItem.native.js": "fd55bb8142eeb18619f292957d80d2fedaea6a32fceb7b8d9401ce3761d040ee",
+    "select/utils/nativeSelect.native.js": "2444f035f56c15222145ed8254f4efa9011e03ba8a7e63ba39bcc339ca169c49",
+    "select/utils/useNativeSelectScroll.native.js": "ce08e8ee194e3972dfd9ccfab0e026e4f1edaa8b8a49f33ed7c07f1dcd9efa32",
+    "utils/popups/viewport/nativeListViewport.native.js": "4351bef878e1a3ca3b6d7c87a537f4141c882182f29fbba2f0c28381d14eb4ea",
+    "popover/root/PopoverRoot.native.js": "e83f4a0193fda84144e09202ea1190f23c8a15beda391693649fba7e0c3fadb8",
+    "utils/popups/interactions/useDismiss.native.js": "d71eb813072d8c7643037066d74066f2ed2c2b6708c8447a4ba6ec58fa43cb04",
+    "utils/popups/portal/NativeOverlayLayer.native.js": "39dae085b6f507fcef605da8dbea3925ee7731458c9564d8d4652dfa0064ec34",
+    "utils/popups/portal/NativePortalHost.native.js": "76526bf60b63e452bdbd996630dcbae40229a228413f80f0371d0ba4ca3ad709",
+    "internals/itemEquality.js": "54dfeee41b3f874d3abd07ef286b5ff67289a546c1b0fde5515552b1f314b0a0"
+  },
+  "hosts": {
+    "pointer": {
+      "appSha256": "62c612e1fde781012e8956a77ac1ef191ddc8c894b219f021541a52d0e97c0f3",
+      "reactFeatureFlags": {
+        "dispatchPointerEvents": true
+      },
+      "scenes": {
+        "popover-gala": {
+          "status": "passed",
+          "scene": "popover-gala",
+          "heldRelease": {
+            "releasePoint": [107, 354],
+            "row": {
+              "x": 17,
+              "y": 307,
+              "width": 137,
+              "height": 93
+            },
+            "side": "none"
+          },
+          "popover": [[false, "outside-press"]],
+          "select": [
+            [true, "trigger-press"],
+            [false, "item-press"]
+          ],
+          "values": [["fuji", "item-press"]],
+          "inputs": [
+            {
+              "mouse": [
+                [107, 354],
+                [107, 354]
+              ],
+              "holdMs": 150
+            },
+            {
+              "mouse": [
+                [86, 446],
+                [86, 446]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [900, 1900],
+                [900, 1900]
+              ],
+              "holdMs": 50
+            }
+          ]
+        },
+        "popover-reopen": {
+          "status": "passed",
+          "scene": "popover-reopen",
+          "heldRelease": {
+            "releasePoint": [107, 405],
+            "row": {
+              "x": 17,
+              "y": 358,
+              "width": 249,
+              "height": 93
+            },
+            "side": "none"
+          },
+          "popover": [
+            [true, "trigger-press"],
+            [false, "outside-press"]
+          ],
+          "select": [
+            [true, "trigger-press"],
+            [false, "item-press"],
+            [true, "trigger-press"],
+            [false, "item-press"]
+          ],
+          "values": [
+            ["gala", "item-press"],
+            ["fuji", "item-press"]
+          ],
+          "inputs": [
+            {
+              "mouse": [
+                [252, 205],
+                [252, 205]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [257, 406],
+                [257, 406]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [142, 404],
+                [142, 404]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [107, 405],
+                [107, 405]
+              ],
+              "holdMs": 150
+            },
+            {
+              "mouse": [
+                [142, 498],
+                [142, 498]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [900, 1900],
+                [900, 1900]
+              ],
+              "holdMs": 50
+            }
+          ]
+        },
+        "popover-modal": {
+          "status": "passed",
+          "select": [
+            [true, "trigger-press"],
+            [false, "item-press"]
+          ],
+          "values": [["two", "item-press"]],
+          "popover": [],
+          "inputs": [
+            {
+              "mouse": [
+                [257, 354],
+                [257, 354]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [84, 446],
+                [84, 446]
+              ],
+              "holdMs": 60
+            }
+          ]
+        },
+        "portalled": {
+          "status": "passed",
+          "portalled": {
+            "x": 105,
+            "y": 1365,
+            "width": 371,
+            "height": 140
+          },
+          "presses": 1,
+          "select": [],
+          "listOpen": true,
+          "option": [66.29, 97.14, 60.19, 35.43],
+          "optionInAccessibilityTree": true,
+          "inputs": [
+            {
+              "mouse": [
+                [290, 1435],
+                [290, 1435]
+              ],
+              "holdMs": 60
+            }
+          ]
+        },
+        "replace-closed": {
+          "status": "passed",
+          "selectedRow": {
+            "x": 96,
+            "y": 1745,
+            "width": 572,
+            "height": 93
+          },
+          "offsetBeforeSelection": 730.29,
+          "offsetsAfterReplacement": [],
+          "firstOption": {
+            "x": 96,
+            "y": 410,
+            "width": 572,
+            "height": 93
+          },
+          "positioner": {
+            "x": 93,
+            "y": 407,
+            "width": 578,
+            "height": 1800
+          },
+          "measured": {
+            "first-option": [36.57, 156.19, 217.9, 35.43],
+            "popup": [35.43, 155.05, 220.19, 685.71],
+            "positioner": [35.43, 155.05, 220.19, 685.71],
+            "trigger": [48, 156.19, 160, 35.81]
+          },
+          "state": {
+            "trigger": {
+              "open": true,
+              "popupSide": "bottom"
+            },
+            "positioner": {
+              "side": "none"
+            }
+          },
+          "select": [
+            [true, "trigger-press"],
+            [false, "item-press"],
+            [true, "trigger-press"]
+          ],
+          "values": [["a-35", "item-press"]],
+          "inputs": [
+            {
+              "mouse": [
+                [336, 457],
+                [336, 457]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [382, 1792],
+                [382, 1792]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [336, 364],
+                [336, 364]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [336, 457],
+                [336, 457]
+              ],
+              "holdMs": 60
+            }
+          ]
+        },
+        "replace-reset": {
+          "status": "passed",
+          "selectedRow": {
+            "x": 96,
+            "y": 1969,
+            "width": 572,
+            "height": 93
+          },
+          "offsetBeforeSelection": 644.95,
+          "offsetsAfterReplacement": [],
+          "firstOption": {
+            "x": 96,
+            "y": 410,
+            "width": 572,
+            "height": 93
+          },
+          "positioner": {
+            "x": 93,
+            "y": 407,
+            "width": 578,
+            "height": 1800
+          },
+          "measured": {
+            "first-option": [36.57, 156.19, 217.9, 35.43],
+            "popup": [35.43, 155.05, 220.19, 685.71],
+            "positioner": [35.43, 155.05, 220.19, 685.71],
+            "trigger": [48, 156.19, 160, 35.81]
+          },
+          "state": {
+            "trigger": {
+              "open": true,
+              "popupSide": "bottom"
+            },
+            "positioner": {
+              "side": "none"
+            }
+          },
+          "select": [
+            [true, "trigger-press"],
+            [false, "item-press"]
+          ],
+          "values": [["a-35", "item-press"]],
+          "inputs": [
+            {
+              "mouse": [
+                [336, 457],
+                [336, 457]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [382, 2016],
+                [382, 2016]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [336, 364],
+                [336, 364]
+              ],
+              "holdMs": 60
+            }
+          ]
+        },
+        "replace-stale": {
+          "status": "passed",
+          "selectedRow": {
+            "x": 96,
+            "y": 1745,
+            "width": 572,
+            "height": 93
+          },
+          "offsetBeforeSelection": 730.29,
+          "offsetsAfterReplacement": [],
+          "firstOption": {
+            "x": 96,
+            "y": 410,
+            "width": 572,
+            "height": 93
+          },
+          "positioner": {
+            "x": 93,
+            "y": 407,
+            "width": 578,
+            "height": 1800
+          },
+          "measured": {
+            "first-option": [36.57, 156.19, 217.9, 35.43],
+            "popup": [35.43, 155.05, 220.19, 685.71],
+            "positioner": [35.43, 155.05, 220.19, 685.71],
+            "trigger": [48, 156.19, 160, 35.81]
+          },
+          "state": {
+            "trigger": {
+              "open": true,
+              "popupSide": "bottom"
+            },
+            "positioner": {
+              "side": "none"
+            }
+          },
+          "select": [
+            [true, "trigger-press"],
+            [false, "item-press"]
+          ],
+          "values": [
+            ["a-35", "item-press"],
+            [null, "none"]
+          ],
+          "inputs": [
+            {
+              "mouse": [
+                [336, 457],
+                [336, 457]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [382, 1792],
+                [382, 1792]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [336, 364],
+                [336, 364]
+              ],
+              "holdMs": 60
+            }
+          ]
+        },
+        "filter-scroll": {
+          "status": "passed",
+          "offset": 920,
+          "list": [11.05, 193.9, 217.9, 100.19],
+          "selected": [11.05, 273.9, 217.9, 20.19],
+          "node": {
+            "x": 29,
+            "y": 719,
+            "width": 572,
+            "height": 52
+          },
+          "inputs": [
+            {
+              "mouse": [
+                [315, 364],
+                [315, 364]
+              ],
+              "holdMs": 60
+            }
+          ]
+        },
+        "side-right": {
+          "status": "passed",
+          "before": {
+            "open": false,
+            "popupSide": null
+          },
+          "open": {
+            "open": true,
+            "popupSide": "right"
+          },
+          "bounds": {
+            "trigger": [16, 60.19, 100.19, 35.81],
+            "popup": [116.19, 59.43, 60.57, 37.33]
+          },
+          "closed": {
+            "open": false,
+            "popupSide": null
+          },
+          "select": [
+            [true, "trigger-press"],
+            [false, "outside-press"]
+          ],
+          "inputs": [
+            {
+              "mouse": [
+                [174, 205],
+                [174, 205]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [900, 1900],
+                [900, 1900]
+              ],
+              "holdMs": 60
+            }
+          ]
+        },
+        "popover-drag": {
+          "status": "passed",
+          "drag": [
+            [257, 354],
+            [900, 1900]
+          ],
+          "select": [
+            [true, "trigger-press"],
+            [false, "cancel-open"]
+          ],
+          "popover": [[false, "outside-press"]],
+          "values": [],
+          "inputs": [
+            {
+              "mouse": [
+                [257, 354],
+                [900, 1900]
+              ],
+              "holdMs": 600
+            },
+            {
+              "mouse": [
+                [900, 1900],
+                [900, 1900]
+              ],
+              "holdMs": 60
+            }
+          ]
+        },
+        "side-aligned": {
+          "status": "passed",
+          "state": {
+            "trigger": {
+              "open": true,
+              "popupSide": "bottom"
+            },
+            "positioner": {
+              "side": "none"
+            }
+          },
+          "bounds": {
+            "trigger": [25.9, 160.38, 120, 36.19],
+            "positioner": [13.33, 159.24, 69.71, 72.76]
+          },
+          "inputs": [
+            {
+              "mouse": [
+                [226, 468],
+                [226, 468]
+              ],
+              "holdMs": 60
+            }
+          ]
+        },
+        "first-selected": {
+          "status": "passed",
+          "positioner": {
+            "side": "none"
+          },
+          "anchorItem": {
+            "highlighted": true,
+            "selected": true
+          },
+          "centerGap": 0.38,
+          "bounds": {
+            "trigger": [48, 360.38, 160, 36.19],
+            "option-opt-10": [36.57, 360.38, 217.9, 35.43]
+          },
+          "inputs": [
+            {
+              "mouse": [
+                [336, 994],
+                [336, 994]
+              ],
+              "holdMs": 60
+            }
+          ]
+        },
+        "release-later": {
+          "status": "passed",
+          "drag": [
+            [436, 576],
+            [26, 90]
+          ],
+          "select": [[true, "trigger-press"]],
+          "values": [],
+          "open": true,
+          "inputs": [
+            {
+              "mouse": [
+                [436, 474],
+                [436, 474]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [436, 576],
+                [26, 90]
+              ],
+              "holdMs": 500
+            }
+          ]
+        }
+      }
+    },
+    "stock": {
+      "appSha256": "cbfd69ca97c35efa47f7244aa4d78842ef36b02d656c58b0b52c6587a0941322",
+      "reactFeatureFlags": {
+        "dispatchPointerEvents": false
+      },
+      "note": "A Select without a filter opens on release here, so popover-drag cannot open it and was left out. In popover-gala and popover-reopen the held press therefore opens on release.",
+      "popoverDragBeforeFix": {
+        "packages": {
+          "react": "73c7f156f7f898983f0a3de559ac90c1d02a6b10b656e3223caf81dd43d95a86",
+          "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+        },
+        "status": "failed",
+        "error": "[]"
+      },
+      "scenes": {
+        "popover-gala": {
+          "status": "passed",
+          "scene": "popover-gala",
+          "heldRelease": {
+            "releasePoint": [107, 354],
+            "row": {
+              "x": 17,
+              "y": 307,
+              "width": 137,
+              "height": 93
+            },
+            "side": "none"
+          },
+          "popover": [[false, "outside-press"]],
+          "select": [
+            [true, "trigger-press"],
+            [false, "item-press"]
+          ],
+          "values": [["fuji", "item-press"]],
+          "inputs": [
+            {
+              "mouse": [
+                [107, 354],
+                [107, 354]
+              ],
+              "holdMs": 150
+            },
+            {
+              "mouse": [
+                [86, 446],
+                [86, 446]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [900, 1900],
+                [900, 1900]
+              ],
+              "holdMs": 50
+            }
+          ]
+        },
+        "popover-reopen": {
+          "status": "passed",
+          "scene": "popover-reopen",
+          "heldRelease": {
+            "releasePoint": [107, 405],
+            "row": {
+              "x": 17,
+              "y": 358,
+              "width": 249,
+              "height": 93
+            },
+            "side": "none"
+          },
+          "popover": [
+            [true, "trigger-press"],
+            [false, "outside-press"]
+          ],
+          "select": [
+            [true, "trigger-press"],
+            [false, "item-press"],
+            [true, "trigger-press"],
+            [false, "item-press"]
+          ],
+          "values": [
+            ["gala", "item-press"],
+            ["fuji", "item-press"]
+          ],
+          "inputs": [
+            {
+              "mouse": [
+                [252, 205],
+                [252, 205]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [257, 406],
+                [257, 406]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [142, 404],
+                [142, 404]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [107, 405],
+                [107, 405]
+              ],
+              "holdMs": 150
+            },
+            {
+              "mouse": [
+                [142, 498],
+                [142, 498]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [900, 1900],
+                [900, 1900]
+              ],
+              "holdMs": 50
+            }
+          ]
+        },
+        "popover-modal": {
+          "status": "passed",
+          "select": [
+            [true, "trigger-press"],
+            [false, "item-press"]
+          ],
+          "values": [["two", "item-press"]],
+          "popover": [],
+          "inputs": [
+            {
+              "mouse": [
+                [257, 354],
+                [257, 354]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [84, 446],
+                [84, 446]
+              ],
+              "holdMs": 60
+            }
+          ]
+        },
+        "portalled": {
+          "status": "passed",
+          "portalled": {
+            "x": 105,
+            "y": 1365,
+            "width": 371,
+            "height": 140
+          },
+          "presses": 1,
+          "select": [],
+          "listOpen": true,
+          "option": [66.29, 97.14, 60.19, 35.43],
+          "optionInAccessibilityTree": true,
+          "inputs": [
+            {
+              "mouse": [
+                [290, 1435],
+                [290, 1435]
+              ],
+              "holdMs": 60
+            }
+          ]
+        },
+        "replace-closed": {
+          "status": "passed",
+          "selectedRow": {
+            "x": 96,
+            "y": 1745,
+            "width": 572,
+            "height": 93
+          },
+          "offsetBeforeSelection": 730.29,
+          "offsetsAfterReplacement": [],
+          "firstOption": {
+            "x": 96,
+            "y": 410,
+            "width": 572,
+            "height": 93
+          },
+          "positioner": {
+            "x": 93,
+            "y": 407,
+            "width": 578,
+            "height": 1800
+          },
+          "measured": {
+            "first-option": [36.57, 156.19, 217.9, 35.43],
+            "popup": [35.43, 155.05, 220.19, 685.71],
+            "positioner": [35.43, 155.05, 220.19, 685.71],
+            "trigger": [48, 156.19, 160, 35.81]
+          },
+          "state": {
+            "trigger": {
+              "open": true,
+              "popupSide": "bottom"
+            },
+            "positioner": {
+              "side": "none"
+            }
+          },
+          "select": [
+            [true, "trigger-press"],
+            [false, "item-press"],
+            [true, "trigger-press"]
+          ],
+          "values": [["a-35", "item-press"]],
+          "inputs": [
+            {
+              "mouse": [
+                [336, 457],
+                [336, 457]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [382, 1792],
+                [382, 1792]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [336, 364],
+                [336, 364]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [336, 457],
+                [336, 457]
+              ],
+              "holdMs": 60
+            }
+          ]
+        },
+        "replace-reset": {
+          "status": "passed",
+          "selectedRow": {
+            "x": 96,
+            "y": 1745,
+            "width": 572,
+            "height": 93
+          },
+          "offsetBeforeSelection": 730.29,
+          "offsetsAfterReplacement": [],
+          "firstOption": {
+            "x": 96,
+            "y": 410,
+            "width": 572,
+            "height": 93
+          },
+          "positioner": {
+            "x": 93,
+            "y": 407,
+            "width": 578,
+            "height": 1800
+          },
+          "measured": {
+            "first-option": [36.57, 156.19, 217.9, 35.43],
+            "popup": [35.43, 155.05, 220.19, 685.71],
+            "positioner": [35.43, 155.05, 220.19, 685.71],
+            "trigger": [48, 156.19, 160, 35.81]
+          },
+          "state": {
+            "trigger": {
+              "open": true,
+              "popupSide": "bottom"
+            },
+            "positioner": {
+              "side": "none"
+            }
+          },
+          "select": [
+            [true, "trigger-press"],
+            [false, "item-press"]
+          ],
+          "values": [["a-35", "item-press"]],
+          "inputs": [
+            {
+              "mouse": [
+                [336, 457],
+                [336, 457]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [382, 1792],
+                [382, 1792]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [336, 364],
+                [336, 364]
+              ],
+              "holdMs": 60
+            }
+          ]
+        },
+        "replace-stale": {
+          "status": "passed",
+          "selectedRow": {
+            "x": 96,
+            "y": 1745,
+            "width": 572,
+            "height": 93
+          },
+          "offsetBeforeSelection": 730.29,
+          "offsetsAfterReplacement": [],
+          "firstOption": {
+            "x": 96,
+            "y": 410,
+            "width": 572,
+            "height": 93
+          },
+          "positioner": {
+            "x": 93,
+            "y": 407,
+            "width": 578,
+            "height": 1800
+          },
+          "measured": {
+            "first-option": [36.57, 156.19, 217.9, 35.43],
+            "popup": [35.43, 155.05, 220.19, 685.71],
+            "positioner": [35.43, 155.05, 220.19, 685.71],
+            "trigger": [48, 156.19, 160, 35.81]
+          },
+          "state": {
+            "trigger": {
+              "open": true,
+              "popupSide": "bottom"
+            },
+            "positioner": {
+              "side": "none"
+            }
+          },
+          "select": [
+            [true, "trigger-press"],
+            [false, "item-press"]
+          ],
+          "values": [
+            ["a-35", "item-press"],
+            [null, "none"]
+          ],
+          "inputs": [
+            {
+              "mouse": [
+                [336, 457],
+                [336, 457]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [382, 1792],
+                [382, 1792]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [336, 364],
+                [336, 364]
+              ],
+              "holdMs": 60
+            }
+          ]
+        },
+        "filter-scroll": {
+          "status": "passed",
+          "offset": 920,
+          "list": [11.05, 193.9, 217.9, 100.19],
+          "selected": [11.05, 273.9, 217.9, 20.19],
+          "node": {
+            "x": 29,
+            "y": 719,
+            "width": 572,
+            "height": 52
+          },
+          "inputs": [
+            {
+              "mouse": [
+                [315, 364],
+                [315, 364]
+              ],
+              "holdMs": 60
+            }
+          ]
+        },
+        "side-right": {
+          "status": "passed",
+          "before": {
+            "open": false,
+            "popupSide": null
+          },
+          "open": {
+            "open": true,
+            "popupSide": "right"
+          },
+          "bounds": {
+            "trigger": [16, 60.19, 100.19, 35.81],
+            "popup": [116.19, 59.43, 60.57, 37.33]
+          },
+          "closed": {
+            "open": false,
+            "popupSide": null
+          },
+          "select": [
+            [true, "trigger-press"],
+            [false, "outside-press"]
+          ],
+          "inputs": [
+            {
+              "mouse": [
+                [174, 205],
+                [174, 205]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [900, 1900],
+                [900, 1900]
+              ],
+              "holdMs": 60
+            }
+          ]
+        },
+        "side-aligned": {
+          "status": "passed",
+          "state": {
+            "trigger": {
+              "open": true,
+              "popupSide": "bottom"
+            },
+            "positioner": {
+              "side": "none"
+            }
+          },
+          "bounds": {
+            "trigger": [25.9, 160.38, 120, 36.19],
+            "positioner": [13.33, 159.24, 69.71, 72.76]
+          },
+          "inputs": [
+            {
+              "mouse": [
+                [226, 468],
+                [226, 468]
+              ],
+              "holdMs": 60
+            }
+          ]
+        },
+        "first-selected": {
+          "status": "passed",
+          "positioner": {
+            "side": "none"
+          },
+          "anchorItem": {
+            "highlighted": true,
+            "selected": true
+          },
+          "centerGap": 0.38,
+          "bounds": {
+            "trigger": [48, 360.38, 160, 36.19],
+            "option-opt-10": [36.57, 360.38, 217.9, 35.43]
+          },
+          "inputs": [
+            {
+              "mouse": [
+                [336, 994],
+                [336, 994]
+              ],
+              "holdMs": 60
+            }
+          ]
+        },
+        "release-later": {
+          "status": "passed",
+          "drag": [
+            [436, 576],
+            [26, 90]
+          ],
+          "select": [[true, "trigger-press"]],
+          "values": [],
+          "open": true,
+          "inputs": [
+            {
+              "mouse": [
+                [436, 474],
+                [436, 474]
+              ],
+              "holdMs": 60
+            },
+            {
+              "mouse": [
+                [436, 576],
+                [26, 90]
+              ],
+              "holdMs": 500
+            }
+          ]
+        }
+      }
+    }
+  },
+  "controls": [
+    {
+      "changedReactMember": "dist/native/popover/root/PopoverRoot.native.js",
+      "change": "Disable outside-press dismissal for Popover.",
+      "host": "pointer",
+      "reactArchiveSha256": "4283450947ceab517ab769acbe80be9694737e25a59c5ac8ba9c45cd0ca17403",
+      "servedMemberSha256": "7324c29aac12b8c04be3d7af8481450507b971aedbb29bb550c1e727d389ca9e",
+      "scenes": {
+        "popover-gala": {
+          "status": "failed",
+          "error": "The Popover stayed open after the outside press"
+        },
+        "popover-reopen": {
+          "status": "failed",
+          "error": "The Popover stayed open after the outside press"
+        },
+        "popover-drag": {
+          "status": "failed",
+          "error": "The Popover stayed open after the next outside press"
+        }
+      }
+    },
+    {
+      "changedReactMember": "dist/native/select/trigger/SelectTrigger.native.js",
+      "change": "Always report a null popupSide in Trigger state.",
+      "host": "pointer",
+      "reactArchiveSha256": "5729a38fc6f83a5c760669a063422e4dece6588f448b2d2c3824df3686b20524",
+      "servedMemberSha256": "799d07121a6f2c03045ff0590f18e10ea413666f7c6878c88d41d22419a9d811",
+      "scenes": {
+        "side-aligned": {
+          "status": "failed",
+          "error": "{'trigger': {'open': True, 'popupSide': None}, 'positioner': {'side': 'none'}, 'option-apple': {'highlighted': True, 'selected': True}, 'option-orange': {'highlighted': False, 'selected': False}}"
+        }
+      }
+    },
+    {
+      "changedReactMember": "dist/native/internals/itemEquality.js",
+      "change": "Anchor a multiple selection to its last selected item instead of its first.",
+      "host": "pointer",
+      "reactArchiveSha256": "0188eeb439e69af108c8cbe61fa534bdd68a83e9e20ee013aa9ba5370e83e1a7",
+      "servedMemberSha256": "100fafc66cc1726d638d5fa0902e2c6ccd944a65182ac4fc37b82b846d7c07b1",
+      "scenes": {
+        "first-selected": {
+          "status": "failed",
+          "error": "option-opt-10 present=False"
+        }
+      }
+    },
+    {
+      "changedReactMember": "dist/native/utils/popups/portal/NativePortalHost.native.js",
+      "change": "Give no popup ownership of a press, so every press counts as outside.",
+      "host": "pointer",
+      "reactArchiveSha256": "e0b54b7d10469480349b7d74c74deb91684fce8ead00a14cf6ce930ebaeecf89",
+      "servedMemberSha256": "28bb2a3f8837a94fd6eab59d4bca1cebe03815901e559d592a54f30df9c2f69a",
+      "scenes": {
+        "release-later": {
+          "status": "failed",
+          "error": "The popup closed"
+        }
+      }
+    },
+    {
+      "changedReactMember": "dist/native/select/utils/nativeSelect.native.js",
+      "change": "The whole package built before 1c9a5543, without the backdrop release fix.",
+      "host": "pointer",
+      "reactArchiveSha256": "73c7f156f7f898983f0a3de559ac90c1d02a6b10b656e3223caf81dd43d95a86",
+      "servedMemberSha256": "11ea1b3a88fef9378060eeef0dae08fdec3e5b5e25c802a17cabc8aca4d472b9",
+      "scenes": {
+        "popover-drag": {
+          "status": "failed",
+          "error": "[(True, 'trigger-press')]"
+        }
+      }
+    },
+    {
+      "changedReactMember": "dist/native/select/utils/useNativeSelectScroll.native.js",
+      "change": "Never rewind a closed popup's viewport.",
+      "host": "stock",
+      "reactArchiveSha256": "77cf11db06f1de36496ddf21030f738ab15e7c14f57a636b2d17c24e4ef3199d",
+      "servedMemberSha256": "43fcc1b6d6e11b1ec32e1bfc6c7c653fb638048d97b1dc28ed54d3f8ed0d09c1",
+      "scenes": {
+        "replace-closed": {
+          "status": "failed",
+          "error": "option-b-0 present=False"
+        },
+        "replace-reset": {
+          "status": "failed",
+          "error": "option-b-0 present=False"
+        },
+        "replace-stale": {
+          "status": "failed",
+          "error": "option-b-0 present=False"
+        }
+      }
+    }
+  ]
+}

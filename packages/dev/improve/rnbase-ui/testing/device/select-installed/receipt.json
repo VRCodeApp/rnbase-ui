@@ -983,5 +983,8 @@
         }
       }
     }
-  ]
+  ],
+  "controlGaps": {
+    "popover-modal": "SelectRoot.test.tsx:2869 has no failing control. The Popover control that fails popover-gala and popover-reopen leaves popover-modal passing."
+  }
 }

@@ -123,16 +123,25 @@ const retainedOptionFocus =
 const restoreOpener =
   "<Select.Root /> › select inside popover › returns focus to the opener when a select is opened programmatically inside a popover";
 // Rows verified on the installed Fabric apps in testing/device/select-installed.
-const installed = (line, title, scene, platform = "android-and-ios-fabric") => ({
+const installed = (
+  line,
+  title,
+  scene,
+  platform = "android-and-ios-fabric",
+  receipt = "receipt",
+) => ({
   line,
   title,
   platformEvidence: {
     platform,
     status: "passed",
-    receipt: "../device/select-installed/receipt.json",
+    receipt: `../device/select-installed/${receipt}.json`,
     scene,
   },
 });
+// Android reruns that have a failing Android control, mostly in the pointer-event host.
+const installedAndroid = (line, title, scene) =>
+  installed(line, title, scene, "android-fabric-api-36", "android-pointer");
 const triggerSides = [
   "sets data-popup-side to the current popup side",
   "sets data-popup-side to the resolved side when alignItemWithTrigger is active",
@@ -326,7 +335,7 @@ const dedicatedCases = {
   [triggerPath]: {
     [alignmentFixture]: [
       installed(377, triggerSides[0], "side-right"),
-      triggerSides[1],
+      installedAndroid(405, triggerSides[1], "side-aligned"),
       ...triggerFocus,
     ],
     [selectionsFixture]: [
@@ -342,7 +351,10 @@ const dedicatedCases = {
         },
       },
     ],
-    [triggerReleaseFixture]: heldTrigger,
+    [triggerReleaseFixture]: [
+      installedAndroid(142, heldTrigger[0], "release-later"),
+      ...heldTrigger.slice(1),
+    ],
   },
   [filterPath]: {
     [viewportFixture]: [
@@ -382,7 +394,8 @@ const dedicatedCases = {
   [rootPath]: {
     [scrollLockFixture]: touchScrollLock,
     [alignmentFixture]: [
-      ...rootAlignment,
+      installedAndroid(6406, rootAlignment[0], "first-selected"),
+      rootAlignment[1],
       firstAlignedHighlight,
       touchPositioning,
       touchReopen,
@@ -392,7 +405,9 @@ const dedicatedCases = {
     [viewportFixture]: [
       ...rootViewport,
       scrollArrowExit,
-      ...replacedOptions,
+      installedAndroid(5185, replacedOptions[0], "replace-closed"),
+      installedAndroid(5247, replacedOptions[1], "replace-reset"),
+      installedAndroid(5315, replacedOptions[2], "replace-stale"),
       alignedHover,
       alignedGrowth,
     ],
@@ -401,9 +416,9 @@ const dedicatedCases = {
       installed(2869, rootEmbedded[1], "popover-modal"),
       rootEmbedded[2],
       restoreOpener,
-      installed(2760, heldNested[0], "popover-gala", "android-fabric-api-36"),
-      installed(2808, heldNested[1], "popover-reopen", "android-fabric-api-36"),
-      heldNested[2],
+      installedAndroid(2760, heldNested[0], "popover-gala"),
+      installedAndroid(2808, heldNested[1], "popover-reopen"),
+      installedAndroid(2996, heldNested[2], "popover-drag"),
     ],
     [formFixture]: [...rootForm, ...fieldValidation, serializeEmptyMultiple],
     [highlightFixture]: [...rootHighlight, touchHighlight],
@@ -488,11 +503,6 @@ const behaviorResiduals = [
   })),
   ...residual(
     rootPath,
-    [rootAlignment[0]],
-    "Checks the first selected item's highlight and center alignment after delivered native measurements. Physical viewport and browser layout remain unverified.",
-  ),
-  ...residual(
-    rootPath,
     [rootAlignment[1]],
     "Checks keyboard opening and the first selected highlight through native event replay. Hardware key routing and browser layout remain unverified.",
   ),
@@ -537,11 +547,6 @@ const behaviorResiduals = [
     "Checks the selected value, parent popup and native opener focus command after replaying PortalHost focus capture. Platform focus delivery remains unverified.",
   ),
   ...residual(
-    triggerPath,
-    [triggerSides[1]],
-    "Checks the fallback side and overlapping alignment against delivered native measurements. Native layout and physical mouse delivery remain unverified.",
-  ),
-  ...residual(
     filterPath,
     [exits],
     "The renderer holds the native ending phase with preventUnmountOnClose and finishes it with the public unmount action. The browser holds and finishes a CSS exit animation.",
@@ -575,11 +580,6 @@ const behaviorResiduals = [
     itemPath,
     [heldItems[10]],
     "The renderer replays a compatibility click delivered to the option under the opening pointer. Stock Android sends its click to the common ancestor and Pressability ends at the trigger, so the browser's option-targeted click synthesis remains open.",
-  ),
-  ...residual(
-    triggerPath,
-    [heldTrigger[0]],
-    "Releases immediately on the trigger at (150,120), then delivers the stale release at (10,10) to a separate background host. Hardware and compatibility mouse event delivery remain unverified.",
   ),
   ...residual(
     triggerPath,
@@ -628,11 +628,6 @@ const behaviorResiduals = [
   ),
   ...residual(
     rootPath,
-    replacedOptions,
-    "Verifies the original replacement transactions, expanded state, zero scroll offset and first visible option with native measurements. React Native Modal attaches a fresh ScrollView. Physical viewport geometry and the browser layout remain unverified.",
-  ),
-  ...residual(
-    rootPath,
     [alignedHover],
     "Verifies measured native popup geometry and ScrollView commands at both edges, then checks that ArrowUp still reveals its focus target. Physical mouse movement, platform focus and browser geometry remain unverified.",
   ),
@@ -677,11 +672,6 @@ const behaviorResiduals = [
     "Checks the retained native host is hidden, clears its transform and returns to the coordinate origin. CSS fixed positioning and mobile browser zoom are browser-specific.",
   ),
   ...residual(filterPath, [filteredForm], formData),
-  ...residual(
-    rootPath,
-    [heldNested[2]],
-    "Checks measured native alignment, the held release or trigger cancellation, and dismissal of the remaining Popover after one delivered backdrop press. Physical pointer routing and dismissal via the browser document remain unverified.",
-  ),
   ...residual(rootPath, rootForm.slice(2, 5), readOnly).slice(1),
   ...residual(rootPath, [rootForm[5], rootForm[6], rootForm[14]], formData),
   ...residual(

@@ -322,6 +322,11 @@ const scenes = {
       <SelectInPopover modal={false} options={numbers} />
     </InPopover>
   ),
+  "popover-drag": () => (
+    <InPopover>
+      <SelectInPopover options={numbers} />
+    </InPopover>
+  ),
   portalled: () => <Portalled />,
   "replace-closed": () => <Replacement mode="closed" />,
   "replace-reset": () => <Replacement mode="reset" />,
