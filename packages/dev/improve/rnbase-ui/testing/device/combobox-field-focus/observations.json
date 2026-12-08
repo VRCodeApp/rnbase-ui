@@ -1,0 +1,455 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamCases": {
+    "popup-boundary": "combobox/root/ComboboxRoot.test.tsx:13091 and :13134",
+    "form-trigger": "combobox/root/ComboboxRoot.test.tsx:12221",
+    "exit-validation": "combobox/root/ComboboxRoot.test.tsx:14500"
+  },
+  "hosts": {
+    "android": "API 36 emulator, React Native 0.88.1 Fabric debug app with W3C pointer events; primary mouse presses from MouseInput.java and adb keyboard keys",
+    "ios": "iPhone 17e simulator, iOS 27.2, React Native 0.88.1 Fabric debug app; XCTest taps"
+  },
+  "android": {
+    "packages": {
+      "react": "e002a23273adda1c6ac11a97879a4d8b9d0a4120d905edf91863e203fd37570a",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "servedFixtureSha256": "59c8ea2459e0a35266ea4182930e6de9a9a017b191f5d40f3d933cc701f3ff0b",
+    "servedModules": {
+      "combobox/trigger/ComboboxTrigger.native.js": "1ed568c3d4d569a6cff87ec12dbef7d497eb3e54b7e65a02b2130af2a70af39b",
+      "combobox/popup/ComboboxPopup.native.js": "c9c370987edc450213f43ea97cb75f4e107da6933728b88450ad027450f61f1b",
+      "utils/popups/focus/FloatingFocusManager.native.js": "8e6a94a54117c72df9acfdbc61227d9786f6c83513a445a4da52281291c51ce8"
+    },
+    "cases": {
+      "popup-boundary": {
+        "steps": [
+          {
+            "action": "key tab",
+            "afterRecord": 6
+          },
+          {
+            "step": "trigger focused",
+            "triggerFocused": true,
+            "triggerAttributes": {
+              "focused": "",
+              "touched": null,
+              "invalid": null,
+              "ariaInvalid": null
+            }
+          },
+          {
+            "action": "primary mouse press trigger",
+            "afterRecord": 11
+          },
+          {
+            "step": "focus entered the popup",
+            "popupFocused": true
+          },
+          {
+            "step": "no validation on entry",
+            "validateCalls": []
+          },
+          {
+            "step": "entry",
+            "triggerAttributes": {
+              "focused": "",
+              "touched": null,
+              "invalid": null,
+              "ariaInvalid": null
+            }
+          },
+          {
+            "screenshot": "android-popup-entry.png"
+          },
+          {
+            "action": "key down",
+            "afterRecord": 18
+          },
+          {
+            "step": "focus left the popup",
+            "outsideFocused": true,
+            "popupFocused": false
+          },
+          {
+            "step": "left",
+            "triggerAttributes": {
+              "focused": null,
+              "touched": "",
+              "invalid": "",
+              "ariaInvalid": true
+            }
+          },
+          {
+            "step": "one validation",
+            "validateCalls": [
+              {
+                "value": null
+              }
+            ]
+          },
+          {
+            "step": "closed by focus",
+            "openCalls": [
+              {
+                "open": true,
+                "reason": "trigger-press"
+              },
+              {
+                "open": false,
+                "reason": "focus-out"
+              }
+            ]
+          }
+        ],
+        "status": "passed",
+        "callbacks": [
+          {
+            "event": "open",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "event": "open",
+            "open": false,
+            "reason": "focus-out"
+          }
+        ]
+      },
+      "form-trigger": {
+        "steps": [
+          {
+            "action": "primary mouse press submit",
+            "afterRecord": 8
+          },
+          {
+            "step": "trigger focused",
+            "triggerFocused": true
+          },
+          {
+            "step": "error",
+            "text": "required"
+          },
+          {
+            "step": "invalid trigger",
+            "triggerAttributes": {
+              "focused": "",
+              "touched": null,
+              "invalid": "",
+              "ariaInvalid": true
+            }
+          },
+          {
+            "step": "blocked",
+            "submitCalls": []
+          },
+          {
+            "screenshot": "android-form-invalid.png"
+          },
+          {
+            "action": "primary mouse press trigger",
+            "afterRecord": 13
+          },
+          {
+            "step": "reopened",
+            "popupHost": true
+          },
+          {
+            "step": "editor focused",
+            "inputFocused": true
+          },
+          {
+            "step": "editor validity clear",
+            "inputAttributes": {
+              "focused": "",
+              "touched": null,
+              "invalid": null,
+              "ariaInvalid": null
+            }
+          }
+        ],
+        "status": "passed",
+        "callbacks": [
+          {
+            "event": "open",
+            "open": true,
+            "reason": "trigger-press"
+          }
+        ]
+      },
+      "exit-validation": {
+        "steps": [
+          {
+            "step": "open",
+            "popupHost": true
+          },
+          {
+            "step": "committed query",
+            "editor": "query"
+          },
+          {
+            "step": "idle",
+            "validateCalls": []
+          },
+          {
+            "action": "primary mouse press outside",
+            "afterRecord": 9
+          },
+          {
+            "step": "closed",
+            "editor": null
+          },
+          {
+            "step": "validated",
+            "validateCalls": [
+              {
+                "value": "query"
+              }
+            ]
+          },
+          {
+            "step": "open calls",
+            "openCalls": [
+              {
+                "open": false,
+                "reason": "outside-press"
+              }
+            ]
+          }
+        ],
+        "status": "passed",
+        "callbacks": [
+          {
+            "event": "open",
+            "open": false,
+            "reason": "outside-press"
+          }
+        ]
+      }
+    }
+  },
+  "androidRepeats": {
+    "popup-boundary": ["passed", "passed", "passed", "passed", "passed"],
+    "form-trigger": ["passed", "passed", "passed", "passed", "passed"],
+    "exit-validation": ["passed", "passed", "passed", "passed", "passed"]
+  },
+  "ios": {
+    "packages": {
+      "react": "e002a23273adda1c6ac11a97879a4d8b9d0a4120d905edf91863e203fd37570a",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "servedFixtureSha256": "59c8ea2459e0a35266ea4182930e6de9a9a017b191f5d40f3d933cc701f3ff0b",
+    "servedModules": {
+      "combobox/trigger/ComboboxTrigger.native.js": "1ed568c3d4d569a6cff87ec12dbef7d497eb3e54b7e65a02b2130af2a70af39b",
+      "combobox/popup/ComboboxPopup.native.js": "c9c370987edc450213f43ea97cb75f4e107da6933728b88450ad027450f61f1b",
+      "utils/popups/focus/FloatingFocusManager.native.js": "8e6a94a54117c72df9acfdbc61227d9786f6c83513a445a4da52281291c51ce8"
+    },
+    "cases": {
+      "popup-boundary": {
+        "steps": [
+          {
+            "action": "tap trigger",
+            "afterRecord": 7
+          },
+          {
+            "step": "popup mounted",
+            "popupHost": true
+          },
+          {
+            "step": "no validation on entry",
+            "validateCalls": []
+          },
+          {
+            "step": "entry",
+            "triggerAttributes": {
+              "focused": null,
+              "touched": null,
+              "invalid": null,
+              "ariaInvalid": null
+            }
+          },
+          {
+            "screenshot": "ios-popup-entry.png"
+          },
+          {
+            "action": "tap outside",
+            "afterRecord": 12
+          },
+          {
+            "step": "left",
+            "triggerAttributes": {
+              "focused": null,
+              "touched": "",
+              "invalid": "",
+              "ariaInvalid": true
+            }
+          },
+          {
+            "step": "one validation",
+            "validateCalls": [
+              {
+                "value": null
+              }
+            ]
+          },
+          {
+            "step": "closed by focus",
+            "openCalls": [
+              {
+                "open": true,
+                "reason": "trigger-press"
+              },
+              {
+                "open": false,
+                "reason": "outside-press"
+              }
+            ]
+          }
+        ],
+        "status": "passed",
+        "callbacks": [
+          {
+            "event": "open",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "event": "open",
+            "open": false,
+            "reason": "outside-press"
+          }
+        ]
+      },
+      "form-trigger": {
+        "steps": [
+          {
+            "action": "tap submit",
+            "afterRecord": 4
+          },
+          {
+            "step": "error",
+            "text": "required"
+          },
+          {
+            "step": "invalid trigger",
+            "triggerAttributes": {
+              "focused": null,
+              "touched": null,
+              "invalid": "",
+              "ariaInvalid": true
+            }
+          },
+          {
+            "step": "blocked",
+            "submitCalls": []
+          },
+          {
+            "screenshot": "ios-form-invalid.png"
+          },
+          {
+            "action": "tap trigger",
+            "afterRecord": 7
+          },
+          {
+            "step": "reopened",
+            "popupHost": true
+          },
+          {
+            "step": "editor validity clear",
+            "inputAttributes": {
+              "focused": null,
+              "touched": null,
+              "invalid": null,
+              "ariaInvalid": null
+            }
+          }
+        ],
+        "status": "passed",
+        "callbacks": [
+          {
+            "event": "open",
+            "open": true,
+            "reason": "trigger-press"
+          }
+        ]
+      },
+      "exit-validation": {
+        "steps": [
+          {
+            "step": "open",
+            "popupHost": true
+          },
+          {
+            "step": "committed query",
+            "editor": "query"
+          },
+          {
+            "step": "idle",
+            "validateCalls": []
+          },
+          {
+            "action": "tap outside",
+            "afterRecord": 8
+          },
+          {
+            "step": "closed",
+            "editor": null
+          },
+          {
+            "step": "validated",
+            "validateCalls": [
+              {
+                "value": "query"
+              }
+            ]
+          },
+          {
+            "step": "open calls",
+            "openCalls": [
+              {
+                "open": false,
+                "reason": "outside-press"
+              }
+            ]
+          }
+        ],
+        "status": "passed",
+        "callbacks": [
+          {
+            "event": "open",
+            "open": false,
+            "reason": "outside-press"
+          }
+        ]
+      }
+    }
+  },
+  "negativeControls": {
+    "parent": {
+      "platform": "android",
+      "reactPackageSha256": "232cbf35cce8859a8a10275b3b37e504c2e084ea1c2a9c30aeaf029ab8990740",
+      "results": {
+        "popup-boundary": "no validation on entry: expected validate calls [], observed [{'value': None}]",
+        "form-trigger": "passed",
+        "exit-validation": "passed"
+      }
+    },
+    "no-popup-exit": {
+      "platform": "android",
+      "reactPackageSha256": "503f20f4e05bbea4000ef38b462c5805671cc516220f50f8fa30a6028abf7f0a",
+      "results": {
+        "popup-boundary": "left: expected {'triggerAttributes': {'focused': None, 'touched': '', 'invalid': '', 'ariaInvalid': True}}, observed {'triggerAttributes': {'focused': '', 'touched': None, 'invalid': None, 'ariaInvalid': None}}",
+        "form-trigger": "passed",
+        "exit-validation": "validated: expected validate calls [{'value': 'query'}], observed []"
+      }
+    },
+    "no-trigger-registration": {
+      "platform": "android",
+      "reactPackageSha256": "b7409cb14534ed367ec53dc4182acfc5772da517c492c99afabedd718b6bbb81",
+      "results": {
+        "popup-boundary": "passed",
+        "form-trigger": "trigger focused: expected {'triggerFocused': True}, observed {'triggerFocused': None}",
+        "exit-validation": "passed"
+      }
+    }
+  }
+}

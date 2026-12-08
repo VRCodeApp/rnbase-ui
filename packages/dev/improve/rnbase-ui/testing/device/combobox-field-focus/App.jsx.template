@@ -1,0 +1,231 @@
+import * as React from "react";
+import { Platform, Pressable, Text, TextInput, TurboModuleRegistry, View } from "react-native";
+import { Autocomplete } from "@rnbase-ui/react/autocomplete";
+import { Button } from "@rnbase-ui/react/button";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { Field } from "@rnbase-ui/react/field";
+import { Form } from "@rnbase-ui/react/form";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Input } from "@rnbase-ui/react/input";
+
+const collector = `http://${Platform.OS === "android" ? "10.0.2.2" : "localhost"}:8896`;
+const control = { height: 44, width: 220, borderWidth: 1, paddingHorizontal: 8 };
+const button = { padding: 12, borderWidth: 1, width: 220 };
+const popupStyle = { backgroundColor: "white", width: 220, borderWidth: 1 };
+
+let scene = null;
+let sequence = 0;
+// Names this JavaScript runtime, so the replay never reads records from an earlier launch.
+const runtime = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function record(event, fields = {}) {
+  const body = JSON.stringify({ runtime, seq: ++sequence, scene, event, ...fields });
+  const send = (attempt) =>
+    fetch(collector, { method: "POST", body }).catch(() => attempt < 5 && setTimeout(send, 200, attempt + 1));
+  send(0);
+}
+
+// Records a named piece of component state each time it changes.
+const last = new Map();
+function observe(name, value) {
+  const next = JSON.stringify(value);
+  if (last.get(name) === next) return;
+  last.set(name, next);
+  record("state", { name, value });
+}
+
+const presenceRefs = new Map();
+function presence(name) {
+  if (!presenceRefs.has(name)) {
+    presenceRefs.set(name, (node) => {
+      if (!node) return undefined;
+      record("state", { name, value: true });
+      return () => record("state", { name, value: false });
+    });
+  }
+  return presenceRefs.get(name);
+}
+
+function focusProps(name) {
+  return {
+    onFocus: () => record("state", { name: name + "Focused", value: true }),
+    onBlur: () => record("state", { name: name + "Focused", value: false }),
+  };
+}
+
+const inputProps = {
+  testID: "input",
+  autoCapitalize: "none",
+  autoCorrect: false,
+  spellCheck: false,
+  style: control,
+  onChangeText: (value) => record("text", { value }),
+  onSubmitEditing: () => record("submit"),
+  ...focusProps("input"),
+};
+
+// The state attributes the pinned assertions read, as delivered to the native host.
+function attributes(name, props) {
+  const read = (key) => props[key] ?? null;
+  observe(name, {
+    focused: read("data-focused"),
+    touched: read("data-touched"),
+    invalid: read("data-invalid"),
+    ariaInvalid: read("aria-invalid"),
+  });
+}
+
+const renderTrigger = (props) => {
+  attributes("triggerAttributes", props);
+  return <Pressable {...props} />;
+};
+
+const callbacks = {
+  onOpenChange: (open, details) => record("open", { open, reason: details.reason }),
+  onValueChange: (value, details) => record("value", { value, reason: details.reason }),
+};
+
+function Popup({ Parts, children }) {
+  return (
+    <Parts.Portal>
+      <Parts.Positioner>
+        <Parts.Popup
+          aria-label="Options"
+          testID="popup"
+          style={popupStyle}
+          ref={presence("popupHost")}
+          {...focusProps("popup")}
+        >
+          {children}
+        </Parts.Popup>
+      </Parts.Positioner>
+    </Parts.Portal>
+  );
+}
+
+const item = (value, label) => (
+  <Combobox.Item key={value} value={value} testID={"option-" + value} style={{ padding: 10 }}>
+    <Text>{label}</Text>
+  </Combobox.Item>
+);
+
+function Outside() {
+  return (
+    <Pressable testID="outside" role="button" style={[button, { marginTop: 260 }]} {...focusProps("outside")}>
+      <Text>Outside</Text>
+    </Pressable>
+  );
+}
+
+// ComboboxRoot 13091 and 13134
+function PopupBoundary() {
+  return (
+    <>
+      <Field.Root
+        validationMode="onBlur"
+        validate={(value) => (record("validate", { value }), "error")}
+      >
+        <Combobox.Root {...callbacks}>
+          <Combobox.Trigger testID="trigger" style={button} render={renderTrigger} {...focusProps("trigger")}>
+            <Text>Open</Text>
+          </Combobox.Trigger>
+          <Popup Parts={Combobox}>
+            <Combobox.List>{item("1", "Option 1")}</Combobox.List>
+          </Popup>
+        </Combobox.Root>
+      </Field.Root>
+      <Outside />
+    </>
+  );
+}
+
+const renderEditor = (props) => (
+  <Input
+    {...props}
+    render={(inputProps) => {
+      attributes("inputAttributes", inputProps);
+      return <TextInput {...inputProps} />;
+    }}
+  />
+);
+
+// ComboboxRoot 12221
+function FormTrigger() {
+  return (
+    <Form onFormSubmit={() => record("submit")}>
+      <Field.Root name="combobox">
+        <Combobox.Root required {...callbacks}>
+          <Combobox.Trigger testID="trigger" style={button} render={renderTrigger} {...focusProps("trigger")}>
+            <Text>
+              <Combobox.Value />
+              Open
+            </Text>
+          </Combobox.Trigger>
+          <Popup Parts={Combobox}>
+            <Combobox.Input
+              testID="input"
+              style={control}
+              render={renderEditor}
+              {...focusProps("input")}
+            />
+            <Combobox.List>
+              {item("a", "a")}
+              {item("b", "b")}
+            </Combobox.List>
+          </Popup>
+        </Combobox.Root>
+        <Field.Error match="valueMissing" testID="error">
+          required
+        </Field.Error>
+      </Field.Root>
+      <Button testID="submit" type="submit" style={[button, { marginTop: 220 }]}>
+        <Text>Submit</Text>
+      </Button>
+    </Form>
+  );
+}
+
+// ComboboxRoot 14500
+function ExitValidation() {
+  return (
+    <>
+      <Field.Root validationMode="onBlur" validate={(value) => void record("validate", { value })}>
+        <Autocomplete.Root defaultOpen defaultValue="query" {...callbacks}>
+          <Autocomplete.Trigger testID="trigger" style={button}>
+            <Text>Open</Text>
+          </Autocomplete.Trigger>
+          <Popup Parts={Autocomplete}>
+            <Autocomplete.Input testID="input" style={control} {...focusProps("input")} />
+          </Popup>
+        </Autocomplete.Root>
+      </Field.Root>
+      <Outside />
+    </>
+  );
+}
+
+const scenes = {
+  "popup-boundary": () => <PopupBoundary />,
+  "form-trigger": () => <FormTrigger />,
+  "exit-validation": () => <ExitValidation />,
+};
+
+export default function App() {
+  const [current, setScene] = React.useState(null);
+  scene = current;
+  React.useEffect(() => {
+    record("ready", { bundle: TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL });
+  }, [current]);
+  return (
+    <PortalHost>
+      <View style={{ flex: 1, paddingTop: 80, paddingHorizontal: 44, alignItems: "flex-start" }}>
+        {current === null
+          ? Object.keys(scenes).map((name) => (
+              <Pressable key={name} testID={"scene-" + name} onPress={() => setScene(name)} style={{ padding: 9 }}>
+                <Text>{name}</Text>
+              </Pressable>
+            ))
+          : scenes[current]()}
+      </View>
+    </PortalHost>
+  );
+}

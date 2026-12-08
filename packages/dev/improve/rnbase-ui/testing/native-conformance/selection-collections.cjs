@@ -15,6 +15,7 @@ const { comboboxPortableSource } = require("#combobox-portable-source");
 const comboboxAutofill = require("#combobox-autofill-cases");
 const comboboxReopen = require("#combobox-reopen-cases");
 const comboboxKeys = require("#combobox-keys-cases");
+const comboboxFieldFocus = require("#combobox-field-focus-cases");
 const comboboxDialogPattern = require("#combobox-dialog-pattern-observations");
 const contextMenuPointer = require("#context-menu-pointer-observations");
 const contextMenuRelease = require("#context-menu-release-observations");
@@ -2743,11 +2744,13 @@ const dedicatedCases = {
         .filter(
           ({ rendererFixture }) => rendererFixture === "combobox-field-boundaries.native.test.tsx",
         )
-        .map(({ file, title, line }) =>
-          editorValidationCases[file]?.[line]
-            ? { title, line, platformEvidence: editorValidationEvidence(file, line) }
-            : title,
-        ),
+        .map(({ file, title, line }) => {
+          if (editorValidationCases[file]?.[line]) {
+            return { title, line, platformEvidence: editorValidationEvidence(file, line) };
+          }
+          const installed = comboboxFieldFocus.evidence(file, line);
+          return installed ? { title, line, platformEvidence: installed } : title;
+        }),
     ],
     "combobox-selection-ownership.native.test.tsx": Object.keys(comboboxSelectionOwnershipCases),
     "combobox-editor-mounts.native.test.tsx": [
@@ -4198,7 +4201,10 @@ behaviorResiduals.push(
     remaining,
   })),
   ...textPopupFieldObservations.cases
-    .filter(({ file, line }) => !editorValidationCases[file]?.[line])
+    .filter(
+      ({ file, line }) =>
+        !editorValidationCases[file]?.[line] && !comboboxFieldFocus.evidence(file, line),
+    )
     .map(({ file, title, line, remaining }) => ({ file, title, line, remaining })),
   ...Object.values(comboboxRootResidualCases).flatMap((cases) =>
     Object.entries(cases).map(([title, remaining]) => ({
