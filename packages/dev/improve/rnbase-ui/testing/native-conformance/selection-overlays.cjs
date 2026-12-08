@@ -4214,7 +4214,11 @@ nativeContracts["dialog-keyboard-bridge.native.test.tsx"] = {
   "Android Dialog keyboard bridge › requests the eligible button after native keyboard activation": 1,
   "Android Dialog keyboard bridge › marks a nested modal boundary and preserves the Popover keyboard policy": 1,
   "Android Dialog keyboard bridge › keeps modal dialog backdrops non-focusable so hardware Tab skips them": 1,
-  "Android Dialog keyboard bridge › recovers dialog popup focus when Android pointerdown hits a Text child of a removed focused button": 1,
+  "Android Dialog keyboard bridge › arms a modal Drawer scope with the matching Tab policy": 1,
+  "Android Dialog keyboard bridge › arms a trap-focus Drawer scope with the matching Tab policy": 1,
+  "Android Dialog keyboard bridge › arms a non-modal Drawer scope with the matching Tab policy": 1,
+  "Android Dialog keyboard bridge › recovers trap-focus popup focus when Android pointerdown hits a Text child of a removed focused button": 1,
+  "Android Dialog keyboard bridge › recovers modal popup focus when Android pointerdown hits a Text child of a removed focused button": 1,
   "<Dialog.Popup /> › display: contents ancestors › keeps first editor focus inside a native layout-only ancestor": 1,
   "<Dialog.Popup /> › display: contents ancestors › does not reapply initially open editor focus on a programmatic reopen": 1,
 };

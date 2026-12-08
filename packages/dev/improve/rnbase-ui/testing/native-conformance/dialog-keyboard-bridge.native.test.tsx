@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Button } from "@rnbase-ui/react/button";
 import { Dialog } from "@rnbase-ui/react/dialog";
+import { Drawer } from "@rnbase-ui/react/drawer";
 import { PortalHost } from "@rnbase-ui/react/host";
 import { Input } from "@rnbase-ui/react/input";
 import { Popover } from "@rnbase-ui/react/popover";
@@ -295,59 +296,84 @@ describe("Android Dialog keyboard bridge", () => {
     }
   });
 
-  it("recovers dialog popup focus when Android pointerdown hits a Text child of a removed focused button", async () => {
-    function RemoveOnDown() {
-      const [show, setShow] = React.useState(true);
-      return (
-        <PortalHost>
-          <Dialog.Root defaultOpen modal="trap-focus">
-            <Dialog.Portal>
-              <Dialog.Popup testID="popup">
-                {show ? (
-                  <Button testID="remove" onPointerDown={() => setShow(false)}>
-                    <Text testID="remove-label">Remove</Text>
-                  </Button>
-                ) : (
-                  <Text>Removed</Text>
-                )}
-              </Dialog.Popup>
-            </Dialog.Portal>
-          </Dialog.Root>
-        </PortalHost>
-      );
-    }
-    await render(<RemoveOnDown />);
-    const popup = screen.getByTestId("popup");
-    const popupHost = nativePublicHost(popup);
-    const remove = screen.getByTestId("remove");
-    const removeHost = nativePublicHost(remove);
-    const label = screen.getByTestId("remove-label");
-    const labelHost = nativePublicHost(label);
-    Object.defineProperty(popupHost, "contains", {
-      configurable: true,
-      value: (node: unknown) => node === removeHost || node === labelHost,
-    });
-    Object.defineProperty(removeHost, "contains", {
-      configurable: true,
-      value: (node: unknown) => node === labelHost,
-    });
-    await nativeBubble(remove, "onFocusCapture", { nativeEvent: {} });
-    // Android enters touch mode and blurs the Button before pointerdown arrives on its Text child.
-    await nativeBubble(remove, "onBlurCapture", { nativeEvent: {} });
-    mockFocusDialogTarget.mockClear();
-    Object.defineProperty(removeHost, "isConnected", { configurable: true, value: false });
-    await fireEvent(popup, "pointerDown", {
-      target: labelHost,
-      currentTarget: popupHost,
-      nativeEvent: { pointerType: "mouse", pointerId: 1 },
-    });
-    await fireEvent(remove, "pointerDown", {
-      target: labelHost,
-      currentTarget: removeHost,
-      nativeEvent: { pointerType: "mouse", pointerId: 1 },
-    });
-    await expectPlatformFocus(popupHost, true);
+  it.each([
+    ["a modal", true, "modal"],
+    ["a trap-focus", "trap-focus", "trap"],
+    ["a non-modal", false, undefined],
+  ] as const)("arms %s Drawer scope with the matching Tab policy", async (_, modal, mode) => {
+    await render(
+      <PortalHost>
+        <Drawer.Root defaultOpen modal={modal}>
+          <Drawer.Portal>
+            <Drawer.Popup>
+              <Drawer.Close>Close</Drawer.Close>
+            </Drawer.Popup>
+          </Drawer.Portal>
+        </Drawer.Root>
+      </PortalHost>,
+    );
+    expect(scopes()[0]?.props.dialogKeyboardMode).toBe(mode);
   });
+
+  it.each([
+    ["trap-focus", "trap-focus"],
+    ["modal", true],
+  ] as const)(
+    "recovers %s popup focus when Android pointerdown hits a Text child of a removed focused button",
+    async (_, modal) => {
+      function RemoveOnDown() {
+        const [show, setShow] = React.useState(true);
+        return (
+          <PortalHost>
+            <Dialog.Root defaultOpen modal={modal}>
+              <Dialog.Portal>
+                <Dialog.Popup testID="popup">
+                  {show ? (
+                    <Button testID="remove" onPointerDown={() => setShow(false)}>
+                      <Text testID="remove-label">Remove</Text>
+                    </Button>
+                  ) : (
+                    <Text>Removed</Text>
+                  )}
+                </Dialog.Popup>
+              </Dialog.Portal>
+            </Dialog.Root>
+          </PortalHost>
+        );
+      }
+      await render(<RemoveOnDown />);
+      const popup = screen.getByTestId("popup");
+      const popupHost = nativePublicHost(popup);
+      const remove = screen.getByTestId("remove");
+      const removeHost = nativePublicHost(remove);
+      const label = screen.getByTestId("remove-label");
+      const labelHost = nativePublicHost(label);
+      Object.defineProperty(popupHost, "contains", {
+        configurable: true,
+        value: (node: unknown) => node === removeHost || node === labelHost,
+      });
+      Object.defineProperty(removeHost, "contains", {
+        configurable: true,
+        value: (node: unknown) => node === labelHost,
+      });
+      await nativeBubble(remove, "onFocusCapture", { nativeEvent: {} });
+      // Android enters touch mode and blurs the Button before pointerdown arrives on its Text child.
+      await nativeBubble(remove, "onBlurCapture", { nativeEvent: {} });
+      mockFocusDialogTarget.mockClear();
+      Object.defineProperty(removeHost, "isConnected", { configurable: true, value: false });
+      await fireEvent(popup, "pointerDown", {
+        target: labelHost,
+        currentTarget: popupHost,
+        nativeEvent: { pointerType: "mouse", pointerId: 1 },
+      });
+      await fireEvent(remove, "pointerDown", {
+        target: labelHost,
+        currentTarget: removeHost,
+        nativeEvent: { pointerType: "mouse", pointerId: 1 },
+      });
+      await expectPlatformFocus(popupHost, true);
+    },
+  );
 });
 
 function WrappedPopup({
