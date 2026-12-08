@@ -7,14 +7,14 @@
   },
   "served": {
     "packages": {
-      "react": "489ebedec37e9d68b7393d0066ed1dcb9a3b2ac32331b02ed0e644679980b8d2",
+      "react": "b7f1469db744e537d9ea7d263904580c5d58c9b25284e05921af44950670b3f5",
       "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
     },
     "nativeSourceSha256": "b9b1bac419d7849ed6f224faefa80893f19d6335b521f077a481d33bcf4e0cfd",
     "fixtureSha256": "301a92c6128c164be513e7cd1f09de05a913359e1f99f3ef5a9732301ac56edb",
     "modules": {
       "rn-host.native.js": "44174a2ca658a53690d1f16dc644c71e78625c9fb875067ef9f90b0a35814676",
-      "internals/use-button/useButton.native.js": "c77504dc4cdbcf6148ae518bb9ef9b3606c265f2783733f6259f4f4e5abb53d5",
+      "internals/use-button/useButton.native.js": "666327656e3791c7a3ae650afd08a5c095eeaf273b06d415305e3b95d852d4ca",
       "select/root/SelectRoot.native.js": "3ffeeaf46958edcd70fd7c9e92e7885c295651cff201a1d4fe5132286e882743",
       "select/trigger/SelectTrigger.native.js": "0f1f7054595b9742e12a458c12fd590aafd6549f8f8fddae478bb7deb636d89e",
       "select/popup/SelectPopup.native.js": "86d8be9c471e43d2c209ca54e6f31a8a2dcfd4b4cdf59b83074df8c15354cd42",
@@ -881,16 +881,8 @@
               "code": "ArrowDown"
             },
             {
-              "event": "blur",
-              "target": "option-one"
-            },
-            {
-              "event": "focus",
-              "target": "option-two"
-            },
-            {
               "event": "keyup",
-              "target": "option-two",
+              "target": "option-one",
               "key": "ArrowDown",
               "code": "ArrowDown"
             },
@@ -899,6 +891,14 @@
               "target": "select-popup",
               "key": "ArrowDown",
               "code": "ArrowDown"
+            },
+            {
+              "event": "blur",
+              "target": "option-one"
+            },
+            {
+              "event": "focus",
+              "target": "option-two"
             }
           ]
         },
@@ -1734,8 +1734,16 @@
               "code": "End"
             },
             {
+              "event": "blur",
+              "target": "option-two"
+            },
+            {
+              "event": "focus",
+              "target": "option-four"
+            },
+            {
               "event": "keyup",
-              "target": "option-two",
+              "target": "option-four",
               "key": "End",
               "code": "End"
             },
@@ -1744,14 +1752,6 @@
               "target": "select-popup",
               "key": "End",
               "code": "End"
-            },
-            {
-              "event": "blur",
-              "target": "option-two"
-            },
-            {
-              "event": "focus",
-              "target": "option-four"
             }
           ]
         },
@@ -2588,12 +2588,6 @@
               "code": "ArrowUp"
             },
             {
-              "event": "keyup",
-              "target": "option-c",
-              "key": "ArrowUp",
-              "code": "ArrowUp"
-            },
-            {
               "event": "state",
               "target": "option-b",
               "selected": true,
@@ -2604,6 +2598,12 @@
               "target": "option-c",
               "selected": true,
               "highlighted": false
+            },
+            {
+              "event": "keyup",
+              "target": "option-c",
+              "key": "ArrowUp",
+              "code": "ArrowUp"
             },
             {
               "event": "blur",
@@ -2713,14 +2713,14 @@
       "to": "return false;",
       "served": {
         "packages": {
-          "react": "1f8c1d2044026e1325f03e7d8ff43f071feadfc5f143aa28f17373aef5e3d160",
+          "react": "8d59dfc449b19188f0c5b15a7ced61dba16c1bd36ad49d3138ebe46cd1492ba8",
           "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
         },
         "nativeSourceSha256": "b9b1bac419d7849ed6f224faefa80893f19d6335b521f077a481d33bcf4e0cfd",
         "fixtureSha256": "301a92c6128c164be513e7cd1f09de05a913359e1f99f3ef5a9732301ac56edb",
         "modules": {
           "rn-host.native.js": "2d47aee18eb63c20150ff7d6885ebb390244038436f205af3e5d1a1fd8d54160",
-          "internals/use-button/useButton.native.js": "c77504dc4cdbcf6148ae518bb9ef9b3606c265f2783733f6259f4f4e5abb53d5",
+          "internals/use-button/useButton.native.js": "666327656e3791c7a3ae650afd08a5c095eeaf273b06d415305e3b95d852d4ca",
           "select/root/SelectRoot.native.js": "3ffeeaf46958edcd70fd7c9e92e7885c295651cff201a1d4fe5132286e882743",
           "select/trigger/SelectTrigger.native.js": "0f1f7054595b9742e12a458c12fd590aafd6549f8f8fddae478bb7deb636d89e",
           "select/popup/SelectPopup.native.js": "86d8be9c471e43d2c209ca54e6f31a8a2dcfd4b4cdf59b83074df8c15354cd42",
@@ -2860,5 +2860,5 @@
       }
     }
   },
-  "packageSource": "61918f92 plus the iOS View key delivery and the Android Select list fixes"
+  "packageSource": "89e7e3dc (trunk with this lane's Android Select list fixes and iOS View key delivery)"
 }

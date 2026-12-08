@@ -74,6 +74,14 @@ test in `native-conformance/select-list-focus.native.test.tsx`, and the arrow ru
   Popover. The inline popup now registers itself as an Escape root, and an inner registered popup
   is asked before a parent's binding. `escape_portal` checks the portaled route still works.
 
+## Rerun on 89e7e3dc
+
+All 30 cases passed again on the package and APKs built from `89e7e3dc`, and every control was
+rebuilt on it, including the `no-late-view-focus` APK. One control check changed: without the
+inline popup's Escape root, `escape_inline_popover` now passes, while `escape_inline` and
+`escape_toolbar` still fail. The inline-in-Popover case is therefore no longer evidence for that
+root; which trunk change routes its Escape was not isolated. It backs no catalog row.
+
 ## Reading the other rows
 
 - root 7419 (`carry`) did not reproduce on this package: the mouse reopening focuses the popup.

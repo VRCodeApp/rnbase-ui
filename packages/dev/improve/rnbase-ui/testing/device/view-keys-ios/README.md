@@ -68,6 +68,10 @@ focus after Tab. It fails the same way with `RnbaseViewKeys.mm` emptied and the 
 passes in the stock host with or without it, so the delivery here is not the cause. It was not
 replayed against trunk's own package in that host.
 
+## Rerun on 89e7e3dc
+
+All eight cases pass on the package built from 89e7e3dc. With delivery disabled, the seven cases other than `editor` fail, as before.
+
 ## Run
 
 Stage [the fixture](App.jsx.template) with `../collections/stage.sh`, add `FocusFlags.mm` to the app
