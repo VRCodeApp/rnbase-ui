@@ -122,6 +122,17 @@ const retainedOptionFocus =
   "<Select.Root /> › prop: actionsRef › does not leave a tabbable option while closed and kept mounted after tabbing out";
 const restoreOpener =
   "<Select.Root /> › select inside popover › returns focus to the opener when a select is opened programmatically inside a popover";
+// Rows verified on the installed Fabric apps in testing/device/select-installed.
+const installed = (line, title, scene, platform = "android-and-ios-fabric") => ({
+  line,
+  title,
+  platformEvidence: {
+    platform,
+    status: "passed",
+    receipt: "../device/select-installed/receipt.json",
+    scene,
+  },
+});
 const triggerSides = [
   "sets data-popup-side to the current popup side",
   "sets data-popup-side to the resolved side when alignItemWithTrigger is active",
@@ -313,7 +324,11 @@ const dedicatedCases = {
   },
   [positionerPath]: { [alignmentFixture]: [closedCoordinates] },
   [triggerPath]: {
-    [alignmentFixture]: [...triggerSides, ...triggerFocus],
+    [alignmentFixture]: [
+      installed(377, triggerSides[0], "side-right"),
+      triggerSides[1],
+      ...triggerFocus,
+    ],
     [selectionsFixture]: [
       {
         line: 217,
@@ -330,7 +345,11 @@ const dedicatedCases = {
     [triggerReleaseFixture]: heldTrigger,
   },
   [filterPath]: {
-    [viewportFixture]: [...filterViewport, filterListClass],
+    [viewportFixture]: [
+      installed(838, filterViewport[0], "filter-scroll"),
+      filterViewport[1],
+      filterListClass,
+    ],
     [formFixture]: [filteredForm],
     [exitFixture]: [exits, interruptedExit, clearedQueryExit, inputDuringExit],
     [focusRoutingFixture]: [
@@ -377,7 +396,15 @@ const dedicatedCases = {
       alignedHover,
       alignedGrowth,
     ],
-    [embeddedFixture]: [...rootEmbedded, restoreOpener, ...heldNested],
+    [embeddedFixture]: [
+      installed(1234, rootEmbedded[0], "portalled"),
+      installed(2869, rootEmbedded[1], "popover-modal"),
+      rootEmbedded[2],
+      restoreOpener,
+      installed(2760, heldNested[0], "popover-gala", "android-fabric-api-36"),
+      installed(2808, heldNested[1], "popover-reopen", "android-fabric-api-36"),
+      heldNested[2],
+    ],
     [formFixture]: [...rootForm, ...fieldValidation, serializeEmptyMultiple],
     [highlightFixture]: [...rootHighlight, touchHighlight],
     [focusRoutingFixture]: fieldFocus,
@@ -511,11 +538,6 @@ const behaviorResiduals = [
   ),
   ...residual(
     triggerPath,
-    [triggerSides[0]],
-    "Checks side resolution with native measurements and clears it using the native outside-press backdrop. Browser document and physical outside-hit delivery remain unverified.",
-  ),
-  ...residual(
-    triggerPath,
     [triggerSides[1]],
     "Checks the fallback side and overlapping alignment against delivered native measurements. Native layout and physical mouse delivery remain unverified.",
   ),
@@ -599,7 +621,6 @@ const behaviorResiduals = [
     [screenReader[1]],
     "Checks an unhighlighted option's native accessibility activation payload, selection callback and dismissal. Actual screen-reader cursor delivery remains unverified.",
   ),
-  ...residual(filterPath, [filterViewport[0]], viewportLayout),
   ...residual(
     filterPath,
     [filterListClass],
@@ -658,17 +679,7 @@ const behaviorResiduals = [
   ...residual(filterPath, [filteredForm], formData),
   ...residual(
     rootPath,
-    [rootEmbedded[0]],
-    "Checks an actual native PortalHost destination and its press callback. Document hit testing with HTML portals remains browser-specific.",
-  ),
-  ...residual(
-    rootPath,
-    [rootEmbedded[1]],
-    "Checks the original value and close callback sequence in nested native popovers. Physical item overlap and hit testing remain unverified.",
-  ),
-  ...residual(
-    rootPath,
-    heldNested,
+    [heldNested[2]],
     "Checks measured native alignment, the held release or trigger cancellation, and dismissal of the remaining Popover after one delivered backdrop press. Physical pointer routing and dismissal via the browser document remain unverified.",
   ),
   ...residual(rootPath, rootForm.slice(2, 5), readOnly).slice(1),

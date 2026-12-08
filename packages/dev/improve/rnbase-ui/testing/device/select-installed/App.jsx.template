@@ -1,0 +1,426 @@
+import * as React from "react";
+import { Dimensions, Pressable, StatusBar, Text, TurboModuleRegistry, View } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Popover } from "@rnbase-ui/react/popover";
+import { Select } from "@rnbase-ui/react/select";
+
+const row = { paddingHorizontal: 12, paddingVertical: 8 };
+// Android treats a primary mouse press within 48 dp of a visible scrollbar thumb
+// as a scrollbar drag, so the scrolling popups are wider than their labels.
+const surface = { backgroundColor: "white", borderWidth: 1 };
+const wide = [surface, { width: 220 }];
+const control = { width: 160, height: 36, borderWidth: 1, justifyContent: "center" };
+
+// Public refs and state reported by the components. A timer measures the refs
+// after each change, so the driver never has to press a probe inside a modal.
+const refs = new Map();
+const state = {};
+let scene = null;
+
+function record(event, fields = {}) {
+  console.info("SELECT_SAMPLE " + JSON.stringify({ scene, event, ...fields }));
+}
+
+function track(name) {
+  let callback = track.callbacks.get(name);
+  if (!callback) {
+    callback = (element) => {
+      if (element) refs.set(name, element);
+      else refs.delete(name);
+    };
+    track.callbacks.set(name, callback);
+  }
+  return callback;
+}
+track.callbacks = new Map();
+
+function note(name, value, style) {
+  state[name] = value;
+  return style;
+}
+
+function measure(element) {
+  const target = element.getNativeScrollRef?.() ?? element;
+  return new Promise((resolve) => {
+    if (!target.measureInWindow) return resolve(null);
+    target.measureInWindow((x, y, width, height) =>
+      resolve([x, y, width, height].map((value) => Math.round(value * 100) / 100)),
+    );
+  });
+}
+
+function Probe() {
+  React.useEffect(() => {
+    let previous = "";
+    const timer = setInterval(async () => {
+      const bounds = {};
+      for (const [name, element] of [...refs]) bounds[name] = await measure(element);
+      const next = JSON.stringify({ bounds, state });
+      if (next === previous) return;
+      previous = next;
+      record("measure", { bounds, state });
+    }, 250);
+    return () => clearInterval(timer);
+  }, []);
+  return null;
+}
+
+function Item({ value, name = value, children, watch = true, ...props }) {
+  return (
+    <Select.Item
+      value={value}
+      testID={"option-" + name}
+      accessibilityLabel={name}
+      ref={watch ? track("option-" + name) : undefined}
+      style={(itemState) =>
+        watch
+          ? note("option-" + name, { highlighted: itemState.highlighted, selected: itemState.selected }, row)
+          : row
+      }
+      {...props}
+    >
+      <Select.ItemText>{children ?? name}</Select.ItemText>
+    </Select.Item>
+  );
+}
+
+function Trigger({ children, style = control, ...props }) {
+  return (
+    <Select.Trigger
+      testID="select-trigger"
+      ref={track("trigger")}
+      style={(triggerState) =>
+        note("trigger", { open: triggerState.open, popupSide: triggerState.popupSide }, style)
+      }
+      {...props}
+    >
+      {children ?? <Select.Value placeholder="Pick one" testID="select-value" />}
+    </Select.Trigger>
+  );
+}
+
+function Positioner(props) {
+  return (
+    <Select.Positioner
+      testID="positioner"
+      ref={track("positioner")}
+      style={(positionerState) => note("positioner", { side: positionerState.side }, undefined)}
+      {...props}
+    />
+  );
+}
+
+const callbacks = (name) => ({
+  onOpenChange: (open, details) => record(name + "-open", { open, reason: details.reason }),
+});
+
+function InPopover({ children, defaultOpen = true, modal, popupProps }) {
+  return (
+    <Popover.Root defaultOpen={defaultOpen} modal={modal} {...callbacks("popover")}>
+      <Popover.Trigger testID="popover-trigger" style={control}>
+        <Text>Open popover</Text>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner sideOffset={8}>
+          <Popover.Popup testID="popover-popup" style={[surface, { padding: 12 }]} {...popupProps}>
+            {children}
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
+function SelectInPopover({ modal, label, align = true, sideOffset, options, defaultValue, list }) {
+  const items = options.map(([value, text]) => <Item key={value} value={value} name={text} />);
+  return (
+    <Select.Root
+      defaultValue={defaultValue}
+      modal={modal}
+      {...callbacks("select")}
+      onValueChange={(value, details) => record("value", { value, reason: details.reason })}
+    >
+      {label && <Select.Label>{label}</Select.Label>}
+      <Trigger />
+      <Select.Portal>
+        <Positioner alignItemWithTrigger={align} sideOffset={sideOffset}>
+          <Select.Popup testID="select-popup" ref={track("popup")} style={surface}>
+            {list ? (
+              <>
+                <Select.ScrollUpArrow />
+                <Select.List>{items}</Select.List>
+                <Select.ScrollDownArrow />
+              </>
+            ) : (
+              items
+            )}
+          </Select.Popup>
+        </Positioner>
+      </Select.Portal>
+    </Select.Root>
+  );
+}
+
+const apples = [
+  ["gala", "Gala"],
+  ["fuji", "Fuji"],
+  ["honeycrisp", "Honeycrisp"],
+];
+const numbers = [
+  ["one", "One"],
+  ["two", "Two"],
+];
+
+function Replacement({ mode }) {
+  const [group, setGroup] = React.useState("a");
+  const [value, setValue] = React.useState(null);
+  const [open, setOpen] = React.useState(false);
+  const controlled = mode !== "closed";
+  const options = Array.from({ length: 40 }, (_, index) => `${group}-${index}`);
+  return (
+    <View style={{ paddingTop: 60, paddingLeft: 32 }}>
+      <Pressable
+        testID="replace"
+        style={control}
+        onPress={() => {
+          setGroup("b");
+          if (mode !== "stale") setValue(null);
+          if (controlled) setOpen(true);
+          record("replace", { mode });
+        }}
+      >
+        <Text>Replace options</Text>
+      </Pressable>
+      <Select.Root
+        value={value}
+        open={controlled ? open : undefined}
+        onOpenChange={(next, details) => {
+          record("select-open", { open: next, reason: details.reason });
+          if (controlled) setOpen(next);
+        }}
+        onValueChange={(next, details) => {
+          record("value", { value: next, reason: details.reason });
+          setValue(next);
+        }}
+      >
+        <Trigger />
+        <Select.Portal>
+          <Positioner>
+            <Select.Popup
+              testID="select-popup"
+              ref={track("popup")}
+              style={[wide, { minHeight: 100 }]}
+              onScroll={(event) => record("scroll", { y: event.nativeEvent.contentOffset.y })}
+              scrollEventThrottle={16}
+            >
+              {options.map((option, index) => (
+                <Select.Item
+                  key={index}
+                  value={option}
+                  testID={"option-" + option}
+                  accessibilityLabel={option}
+                  ref={index === 0 ? track("first-option") : undefined}
+                  style={row}
+                >
+                  <Select.ItemText>{option}</Select.ItemText>
+                </Select.Item>
+              ))}
+            </Select.Popup>
+          </Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </View>
+  );
+}
+
+const countries = Array.from({ length: 60 }, (_, index) => ({
+  value: `c${index}`,
+  label: `Country ${index}`,
+}));
+
+function FilterScroll() {
+  return (
+    <View style={{ paddingTop: 60, paddingLeft: 24 }}>
+      <Select.FilterProvider>
+        <Select.Root items={countries} defaultValue="c50" {...callbacks("select")}>
+          <Trigger />
+          <Select.Portal>
+            <Positioner>
+              <Select.Popup testID="select-popup" style={[surface, { width: 220 }]}>
+                <Select.Input aria-label="Filter countries" style={{ height: 36 }} />
+                <Select.List
+                  testID="list"
+                  ref={track("list")}
+                  style={{ maxHeight: 100 }}
+                  onScroll={(event) => record("scroll", { y: event.nativeEvent.contentOffset.y })}
+                  scrollEventThrottle={16}
+                >
+                  {countries.map((country) => (
+                    <Select.Item
+                      key={country.value}
+                      value={country.value}
+                      testID={"option-" + country.value}
+                      accessibilityLabel={country.label}
+                      ref={country.value === "c50" ? track("selected-option") : undefined}
+                      style={{ height: 20 }}
+                    >
+                      <Select.ItemText>{country.label}</Select.ItemText>
+                    </Select.Item>
+                  ))}
+                </Select.List>
+              </Select.Popup>
+            </Positioner>
+          </Select.Portal>
+        </Select.Root>
+      </Select.FilterProvider>
+    </View>
+  );
+}
+
+function Portalled() {
+  return (
+    <Select.Root defaultOpen {...callbacks("select")}>
+      <Trigger />
+      <Select.Portal>
+        <Positioner alignItemWithTrigger={false}>
+          <Select.Popup testID="select-popup" ref={track("popup")} style={surface}>
+            <Select.List testID="list">
+              <Item value="apple" name="Apple" />
+            </Select.List>
+            {/* A second portal places this in the overlay host, outside the popup and its list. */}
+            <Select.Portal>
+              <Button
+                testID="portalled"
+                ref={track("portalled")}
+                onPress={() => record("portalled-press")}
+                style={{ position: "absolute", left: 40, top: 520, padding: 16, borderWidth: 1 }}
+              >
+                <Text>Portalled content</Text>
+              </Button>
+            </Select.Portal>
+          </Select.Popup>
+        </Positioner>
+      </Select.Portal>
+    </Select.Root>
+  );
+}
+
+const scenes = {
+  "popover-gala": () => (
+    <InPopover>
+      <SelectInPopover options={apples.slice(0, 2)} defaultValue="gala" />
+    </InPopover>
+  ),
+  "popover-reopen": () => (
+    <InPopover defaultOpen={false} popupProps={{ initialFocus: false }}>
+      <SelectInPopover label="Apple" sideOffset={8} options={apples} list />
+    </InPopover>
+  ),
+  "popover-modal": () => (
+    <InPopover modal>
+      <SelectInPopover modal={false} options={numbers} />
+    </InPopover>
+  ),
+  portalled: () => <Portalled />,
+  "replace-closed": () => <Replacement mode="closed" />,
+  "replace-reset": () => <Replacement mode="reset" />,
+  "replace-stale": () => <Replacement mode="stale" />,
+  "filter-scroll": () => <FilterScroll />,
+  "side-right": () => (
+    <Select.Root {...callbacks("select")}>
+      <Trigger style={[control, { width: 100 }]}>
+        <Text>Trigger</Text>
+      </Trigger>
+      <Select.Portal>
+        <Positioner side="right" alignItemWithTrigger={false}>
+          <Select.Popup testID="select-popup" ref={track("popup")} style={surface}>
+            <Item value="apple" />
+          </Select.Popup>
+        </Positioner>
+      </Select.Portal>
+    </Select.Root>
+  ),
+  "side-aligned": () => (
+    <View style={{ paddingTop: 100, paddingLeft: 10 }}>
+      <Select.Root defaultValue="apple" {...callbacks("select")}>
+        <Trigger style={[control, { width: 120 }]} />
+        <Select.Portal>
+          <Positioner>
+            <Select.Popup testID="select-popup" ref={track("popup")} style={surface}>
+              <Item value="apple" />
+              <Item value="orange" />
+            </Select.Popup>
+          </Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </View>
+  ),
+  "first-selected": () => (
+    <View style={{ paddingTop: 300, paddingLeft: 32 }}>
+      <Select.Root multiple defaultValue={["opt-10", "opt-30"]} {...callbacks("select")}>
+        <Trigger />
+        <Select.Portal>
+          <Positioner>
+            <Select.Popup testID="select-popup" ref={track("popup")} style={[wide, { minHeight: 100 }]}>
+              {Array.from({ length: 40 }, (_, index) => (
+                <Item key={index} value={`opt-${index}`} watch={index === 10 || index === 30} />
+              ))}
+            </Select.Popup>
+          </Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </View>
+  ),
+  "release-later": () => (
+    <View style={{ paddingTop: 100, paddingLeft: 100 }}>
+      <Select.Root {...callbacks("select")}>
+        <Trigger style={{ width: 100, height: 40, borderWidth: 1 }} />
+        <Select.Portal>
+          <Positioner alignItemWithTrigger={false}>
+            <Select.Popup testID="select-popup" ref={track("popup")} style={[surface, { width: 100 }]}>
+              <Item value="a" />
+            </Select.Popup>
+          </Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </View>
+  ),
+};
+
+export default function App() {
+  const [current, setCurrent] = React.useState(null);
+  React.useEffect(() => {
+    record("ready", {
+      bundle: TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL,
+      window: Dimensions.get("window"),
+      statusBar: StatusBar.currentHeight ?? null,
+    });
+  }, [current]);
+  return (
+    <PortalHost style={{ flex: 1 }}>
+    <View style={{ flex: 1, paddingTop: 60, paddingHorizontal: 16 }}>
+      {current === null ? (
+        Object.keys(scenes).map((name) => (
+          <Pressable
+            key={name}
+            testID={"scene-" + name}
+            onPress={() => {
+              scene = name;
+              setCurrent(name);
+            }}
+            style={row}
+          >
+            <Text>{name}</Text>
+          </Pressable>
+        ))
+      ) : (
+        <View style={{ flex: 1 }}>
+          <Probe />
+          {scenes[current]()}
+        </View>
+      )}
+    </View>
+    </PortalHost>
+  );
+}
