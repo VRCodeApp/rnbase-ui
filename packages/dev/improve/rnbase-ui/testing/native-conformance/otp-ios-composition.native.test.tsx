@@ -153,3 +153,19 @@ it("preserves a vetoed marked edit and accepts a different committed replacement
   await field.edit("b", "finish");
   expect(field.onChange.mock.calls.map(([value]) => value)).toEqual(["b"]);
 });
+
+it("keeps UIKit touches off an unfocused iOS slot that has a press-in handler", async () => {
+  await mount({ onPressIn: (event) => event.preventDefault() });
+  const pointerEvents = (id: string) => screen.getByTestId(id).props.pointerEvents;
+  // UIKit would focus a hit text field before the handler could veto the press.
+  expect(pointerEvents("first")).toBe("box-only");
+  expect(pointerEvents("second")).toBeUndefined();
+  await fireEvent(screen.getByTestId("first"), "focus", { nativeEvent: {} });
+  // A focused editor keeps UIKit's caret and edit menu.
+  expect(pointerEvents("first")).toBeUndefined();
+});
+
+it("keeps a consumer's pointerEvents on an iOS slot with a press-in handler", async () => {
+  await mount({ onPressIn: () => {}, pointerEvents: "none" } as OTPField.Input.Props);
+  expect(screen.getByTestId("first").props.pointerEvents).toBe("none");
+});

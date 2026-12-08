@@ -39,6 +39,8 @@ CONTROLS = {
     "native-release-focus": {OTP_INPUT: [("deferReleaseFocus: elementProps.onPressIn != null,", "deferReleaseFocus: false,")]},
     # TextInput's press handler focuses a vetoed slot on release.
     "release-refocus": {OTP_INPUT: [("if (host && vetoed != null && vetoed === event.nativeEvent.identifier) {", "if (false) {")]},
+    # UIKit focuses a touched slot before the press handler can veto it.
+    "ios-touch-focus": {OTP_INPUT: [("{ pointerEvents: 'box-only' }", "false")]},
     # The click that ends a press steps again.
     "click-steps": {STEPPER: [
         ("if (press.current?.pointerId !== undefined || press.current?.responderMouse || ignoredPointer.current !== undefined)\n                return;", ""),

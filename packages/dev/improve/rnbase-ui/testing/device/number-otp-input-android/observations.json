@@ -2197,13 +2197,13 @@
     }
   },
   "pressVeto": {
-    "androidAppSha256": "2da1935911e043c5a343abb957bc3ca1fcaf4bf04faaf467e8abf31458cb9659",
+    "androidAppSha256": "823615731d5a694f8ee643db69b53d4e1aa5b675a573f0bf15290fa9c5445c0d",
     "android": {
       "packages": {
-        "react": "98553e9bd80586f70ce5288d08d7753933b9e5e06981e46b4142a2479d574da5",
+        "react": "afb4309af530dbc1e36d6d2aceffa76e3345e3eb5dd3b4c6a78d561a4b4bada0",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
-      "servedFixtureSha256": "6f77f2a8b9687018a8fb1a2b6db86513a4a4b388c6dd7d08c4a228e0e2054fad",
+      "servedFixtureSha256": "34a86cf0451023f64a610dbc235c4db08058bbc192e235dc318bdf7c67d3dbdc",
       "servedModules": {
         "number-field/input/NumberFieldInput.native.js": "3c74b6310ba8f4b9f9a364fa1ee752657f300bc68bf3581376c408c4e78c2da5",
         "number-field/input/useNativeNumberFieldInput.native.js": "3125bf801943c6f342e041041fccf51fc18ba80cec14f394caa4a1f0f0930e34",
@@ -2211,7 +2211,7 @@
         "number-field/root/useNumberFieldStepperButton.native.js": "4c4bb02eb5be9a6e45f88cdea69b6ca2072d3a5536a73e5d81cb266439ff6d81",
         "number-field/scrub-area/NumberFieldScrubArea.native.js": "a637801003c59e90e46edfef437d51ade7e6e2f539ee05c46e614a43f9f9f7db",
         "otp-field/root/OTPFieldRoot.native.js": "765c10b28edc1645ecec160a541cdcca1253e689cde553d5aab649c5bb4d2068",
-        "otp-field/input/OTPFieldInput.native.js": "fbadf22fdaf69c1efbb247cd0512657653b22fa7d316faf1512f9056735610ba",
+        "otp-field/input/OTPFieldInput.native.js": "fc4dc387a4677cb4cf6624df64c646bb0590491661fba7b9e50cd033853b570b",
         "otp-field/root/nativeOTPFocus.native.js": "e2cd9be6d0a51a8332dc5f6ebb3c2626c509236baf3a10c732e8fdb24ec39651",
         "internals/NativeHardwareKeyScope.native.js": "f9939b94c4e648ad948ca3abae56864f6e893e9da89bc16d6cafbb8acaf317a8"
       },
@@ -2311,7 +2311,7 @@
             },
             {
               "action": "touch slot0 for 60ms",
-              "afterRecord": 6
+              "afterRecord": 8
             },
             {
               "step": "after a 60ms touch on slot0",
@@ -2336,7 +2336,7 @@
           "steps": [
             {
               "action": "primary mouse press focus-slot held 0ms",
-              "afterRecord": 4
+              "afterRecord": 5
             },
             {
               "step": "first slot",
@@ -2395,7 +2395,7 @@
           "steps": [
             {
               "action": "primary mouse press focus-slot held 0ms",
-              "afterRecord": 5
+              "afterRecord": 4
             },
             {
               "step": "the fifth slot ref lands on the third slot",
@@ -2462,10 +2462,108 @@
       }
     },
     "iosSimulator": {
-      "result": "A tap focused the vetoed slot after one prevented press-in, the same as the accepted press.",
-      "records": {
-        "otp-309": ["slot0Focused"],
-        "otp-309-accept": ["slot0Focused"]
+      "device": "iPhone simulator, iOS 27.2",
+      "packages": {
+        "react": "afb4309af530dbc1e36d6d2aceffa76e3345e3eb5dd3b4c6a78d561a4b4bada0",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedFixtureSha256": "582b52d851c6db460673a651bd6f280169484c8d1f537e58871dbcd4efbc2c70",
+      "servedModules": {
+        "otp-field/input/OTPFieldInput.native.js": "fc4dc387a4677cb4cf6624df64c646bb0590491661fba7b9e50cd033853b570b"
+      },
+      "results": {
+        "otp-309": "passed",
+        "otp-309-accept": "passed",
+        "otp-309-later": "passed"
+      },
+      "cases": {
+        "otp-309": {
+          "steps": [
+            {
+              "action": "tap slot0",
+              "afterRecord": 3
+            },
+            {
+              "step": "both presses were vetoed",
+              "press-inCalls": [
+                {
+                  "prevented": true
+                },
+                {
+                  "prevented": true
+                }
+              ]
+            },
+            {
+              "step": "no value change",
+              "valueCalls": []
+            },
+            {
+              "action": "tap focus-slot",
+              "afterRecord": 4
+            }
+          ],
+          "callbacks": []
+        },
+        "otp-309-accept": {
+          "steps": [
+            {
+              "action": "tap slot0",
+              "afterRecord": 3
+            },
+            {
+              "step": "the press was not vetoed",
+              "press-inCalls": [
+                {
+                  "prevented": false
+                }
+              ]
+            }
+          ],
+          "callbacks": []
+        },
+        "otp-309-later": {
+          "steps": [
+            {
+              "action": "tap focus-slot",
+              "afterRecord": 2
+            },
+            {
+              "action": "tap slot2",
+              "afterRecord": 4
+            },
+            {
+              "step": "both presses were vetoed",
+              "press-inCalls": [
+                {
+                  "prevented": true
+                },
+                {
+                  "prevented": true
+                }
+              ]
+            }
+          ],
+          "callbacks": []
+        }
+      },
+      "negativeControls": {
+        "ios-touch-focus": {
+          "reactPackageSha256": "71c4274a4a6e81d174c8edd38357cf55371120ce55c550fb2e0346086bc9f1d8",
+          "results": {
+            "otp-309": "tap: slot focus ['slot0Focused'], wanted []",
+            "otp-309-accept": "passed",
+            "otp-309-later": "tap: slot focus ['slot0Focused', 'slot2Focused', 'slot1Focused'], wanted ['slot0Focused']"
+          }
+        },
+        "release-refocus": {
+          "reactPackageSha256": "1b8e656a4787c58fd42ad2930fd6888125a38a3dc9bfd1e1da1215d71ff897af",
+          "results": {
+            "otp-309": "tap: slot focus ['slot0Focused'], wanted []",
+            "otp-309-accept": "passed",
+            "otp-309-later": "tap: slot focus ['slot0Focused', 'slot2Focused', 'slot1Focused'], wanted ['slot0Focused']"
+          }
+        }
       }
     }
   },

@@ -273,6 +273,11 @@ const iosMarkedText: IOSMarkedText | undefined =
       accessibilityLabel: elementProps.accessibilityLabel ?? inheritedFieldLabel ?? '',
     },
     readOnly && { inputMode: 'none' },
+    // UIKit focuses a touched text field before JS can veto the press. Keep the touch on the
+    // React host until the slot is focused, so only React Native's press handling can focus it.
+    Platform.OS === 'ios' && elementProps.onPressIn != null &&
+      (elementProps.pointerEvents == null || elementProps.pointerEvents === 'auto') &&
+      !(state.focused && activeIndex === index) && { pointerEvents: 'box-only' },
   ]`,
     );
     replace(

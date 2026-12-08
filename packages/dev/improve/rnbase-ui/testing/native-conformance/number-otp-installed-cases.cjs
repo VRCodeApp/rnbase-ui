@@ -2,6 +2,7 @@
 const keyboardAndPointer = [
   ["otp-field/input/OTPFieldInput.test.tsx", 93, "otp-93"],
   ["otp-field/input/OTPFieldInput.test.tsx", 298, "otp-298"],
+  ["otp-field/input/OTPFieldInput.test.tsx", 309, "otp-309"],
   ["otp-field/input/OTPFieldInput.test.tsx", 672, "otp-672"],
   ["number-field/root/NumberFieldRoot.test.tsx", 1502, "wheel-1502"],
   ["number-field/root/NumberFieldRoot.test.tsx", 1519, "wheel-1519"],

@@ -35,7 +35,17 @@ These rows rest on Android. The iPhone was not run for them.
 
 ## Vetoed press
 
-OTPFieldInput 309 stays partial: Android holds, the iPhone simulator does not. In `otp-309` the consumer's `onPressIn` calls `preventDefault()`. No slot takes focus while a mouse button is down, after its release, or after a 60 ms or 900 ms touch, and the public ref still focuses the slot. `otp-309-later` vetoes a later empty slot and focus stays on the first slot. `otp-309-accept` presses with the same handler and no veto, and the slot takes focus on release. The controls `native-release-focus` (Android focuses the editor itself) and `release-refocus` (the `TextInput` press handler focuses it) each fail `otp-309` and `otp-309-later`. On the iPhone simulator one tap focused the vetoed slot, because UIKit focuses the field itself.
+OTPFieldInput 309 holds on installed Android and on the iPhone simulator. In `otp-309` the consumer's `onPressIn` calls `preventDefault()`, which the recorded event reports as `isDefaultPrevented()`. No slot takes focus, and the public ref still focuses the slot. `otp-309-later` vetoes a later empty slot and focus stays on the first slot. `otp-309-accept` presses with the same handler and no veto, and the slot takes focus.
+
+On Android the replay presses with a held mouse button, its release, and 60 ms and 900 ms touches. The controls `native-release-focus` (Android focuses the editor itself) and `release-refocus` (the `TextInput` press handler focuses it) each fail `otp-309` and `otp-309-later`.
+
+On the iPhone, `ios-run.py` presses with a tap and a 900 ms long press:
+
+```
+python3 ios-run.py --udid <udid> --hid-socket <socket> --idb-python <python> --app <app> --metro <stim.json> --evidence <dir>
+```
+
+UIKit focuses a touched text field itself, so an unfocused slot with an `onPressIn` handler is mounted with `pointerEvents="box-only"`. The press reaches only React Native, whose handler focuses an accepted slot. The controls `ios-touch-focus` (no `box-only`) and `release-refocus` each fail `otp-309` and `otp-309-later`. Until such a slot is focused, a long press on it does not open UIKit's own edit menu. VoiceOver was not run.
 
 ## Controls
 

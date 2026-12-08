@@ -2308,6 +2308,8 @@ const nativeContracts = {
   "otp-ios-composition.native.test.tsx": {
     "accepts ordinary edits through a custom iOS input with an imperative ref": 1,
     "buffers iOS marked changes until the stock editor unmarks the same text": 1,
+    "keeps UIKit touches off an unfocused iOS slot that has a press-in handler": 1,
+    "keeps a consumer's pointerEvents on an iOS slot with a press-in handler": 1,
     "discards an iOS finish after a read-only transition and accepts the next ordinary edit": 1,
     "preserves a vetoed marked edit and accepts a different committed replacement": 1,
   },
@@ -2438,10 +2440,6 @@ const behaviorResiduals = [
       "Checks the public TextInput mode on Android and iOS: text when minus entry is allowed, decimal for a nonnegative enforced range, and an explicit numeric override. The original requires the HTML numeric hint on the unbounded default. Actual software keyboard layout is platform-owned.",
   },
   ...[
-    [
-      "allows a composed mousedown handler to prevent focus",
-      "Installed Android keeps a vetoed slot unfocused through mouse down, mouse release and touch release (device/number-otp-input-android). On the iPhone simulator a tap still focuses the vetoed slot, because UIKit focuses the field itself, so iOS and the browser event return value remain open.",
-    ],
     [
       "allows a composed focus handler to prevent internal focus state",
       "The public Input ref focuses the stock ReactEditText in the window with caret 0–0. Its delivered focus callback vetoes both OTP and Field focus state. Installed Fabric transport and literal browser focus attributes remain open.",
