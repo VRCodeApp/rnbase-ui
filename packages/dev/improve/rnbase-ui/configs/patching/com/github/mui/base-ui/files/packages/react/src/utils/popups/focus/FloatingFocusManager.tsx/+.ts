@@ -415,7 +415,7 @@ export type FloatingFocusManagerProps = Omit<
   contextMenuPointerTime?: number | undefined;
   contextMenuPopupRef?: React.RefObject<HTMLElement | null> | undefined;
   returnFocus?: NativeOverlayFocus | undefined;
-  /** Waits for Android to show a popup that was mounted while closed before focusing in it. */
+  /** Focuses editors and keyboard openings through Android's scope, which waits until the target is shown. */
   awaitNativeMount?: boolean | undefined;
   hiddenFocusPopup?: HTMLElement | null | undefined;
   restoreOnUnmount?: boolean | undefined;
@@ -756,7 +756,6 @@ useNativeFocusBoundary(
 );
 
 const wasOpen = React.useRef(false);
-  const mountedClosed = React.useRef(false);
 
 const previousFocus = React.useRef<NativeFocusTarget | null>(null);
 const previousItemClose = React.useRef<ReturnType<typeof consumeNativeItemClose>>(null);
@@ -907,6 +906,10 @@ const runInitialFocus = useStableCallback((
       const privateChild = discoverPrivate && target !== popup && popup?.contains?.(target as unknown as Node);
       const scopeInitialFocus = privateChild || (emptyModalView != null && target === element) || initialFocusViaScope === true ||
         ((initialFocusViaScope === "descendant" || initialFocusViaScope === "popover") && target !== popup);
+      // Android runs a stock focus command before pending mounts, and a View ignores it.
+      const popupEditor = awaitNativeMount &&
+        typeof (target as { clear?: unknown }).clear === "function";
+      const shownFocus = popupEditor || (awaitNativeMount && type === "keyboard");
       const keyboardFocused = (!owner || owner === store) && (
         focusContextMenu ||
         (focusScriptedPopup && type === "keyboard" && target === popup && anchor &&
@@ -914,9 +917,9 @@ const runInitialFocus = useStableCallback((
           focusScriptedPopup(target as HTMLElement, anchor as HTMLElement)) ||
         (targetTag != null && recoveryPopupTag != null && popoverFocus?.focus(recoveryPopupTag, targetTag)) ||
         focusNativeDialogTarget(store, target as HTMLElement, popup, modalFallback) ||
-        ((type === "mouse" || accessibilityActivation || scopeInitialFocus || keyboardFromMenu) &&
+        ((type === "mouse" || accessibilityActivation || scopeInitialFocus || keyboardFromMenu || shownFocus) &&
           focusPopupView?.(target as HTMLElement, target === element && emptyModalView?.props.tabIndex === -1,
-            focusPopupWithoutTabStop && target === popup))
+            focusPopupWithoutTabStop && target === popup, popupEditor))
       );
       // On touch, a popup View's stock focus command can focus a descendant editor.
       const touchPopup = Platform.OS === "android" && initialFocusCandidates && type === "touch" && target === popup;
@@ -1233,15 +1236,8 @@ React.useLayoutEffect(() => {
       }
       const interactions = focusScope?.current.interactions;
       const focused = TextInput.State.currentlyFocusedInput() ?? focusScope?.current.focused;
-      // Android runs a focus command before pending mounts. A popup that was
-      // mounted while closed is still hidden natively on the next frame.
-      let frames = awaitNativeMount && Platform.OS === "android" && mountedClosed.current ? 3 : 1;
-      let frame = requestAnimationFrame(function initialFocusFrame() {
+      let frame = requestAnimationFrame(() => {
         if (!store.select("open")) return;
-        if (--frames > 0) {
-          frame = requestAnimationFrame(initialFocusFrame);
-          return;
-        }
         runInitialFocus(false, (popup, target, candidates) => {
           // A newly mounted TextInput can become first responder before its
           // focus event reaches JavaScript. Wait for native mount and dispatch.
@@ -1263,11 +1259,10 @@ React.useLayoutEffect(() => {
       return () => cancelAnimationFrame(frame);
     }
     if (!open) {
-      mountedClosed.current = true;
       restoreAfterClose();
     }
     return undefined;
-  }, [awaitNativeMount, disabled, focusScope, initialFocusCandidates, open, restoreAfterClose, runInitialFocus, store]);`,
+  }, [disabled, focusScope, initialFocusCandidates, open, restoreAfterClose, runInitialFocus, store]);`,
         );
         body.remove(
           "const floating",

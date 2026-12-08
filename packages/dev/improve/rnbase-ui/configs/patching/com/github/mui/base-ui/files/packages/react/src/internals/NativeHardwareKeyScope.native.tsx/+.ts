@@ -160,7 +160,7 @@ interface PopupReturnExclusion {
 export const NativePopupReturnExclusionContext = React.createContext<
   ((popupTag: number, referenceTag: number) => () => void) | null
 >(null);
-export const NativePopupViewFocusContext = React.createContext<((target: HTMLElement, emptyModal?: boolean, withoutTabStop?: boolean) => boolean) | null>(null);
+export const NativePopupViewFocusContext = React.createContext<((target: HTMLElement, emptyModal?: boolean, withoutTabStop?: boolean, editor?: boolean) => boolean) | null>(null);
 // Android's stock View refs expose focus() even when RN disables its imperative View command.
 // Keep the public host identity and restore its method when the registration ends.
 function installNativeHostFocus(host: HTMLElement, request: (target: HTMLElement) => boolean) {
@@ -1296,9 +1296,10 @@ export function NativeToastKeyboardHost({
     setReturnExclusions((entries) => [...entries, entry]);
     return () => setReturnExclusions((entries) => entries.filter((item) => item !== entry));
   }, []);
-  const focusPopupView = React.useCallback((target: HTMLElement, emptyModal = false, withoutTabStop = false) => {
+  const focusPopupView = React.useCallback((target: HTMLElement, emptyModal = false, withoutTabStop = false, editor = false) => {
     const host = currentHost.current;
-    const tag = nativeHardwareMenuTag(target);
+    // The scope focuses a text editor only for a caller that names it as one.
+    const tag = editor ? findNodeHandle(target as unknown as React.ComponentRef<typeof View>) : nativeHardwareMenuTag(target);
     if (!popupViewFocusCommands || tag == null || !host?.contains?.(target as unknown as Node)) {
       return false;
     }

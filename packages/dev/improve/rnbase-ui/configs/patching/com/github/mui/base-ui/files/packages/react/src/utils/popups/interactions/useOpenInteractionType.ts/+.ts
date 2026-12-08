@@ -9,7 +9,7 @@ export default definePatch({
       );
       module.after(
         "import from react",
-        'import { useResponderMousePress } from "../../../internals/nativeMouseModifiers.native";',
+        'import { useResponderMousePress } from "../../../internals/nativeMouseModifiers.native";\nimport { hasAndroidViewClickPayload } from "../../../internals/nativeKeyboardEvent.native";',
       );
       module.signature(
         "export function useOpenMethodTriggerProps",
@@ -49,9 +49,11 @@ const onClick = useStableCallback((event: React.MouseEvent) => {
     pointerType.current = undefined;
     if (!(typeof open === "function" ? open() : open)) {
       // Stock Android View activation emits a click with no pointer payload.
-      const nonPointer = trackNonPointerPress &&
-        (nativeEvent.actionName === "activate" || nativeEvent.key !== undefined ||
-          (event.type === "click" && !pointer && nativeEvent.identifier === undefined));
+      // Android's Enter on a focused View arrives as that bare click.
+      const nonPointer = (trackPointerType && hasAndroidViewClickPayload(nativeEvent)) ||
+        (trackNonPointerPress &&
+          (nativeEvent.actionName === "activate" || nativeEvent.key !== undefined ||
+            (event.type === "click" && !pointer && nativeEvent.identifier === undefined)));
       setOpenMethod(nonPointer ? "keyboard" : pointer === "mouse" || pointer === "pen" ? pointer : "touch");
     }
   });`,
