@@ -298,6 +298,20 @@ function dismissEscapeLayer(
   return { accepted, stop: false };
 }
 
+// A key delivered to one popup goes first to the popup open on top of it in the same popup tree,
+// as upstream's tree keeps a parent from taking Escape while a nested popup is open.
+function keyboardEscapeLayer(store: PopupInteractionStore) {
+  const tree = store.select("popupTree");
+  const nested = tree && Array.from(layers.values()).filter((layer) => {
+    if (layer.store.select("popupTree") !== tree) return false;
+    for (let current = parentStore(layer); current; current = parentStore(layers.get(current))) {
+      if (current === store) return true;
+    }
+    return false;
+  });
+  return (nested && getTopLayer(nested)) || layers.get(store);
+}
+
 export function dismissNativeKeyboardEscape(
   event: React.KeyboardEvent,
   store?: PopupInteractionStore,
@@ -313,7 +327,7 @@ export function dismissNativeKeyboardEscape(
   ) {
     return;
   }
-  const layer = store ? layers.get(store) : getTopLayer();
+  const layer = store ? keyboardEscapeLayer(store) : getTopLayer();
   const { accepted, stop } = dismissEscapeLayer(layer, native, windowOwns);
   if (accepted) event.preventDefault?.();
   if (stop) event.stopPropagation?.();

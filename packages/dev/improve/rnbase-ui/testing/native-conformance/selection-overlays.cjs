@@ -2883,6 +2883,7 @@ dedicatedCases["popover/popup/PopoverPopup.test.tsx"] = {
 nativeContracts["popover-mouse-popup-focus.native.test.tsx"] = {
   "asks a mouse-opened nonmodal popup to take focus without becoming a Tab stop": 1,
   "leaves a popup with an explicit initial focus on the ordinary command": 1,
+  "gives a parent's hardware Escape to the open popover nested in it, then to the parent": 1,
 };
 nativeContracts["overlay-pointer-focus-removal.native.test.tsx"] = Object.fromEntries(
   ["dialog", "popover"].map((kind) => [

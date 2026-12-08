@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Popover } from "@rnbase-ui/react/popover";
-import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { findNodeHandle, Text } from "react-native";
 import {
   nativeBubble,
@@ -101,4 +101,48 @@ it("asks a mouse-opened nonmodal popup to take focus without becoming a Tab stop
 it("leaves a popup with an explicit initial focus on the ordinary command", async () => {
   const calls = await openWithMouse({ initialFocus: () => true });
   expect(calls).toContainEqual({ popup: true, flags: [] });
+});
+
+// A hardware key arrives through the key scope of the popup that holds focus, so it names that popup.
+it("gives a parent's hardware Escape to the open popover nested in it, then to the parent", async () => {
+  const parent = jest.fn<void, [boolean, { reason: string }]>();
+  const child = jest.fn<void, [boolean, { reason: string }]>();
+  await renderUnderPortalHost(
+    <Popover.Root defaultOpen onOpenChange={parent}>
+      <Popover.Trigger>Parent</Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner>
+          <Popover.Popup testID="parent">
+            <Popover.Root defaultOpen onOpenChange={child}>
+              <Popover.Trigger>Child</Popover.Trigger>
+              <Popover.Portal keepMounted>
+                <Popover.Positioner>
+                  <Popover.Popup testID="child">
+                    <Text>Content</Text>
+                  </Popover.Popup>
+                </Popover.Positioner>
+              </Popover.Portal>
+            </Popover.Root>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>,
+  );
+  const scopeOf = (testID: string) => {
+    let host = screen.getByTestId(testID, { includeHiddenElements: true }).parent;
+    while (host && host.props.testID !== "native-keyboard-scope") host = host.parent;
+    return host!;
+  };
+  // A composite scope instance and its host both carry the handler.
+  const parentScope = scopeOf("parent");
+  const escape = () =>
+    act(() => parentScope.props.onHardwareKey({ nativeEvent: { key: "Escape", focusedTag: 1 } }));
+  const changes = (mock: typeof parent) =>
+    mock.mock.calls.map(([open, details]) => [open, details.reason]);
+
+  await escape();
+  expect(changes(child)).toEqual([[false, "escape-key"]]);
+  expect(changes(parent)).toEqual([]);
+  await escape();
+  expect(changes(parent)).toEqual([[false, "escape-key"]]);
 });
