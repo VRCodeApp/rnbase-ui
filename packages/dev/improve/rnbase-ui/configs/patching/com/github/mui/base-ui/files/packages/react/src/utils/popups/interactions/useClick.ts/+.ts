@@ -27,6 +27,8 @@ import { isMouseLikePointerType } from "../event";
 
 import { nativePopupItemPressType } from "./nativePopupItemMetadata.native";
 
+import { nativeHoverOpenEvents } from "./useHoverTriggerInteraction.native";
+
 import { REASONS } from "../../../internals/reasons";`,
       );
       module.remove("import from @base-ui/utils/shadowDom");
@@ -92,7 +94,11 @@ const activate = useStableCallback((event: React.MouseEvent, activation?: string
     const trigger = triggerElementRef?.current ?? event.currentTarget;
     const open = store.select("open");
     const preserve = typeof stickIfOpen === "function" ? stickIfOpen() : stickIfOpen;
-    const openType = store.context.openEvent?.type;
+    const openEvent = store.context.openEvent;
+    const openType = openEvent?.type;
+    // Fabric pointer payloads carry no event type, so hover requests are also known by identity.
+    const openedByHover = openType === "pointerenter" || openType === "pointermove" ||
+      (openEvent != null && nativeHoverOpenEvents.has(openEvent));
     // Single-anchor comboboxes can be positioned on the input even when a trigger is pressed.
     const inactiveTrigger =
       !singleAnchor && trigger != null && store.select("anchorElement") !== trigger;
@@ -100,7 +106,7 @@ const activate = useStableCallback((event: React.MouseEvent, activation?: string
       !open ||
       !toggle ||
       inactiveTrigger ||
-      (preserve && (openType === "pointerenter" || openType === "pointermove"));
+      (preserve && openedByHover);
     if (!nextOpen && reason === REASONS.triggerPress &&
         (activation === "mouse" || activation === "touch" ||
          activation === "pen" || activation === "keyboard")) {

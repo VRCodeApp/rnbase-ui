@@ -521,13 +521,14 @@ export function menuBackdropSurfaces() {
   );
 }
 
-export async function hoverMenuPointer(element) {
-  const point = { pageX: 48, pageY: 90 };
+export async function hoverMenuPointer(element, fields) {
+  const point = { pageX: 48, pageY: 90, ...fields };
   await sendMenuPointer(element, "pointerEnter", point);
   await moveMenuPointer(element, point);
 }
 
-function menuPointer(target, phase, fieldsOverride) {
+// `fabricPayload` matches the installed host, whose native pointer payload has no event type.
+function menuPointer(target, phase, { fabricPayload, ...fieldsOverride } = {}) {
   const host = idOf(target) ? hostOf(target) : target;
   const fields = {
     pointerType: "mouse",
@@ -540,7 +541,9 @@ function menuPointer(target, phase, fieldsOverride) {
     ...fieldsOverride,
   };
   const event = collectionKeyEvent(fields);
-  event.type = event.nativeEvent.type = phase.toLowerCase();
+  event.type = phase.toLowerCase();
+  if (fabricPayload) delete event.nativeEvent.type;
+  else event.nativeEvent.type = event.type;
   return event;
 }
 

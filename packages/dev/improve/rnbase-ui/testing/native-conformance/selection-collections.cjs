@@ -3335,11 +3335,15 @@ const nativeContracts = {
   },
   ...menuFilterTail.nativeContracts,
   // The generated upstream tests own these mappings. Keep the separate native responder replays.
-  [submenuNativeFixture]: Object.fromEntries(
-    submenuFixtureTitles
-      .filter((title) => menuSubmenuAccessibilityCases.includes(title))
-      .map((title) => [title, 1]),
-  ),
+  [submenuNativeFixture]: {
+    ...Object.fromEntries(
+      submenuFixtureTitles
+        .filter((title) => menuSubmenuAccessibilityCases.includes(title))
+        .map((title) => [title, 1]),
+    ),
+    "<Menu.SubmenuTrigger /> › keeps a submenu hovered by a Fabric pointer payload open when pressing %s": 2,
+    "<Menu.SubmenuTrigger /> › leaves focus alone when the mouse reaches the submenu before the trigger leave settles": 1,
+  },
   [menuNativePartFile]: {
     "opens a default native link once and respects a custom link's activation veto": 1,
   },

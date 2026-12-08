@@ -15,7 +15,7 @@ import { Menu } from "@rnbase-ui/react/menu";
 import { SafeReact } from "@rnbase-ui/utils/safeReact";
 import { reset as resetWarnings } from "@rnbase-ui/utils/warn";
 import { fireEvent, render, screen, userEvent, waitFor } from "@testing-library/react-native";
-import { Pressable, Text } from "react-native";
+import { Platform, Pressable, Text } from "react-native";
 import { nativePublicHost } from "#overlay-fixture";
 
 const hidden = { includeHiddenElements: true };
@@ -33,6 +33,7 @@ function PlainMenu({
   showBeta = true,
   numbered = false,
   actionLabel = "Open menu",
+  observeParent = false,
 }: {
   parentOpen?: boolean;
   triggerProps?: Menu.SubmenuTrigger.Props;
@@ -42,6 +43,7 @@ function PlainMenu({
   showBeta?: boolean;
   numbered?: boolean;
   actionLabel?: string;
+  observeParent?: boolean;
 }) {
   return (
     <Menu.Root defaultOpen={parentOpen}>
@@ -50,7 +52,13 @@ function PlainMenu({
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner {...measured}>
-          <Menu.Popup testID="parent-menu">
+          <Menu.Popup
+            testID="parent-menu"
+            {...(observeParent && {
+              ref: observeMenuHost("parent-menu"),
+              "data-test-menu-host": "parent-menu",
+            })}
+          >
             {numbered && <Menu.Item>1</Menu.Item>}
             <Menu.SubmenuRoot onOpenChange={onOpenChange}>
               <Menu.SubmenuTrigger
@@ -309,6 +317,49 @@ describe("<Menu.SubmenuTrigger />", () => {
 
     expect(submenu()).toBeOnTheScreen();
     expect(screen.getByTestId("parent-menu", hidden)).toBeOnTheScreen();
+  });
+
+  it.each(["Enter", "Space"])(
+    "keeps a submenu hovered by a Fabric pointer payload open when pressing %s",
+    async (key) => {
+      await renderMenu(<PlainMenu actionLabel="Actions" showBeta={false} />);
+      const trigger = await openParent("Actions");
+      await hoverMenuPointer(trigger, { fabricPayload: true });
+      await waitFor(() => expect(submenu()).toBeOnTheScreen());
+      await waitMenuFrame();
+
+      await pressMenuKeys(`[${key}]`);
+      await waitMenuFrame();
+
+      expect(submenu()).toBeOnTheScreen();
+    },
+  );
+
+  it("leaves focus alone when the mouse reaches the submenu before the trigger leave settles", async () => {
+    // Android reports one hit-path change as separate events without a related target,
+    // so the trigger's leave settles on the next frame.
+    const os = jest.replaceProperty(Platform, "OS", "android");
+    try {
+      await renderMenu(<PlainMenu actionLabel="Actions" showBeta={false} showNext observeParent />);
+      const trigger = await openParent("Actions");
+      const mouse = { fabricPayload: true, pointerId: 1 };
+      // Arrive from the next row, so the pointer is what highlights the trigger.
+      const next = screen.getByRole("menuitem", { name: "Play Next" });
+      await hoverMenuPointer(next, { ...mouse, clientX: 10, clientY: 130 });
+      await waitMenuFrame();
+      await hoverMenuPointer(trigger, mouse);
+      await waitFor(() => expect(submenu()).toBeOnTheScreen());
+      await waitMenuFrame();
+      expectMenuFocus(trigger);
+
+      await sendMenuPointer(trigger, "pointerLeave", mouse);
+      await sendMenuPointer(screen.getByTestId("submenu", hidden), "pointerEnter", mouse);
+      await waitMenuFrame();
+
+      expectMenuFocus(trigger);
+    } finally {
+      os.restore();
+    }
   });
 
   it("keeps a submenu open on direct trigger focus but closes it on guard return", async () => {

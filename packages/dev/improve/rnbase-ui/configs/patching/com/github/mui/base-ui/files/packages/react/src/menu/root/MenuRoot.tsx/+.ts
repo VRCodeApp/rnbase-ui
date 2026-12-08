@@ -7,7 +7,7 @@ export default definePatch({
       createMenusEdits(root, file);
     edits.push(
       importFrom("../../utils/popups/interactions/useOpenInteractionType").replace(
-        "import { hasNativeMenuHeldOpening, isNativeMenuPrimaryPress, useNativeMenuOpenMethod as useOpenInteractionType } from '../utils/useNativeMenuOpenMethod.native';",
+        "import { hasNativeMenuHeldOpening, isNativeMenuPrimaryPress, useNativeMenuOpenMethod as useOpenInteractionType } from '../utils/useNativeMenuOpenMethod.native';\nimport { isMouseInNativeMenuSubmenu } from '../utils/useNativeMenuHoverBoundary.native';",
       ),
     );
     replace(
@@ -94,7 +94,8 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
   const onPlainItemPointerLeave = useStableCallback((item: HTMLElement, event: React.PointerEvent) => {
     if (!highlightItemOnHover || item !== pointerHighlightedItem.current) return;
     store.setActiveIndex(null, REASONS.pointer, event.nativeEvent);
-    if (focusedItemRef.current === item) {
+    // A mouse that already reached this row's submenu leaves focus with the submenu.
+    if (focusedItemRef.current === item && !isMouseInNativeMenuSubmenu(item)) {
       const list = hasNativeHardwareMenu ? store.select('listElement') : null;
       const target = list ?? store.context.popupRef.current;
       // A plain List is a negative Tab stop with its own explicit focus command.

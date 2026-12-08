@@ -20,6 +20,8 @@ type PointerFields = {
   buttons?: number;
   pageX?: number;
   pageY?: number;
+  pointerId?: number;
+  fabricPayload?: boolean;
 };
 
 export function observeMenuHost(id: string): RefCallback<ComponentRef<typeof Menu.Trigger>>;
@@ -63,7 +65,7 @@ export function readMenuTabCommit(): {
   }[];
 };
 export function dispatchMenuPointerEnter(element: Node): void;
-export function hoverMenuPointer(element: Node): Promise<void>;
+export function hoverMenuPointer(element: Node, fields?: PointerFields): Promise<void>;
 export function menuBackdropSurfaces(): Node[];
 export function menuCallbackHost(element: Node): ComponentRef<typeof Menu.Trigger>;
 export function activateMenuAccessibility(element: Node, settle?: boolean): Promise<void>;

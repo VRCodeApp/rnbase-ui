@@ -7,7 +7,7 @@ export default definePatch({
       createMenusEdits(root, file);
     after(
       importFrom("../../internals/useRenderElement"),
-      "\nimport { getContextMenuMouseTime, useNativeMenuDefaultInitialFocus } from '../utils/nativeMenuHardware.native';\nimport { hasNativeHardwareMenu, NativePopupTabContext, NativePopupViewFocusContext, nativeHardwareMenuTag } from '../../internals/NativeHardwareKeyScope.native';\nimport { landInNativeMenuSubmenu, useNativeMenuHoverBoundary } from '../utils/useNativeMenuHoverBoundary.native';\nimport { getNativeDismissalStore } from '../../utils/popups/portal/NativeOverlayLayer.native';\nimport { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';\nimport { isNativeMenuPrimaryPress } from '../utils/useNativeMenuOpenMethod.native';",
+      "\nimport { getContextMenuMouseTime, useNativeMenuDefaultInitialFocus } from '../utils/nativeMenuHardware.native';\nimport { hasNativeHardwareMenu, NativePopupTabContext, NativePopupViewFocusContext, nativeHardwareMenuTag } from '../../internals/NativeHardwareKeyScope.native';\nimport { landInNativeMenuSubmenu, leaveNativeMenuSubmenu, useNativeMenuHoverBoundary } from '../utils/useNativeMenuHoverBoundary.native';\nimport { getNativeDismissalStore } from '../../utils/popups/portal/NativeOverlayLayer.native';\nimport { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';\nimport { isNativeMenuPrimaryPress } from '../utils/useNativeMenuOpenMethod.native';",
     );
     edits.push(
       importFrom("../../internals/useOpenChangeComplete").replace(
@@ -18,7 +18,10 @@ export default definePatch({
     edits.push(rest.replace("onEnter, accessible, ...elementProps"));
     replace(
       "useOpenChangeComplete($OPTIONS);",
-      `// Latch the starting phase for this opening so the registered animation
+      `// A closed or removed popup no longer holds the mouse.
+  React.useEffect(() => () => leaveNativeMenuSubmenu(store), [open, store]);
+
+  // Latch the starting phase for this opening so the registered animation
   // can outlive the one-frame style hook.
   const [animateEntry, setAnimateEntry] = React.useState(false);
   if (!open && animateEntry) setAnimateEntry(false);
@@ -269,6 +272,9 @@ import { getNativeFocusTarget, NativeOverlayFocusContext } from '../../utils/pop
           onPointerEnter(event: React.PointerEvent) {
             const { pointerType } = event.nativeEvent;
             if (pointerType === 'mouse' || pointerType === 'pen') landInNativeMenuSubmenu(store);
+          },
+          onPointerLeave() {
+            leaveNativeMenuSubmenu(store);
           },
         }`,
       ),
