@@ -80,6 +80,27 @@ def replay(device, case):
             elif kind == "key":
                 device.key(step[1])
                 record["inputs"].append(["key", step[1]])
+            elif kind == "keyboard-key":
+                # `input keyevent` sends no source. A hover popup listens for keys from a keyboard.
+                device_run.run(*device.adb, "shell", "input", "keyboard", "keyevent", f"KEYCODE_{step[1]}")
+                record["inputs"].append(["keyboard key", step[1]])
+            elif kind == "hover":
+                # (offset ms, test id or point[, "d" or "u"]), all resolved before the first sample.
+                samples = []
+                for offset, target, *button in step[1]:
+                    x, y = device.center(target) if isinstance(target, str) else target
+                    samples.append(",".join([str(offset), f"{x * device.scale:.1f}", f"{y * device.scale:.1f}", *button]))
+                device_run.run(*device.adb, "shell",
+                               f"CLASSPATH=/data/local/tmp/contact.jar app_process / Contact hover {' '.join(samples)}")
+                record["inputs"].append(["mouse hover", [list(sample) for sample in step[1]]])
+            elif kind == "drag":
+                (x, y), (end_x, end_y) = device.center(step[1]), device.center(step[2])
+                device.contact("mouse", [(0, x, y), (60, (x + end_x) / 2, (y + end_y) / 2), (120, end_x, end_y)])
+                record["inputs"].append(["mouse drag", step[1], step[2]])
+            elif kind == "a11y-click":
+                # The accessibility service's click, which sends no pointer events.
+                device.accessibility_click(step[1])
+                record["inputs"].append(["accessibility click", step[1]])
             elif kind == "shift-tab":
                 device_run.run(*device.adb, "shell", "input", "keycombination", "59", "61")
                 record["inputs"].append(["key", "SHIFT+TAB"])

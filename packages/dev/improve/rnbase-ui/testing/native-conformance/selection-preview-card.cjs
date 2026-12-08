@@ -58,13 +58,13 @@ const dedicatedCases = {
 const residuals = {
   [positionerFile]: {
     "keeps the popup aligned after page scroll":
-      "The renderer changes native viewport and window measurements and observes tracking without another layout or pointer event. Actual native scrolling remains unverified.",
+      "The renderer changes native viewport and window measurements and observes tracking. Unproven: on an installed app, alignment under the second line of a wrapped trigger after a real scroll.",
     "re-anchors to a newly entered line while reopening during close transition":
       "The renderer reverses a caller-retained native exit and checks new line geometry. The browser CSS transition is specific to web.",
     "positions the popup relative to the side-aligned rect when opened via focus":
-      "The renderer delivers a focus event and verifies top placement. Native Tab traversal is unverified.",
+      "The renderer delivers a focus event and verifies top placement. Unproven: on an installed app, Tab focus and the popup position against the first line of a wrapped trigger.",
     "clears hovered-line coords when opened via focus":
-      "The renderer sends hover and focus notifications to the native trigger and checks that the focus open clears the hover anchor. Native focus delivery is unverified.",
+      "The renderer sends hover and focus notifications and checks that the focus open clears the hover anchor. Unproven: on an installed app, a hover on the second line followed by Tab, and the popup position against the first line.",
   },
   [detached]: {
     "keeps a default-open root open while a detached trigger migrates after the initial commit":
@@ -77,12 +77,6 @@ const residuals = {
       "Reverses a caller-retained native exit. The browser CSS animation is web-specific.",
     "respects open delay on later same-trigger hovers after close lifecycle finishes":
       "Completes the caller-retained native exit and observes both delay boundaries. The browser CSS animation is web-specific.",
-  },
-  [rootFile]: {
-    "reopens on hover after Escape closes it":
-      "All three arrangements reopen after a fresh native pointer enter. The browser test reopens using mouse events after pointerenter was missed.",
-    "keeps the parent preview card open when press starts in nested popup and ends outside":
-      "The native portal responder replays a touch that starts inside the child and ends outside. Physical mouse and touch routing are unverified.",
   },
 };
 
@@ -108,6 +102,28 @@ dedicatedCases[detached][lifecycle] = detachedTitles.map((title) =>
       }
     : title,
 );
+
+// Replayed on an installed Android app. See ../device/popover-focus/README.md.
+const installedHover = (scene) => ({
+  platform: "androidFabric",
+  status: "passed",
+  receipt: "../device/popover-focus/hover.json",
+  scene,
+});
+dedicatedCases[rootFile][lifecycle] = rootTitles.map((title) => {
+  const scene = {
+    "reopens on hover after Escape closes it": "card-reopen",
+    "keeps the parent preview card open when press starts in nested popup and ends outside":
+      "card-nested-press",
+  }[title.split(" › ").at(-1)];
+  return scene ? { title, platformEvidence: installedHover(scene) } : title;
+});
+dedicatedCases[rootFile]["hover-overlay-close-ownership.native.test.tsx"] = dedicatedCases[
+  rootFile
+]["hover-overlay-close-ownership.native.test.tsx"].map((title) => ({
+  title,
+  platformEvidence: installedHover("card-escape"),
+}));
 
 const nativeContracts = {
   [geometry]: {

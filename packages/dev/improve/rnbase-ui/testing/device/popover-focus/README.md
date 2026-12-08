@@ -39,6 +39,31 @@ each. Both need a window outside touch mode, because a button takes default focu
 `receipt_race.py` assembles that receipt. `popover-focus.json` was recorded before these fixes and
 keeps its failing launches as observations.
 
+## Hover, Escape and nested popups
+
+[hover.json](hover.json) records the hover cases and a few focus and dismissal cases on the same
+host, with `ReactFeatureFlags.dispatchPointerEvents = true`. `receipt_hover.py` assembles it and
+refuses a receipt in which any case lacks a control that fails it.
+
+- The mouse comes from the injector's `hover` tool, which sends `ACTION_HOVER_MOVE` with no button
+  and can press and release at exact times in the same run.
+- `keyboard-key` sends `input keyboard keyevent`. Plain `input keyevent` sends no source, and a
+  hover popup only listens for keys from a keyboard. An earlier lane report said a default-open
+  Tooltip and PreviewCard got no Escape with nothing focused. That was this harness mistake: both
+  close with `escape-key` and the port needed no change.
+- One nested Popover case found a port bug. A hardware Escape names the popup whose window holds
+  focus, so Escape from a parent's button closed the parent past its open child.
+  `dismissNativeKeyboardEscape` now starts at the popup open on top of it in the same popup tree.
+  `popover-mouse-popup-focus.native.test.tsx` covers it.
+
+Observed and not fixed:
+
+- A mouse that has not moved since before a hover popup mounted ends its next press with a
+  `pointerleave` at release, which closes a hover-opened Popover. A move before the press avoids it,
+  and the injected click sends one. React Native's `JSPointerDispatcher` produces these events.
+- An accessibility service's click on a Button outside an open Popover runs the Button but sends
+  the portal host no click event, so the Popover stays open (Popover detached-triggers 468).
+
 ## Pixel rounding
 
 The first run on a 420 dpi emulator found that an open Popover never settled. Android rounds a

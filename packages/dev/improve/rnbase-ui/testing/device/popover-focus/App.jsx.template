@@ -1,6 +1,9 @@
 import * as React from "react";
 import { AppState, Linking, Platform, StyleSheet, Text, TextInput, View } from "react-native";
 import { Button } from "@rnbase-ui/react/button";
+import { Dialog } from "@rnbase-ui/react/dialog";
+import { Form } from "@rnbase-ui/react/form";
+import { Input } from "@rnbase-ui/react/input";
 import { Menu } from "@rnbase-ui/react/menu";
 import { Popover } from "@rnbase-ui/react/popover";
 import { PreviewCard } from "@rnbase-ui/react/preview-card";
@@ -27,10 +30,10 @@ function Field({ name, ...props }) {
   );
 }
 
-function Content({ children, popupProps }) {
+function Content({ children, popupProps, anchor }) {
   return (
     <Popover.Portal>
-      <Popover.Positioner>
+      <Popover.Positioner anchor={anchor}>
         <Popover.Popup testID="popup" style={styles.popup} {...focusLog("popup")} {...popupProps}>
           {children}
         </Popover.Popup>
@@ -40,7 +43,7 @@ function Content({ children, popupProps }) {
 }
 
 /** Upstream's TestPopover in its three trigger arrangements. */
-function TestPopover({ arrangement, placement = "before", afterTrigger, rootProps, popupProps, children }) {
+function TestPopover({ arrangement, placement = "before", afterTrigger, rootProps, triggerProps, popupProps, children }) {
   const [handle] = React.useState(() => Popover.createHandle());
   const detached = arrangement !== "contained";
   const trigger = (
@@ -49,6 +52,7 @@ function TestPopover({ arrangement, placement = "before", afterTrigger, rootProp
       handle={detached ? handle : undefined}
       style={styles.item}
       {...focusLog("trigger")}
+      {...triggerProps}
     >
       <Text>Toggle</Text>
     </Popover.Trigger>
@@ -58,7 +62,7 @@ function TestPopover({ arrangement, placement = "before", afterTrigger, rootProp
       {trigger}
       {afterTrigger}
       {arrangement === "multi" && (
-        <Popover.Trigger testID="trigger-2" handle={handle} style={styles.item} {...focusLog("trigger-2")}>
+        <Popover.Trigger testID="trigger-2" handle={handle} style={styles.item} {...focusLog("trigger-2")} {...triggerProps}>
           <Text>Toggle another</Text>
         </Popover.Trigger>
       )}
@@ -370,6 +374,249 @@ function Hint({ Family, defaultOpen, triggers = 1 }) {
   );
 }
 
+function CloseButton() {
+  return (
+    <Popover.Close testID="close" style={styles.item} {...focusLog("close")}>
+      <Text>Close</Text>
+    </Popover.Close>
+  );
+}
+
+/** A Popover that opens on hover, in the three trigger arrangements. */
+function HoverPopover({ arrangement, delay, closeDelay, children, ...rootProps }) {
+  return (
+    <TestPopover
+      arrangement={arrangement}
+      rootProps={{ onOpenChange: change, ...rootProps }}
+      triggerProps={{ openOnHover: true, delay, ...(closeDelay !== undefined && { closeDelay }) }}
+    >
+      {children}
+    </TestPopover>
+  );
+}
+
+/** A PreviewCard in the three trigger arrangements. */
+function TestCard({ arrangement }) {
+  const [handle] = React.useState(() => PreviewCard.createHandle());
+  const detached = arrangement !== "contained";
+  const trigger = (testID) => (
+    <PreviewCard.Trigger
+      testID={testID}
+      handle={detached ? handle : undefined}
+      delay={100}
+      style={styles.item}
+    >
+      <Text>{testID}</Text>
+    </PreviewCard.Trigger>
+  );
+  const popup = (
+    <PreviewCard.Portal>
+      <PreviewCard.Positioner>
+        <PreviewCard.Popup testID="popup" style={styles.popup}>
+          <Text>Content</Text>
+        </PreviewCard.Popup>
+      </PreviewCard.Positioner>
+    </PreviewCard.Portal>
+  );
+  return (
+    <View style={styles.column}>
+      {detached && trigger("trigger")}
+      {arrangement === "multi" && trigger("trigger-2")}
+      <PreviewCard.Root handle={detached ? handle : undefined} onOpenChange={change}>
+        {!detached && trigger("trigger")}
+        {popup}
+      </PreviewCard.Root>
+    </View>
+  );
+}
+
+function NestedCards() {
+  const level = (testID, Popup, inside, onOpenChange) => (
+    <PreviewCard.Root defaultOpen onOpenChange={onOpenChange}>
+      <PreviewCard.Trigger testID={`${testID}-trigger`} style={styles.item}>
+        <Text>{testID}</Text>
+      </PreviewCard.Trigger>
+      <PreviewCard.Portal>
+        <PreviewCard.Positioner>
+          <PreviewCard.Popup testID={testID} style={styles.popup}>
+            {Popup}
+            {inside}
+          </PreviewCard.Popup>
+        </PreviewCard.Positioner>
+      </PreviewCard.Portal>
+    </PreviewCard.Root>
+  );
+  return (
+    <View style={styles.column}>
+      <Action name="outside" />
+      {level(
+        "parent",
+        <Text>Parent content</Text>,
+        level("child", <Text style={styles.item}>Child content</Text>, null, (open, details) =>
+          log("childChange", { open, reason: details.reason }),
+        ),
+        change,
+      )}
+    </View>
+  );
+}
+
+/** A Tooltip inside a popup, whose popup sits beside the popover. */
+function InnerHint({ Family, name, popupName = name, delay, side }) {
+  return (
+    <Family.Root onOpenChange={(open, details) => log("hintChange", { open, reason: details.reason })}>
+      <Family.Trigger testID={`${name}-trigger`} delay={delay} style={styles.item}>
+        <Text>{`${name} trigger`}</Text>
+      </Family.Trigger>
+      <Family.Portal>
+        <Family.Positioner side={side}>
+          <Family.Popup testID={popupName} style={styles.hint}>
+            <Text>Hint</Text>
+          </Family.Popup>
+        </Family.Positioner>
+      </Family.Portal>
+    </Family.Root>
+  );
+}
+
+function NestedTooltip() {
+  return (
+    <View style={styles.column}>
+      <Tooltip.Root onOpenChange={change}>
+        <Tooltip.Trigger testID="outer" render={<View />} style={styles.outer}>
+          <Text testID="outer-area" style={styles.item}>
+            Outer
+          </Text>
+          <Tooltip.Root>
+            <Tooltip.Trigger testID="inner" delay={6000} style={styles.item}>
+              <Text>Inner</Text>
+            </Tooltip.Trigger>
+          </Tooltip.Root>
+        </Tooltip.Trigger>
+        <Tooltip.Portal>
+          <Tooltip.Positioner>
+            <Tooltip.Popup testID="outer-popup" style={styles.hint}>
+              <Text>Outer tooltip</Text>
+            </Tooltip.Popup>
+          </Tooltip.Positioner>
+        </Tooltip.Portal>
+      </Tooltip.Root>
+    </View>
+  );
+}
+
+/** The trigger leaves as the popover opens. */
+function TriggerUnmount() {
+  const [open, setOpen] = React.useState(false);
+  const [shown, setShown] = React.useState(true);
+  return (
+    <View style={styles.column}>
+      <Action name="fallback" />
+      <Popover.Root
+        open={open}
+        onOpenChange={(next, details) => {
+          change(next, details);
+          if (next) setShown(false);
+          setOpen(next);
+        }}
+      >
+        {shown && (
+          <Popover.Trigger testID="trigger" style={styles.item} onMouseDown={(event) => event.preventDefault()}>
+            <Text>Disappearing trigger</Text>
+          </Popover.Trigger>
+        )}
+        <Content>
+          <Text>Content</Text>
+          <CloseButton />
+        </Content>
+      </Popover.Root>
+    </View>
+  );
+}
+
+function VirtualClick() {
+  const [handle] = React.useState(() => Popover.createHandle());
+  return (
+    <View style={styles.column}>
+      <Action name="outside" accessibilityLabel="Outside" onClick={() => log("click", { name: "outside" })} />
+      <Popover.Trigger handle={handle} testID="trigger" style={styles.item} {...focusLog("trigger")}>
+        <Text>Trigger</Text>
+      </Popover.Trigger>
+      <Popover.Root handle={handle} onOpenChange={change}>
+        <Content>
+          <Text style={styles.item}>Content</Text>
+        </Content>
+      </Popover.Root>
+    </View>
+  );
+}
+
+/** A modal Dialog opened from inside a Popover, through a handle. */
+function DialogAfter() {
+  const [handle] = React.useState(() => Dialog.createHandle());
+  // Upstream's popover has no trigger. This anchor keeps it clear of the status bar.
+  const anchor = React.useRef(null);
+  return (
+    <View style={styles.column}>
+      <View ref={anchor} collapsable={false} style={styles.item} />
+      <Popover.Root defaultOpen onOpenChange={change}>
+        <Content anchor={anchor}>
+          <Dialog.Trigger handle={handle} testID="open-dialog" style={styles.item}>
+            <Text>Open dialog</Text>
+          </Dialog.Trigger>
+        </Content>
+      </Popover.Root>
+      <Dialog.Root handle={handle} onOpenChange={(open, details) => log("dialogChange", { open, reason: details.reason })}>
+        <Dialog.Portal>
+          <Dialog.Popup testID="dialog" style={styles.popup}>
+            <Form onSubmit={(event) => { event.preventDefault(); log("submit", {}); }}>
+              <Input testID="dialog-input" accessibilityLabel="dialog-input" style={styles.input} {...focusLog("dialog-input")} />
+              <Button type="submit" testID="submit" style={styles.item}>
+                <Text>Submit</Text>
+              </Button>
+            </Form>
+            <Action name="inside-dialog" onClick={() => log("click", { name: "inside-dialog" })} />
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </View>
+  );
+}
+
+/** The parent's button takes focus programmatically while the kept-mounted child is open. */
+function FocusParent() {
+  const inside = React.useRef(null);
+  return (
+    <View style={styles.column}>
+      <Popover.Root onOpenChange={change}>
+        <Popover.Trigger testID="trigger" style={styles.item}>
+          <Text>Parent</Text>
+        </Popover.Trigger>
+        <Content>
+          <Action name="inside-parent" ref={inside} />
+          <Popover.Root
+            onOpenChange={(open, details) => {
+              log("childChange", { open, reason: details.reason });
+              if (open) setTimeout(() => inside.current.focus(), 1500);
+            }}
+          >
+            <Popover.Trigger testID="child-trigger" style={styles.item}>
+              <Text>Child</Text>
+            </Popover.Trigger>
+            <Popover.Portal keepMounted>
+              <Popover.Positioner>
+                <Popover.Popup testID="child" style={styles.popup}>
+                  <Text>Child</Text>
+                </Popover.Popup>
+              </Popover.Positioner>
+            </Popover.Portal>
+          </Popover.Root>
+        </Content>
+      </Popover.Root>
+    </View>
+  );
+}
+
 function render(name) {
   const [kind, arrangement] = name.split(".");
   switch (kind) {
@@ -446,6 +693,80 @@ function render(name) {
       return <ModalClose modal="trap-focus" close />;
     case "close-none":
       return <ModalClose modal close={false} />;
+    case "hover-click":
+      return (
+        <View style={styles.column}>
+          <HoverPopover arrangement="contained" delay={300}>
+            <CloseButton />
+          </HoverPopover>
+        </View>
+      );
+    case "hover-press-inside":
+      return (
+        <View style={styles.column}>
+          <HoverPopover arrangement="contained" delay={0} closeDelay={0} modal={false}>
+            <Action name="more" aria-haspopup="menu" />
+          </HoverPopover>
+        </View>
+      );
+    case "hover-no-focus":
+      return (
+        <View style={styles.column}>
+          <HoverPopover arrangement={arrangement} delay={0}>
+            <CloseButton />
+          </HoverPopover>
+        </View>
+      );
+    case "hover-keeps-focus":
+      return (
+        <View style={styles.column}>
+          <Field name="first-input" />
+          <HoverPopover arrangement={arrangement} delay={0} closeDelay={0}>
+            <View style={styles.spacer} />
+          </HoverPopover>
+          <View style={styles.spacer} />
+          <Field name="last-input" />
+        </View>
+      );
+    case "hover-reopen":
+      return (
+        <View style={styles.column}>
+          <HoverPopover arrangement={arrangement} delay={100}>
+            <CloseButton />
+          </HoverPopover>
+        </View>
+      );
+    case "popover-card":
+      return (
+        <View style={styles.column}>
+          <TestPopover arrangement="contained" rootProps={{ onOpenChange: change }}>
+            <Action name="inside" />
+            <InnerHint Family={PreviewCard} name="card" delay={0} />
+          </TestPopover>
+        </View>
+      );
+    case "popover-tooltip":
+      return (
+        <View style={styles.column}>
+          <HoverPopover arrangement="contained" delay={0} closeDelay={0}>
+            <InnerHint Family={Tooltip} name="tooltip" delay={0} side="bottom" />
+          </HoverPopover>
+        </View>
+      );
+    case "trigger-unmount":
+      return <TriggerUnmount />;
+    case "virtual-click":
+      return <VirtualClick />;
+    case "dialog-after":
+      return <DialogAfter />;
+    case "focus-parent":
+      return <FocusParent />;
+    case "card-reopen":
+      return <TestCard arrangement={arrangement} />;
+    case "card-nested-press":
+      return <NestedCards />;
+    case "nested-tooltip":
+      return <NestedTooltip />;
     case "tooltip-escape":
       return <Hint Family={Tooltip} defaultOpen />;
     case "card-escape":
@@ -506,5 +827,7 @@ const styles = StyleSheet.create({
   item: { height: 40 },
   row: { flexDirection: "row", gap: 24 },
   spacer: { height: 200 },
+  outer: { gap: 8 },
+  hint: { width: 160, height: 60, backgroundColor: "#dde" },
   popup: { width: 260, backgroundColor: "#fff", borderWidth: 1 },
 });

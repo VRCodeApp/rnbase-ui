@@ -2497,23 +2497,6 @@ behaviorResiduals.push(
       scene: `${line}-contained, ${line}-detached, ${line}-multiple`,
     },
   })),
-  ...["PreviewCard", "Tooltip"].map((family) => ({
-    file:
-      family === "PreviewCard"
-        ? "src/preview-card/root/PreviewCardRoot.test.tsx"
-        : "src/tooltip/root/TooltipRoot.test.tsx",
-    title: `<${family}.Root /> › close requests › reports the active trigger for an Escape close`,
-    line: family === "PreviewCard" ? 885 : 1688,
-    remaining:
-      "The renderer checks BackHandler, and the API 35 Window checks one accepted Escape request against the original trigger ref. With a focused popup editor, the same trigger receives focus as the popup detaches and stays closed. A veto retains the editor and popup hosts. The original presses Escape on a defaultOpen popup while nothing holds focus. An installed Android app delivered no Escape to the popup in that state.",
-    platformEvidence: {
-      platform: "android-jvm-api-35",
-      status: "passed",
-      nativeFile: "hover-popup-dismissal-focus-window.native.test.tsx",
-      receipt: "android-focus-scope/hover-popup-dismissal-focus.md",
-      scene: family === "PreviewCard" ? "preview-card-accepted" : "tooltip-accepted",
-    },
-  })),
   {
     file: "src/drawer/popup/DrawerPopup.test.tsx",
     line: 145,
@@ -4408,13 +4391,226 @@ for (const title of popoverEmptyFocus) {
       },
     },
   };
-  behaviorResiduals.find(
-    (entry) =>
-      entry.file === `src/${popoverRootFile}` &&
-      entry.title ===
-        `${popupTree}closes only a kept-mounted nested popover on Escape from the parent while it is open, then the parent`,
-  ).remaining =
-    "The browser focuses the Inside parent button programmatically while the child stays open. On an installed Android app, reaching that button with Tab closes the nonmodal child first, so the state the original dispatches Escape from was not reproduced.";
+}
+
+// Hover, Escape and nested popup rows replayed on an installed Android app. See ../device/popover-focus/README.md.
+for (const [path, line, title, scene] of [
+  [
+    "popover/popup/PopoverPopup.test.tsx",
+    152,
+    "<Popover.Popup /> › openOnHover: delay + click › returns focus to the trigger if opened by click before the hover delay completes",
+    "hover-click",
+  ],
+  [
+    "popover/root/PopoverRoot.test.tsx",
+    192,
+    "<Popover.Root /> › hover intent across opens › closes a later hover open on leave after a press inside an earlier one",
+    "hover-press-inside",
+  ],
+  [
+    "popover/root/PopoverRoot.test.tsx",
+    1093,
+    "<Popover.Root /> › when using $name › focus management › does not move focus to the popover when opened with hover",
+    "hover-no-focus",
+  ],
+  [
+    "popover/root/PopoverRoot.test.tsx",
+    1114,
+    "<Popover.Root /> › when using $name › focus management › does not change focus when opened with hover and closed",
+    "hover-keeps-focus",
+  ],
+  [
+    "popover/root/PopoverRoot.test.tsx",
+    2507,
+    "<Popover.Root /> › when using $name › prop: modal › with openOnHover › reopens on hover after an impatient click is followed by a close button press",
+    "hover-reopen",
+  ],
+  [
+    "popover/root/PopoverRoot.test.tsx",
+    2915,
+    "<Popover.Root /> › outside press in a dialog outside its React tree › stays open when $name inside a modal dialog opened after it",
+    "dialog-after",
+  ],
+  [
+    "popover/root/PopoverRoot.test.tsx",
+    3478,
+    "<Popover.Root /> › nested popups from other families › currently closes the popover along with a hover-opened preview card inside it on Escape from the popover",
+    "popover-card",
+  ],
+  [
+    "popover/root/PopoverRoot.test.tsx",
+    3527,
+    "<Popover.Root /> › nested popups from other families › currently closes a hover-opened popover when the pointer leaves it for a tooltip popup opened inside it",
+    "popover-tooltip",
+  ],
+  [
+    "popover/root/PopoverRoot.test.tsx",
+    3910,
+    "<Popover.Root /> › popup tree membership › closes only a kept-mounted nested popover on Escape from the parent while it is open, then the parent",
+    "focus-parent",
+  ],
+  [
+    "tooltip/root/TooltipRoot.test.tsx",
+    1688,
+    "<Tooltip.Root /> › close requests › reports the active trigger for an Escape close",
+    "tooltip-escape",
+  ],
+  [
+    "tooltip/root/TooltipRoot.test.tsx",
+    3037,
+    "nested tooltips › should suppress the safePolygon-driven open while a nested trigger is hovered",
+    "nested-tooltip",
+  ],
+]) {
+  for (let index = behaviorResiduals.length - 1; index >= 0; index -= 1) {
+    const residual = behaviorResiduals[index];
+    if (residual.file === `src/${String(path)}` && residual.title === title) {
+      behaviorResiduals.splice(index, 1);
+    }
+  }
+  const platformEvidence = {
+    platform: "androidFabric",
+    status: "passed",
+    receipt: "../device/popover-focus/hover.json",
+    scene,
+  };
+  let registered = false;
+  for (const entries of Object.values(dedicatedCases[path] ?? {})) {
+    const index = entries.findIndex((entry) => (entry.title ?? entry) === title);
+    if (index < 0) continue;
+    const entry = typeof entries[index] === "string" ? { title } : entries[index];
+    entries[index] = { ...entry, platformEvidence };
+    registered = true;
+  }
+  // The rest are generated, so their installed evidence is keyed by line.
+  if (!registered) {
+    behaviorCases[path] = {
+      ...behaviorCases[path],
+      platformEvidenceByLine: {
+        ...behaviorCases[path]?.platformEvidenceByLine,
+        [String(line)]: platformEvidence,
+      },
+    };
+  }
+}
+// What each of these rows still leaves unproven.
+for (const [path, title, remaining] of [
+  [
+    "popover/trigger/PopoverTrigger.test.tsx",
+    "<Popover.Trigger /> › prop: disabled › disables the popover",
+    "Android API 35 skips the disabled trigger in both Tab directions and focuses its enabled counterpart, and an iPhone touch leaves the disabled trigger closed. Browser-only: the HTML disabled and data-disabled attributes. Unproven: the click and Tab on an installed Android app.",
+  ],
+  [
+    "popover/trigger/PopoverTrigger.test.tsx",
+    "<Popover.Trigger /> › prop: disabled › custom element",
+    "Android API 35 skips the disabled trigger in both Tab directions and focuses its enabled counterpart, and an iPhone touch leaves the disabled trigger closed. Browser-only: no disabled attribute, data-disabled and aria-disabled. Unproven: the click and Tab on an installed Android app.",
+  ],
+  [
+    "popover/trigger/PopoverTrigger.test.tsx",
+    "<Popover.Trigger /> › opened by hover › tabs $direction from the trigger in native order",
+    "Android API 35 delivers mouse hover to Fabric with pointer events enabled. Browser-only: aria-expanded on the hover-opened trigger. Unproven: the Tab destination from that trigger on an installed app.",
+  ],
+  [
+    "popover/trigger/PopoverTrigger.test.tsx",
+    "<Popover.Trigger /> › opened by hover › tabs $result",
+    "Android API 35 delivers mouse hover to Fabric with pointer events enabled. Browser-only: aria-expanded on the hover-opened trigger. Unproven: Tab onto, or past, that trigger on an installed app.",
+  ],
+  [
+    "popover/root/PopoverRoot.test.tsx",
+    "<Popover.Root /> › when using $name › controlled open › cleans up the safe polygon handler after a hover-opened popup becomes click-sticky",
+    "All three trigger arrangements replay the hover handoff and accepted sticky press, and the popup survives the later leave without a close request. Browser-only: spies on document mousemove listener registration and removal. Unproven: that hover, press and leave on an installed app.",
+  ],
+  [
+    "popover/root/PopoverRoot.test.tsx",
+    "<Popover.Root /> › when using $name › nested menu interactions › keeps the popover content tabbable after closing a nested menu with $name using a shared container",
+    "All three trigger arrangements and both dismissal keys use a shared PortalHost and verify dismissal, focus return to the nested trigger and the visible Save control. Browser-only: no tabindex attribute of -1 on the nested trigger. Unproven: automatic focus of the first menu item and Tab to Save on an installed app.",
+  ],
+  [
+    "popover/root/PopoverRoot.test.tsx",
+    "<Popover.Root /> › when using $name › focus management › restores temporarily disabled focus before focusing a reopened keepMounted popover",
+    "The Android Window tabs to the editor after the active trigger, hides the retained popup and focuses the same button on a second mouse click. Browser-only: the popup losing its data-open attribute. Unproven: that Tab and second click on an installed app.",
+  ],
+  [
+    "popover/root/PopoverRoot.test.tsx",
+    "<Popover.Root /> › when using $name › focus management › with the popup following immediately the only trigger › closes a nested combobox popup when tabbing out of the popover",
+    "All three trigger arrangements focus the Combobox editor in a stock Android API 35 window, and Tab moves to the input after the trigger, hides the kept-mounted Popover and removes the options. Browser-only: the data-closed attribute. Unproven: that Tab on an installed app.",
+  ],
+  [
+    "popover/root/PopoverRoot.test.tsx",
+    "<Popover.Root /> › when using $name › focus management › with the popup following immediately the only trigger › closes a nested combobox popup when tabbing backward to the trigger",
+    "All three trigger arrangements focus the Combobox editor in a stock Android API 35 window, and Shift+Tab focuses the trigger and removes only the options. Browser-only: no aria-hidden attribute on the trigger. Unproven: that Shift+Tab on an installed app.",
+  ],
+  [
+    "popover/root/PopoverRoot.test.tsx",
+    "<Popover.Root /> › when using $name › non-modal focus transitions › during the exit animation › moves focus to the element following the trigger when tabbing forward from the trigger",
+    "All three arrangements keep the ending popup while a Tab on the trigger stays unconsumed, and focus on the following input survives the unmount. Browser-only: the data-ending-style attribute during a CSS transition. Unproven: a Tab pressed during the exit on an installed app.",
+  ],
+  [
+    "popover/root/PopoverRoot.test.tsx",
+    "<Popover.Root /> › keeps the popover open when Escape closes a nested dialog after a backdrop press",
+    "Native opens the nested dialog, vetoes the backdrop dismissal and replays BackHandler. Browser-only: document.activeElement being document.body after the backdrop press. Unproven: mouse-open focus of the nested input and the Escape after that press on an installed app.",
+  ],
+  [
+    "popover/root/PopoverRoot.detached-triggers.test.tsx",
+    "<Popover.Root /> › dismisses a keyboard-reopened popup on a virtual outside click after a touch session",
+    "An installed Android app completes the inside touch, closes on Escape and reopens from Enter (../device/popover-focus/hover.json, virtual-click). An accessibility service's click on the outside Button then runs the Button without sending the portal host a click, so the popover stays open. That pointerless outside dismissal is an open gap on Android.",
+  ],
+  [
+    "popover/root/PopoverRoot.detached-triggers.test.tsx",
+    "<Popover.Root /> › multiple triggers within Root › returns focus to the previous element when the trigger unmounts while open",
+    "An installed Android app focuses the previous Button with Tab, removes the trigger on open and returns focus there on Close (../device/popover-focus/hover.json, trigger-unmount). Unproven: the original also asserts that a click on that button focuses it, and an Android mouse click focuses no Button.",
+  ],
+  [
+    "tooltip/root/TooltipRoot.test.tsx",
+    "<Tooltip.Root /> › when using $name › animations › unmounts an exiting tooltip when another tooltip opens",
+    "Across the three trigger arrangements the popup unmounts, the adjacent popup opens and the first reports only its open and hover close. Browser-only: one running CSS animation read through getAnimations. Unproven: the hover sequence on an installed app.",
+  ],
+  [
+    "tooltip/root/TooltipRoot.test.tsx",
+    "<Tooltip.Root /> › cursor anchor after a close › keeps following the cursor while a kept-mounted tooltip is closed",
+    "A stock Android mouse move over a sibling in the PortalHost updates the same hidden positioner on reopen. Browser-only: the positioner data-open attribute and a mousemove on document.body. Unproven: the cursor-following positioner measured on an installed app.",
+  ],
+  [
+    "tooltip/root/TooltipRoot.test.tsx",
+    "<Tooltip.Root /> › keeps the tooltip open when moving across spaced triggers without a closeDelay",
+    "Native pointer movements preserve the same mounted tooltip and update each detached trigger's payload without a close. Unproven: the three hovers on an installed app, and the last assertion, which keeps the tooltip after a mousemove on document.body that no mouseleave precedes. A native pointer cannot produce that.",
+  ],
+  [
+    "tooltip/root/TooltipRoot.test.tsx",
+    "<Tooltip.Root /> › hover changes › reopens immediately when re-hovering the trigger during its close transition",
+    "The public close-retention callback holds the native exit and the same trigger reopens it before its delay without remounting. Browser-only: data-open, data-ending-style and data-closed over a CSS keyframe exit. Unproven: the reopen on an installed app.",
+  ],
+  [
+    "tooltip/root/TooltipRoot.detached-triggers.test.tsx",
+    "<Tooltip.Root /> › multiple detached triggers › should close when focusing a disabled trigger while another trigger is open",
+    "Stock Android API 35 focus moves to the disabled second trigger and the first popup closes once. Browser-only: no data-popup-open attribute on the second trigger. Unproven: that focus move on an installed app.",
+  ],
+  [
+    "tooltip/root/TooltipRoot.detached-triggers.test.tsx",
+    "<Tooltip.Root /> › multiple detached triggers › should switch to a rendered disabled button trigger when trigger hover is enabled",
+    "A stock Android API 35 mouse move reaches the disabled button and the same popup shows payload 2. Browser-only: the data-popup-open attribute and events scripted past pointer-events none. Unproven: that hover on an installed app.",
+  ],
+  [
+    "tooltip/trigger/TooltipTrigger.test.tsx",
+    "<Tooltip.Trigger /> › opens on delayed hover when rendered as a disabled toolbar button",
+    "A stock Android API 35 window hits the accessibility-disabled Toolbar.Button and opens its tooltip once at 20 ms. Browser-only: no disabled attribute and aria-disabled. Unproven: that hover on an installed app.",
+  ],
+  [
+    "tooltip/arrow/TooltipArrow.test.tsx",
+    "<Tooltip.Arrow /> › is marked uncentered when it cannot point at the anchor",
+    "Measured native rectangles force arrow padding to clamp the position, and the renderer checks the uncentered state. Browser-only: the data-uncentered attribute. Unproven: the arrow position measured on an installed app.",
+  ],
+  [
+    "tooltip/arrow/TooltipArrow.test.tsx",
+    "<Tooltip.Arrow /> › is not marked uncentered when it can point at the anchor",
+    "Measured native rectangles let the arrow center on the anchor and clear the uncentered state. Browser-only: absence of the data-uncentered attribute. Unproven: the arrow position measured on an installed app.",
+  ],
+]) {
+  const matches = behaviorResiduals.filter(
+    (entry) => entry.file === `src/${String(path)}` && entry.title === title,
+  );
+  if (matches.length === 0) throw new Error(`Missing popup residual: ${String(title)}`);
+  for (const entry of matches) entry.remaining = remaining;
 }
 
 module.exports = {

@@ -11,6 +11,11 @@ import tarfile
 NATIVE = "package/dist/native/"
 POPUP = NATIVE + "popover/popup/PopoverPopup.native.js"
 DISMISS = NATIVE + "utils/popups/interactions/useDismiss.native.js"
+HOVER_TRIGGER = NATIVE + "utils/popups/interactions/useHoverTriggerInteraction.native.js"
+HOVER_POPUP = NATIVE + "utils/popups/interactions/useHoverPopupInteraction.native.js"
+TOOLTIP = NATIVE + "tooltip/trigger/TooltipTrigger.native.js"
+HOST = NATIVE + "utils/popups/portal/NativePortalHost.native.js"
+LAYER = NATIVE + "utils/popups/portal/NativeOverlayLayer.native.js"
 RECOVERY = "package/android/src/main/java/com/rnbaseui/keyboard/RnbasePopoverFocus.java"
 
 CONTROLS = {
@@ -43,6 +48,40 @@ CONTROLS = {
     "no-hidden-recovery": (RECOVERY, [
         ("private void focusPopup(View popup) {\n", "private void focusPopup(View popup) {\n    if (popup != null) return;\n"),
     ]),
+    # A hover open is focus managed as a keyboard open is, so the popup takes focus.
+    "hover-takes-focus": (POPUP, [
+        ("const openMethod = store.useState('openMethod');",
+         "const openMethod = store.useState('openMethod') ?? 'keyboard';"),
+        ("disabled: !mounted || openReason === REASONS.triggerHover,", "disabled: !mounted,"),
+    ]),
+    # Closing never returns focus to the trigger.
+    "no-return-focus": (POPUP, [("returnFocus: finalFocus, restoreFocus", "returnFocus: false, restoreFocus")]),
+    # The pointer leaving a trigger or a popup never closes it.
+    "no-hover-close": [
+        (HOVER_TRIGGER, [("        restPoint.current = null;\n        clearPendingOpen(true);",
+                          "        restPoint.current = null;\n        clearPendingOpen(true);\n        return;")]),
+        (HOVER_POPUP, [("        const openEvent = store.context.openEvent;\n        if (event.nativeEvent.pointerType === \"touch\" ||\n            !store.select(\"open\") ||",
+                        "        const openEvent = store.context.openEvent;\n        if (true ||\n            !store.select(\"open\") ||")]),
+    ],
+    # Each popup opens from hover only once.
+    "hover-opens-once": (HOVER_TRIGGER, [
+        ("if (shouldOpen?.() !== false &&", "if (!store.hoverOpened && shouldOpen?.() !== false &&"),
+        ("                store.setOpen(true, details);\n",
+         "                store.setOpen(true, details);\n                store.hoverOpened = true;\n"),
+    ]),
+    # A hovered nested trigger no longer holds back its parent tooltip.
+    "no-nested-suppression": (TOOLTIP, [("return !isNestedTriggerHoveredRef.current;", "return true;")]),
+    # A release outside dismisses, wherever the press started.
+    "release-outside-dismisses": (HOST, [
+        ("isAnchorTarget(press.layer, event.target, event.nativeEvent);\n    }",
+         "isAnchorTarget(press.layer, event.target, event.nativeEvent);\n"
+         "        if (pressOwner(event) !== press.layer.store)\n"
+         "            dismissNativeOutside(press.layer.store, event.nativeEvent, undefined, pressOwner(event));\n    }"),
+    ]),
+    # No popup dismisses on an outside press.
+    "no-outside-press": (DISMISS, [("if (outsidePress === false ||", "if (true ||")]),
+    # A key naming a parent popup closes it past the popup open inside it, as before the fix.
+    "escape-names-parent": (LAYER, [("store ? keyboardEscapeLayer(store) :", "store ? layers.get(store) :")]),
     # No popup dismisses on Escape.
     "no-escape": (DISMISS, [("if (!escapeKey) {", "if (true) {")]),
 }
@@ -50,21 +89,22 @@ CONTROLS = {
 
 def main():
     name, source, output = sys.argv[1:]
-    target, edits = CONTROLS[name]
-    changed = False
+    control = CONTROLS[name]
+    targets = dict(control if isinstance(control, list) else [control])
+    changed = set()
     with tarfile.open(source) as tar, tarfile.open(output, "w:gz") as broken:
         for member in tar.getmembers():
             data = tar.extractfile(member).read() if member.isfile() else None
-            if member.name == target:
+            if member.name in targets:
                 text = data.decode()
-                for old, new in edits:
+                for old, new in targets[member.name]:
                     assert text.count(old) == 1, (name, old, text.count(old))
                     text = text.replace(old, new)
                 data = text.encode()
                 member.size = len(data)
-                changed = True
+                changed.add(member.name)
             broken.addfile(member, io.BytesIO(data) if data is not None else None)
-    assert changed, "The control member is missing"
+    assert changed == set(targets), "A control member is missing"
 
 
 if __name__ == "__main__":

@@ -103,8 +103,6 @@ CASES += [
     case("close-modal.true", CLOSE, 180, "close-modal", (mark("opened"),)),
     case("close-modal.trap-focus", CLOSE, 180, "close-trap", (mark("opened"),)),
     case("close-none", CLOSE, 205, "close-none", (mark("opened"),)),
-    case("tooltip-escape", TOOLTIP, 1688, "tooltip-escape", (mark("opened"), ESCAPE, mark("end"))),
-    case("card-escape", CARD, 885, "card-escape", (mark("opened"), ESCAPE, mark("end"))),
     case("tooltip-return", TOOLTIP_TRIGGER, 148, "tooltip-return",
          (TAB, ("wait", 1.5), mark("opened"), ESCAPE, mark("closed"), LEAVE, mark("end"))),
     case("card-return", CARD_TRIGGER, 28, "card-return",
@@ -112,4 +110,88 @@ CASES += [
     case("card-two-triggers", CARD_DETACHED, 271, "card-two-triggers",
          (("tab-to", "trigger"), ("wait", 1), mark("first"), ESCAPE, mark("closed"), ("tab-to", "trigger-2"),
           ("wait", 1), mark("end"))),
+]
+
+
+def keyboard(name):
+    return ("keyboard-key", name)
+
+
+def hover(*targets):
+    """Move the mouse onto each target in turn, 40 ms apart."""
+    return ("hover", tuple((index * 40, target) for index, target in enumerate(targets)))
+
+
+def click_after(delay, target):
+    """Arrive on the target and click it `delay` ms later, in one injection.
+
+    A second move comes just before the press, as a moving mouse sends one. Without it, a press on a
+    trigger whose popup had already opened ended in a pointerleave at release (see the README).
+    """
+    return ("hover", ((0, target), (delay - 20, target), (delay, target, "d"), (delay + 60, target, "u")))
+
+
+# A point with nothing under it.
+EMPTY = (380, 820)
+PAUSE = ("wait", 1.5)
+
+# Hover popups. Each needs ReactFeatureFlags.dispatchPointerEvents, which the host app sets.
+CASES += [
+    case("tooltip-escape", TOOLTIP, 1688, "tooltip-escape", (mark("opened"), keyboard("ESCAPE"), mark("end"))),
+    case("card-escape", CARD, 885, "card-escape", (mark("opened"), keyboard("ESCAPE"), mark("end"))),
+    case("hover-click", POPUP, 152, "hover-click",
+         (click_after(100, "trigger"), PAUSE, mark("opened"), ("press", "mouse", "close"), mark("end"))),
+    case("hover-press-inside", ROOT, 192, "hover-press-inside",
+         (hover("trigger"), mark("first"), click_after(80, "more"), mark("pressed"), hover(EMPTY), mark("held"),
+          keyboard("ESCAPE"), mark("escaped"), hover("trigger"), mark("again"), hover(EMPTY), mark("end"))),
+    *[
+        case(f"{part}.{arrangement}", ROOT, line, f"{part}.{arrangement}", steps)
+        for line, part, steps in (
+            (1093, "hover-no-focus", (("tab-to", "trigger"), mark("focused"), hover("trigger"), PAUSE, mark("end"))),
+            (1114, "hover-keeps-focus",
+             (("without-ime",), ("press", "mouse", "last-input"), mark("focused"), hover("trigger"), PAUSE,
+              mark("opened"), hover("first-input"), PAUSE, mark("end"))),
+            (2507, "hover-reopen",
+             (click_after(400, "trigger"), mark("opened"), ("press", "mouse", "close"), mark("closed"),
+              hover(EMPTY), hover("trigger"), PAUSE, mark("end"))),
+        )
+        for arrangement in ARRANGEMENTS
+    ],
+    case("popover-card", ROOT, 3478, "popover-card",
+         (("press", "mouse", "trigger"), PAUSE, mark("inside"), hover("card-trigger"), PAUSE, mark("opened"),
+          keyboard("ESCAPE"), PAUSE, mark("end"))),
+    case("popover-tooltip", ROOT, 3527, "popover-tooltip",
+         (hover("trigger"), PAUSE, hover("tooltip-trigger"), PAUSE, mark("opened"), hover("tooltip"), PAUSE,
+          mark("end"))),
+    *[
+        case(f"card-reopen.{arrangement}", CARD, 492, f"card-reopen.{arrangement}",
+             (hover("trigger"), PAUSE, mark("opened"), keyboard("ESCAPE"), PAUSE, mark("closed"),
+              hover(EMPTY), hover("trigger"), PAUSE, mark("end")))
+        for arrangement in ARRANGEMENTS
+    ],
+    case("card-nested-press", CARD, 637, "card-nested-press",
+         (mark("opened"), ("drag", "child", "outside"), PAUSE, mark("end"))),
+    case("nested-tooltip", TOOLTIP, 3037, "nested-tooltip",
+         (("hover", ((0, "outer-area"), (150, "inner"), (190, "inner"))), ("wait", 2), mark("end"))),
+]
+
+DETACHED = "src/popover/root/PopoverRoot.detached-triggers.test.tsx"
+
+# Focus and dismissal rows that need no hover.
+CASES += [
+    case("trigger-unmount", DETACHED, 580, "trigger-unmount",
+         (("tab-to", "fallback"), mark("focused"), ("press", "mouse", "trigger"), PAUSE, mark("opened"),
+          ("press", "mouse", "close"), PAUSE, mark("end"))),
+    case("virtual-click", DETACHED, 468, "virtual-click",
+         (("press", "mouse", "trigger"), PAUSE, mark("opened"), ("press", "finger", "popup"), keyboard("ESCAPE"), PAUSE,
+          mark("closed"), ("tab-to", "trigger"), ENTER, PAUSE, mark("reopened"), ("a11y-click", "Outside"), PAUSE, mark("end"))),
+    case("dialog-after.button", ROOT, 2915, "dialog-after",
+         (("without-ime",), ("press", "mouse", "open-dialog"), PAUSE, mark("opened"),
+          ("press", "mouse", "inside-dialog"), PAUSE, mark("end"))),
+    case("dialog-after.enter", ROOT, 2915, "dialog-after",
+         (("without-ime",), ("press", "mouse", "open-dialog"), PAUSE, mark("opened"), keyboard("ENTER"), PAUSE,
+          mark("end"))),
+    case("focus-parent", ROOT, 3910, "focus-parent",
+         (("press", "mouse", "trigger"), PAUSE, mark("parent"), ("press", "mouse", "child-trigger"), ("wait", 3),
+          mark("inside"), keyboard("ESCAPE"), PAUSE, mark("first"), keyboard("ESCAPE"), PAUSE, mark("end"))),
 ]

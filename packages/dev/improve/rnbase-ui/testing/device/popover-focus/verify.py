@@ -153,7 +153,187 @@ def two_triggers(record):
     assert changes == [(True, "trigger-focus"), (False, "escape-key"), (True, "trigger-focus")], changes
 
 
+def changes(record, kind="openChange"):
+    return [(e["open"], e["reason"]) for e in record["events"] if e["type"] == kind]
+
+
+def present(mark, *ids, absent=()):
+    for test_id in ids:
+        assert test_id in mark["present"], (mark["name"], test_id, mark["present"])
+    for test_id in absent:
+        assert test_id not in mark["present"], (mark["name"], test_id, mark["present"])
+
+
+def hint_escape(record):
+    """1688, 885: one Escape close, reporting the trigger of a popup that was open by default."""
+    seen = marks(record)
+    present(seen["opened"], "popup")
+    assert seen["opened"]["focused"] == [], seen["opened"]["focused"]
+    present(seen["end"], absent=("popup",))
+    reported = [(e["open"], e["reason"], e["firstTrigger"]) for e in record["events"] if e["type"] == "openChange"]
+    assert reported == [(False, "escape-key", True)], reported
+
+
+def hover_click(record):
+    """152: a click before the hover delay opens, and Close returns focus to the trigger."""
+    seen = marks(record)
+    present(seen["opened"], "popup", "close")
+    focused(seen["end"], "trigger", popup=False)
+    assert changes(record) == [(True, "trigger-press"), (False, "close-press")], changes(record)
+
+
+def hover_press_inside(record):
+    """192: a press inside keeps this open after a leave, but not the next hover open."""
+    seen = marks(record)
+    for name in ("first", "pressed", "held", "again"):
+        present(seen[name], "popup")
+    present(seen["escaped"], absent=("popup",))
+    present(seen["end"], absent=("popup",))
+    assert changes(record) == [(True, "trigger-hover"), (False, "escape-key"),
+                               (True, "trigger-hover"), (False, "trigger-hover")], changes(record)
+
+
+def hover_no_focus(record):
+    """1093: a hover open leaves focus where it was."""
+    seen = marks(record)
+    focused(seen["focused"], "trigger", popup=False)
+    focused(seen["end"], "trigger", popup=True)
+    present(seen["end"], "close")
+    assert changes(record) == [(True, "trigger-hover")], changes(record)
+
+
+def hover_keeps_focus(record):
+    """1114: a hover open and close leave the other editor focused."""
+    seen = marks(record)
+    focused(seen["focused"], "last-input", popup=False)
+    focused(seen["opened"], "last-input", popup=True)
+    focused(seen["end"], "last-input", popup=False)
+    assert changes(record) == [(True, "trigger-hover"), (False, "trigger-hover")], changes(record)
+
+
+def hover_reopen(record):
+    """2507: after an early click and Close, hovering opens it again."""
+    seen = marks(record)
+    present(seen["opened"], "popup", "close")
+    present(seen["closed"], absent=("popup",))
+    present(seen["end"], "popup")
+    # The early click is accepted as a press and does not close the hover-opened popup.
+    assert changes(record) == [(True, "trigger-hover"), (True, "trigger-press"), (False, "close-press"),
+                               (True, "trigger-hover")], changes(record)
+
+
+def popover_card(record):
+    """3478: Escape from the popover closes it and the hover-opened card inside it."""
+    seen = marks(record)
+    focused(seen["inside"], "inside", popup=True)
+    focused(seen["opened"], "inside", popup=True)
+    present(seen["opened"], "card")
+    present(seen["end"], absent=("popup", "card"))
+    assert closes(record) == [(False, "escape-key")], closes(record)
+
+
+def popover_tooltip(record):
+    """3527: moving to a tooltip popup closes the hover-opened popover around its trigger."""
+    seen = marks(record)
+    present(seen["opened"], "popup", "tooltip")
+    present(seen["end"], absent=("popup",))
+    assert changes(record) == [(True, "trigger-hover"), (False, "trigger-hover")], changes(record)
+
+
+def card_reopen(record):
+    """492: hovering opens the card again after Escape."""
+    seen = marks(record)
+    present(seen["opened"], "popup")
+    present(seen["closed"], absent=("popup",))
+    present(seen["end"], "popup")
+    assert changes(record) == [(True, "trigger-hover"), (False, "escape-key"),
+                               (True, "trigger-hover")], changes(record)
+
+
+def card_nested_press(record):
+    """637: a press from the child popup to outside closes neither card."""
+    seen = marks(record)
+    present(seen["opened"], "parent", "child", "outside")
+    present(seen["end"], "parent", "child")
+    assert changes(record) == [] and changes(record, "childChange") == [], record["events"]
+
+
+def nested_tooltip(record):
+    """3037: the outer tooltip does not open while the pointer rests on the nested trigger."""
+    seen = marks(record)
+    present(seen["end"], "inner", absent=("outer-popup",))
+    assert changes(record) == [], changes(record)
+
+
+def trigger_unmount(record):
+    """580: Close returns focus to the element focused before the trigger left."""
+    seen = marks(record)
+    focused(seen["focused"], "fallback", popup=False)
+    present(seen["opened"], "popup", "close", absent=("trigger",))
+    focused(seen["end"], "fallback", popup=False)
+
+
+def virtual_click(record):
+    """468: an accessibility click outside closes a keyboard reopen that followed a touch."""
+    seen = marks(record)
+    present(seen["opened"], "popup")
+    present(seen["closed"], absent=("popup",))
+    present(seen["reopened"], "popup")
+    present(seen["end"], absent=("popup",))
+    assert changes(record) == [(True, "trigger-press"), (False, "escape-key"), (True, "trigger-press"),
+                               (False, "outside-press")], changes(record)
+
+
+def dialog_after(record, submits):
+    seen = marks(record)
+    focused(seen["opened"], "dialog-input")
+    present(seen["opened"], "popup", "dialog")
+    present(seen["end"], "popup", "dialog")
+    assert len([e for e in record["events"] if e["type"] == "submit"]) == submits, record["events"]
+    assert changes(record) == [], changes(record)
+
+
+def dialog_button(record):
+    """2915: pressing a button in a dialog opened after the popover keeps both."""
+    dialog_after(record, 0)
+    assert [e["name"] for e in record["events"] if e["type"] == "click"] == ["inside-dialog"], record["events"]
+
+
+def dialog_enter(record):
+    """2915: Enter in the dialog's form input submits once and keeps both."""
+    dialog_after(record, 1)
+
+
+def focus_parent(record):
+    """3910: Escape from the parent closes the kept-mounted child first, then the parent."""
+    seen = marks(record)
+    present(seen["parent"], "popup", absent=("child",))
+    focused(seen["inside"], "inside-parent", popup=True)
+    present(seen["inside"], "child")
+    present(seen["first"], "popup", absent=("child",))
+    present(seen["end"], absent=("popup", "child"))
+    assert changes(record, "childChange") == [(True, "trigger-press"), (False, "escape-key")], record["events"]
+    assert closes(record) == [(False, "escape-key")], closes(record)
+
+
 CHECKS = {
+    "trigger-unmount": trigger_unmount,
+    "virtual-click": virtual_click,
+    "dialog-after.button": dialog_button,
+    "dialog-after.enter": dialog_enter,
+    "focus-parent": focus_parent,
+    "tooltip-escape": hint_escape,
+    "card-escape": hint_escape,
+    "hover-click": hover_click,
+    "hover-press-inside": hover_press_inside,
+    "hover-no-focus": hover_no_focus,
+    "hover-keeps-focus": hover_keeps_focus,
+    "hover-reopen": hover_reopen,
+    "popover-card": popover_card,
+    "popover-tooltip": popover_tooltip,
+    "card-reopen": card_reopen,
+    "card-nested-press": card_nested_press,
+    "nested-tooltip": nested_tooltip,
     "nested-menu-keys": nested_menu_keys,
     "outside-focus": outside_focus,
     "menu-tab-out": menu_tab_out,
@@ -180,7 +360,7 @@ def check(key, record):
     assert "error" not in record, record["error"]
     ready = record["events"][0]
     assert ready["type"] == "ready" and ready["fabric"], ready
-    CHECKS[key.split(".")[0]](record)
+    CHECKS.get(key, CHECKS.get(key.split(".")[0]))(record)
 
 
 def report(records):

@@ -10,16 +10,23 @@ import java.lang.reflect.Method;
  * <p>Usage: Contact finger|mouse|stylus t,x,y [t,x,y ...] where t is milliseconds from the down
  * sample and x and y are screen pixels. The first sample is the down, the last the up, and every
  * sample between them is a move.
+ *
+ * <p>{@code Contact hover t,x,y [t,x,y ...]} moves a mouse with no button held: every sample is a
+ * hover move, so the pointer stays at the last position afterwards. A hover sample may end in
+ * {@code ,d} or {@code ,u} to press or release the primary button there, so one run can click an
+ * exact time after the pointer arrived.
  */
 public final class Contact {
   public static void main(String[] args) throws Exception {
     int source;
     int tool;
+    boolean hover = args[0].equals("hover");
     switch (args[0]) {
       case "finger":
         source = InputDevice.SOURCE_TOUCHSCREEN;
         tool = MotionEvent.TOOL_TYPE_FINGER;
         break;
+      case "hover":
       case "mouse":
         source = InputDevice.SOURCE_MOUSE;
         tool = MotionEvent.TOOL_TYPE_MOUSE;
@@ -45,16 +52,24 @@ public final class Contact {
       if (down) downTime = SystemClock.uptimeMillis();
       long wait = downTime + offset - SystemClock.uptimeMillis();
       if (wait > 0) Thread.sleep(wait);
+      String button = parts.length > 3 ? parts[3] : "";
+      if (button.equals("d")) downTime = SystemClock.uptimeMillis() - offset;
       int action =
-          down ? MotionEvent.ACTION_DOWN : up ? MotionEvent.ACTION_UP : MotionEvent.ACTION_MOVE;
-      int buttons = source == InputDevice.SOURCE_MOUSE && !up ? MotionEvent.BUTTON_PRIMARY : 0;
+          button.equals("d") ? MotionEvent.ACTION_DOWN
+              : button.equals("u") ? MotionEvent.ACTION_UP
+              : hover ? MotionEvent.ACTION_HOVER_MOVE
+              : down ? MotionEvent.ACTION_DOWN : up ? MotionEvent.ACTION_UP : MotionEvent.ACTION_MOVE;
+      int buttons =
+          button.equals("d") || source == InputDevice.SOURCE_MOUSE && !up && !hover
+              ? MotionEvent.BUTTON_PRIMARY
+              : 0;
       MotionEvent.PointerProperties properties = new MotionEvent.PointerProperties();
       properties.id = 0;
       properties.toolType = tool;
       MotionEvent.PointerCoords coords = new MotionEvent.PointerCoords();
       coords.x = x;
       coords.y = y;
-      coords.pressure = up ? 0 : 1;
+      coords.pressure = button.equals("d") || !up && !hover ? 1 : 0;
       coords.size = 1;
       MotionEvent event =
           MotionEvent.obtain(
