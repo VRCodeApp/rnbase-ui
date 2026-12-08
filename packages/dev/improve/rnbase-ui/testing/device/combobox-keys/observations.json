@@ -2380,5 +2380,48 @@
         }
       ]
     }
+  },
+  "rebasedPackage": {
+    "platform": "android-fabric-api-36",
+    "base": "652ea58e",
+    "appSha256": "23340e0287b1c90f5b4a05874ba05bb2ccae4f01f2d2ee8da7c49d4cc41b0fe2",
+    "packages": {
+      "react": "7f67a7f87188e0d7277ec8564aa9f2be4733cceecf123c42fe2e305ce36b4af0",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "servedFocusManagerSha256": "d3852481921e1f81278fe29f7772534d65bff3266ca453c8bddd84481b0dbf99",
+    "allScenes": {
+      "tab-after-enter": "passed",
+      "popup-enter": "passed",
+      "popup-escape": "passed",
+      "select-restore": "passed",
+      "reopen-during-close": "passed",
+      "filtered-exit": "passed",
+      "async-interrupted": "passed",
+      "read-only-browse": "passed",
+      "read-only-enter": "passed"
+    },
+    "popupRepeats": {
+      "popup-enter": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "popup-escape": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ]
+    }
   }
 }

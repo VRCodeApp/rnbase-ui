@@ -27,7 +27,7 @@ Opening this trigger with Enter on installed Android left focus on the trigger. 
 | `no-popup-exit`           | Leaving the popup no longer marks or validates       | popup-boundary, exit-validation |
 | `no-trigger-registration` | The Form is handed the editor instead of the trigger | form-trigger                    |
 
-Five further Android runs of all three scenes passed.
+Five further Android runs of all three scenes passed. On the rebased package, three more Android runs and one iPhone run passed. The controls were built before that rebase.
 
 ## Replay
 

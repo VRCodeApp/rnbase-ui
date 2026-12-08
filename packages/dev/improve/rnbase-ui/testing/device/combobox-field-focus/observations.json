@@ -451,5 +451,33 @@
         "exit-validation": "passed"
       }
     }
+  },
+  "rebasedPackage": {
+    "base": "652ea58e",
+    "androidAppSha256": "23340e0287b1c90f5b4a05874ba05bb2ccae4f01f2d2ee8da7c49d4cc41b0fe2",
+    "packages": {
+      "react": "7f67a7f87188e0d7277ec8564aa9f2be4733cceecf123c42fe2e305ce36b4af0",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "androidServedModules": {
+      "combobox/trigger/ComboboxTrigger.native.js": "1ed568c3d4d569a6cff87ec12dbef7d497eb3e54b7e65a02b2130af2a70af39b",
+      "combobox/popup/ComboboxPopup.native.js": "0b82702f2beb1ee874a4d55c1883a78468647af1131b79feaee079cbdeffc990",
+      "utils/popups/focus/FloatingFocusManager.native.js": "d3852481921e1f81278fe29f7772534d65bff3266ca453c8bddd84481b0dbf99"
+    },
+    "androidRepeats": {
+      "popup-boundary": ["passed", "passed", "passed"],
+      "form-trigger": ["passed", "passed", "passed"],
+      "exit-validation": ["passed", "passed", "passed"]
+    },
+    "ios": {
+      "popup-boundary": "passed",
+      "form-trigger": "passed",
+      "exit-validation": "passed"
+    },
+    "iosServedModules": {
+      "combobox/trigger/ComboboxTrigger.native.js": "1ed568c3d4d569a6cff87ec12dbef7d497eb3e54b7e65a02b2130af2a70af39b",
+      "combobox/popup/ComboboxPopup.native.js": "0b82702f2beb1ee874a4d55c1883a78468647af1131b79feaee079cbdeffc990",
+      "utils/popups/focus/FloatingFocusManager.native.js": "d3852481921e1f81278fe29f7772534d65bff3266ca453c8bddd84481b0dbf99"
+    }
   }
 }
