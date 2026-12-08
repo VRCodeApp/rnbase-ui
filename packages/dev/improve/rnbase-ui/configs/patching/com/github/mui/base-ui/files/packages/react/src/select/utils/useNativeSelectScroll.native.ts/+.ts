@@ -46,6 +46,8 @@ export function useNativeSelectScroll(store: SelectStore, part: ViewportPart, en
   const open = store.useState("open");
   const mounted = store.useState("mounted");
   const initialReveal = React.useRef(false);
+  // The selection this opening started from, until the opening reveal settles.
+  const openingSelection = React.useRef<number | null | undefined>(undefined);
   const needsReveal = React.useRef(false);
   const userScroll = React.useRef(false);
   const correction = React.useRef<{
@@ -138,7 +140,14 @@ export function useNativeSelectScroll(store: SelectStore, part: ViewportPart, en
       needsReveal.current = false;
       return;
     }
-    const currentIndex = () => store.state.activeIndex ?? (initialReveal.current ? null : store.state.selectedIndex);
+    const currentIndex = () => {
+      // A controlled opening can replace the value after the list has already highlighted the old
+      // row. Browser alignment leaves the list at the top then, so don't reveal that stale row.
+      const dropped = openingSelection.current;
+      const { activeIndex: active, selectedIndex: selected } = store.state;
+      if (!initialReveal.current && dropped != null && selected === null && active === dropped) return null;
+      return store.state.activeIndex ?? (initialReveal.current ? null : store.state.selectedIndex);
+    };
     const currentItem = () => store.context.listRef.current[currentIndex() ?? -1];
     const item = currentItem();
     // The opening key can set the index before the row registers its host.
@@ -185,6 +194,9 @@ export function useNativeSelectScroll(store: SelectStore, part: ViewportPart, en
 
   React.useLayoutEffect(() => {
     if (!mounted && !open) {
+      // The closed popup keeps its ScrollView, so rewind it along with the metrics. Otherwise the
+      // next opening measures and aligns rows at the old offset.
+      viewport.scrollTo(0);
       reset();
       if (enabled) store.update({
         scrollUpArrowVisible: false,
@@ -192,17 +204,19 @@ export function useNativeSelectScroll(store: SelectStore, part: ViewportPart, en
         ...(part === "popup" && { popupScrollOffset: 0, popupScrollRemaining: 0 }),
       });
     }
-  }, [enabled, mounted, open, part, reset, store]);
+  }, [enabled, mounted, open, part, reset, store, viewport]);
 
   React.useLayoutEffect(() => {
     if (!open) {
       initialReveal.current = false;
+      openingSelection.current = undefined;
       needsReveal.current = false;
       userScroll.current = false;
       correction.current = null;
       geometry.current = null;
       return;
     }
+    if (openingSelection.current === undefined) openingSelection.current = store.state.selectedIndex;
     if (enabled) {
       publish();
       revealCurrentItem();

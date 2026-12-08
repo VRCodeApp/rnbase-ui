@@ -768,6 +768,42 @@ describe("<Select.Root />", () => {
 
     it("resets a retained non-modal viewport after replacing its selected option", () =>
       verifyAlignedReplacement("stale-and-open", false));
+
+    // An installed app can keep the ScrollView across closes. Its offset must not outlive the metrics.
+    it("rewinds a retained viewport when the popup closes without a selection", async () => {
+      const viewport = measuredViewport(200, 20);
+      function Options({ open }: { open: boolean }) {
+        return (
+          <Select.Root open={open} modal={false}>
+            <Select.Trigger>
+              <Select.Value placeholder="Pick one" />
+            </Select.Trigger>
+            <Select.Portal>
+              <Select.Positioner anchor={anchor} alignItemWithTrigger={false}>
+                <Select.Popup
+                  testID="list"
+                  render={<ScrollView ref={viewport.ref} />}
+                  style={{ maxHeight: 200 }}
+                >
+                  {Array.from({ length: 40 }, (_, index) => (
+                    <Select.Item key={index} value={index} ref={viewport.item(index)}>
+                      {index}
+                    </Select.Item>
+                  ))}
+                </Select.Popup>
+              </Select.Positioner>
+            </Select.Portal>
+          </Select.Root>
+        );
+      }
+      const { rerender } = await renderSelectKeyboardFixture(renderFixture, <Options open />);
+      await viewport.report(800);
+      await viewport.report(800, 600);
+      const retained = viewport.nativeHost();
+      await rerender(<Options open={false} />);
+      await waitFor(() => expect(viewport.scroll).toHaveBeenLastCalledWith(0));
+      expect(viewport.nativeHost()).toBe(retained);
+    });
   });
 
   describe("prop: multiple", () => {
