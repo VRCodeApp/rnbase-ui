@@ -26,7 +26,7 @@
     "reactNative": "0.88.1 Fabric debug, W3C pointer events",
     "androidAppSha256": "005e217dde4f6401c00e0aeb746eabcf864775d187b69a5b5da85fd5305b049b",
     "input": "adb keyboard keys; primary mouse presses from slider-otp/MouseInput.java; screencap pixels",
-    "ios": "Not run. A stock View takes no keyboard focus on the iPhone, so no iPhone View focus was observed."
+    "ios": "Not run in this first replay, on a stock host where a View takes no keyboard focus. The later chip key replay under chipKeys ran chip-36, 243, 276, 318 and 450 on a host with enableImperativeFocus; chip-365 was not run on the iPhone."
   },
   "android": {
     "packages": {

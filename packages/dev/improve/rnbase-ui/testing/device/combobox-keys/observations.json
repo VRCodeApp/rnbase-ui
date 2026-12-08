@@ -4863,7 +4863,7 @@
       ]
     },
     "stalledKeyboardSamePosition": {
-      "cause": "When a controlled TextInput's value prop updates in a second commit (as in any useLayoutEffect-bridged React Native portal, including one with zero @rnbase-ui/react code), Fabric's TextInput syncs the previous value and then the new value, calling restartInput() and incrementing Android's RemoteInputConnectionImpl currentSessionId from 0 to 1. When the frozen IME unfreezes and replays its queued commitText calls with header.sessionId 0, Android rejects them with Session id mismatch, leaving only the fallback 'a'.",
+      "cause": "When a controlled TextInput's value prop updates in a second commit (as in any useLayoutEffect-bridged React Native portal, including one with zero @rnbase-ui/react code), Fabric's TextInput syncs the previous value and then the new value, after which Android's session advances (likely through restartInput(), which was not traced), incrementing Android's RemoteInputConnectionImpl currentSessionId from 0 to 1. When the frozen IME unfreezes and replays its queued commitText calls with header.sessionId 0, Android rejects them with Session id mismatch, leaving only the fallback 'a'. The library's Portal is such a bridge. Bisect values were read by hand from the scratch fixtures; no package hashes or fixtures were retained here.",
       "log": "RemoteInputConnectionImpl: Session id mismatch header.sessionId: 0 currentSessionId: 1 while calling commitText",
       "cases": {
         "stock-abs": {
