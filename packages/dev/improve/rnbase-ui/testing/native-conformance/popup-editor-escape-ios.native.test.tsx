@@ -216,6 +216,45 @@ it("binds list arrows only to the open editable single-line Combobox and honors 
   expect(bindListEditor).toHaveBeenCalledTimes(0);
 });
 
+it("binds list arrows to a Combobox editor inside its popup and closes once per Escape", async () => {
+  const bindListEditor = jest.fn();
+  jest
+    .mocked(TurboModuleRegistry.get)
+    .mockImplementation((name) =>
+      name === "RnbasePopupEditorEscape"
+        ? ({ prepare, bindEditor, bindListEditor } as never)
+        : realModule(name),
+    );
+  const changes: string[] = [];
+  const keyDown = jest.fn();
+  await mount(
+    <View testID="root">
+      <PortalHost>
+        <Combobox.Root
+          open
+          items={["Apple", "Banana"]}
+          onOpenChange={(_, details) => changes.push(details.reason)}
+        >
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.Input testID="combo" onKeyDown={keyDown} />
+                <Combobox.List>{() => null}</Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      </PortalHost>
+    </View>,
+  );
+  const editor = fabric.find(surface, "combo")!;
+  expect(bindListEditor).toHaveBeenCalledWith(expect.any(String), editor.tag);
+  await fabric.dispatchNode(editor, "topKeyPress", { key: "ArrowDown" });
+  expect(keyDown.mock.calls.map(([event]) => event.key)).toEqual(["ArrowDown"]);
+  await send("combo");
+  expect(changes).toEqual(["escape-key"]);
+});
+
 it("arms only the innermost open popup and rearms the parent after a separate close", async () => {
   const changes: string[] = [];
   function Nested() {

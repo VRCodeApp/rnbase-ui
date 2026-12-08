@@ -437,12 +437,15 @@ export function NativePopupEditorEscapeScope({
   enabled,
   editor,
   listNavigation = false,
+  dismisses = true,
   children,
 }: {
   store: PopupInteractionStore;
   enabled: boolean;
   editor?: Element | null | undefined;
   listNavigation?: boolean;
+  /** False for an editor inside the popup, whose portal scope already dismisses. */
+  dismisses?: boolean;
   children: React.ReactNode;
 }) {
   const [native] = React.useState(prepare);
@@ -493,7 +496,7 @@ export function NativePopupEditorEscapeScope({
       dismissNativeKeyboardEscape(event as unknown as React.KeyboardEvent, store);
     }
   }
-  if (external) return React.createElement(View, { style: { display: "contents" }, onKeyDown }, children);
+  if (external) return React.createElement(View, { style: { display: "contents" }, onKeyDown: dismisses ? onKeyDown : undefined }, children);
   return React.createElement(EscapeScope, {
     collapsable: false,
     accessible: false,

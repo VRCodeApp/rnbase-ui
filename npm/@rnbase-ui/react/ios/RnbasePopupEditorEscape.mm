@@ -13,6 +13,8 @@
 #import <React/RCTSurfacePresenter.h>
 #import <React/RCTTextInputComponentView.h>
 #import <React/RCTViewComponentView.h>
+#import <ReactCommon/RCTInteropTurboModule.h>
+#import <ReactCommon/RCTTurboModule.h>
 #import <objc/runtime.h>
 
 #include <react/renderer/components/view/ConcreteViewShadowNode.h>
@@ -273,18 +275,28 @@ void releaseEditor(RCTTextInputComponentView *view)
 
 @end
 
-@interface RnbasePopupEditorEscape : NSObject <RCTBridgeModule>
+// React Native creates a build-linked legacy module with a bare `new`, which skips
+// setSurfacePresenter:. A TurboModule is created through the host, which supplies it.
+@interface RnbasePopupEditorEscape : NSObject <RCTBridgeModule, RCTTurboModule, RCTSurfacePresenterObserver>
 @end
 
 @implementation RnbasePopupEditorEscape {
   __weak RCTSurfacePresenter *_presenter;
   NSString *_token;
   NSMapTable<NSString *, RCTTextInputComponentView *> *_editors;
+  // Main queue only. Bindings that arrived before their editor was mounted.
+  NSMutableDictionary<NSString *, NSArray<NSNumber *> *> *_pending;
 }
 
 RCT_EXPORT_MODULE()
 
 + (BOOL)requiresMainQueueSetup { return NO; }
+
+// Keep the RCT_EXPORT methods below as the module's JavaScript interface.
+- (std::shared_ptr<TurboModule>)getTurboModule:(const ObjCTurboModule::InitParams &)params
+{
+  return std::make_shared<ObjCInteropTurboModule>(params);
+}
 
 - (void)setSurfacePresenter:(id<RCTSurfacePresenterStub>)presenter
 {
@@ -300,6 +312,7 @@ RCT_EXPORT_BLOCKING_SYNCHRONOUS_METHOD(prepare)
     [[RCTComponentViewFactory currentComponentViewFactory]
         registerComponentViewClass:RnbasePopupEditorEscapeScopeView.class];
   });
+  [presenter addObserver:self];
   @synchronized (presenters()) {
     _token = _token ?: [NSUUID UUID].UUIDString;
     [presenters() setObject:presenter forKey:_token];
@@ -326,19 +339,43 @@ RCT_EXPORT_METHOD(bindListEditor:(NSString *)owner tag:(NSNumber *)tag)
       releaseEditor(previous);
     }
     [self->_editors removeObjectForKey:owner];
+    [self->_pending removeObjectForKey:owner];
     if (!tag) return;
-    UIView *host = [self->_presenter.mountingManager.componentViewRegistry findComponentViewWithTag:tag.intValue];
-    if (object_getClass(host) != RCTTextInputComponentView.class) return;
-    objc_setAssociatedObject(host, &listNavigationKey, @(listNavigation), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-    objc_setAssociatedObject(host, &inputOwnerKey, owner, OBJC_ASSOCIATION_COPY_NONATOMIC);
-    objc_setAssociatedObject(host, &inputPresenterKey, self->_token, OBJC_ASSOCIATION_COPY_NONATOMIC);
-    object_setClass(host, RnbasePopupEditorEscapeInputView.class);
-    [self->_editors setObject:(RCTTextInputComponentView *)host forKey:owner];
+    if (![self attachOwner:owner tag:tag listNavigation:listNavigation]) {
+      if (!self->_pending) self->_pending = [NSMutableDictionary new];
+      self->_pending[owner] = @[ tag, @(listNavigation) ];
+    }
   });
+}
+
+// Returns NO only while the editor is not mounted yet.
+- (BOOL)attachOwner:(NSString *)owner tag:(NSNumber *)tag listNavigation:(BOOL)listNavigation
+{
+  UIView *host = [_presenter.mountingManager.componentViewRegistry findComponentViewWithTag:tag.intValue];
+  if (!host) return NO;
+  if (object_getClass(host) != RCTTextInputComponentView.class) return YES;
+  objc_setAssociatedObject(host, &listNavigationKey, @(listNavigation), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+  objc_setAssociatedObject(host, &inputOwnerKey, owner, OBJC_ASSOCIATION_COPY_NONATOMIC);
+  objc_setAssociatedObject(host, &inputPresenterKey, _token, OBJC_ASSOCIATION_COPY_NONATOMIC);
+  object_setClass(host, RnbasePopupEditorEscapeInputView.class);
+  [_editors setObject:(RCTTextInputComponentView *)host forKey:owner];
+  return YES;
+}
+
+// JavaScript can ask for a binding in the commit that creates the editor.
+- (void)didMountComponentsWithRootTag:(NSInteger)rootTag
+{
+  for (NSString *owner in _pending.allKeys) {
+    NSArray<NSNumber *> *request = _pending[owner];
+    if ([self attachOwner:owner tag:request[0] listNavigation:request[1].boolValue]) {
+      [_pending removeObjectForKey:owner];
+    }
+  }
 }
 
 - (void)invalidate
 {
+  [_presenter removeObserver:self];
   @synchronized (presenters()) {
     if (_token) [presenters() removeObjectForKey:_token];
   }
@@ -348,6 +385,7 @@ RCT_EXPORT_METHOD(bindListEditor:(NSString *)owner tag:(NSNumber *)tag)
       if ([objc_getAssociatedObject(host, &inputOwnerKey) isEqual:owner]) releaseEditor(host);
     }
     [self->_editors removeAllObjects];
+    [self->_pending removeAllObjects];
   });
 }
 

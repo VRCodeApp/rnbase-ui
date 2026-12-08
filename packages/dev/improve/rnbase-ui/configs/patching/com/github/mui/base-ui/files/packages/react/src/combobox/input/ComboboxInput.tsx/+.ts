@@ -309,11 +309,16 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
         comboboxChipStartKey={comboboxChipStartKey}
         comboboxActiveOption={(open || inline) && !disabled ? activeItemLabel : undefined}
       >
-        {hasPositionerParent ? renderedInput : (
-          <NativePopupEditorEscapeScope store={store.interactions} enabled={!inline && !disabled} editor={escapeEditor} listNavigation={open && !readOnly && !multiline}>
-            {renderedInput}
-          </NativePopupEditorEscapeScope>
-        )}
+        <NativePopupEditorEscapeScope
+          store={store.interactions}
+          // An editor inside the popup only needs the list arrows. Its portal handles Escape.
+          enabled={!inline && !disabled && (!hasPositionerParent || (open && !readOnly && !multiline))}
+          editor={escapeEditor}
+          listNavigation={open && !readOnly && !multiline}
+          dismisses={!hasPositionerParent}
+        >
+          {renderedInput}
+        </NativePopupEditorEscapeScope>
       </NativeHardwareInput>
       {receivesAutofill && (
         <NativeTextInputAutofill
