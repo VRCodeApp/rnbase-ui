@@ -32,6 +32,16 @@ CONTROLS = {
         NUMBER: [("validateNativeAutofill && !textInput.disabled && !textInput.readOnly && (",
                   "validateNativeAutofill && (")],
     },
+    # The invalid mark is inverted: a disabled field carries it and a read-only one does not.
+    "inverted-invalid": {NUMBER: [("'aria-invalid': !disabled && invalid ? true : undefined,",
+                                   "'aria-invalid': disabled && invalid ? true : undefined,")]},
+    # A read-only field loses its invalid mark, from both the Input and Field validation.
+    "readonly-not-invalid": {NUMBER: [
+        ("'aria-invalid': !disabled && invalid ? true : undefined,",
+         "'aria-invalid': !disabled && !readOnly && invalid ? true : undefined,"),
+        ("validation.getValidationProps(disabled, props)",
+         "validation.getValidationProps(disabled || readOnly, props)"),
+    ]},
     # Read-only and disabled editors stay editable and registered.
     "unlock": {
         HOST: [("editable: inputEditable,", "editable: true,"),

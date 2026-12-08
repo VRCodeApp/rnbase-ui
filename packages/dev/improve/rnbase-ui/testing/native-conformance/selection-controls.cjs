@@ -116,6 +116,20 @@ function otpComposition(line, title, scene) {
   };
 }
 
+/** A locked NumberField receiving a system autofill dataset on installed Android. */
+function numberFieldLockedFill(line, where, scene) {
+  return {
+    title: `<NumberField /> › Form › ignores hidden-input autofill when $lockState ${where} Field`,
+    line,
+    platformEvidence: {
+      platform: "android-fabric-api-36",
+      status: "passed",
+      receipt: "../device/combobox-autofill-android/observations.json",
+      scene,
+    },
+  };
+}
+
 function otpPasteEvidence(part, line) {
   return {
     platform: "android-jvm-api-35",
@@ -1935,8 +1949,8 @@ const dedicatedCases = {
         "Form › validates the parsed number when handling browser autofill",
         "number-quantity",
       ),
-      "<NumberField /> › Form › ignores hidden-input autofill when $lockState inside Field",
-      "<NumberField /> › Form › ignores hidden-input autofill when $lockState outside Field",
+      numberFieldLockedFill(1953, "inside", "number-readOnly-field and number-disabled-field"),
+      numberFieldLockedFill(1995, "outside", "number-readOnly-plain and number-disabled-plain"),
       "<NumberField /> › blocks submission when step mismatch occurs",
       "<NumberField /> › blocks submission when step mismatch occurs with default step",
       '<NumberField /> › does not block submission when step="any"',
@@ -2548,23 +2562,6 @@ const behaviorResiduals = [
     title: "<OTPField.Root /> › " + title,
     remaining,
     ...(scene && { platformEvidence: otpLabelEvidence(scene) }),
-  })),
-  ...[
-    "ignores hidden-input autofill when $lockState inside Field",
-    "ignores hidden-input autofill when $lockState outside Field",
-  ].map((title) => ({
-    file: "src/number-field/root/NumberFieldRoot.test.tsx",
-    title: "<NumberField /> › Form › " + title,
-    remaining:
-      "On installed Android a system autofill dataset aimed at the locked NumberField changes nothing: no value callback, the editor keeps 1, and inside a Field the server error and aria-invalid stay. The same route fills an unlocked editor. The upstream assertion that a hidden type=number input exists is browser-only.",
-    platformEvidence: {
-      platform: "android-fabric-api-36",
-      status: "passed",
-      receipt: "../device/combobox-autofill-android/observations.json",
-      scene: title.endsWith("inside Field")
-        ? "number-readOnly-field and number-disabled-field"
-        : "number-readOnly-plain and number-disabled-plain",
-    },
   })),
   ...[
     [

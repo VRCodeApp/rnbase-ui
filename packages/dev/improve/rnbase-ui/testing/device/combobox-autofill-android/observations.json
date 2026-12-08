@@ -755,12 +755,12 @@
   },
   "numberFieldLocks": {
     "android": {
-      "appSha256": "147977481f3251e15d67ac275c494ea4d916baa63d9c27e4e738acaee4adf427",
+      "appSha256": "af3e0f7eca58ff437b8ad8070e26339398df71f5998504cbfdd6025e529edc1b",
       "packages": {
-        "react": "2b186460d95cb6d7fa5d454050fe5f1148feccdf3d475b1fd728656d93dd9f1b",
+        "react": "b2f8381a897226ca2cfd0d2209b220a5062721c47dbdc7b46a271f2e613f5248",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
-      "servedFixtureSha256": "dfbcf13d530c8d1ebfc2054a65c96c674d61406efbaae7671f4ecfaca70a8c34",
+      "servedFixtureSha256": "05c7cbd6a34d65f1beb41f800ff1d3d1e1fdb9d3d2ec394ccdaa25d7c27afcd0",
       "servedModules": {
         "combobox/input/ComboboxInput.native.js": "ea04d9009d6a79bc570c867e1710a2abf1c25111a3dd4e520e7e080889bea666",
         "combobox/root/AriaCombobox.native.js": "0de8da7af7f4c8ec3226ce2f9ec94341e7382e4341d1162f447bf55f24ffc8ae",
@@ -779,7 +779,7 @@
       "cases": {
         "number-readOnly-field": {
           "provider": ["offer 42 type=1 locked=0"],
-          "initial": ["Fixture anchor 42", "1", "server error", "Clean"],
+          "initial": ["Fixture anchor 42", "1", "test", "Clean"],
           "callbacks": [
             {
               "scene": "number-readOnly-field",
@@ -797,14 +797,17 @@
               "value": "42"
             }
           ],
-          "visible": ["42", "1", "server error", "Clean"],
+          "visible": ["42", "1", "test", "Clean"],
           "editor": "1",
-          "ariaInvalid": true,
+          "ariaInvalid": {
+            "beforeFill": true,
+            "afterFill": true
+          },
           "status": "passed"
         },
         "number-disabled-field": {
           "provider": ["locked-target type=1 enabled=false", "offer 42 type=1 locked=1"],
-          "initial": ["Fixture anchor 42", "1", "server error", "Clean"],
+          "initial": ["Fixture anchor 42", "1", "test", "Clean"],
           "callbacks": [
             {
               "scene": "number-disabled-field",
@@ -822,9 +825,12 @@
               "value": "42"
             }
           ],
-          "visible": ["42", "1", "server error", "Clean"],
+          "visible": ["42", "1", "test", "Clean"],
           "editor": "1",
-          "ariaInvalid": null,
+          "ariaInvalid": {
+            "beforeFill": null,
+            "afterFill": null
+          },
           "status": "passed"
         },
         "number-readOnly-plain": {
@@ -844,7 +850,10 @@
           ],
           "visible": ["42", "1"],
           "editor": "1",
-          "ariaInvalid": null,
+          "ariaInvalid": {
+            "beforeFill": null,
+            "afterFill": null
+          },
           "status": "passed"
         },
         "number-disabled-plain": {
@@ -864,12 +873,15 @@
           ],
           "visible": ["42", "1"],
           "editor": "1",
-          "ariaInvalid": null,
+          "ariaInvalid": {
+            "beforeFill": null,
+            "afterFill": null
+          },
           "status": "passed"
         },
         "number-unlocked-field": {
           "provider": ["locked-target type=1 enabled=true", "offer 42 type=1 locked=1"],
-          "initial": ["Fixture anchor 42", "1", "server error", "Clean"],
+          "initial": ["Fixture anchor 42", "1", "test", "Clean"],
           "callbacks": [
             {
               "scene": "number-unlocked-field",
@@ -915,7 +927,10 @@
           ],
           "visible": ["42", "42", "Dirty"],
           "editor": "42",
-          "ariaInvalid": null,
+          "ariaInvalid": {
+            "beforeFill": true,
+            "afterFill": null
+          },
           "status": "passed"
         },
         "number-unlocked-plain": {
@@ -946,19 +961,40 @@
           ],
           "visible": ["42", "42"],
           "editor": "42",
-          "ariaInvalid": null,
+          "ariaInvalid": {
+            "beforeFill": null,
+            "afterFill": null
+          },
           "status": "passed"
         }
       }
     },
     "unlock-number": {
-      "appSha256": "147977481f3251e15d67ac275c494ea4d916baa63d9c27e4e738acaee4adf427",
-      "reactPackageSha256": "ec9e63bdcd42cd218c72f157a6ae0690884f4d7ff13c2c7c4dfcf31c0f96e7f7",
+      "appSha256": "af3e0f7eca58ff437b8ad8070e26339398df71f5998504cbfdd6025e529edc1b",
+      "reactPackageSha256": "b071ee84d3fd1d2c82a029b17b3b7910be984154981c2ba2da51dbbfbe3e11cd",
       "results": {
-        "number-readOnly-field": "[{'scene': 'number-readOnly-field', 'event': 'anchor', 'value': '42'}, {'scene': 'number-readOnly-field', 'event': 'value', 'value': 42, 'reason': 'none'}, {'scene': 'number-readOnly-field', 'event': 'invalid', 'ariaInva",
-        "number-disabled-field": "[{'scene': 'number-disabled-field', 'event': 'anchor', 'value': '42'}, {'scene': 'number-disabled-field', 'event': 'value', 'value': 42, 'reason': 'none'}, {'scene': 'number-disabled-field', 'event': 'invalid', 'ariaInva",
-        "number-readOnly-plain": "[{'scene': 'number-readOnly-plain', 'event': 'anchor', 'value': '42'}, {'scene': 'number-readOnly-plain', 'event': 'value', 'value': 42, 'reason': 'none'}, {'scene': 'number-readOnly-plain', 'event': 'invalid', 'ariaInva",
-        "number-disabled-plain": "[{'scene': 'number-disabled-plain', 'event': 'anchor', 'value': '42'}, {'scene': 'number-disabled-plain', 'event': 'value', 'value': 42, 'reason': 'none'}, {'scene': 'number-disabled-plain', 'event': 'invalid', 'ariaInva"
+        "number-readOnly-field": "The error did not stay: ['42', '42', 'Dirty']",
+        "number-disabled-field": "The error did not stay: ['42', '42', 'Dirty']",
+        "number-readOnly-plain": "Value calls: [{'scene': 'number-readOnly-plain', 'event': 'value', 'value': 42, 'reason': 'none'}]",
+        "number-disabled-plain": "Value calls: [{'scene': 'number-disabled-plain', 'event': 'value', 'value': 42, 'reason': 'none'}]"
+      }
+    },
+    "inverted-invalid": {
+      "appSha256": "af3e0f7eca58ff437b8ad8070e26339398df71f5998504cbfdd6025e529edc1b",
+      "reactPackageSha256": "a91cc3fc5cbe1adb5e4ff3e2a5ad3d6173bbebd29a0b5cff45be575576b399d4",
+      "results": {
+        "number-readOnly-field": "passed",
+        "number-disabled-field": "Invalid state before the fill: [True, True]",
+        "number-readOnly-plain": "passed",
+        "number-disabled-plain": "passed"
+      }
+    },
+    "readonly-not-invalid": {
+      "appSha256": "af3e0f7eca58ff437b8ad8070e26339398df71f5998504cbfdd6025e529edc1b",
+      "reactPackageSha256": "6790118fc71b4de356f7d76abc63556506df461f42c74cde455c7d098285d575",
+      "results": {
+        "number-readOnly-field": "Invalid state before the fill: [None, None]",
+        "number-disabled-field": "passed"
       }
     }
   }

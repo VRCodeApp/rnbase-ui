@@ -134,18 +134,23 @@ class AutofillReplay(Replay):
             require(self.editor(initial) == "1", str(initial))
             require([e["value"] for e in after if e["event"] == "anchor"] == [spec["fill"]], str(after))
             invalid = [e["ariaInvalid"] for e in events if e["event"] == "invalid"]
-            result["ariaInvalid"] = invalid[-1]
+            first = [e["ariaInvalid"] for e in before if e["event"] == "invalid"]
+            result["ariaInvalid"] = {"beforeFill": first[-1], "afterFill": invalid[-1]}
+            # The Field error and invalid state come first, so a control can fail them on their own.
+            if scene.endswith("-field"):
+                require("test" in self.texts(initial), f"No error before the fill: {initial}")
+                if lock != "unlocked":
+                    # A disabled control is not marked invalid.
+                    expected = True if lock == "readOnly" else None
+                    require(first[-1] == expected, f"Invalid state before the fill: {first}")
+                    require("test" in result["visible"], f"The error did not stay: {result['visible']}")
+                    require(invalid[-1] == expected, f"Invalid state after the fill: {invalid}")
             if lock == "unlocked":
                 require([(e["value"], e["reason"]) for e in values] == [(spec["value"], "none")], str(after))
                 require(result["editor"] == spec["fill"], str(result))
             else:
-                require(not values, str(after))
-                require(result["editor"] == "1", str(result))
-            if scene.endswith("-field"):
-                require("server error" in self.texts(initial), str(initial))
-                if lock != "unlocked":
-                    require("server error" in result["visible"], str(result))
-                    require(invalid[-1] == (True if lock == "readOnly" else None), str(invalid))
+                require(not values, f"Value calls: {values}")
+                require(result["editor"] == "1", f"Editor: {result['editor']}")
             return result
         if lock:
             require(self.editor(nodes, "anchor") == spec["fill"], f"The dataset never reached the anchor: {nodes}")

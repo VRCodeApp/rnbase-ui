@@ -290,7 +290,7 @@ for (const lock of ["readOnly", "disabled", "unlocked"]) {
       return (
         <Locked scene={scene} fill="42">
           {place === "field" ? (
-            <FieldState scene={scene} name="quantity" errors={{ quantity: "server error" }}>
+            <FieldState scene={scene} name="quantity" errors={{ quantity: "test" }}>
               {number}
             </FieldState>
           ) : (
