@@ -371,7 +371,14 @@ describe("Android Dialog keyboard bridge", () => {
         currentTarget: removeHost,
         nativeEvent: { pointerType: "mouse", pointerId: 1 },
       });
-      await expectPlatformFocus(popupHost, true);
+      // A frame can run between the two events on a busy host, so each may request focus.
+      await waitFor(() => expect(mockFocusDialogTarget).toHaveBeenCalled());
+      const scope = nativePublicHost(scopes()[0]!);
+      for (const [receiver, tag, promoted] of mockFocusDialogTarget.mock.calls) {
+        expect(receiver === scope).toBe(true);
+        expect(tag).toBe(findNodeHandle(popupHost));
+        expect(promoted).toBe(true);
+      }
     },
   );
 });
