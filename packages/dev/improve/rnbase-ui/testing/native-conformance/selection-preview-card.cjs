@@ -59,8 +59,6 @@ const residuals = {
   [positionerFile]: {
     "re-anchors to a newly entered line while reopening during close transition":
       "The renderer reverses a caller-retained native exit and checks new line geometry. The browser CSS transition is specific to web.",
-    "positions the popup relative to the side-aligned rect when opened via focus":
-      "The renderer delivers a focus event and verifies top placement. An installed Android app opens from Tab with the card 5 above the first of four lines (../device/popover-focus/lines.json, card-lines-focus). Unproven: that the installed check can fail. Its control changed the anchor width but not the y it reads.",
   },
   [detached]: {
     "keeps a default-open root open while a detached trigger migrates after the initial commit":
@@ -129,6 +127,8 @@ for (const [file, mappings] of Object.entries(dedicatedCases)) {
       const title = typeof entry === "string" ? entry : entry.title;
       const scene = {
         "keeps the popup aligned after page scroll": "card-lines-scroll",
+        "positions the popup relative to the side-aligned rect when opened via focus":
+          "card-lines-focus",
         "clears hovered-line coords when opened via focus": "card-lines-hover-focus",
       }[title.split(" › ").at(-1)];
       if (scene) {

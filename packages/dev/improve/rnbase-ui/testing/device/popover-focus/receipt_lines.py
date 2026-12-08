@@ -15,10 +15,9 @@ from receipt import digest, load, passed
 
 USED = {
     "ignore-hovered-line": "nativeInlineAnchor.native.js ignores the line the pointer chose",
+    "top-takes-last-line": "inlineRect.native.js returns the last line's box for side top",
     "focus-keeps-hovered-line": "PreviewCardStore.native.js keeps the hovered line across other opens",
 }
-# 721 passed, but its control (top-takes-last-line) left the y it checks unchanged, so it closes no row.
-UNCLOSED = ("card-lines-focus",)
 
 
 def observed(key, record):
@@ -47,7 +46,6 @@ def main():
             "tarballs": load(scratch / f"modules-lines-{name}.json")["tarballs"],
             "cases": broken,
         }
-    unclosed = {key: cases.pop(key) for key in UNCLOSED}
     assert all(any(key in control["cases"] for control in controls.values()) for key in cases)
     json.dump({
         "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
@@ -61,7 +59,7 @@ def main():
                 "dispatchPointerEvents": True,
             },
         },
-        "android": {"modules": load(scratch / "modules-lines.json"), "cases": cases, "unclosedCases": unclosed},
+        "android": {"modules": load(scratch / "modules-lines.json"), "cases": cases},
         "controls": controls,
     }, sys.stdout, indent=1)
     print()

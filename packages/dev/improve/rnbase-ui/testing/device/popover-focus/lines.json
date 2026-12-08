@@ -120,6 +120,60 @@
         ],
         "passed": true
       },
+      "card-lines-focus": {
+        "upstream": "src/preview-card/positioner/PreviewCardPositioner.test.tsx:721",
+        "scene": "card-lines-focus",
+        "inputs": [["key", "TAB x1 to trigger"]],
+        "events": [
+          {
+            "type": "openChange",
+            "open": true,
+            "reason": "trigger-focus"
+          },
+          {
+            "type": "geometry",
+            "trigger": {
+              "x": 100.19047546386719,
+              "y": 300.19049072265625,
+              "width": 139.8095245361328,
+              "height": 68.5714111328125
+            },
+            "positioner": {
+              "x": 116.57142639160156,
+              "y": 255.23809814453125,
+              "width": 80,
+              "height": 40
+            },
+            "lines": [
+              {
+                "x": 0,
+                "y": 0,
+                "width": 112.76190185546875,
+                "height": 18.66666603088379
+              },
+              {
+                "x": 0,
+                "y": 18.66666603088379,
+                "width": 132.1592254638672,
+                "height": 16.380952835083008
+              },
+              {
+                "x": 0,
+                "y": 35.0476188659668,
+                "width": 124.19047546386719,
+                "height": 16.380952835083008
+              },
+              {
+                "x": 0,
+                "y": 51.42856979370117,
+                "width": 95.61904907226562,
+                "height": 17.14285659790039
+              }
+            ]
+          }
+        ],
+        "passed": true
+      },
       "card-lines-hover-focus": {
         "upstream": "src/preview-card/positioner/PreviewCardPositioner.test.tsx:771",
         "scene": "card-lines-hover-focus",
@@ -193,69 +247,13 @@
         ],
         "passed": true
       }
-    },
-    "unclosedCases": {
-      "card-lines-focus": {
-        "upstream": "src/preview-card/positioner/PreviewCardPositioner.test.tsx:721",
-        "scene": "card-lines-focus",
-        "inputs": [["key", "TAB x1 to trigger"]],
-        "events": [
-          {
-            "type": "openChange",
-            "open": true,
-            "reason": "trigger-focus"
-          },
-          {
-            "type": "geometry",
-            "trigger": {
-              "x": 100.19047546386719,
-              "y": 300.19049072265625,
-              "width": 139.8095245361328,
-              "height": 68.5714111328125
-            },
-            "positioner": {
-              "x": 116.57142639160156,
-              "y": 255.23809814453125,
-              "width": 80,
-              "height": 40
-            },
-            "lines": [
-              {
-                "x": 0,
-                "y": 0,
-                "width": 112.76190185546875,
-                "height": 18.66666603088379
-              },
-              {
-                "x": 0,
-                "y": 18.66666603088379,
-                "width": 132.1592254638672,
-                "height": 16.380952835083008
-              },
-              {
-                "x": 0,
-                "y": 35.0476188659668,
-                "width": 124.19047546386719,
-                "height": 16.380952835083008
-              },
-              {
-                "x": 0,
-                "y": 51.42856979370117,
-                "width": 95.61904907226562,
-                "height": 17.14285659790039
-              }
-            ]
-          }
-        ],
-        "passed": true
-      }
     }
   },
   "controls": {
     "ignore-hovered-line": {
       "change": "nativeInlineAnchor.native.js ignores the line the pointer chose",
       "tarballs": {
-        "react": "5ca67c2874f812d049c7a5b9067ecf185c60a39cd3425d3a834f0cc622349abc",
+        "react": "5da7a0e37f11e080ef0169a49675a34708e43d0470ea790ab2b074af22c58219",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
       "cases": {
@@ -327,10 +325,73 @@
         }
       }
     },
+    "top-takes-last-line": {
+      "change": "inlineRect.native.js returns the last line's box for side top",
+      "tarballs": {
+        "react": "e2c923862b1e98f57fa182793e580de029c165615e1ea84de17e0d25047e3718",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "card-lines-focus": {
+          "upstream": "src/preview-card/positioner/PreviewCardPositioner.test.tsx:721",
+          "scene": "card-lines-focus",
+          "inputs": [["key", "TAB x1 to trigger"]],
+          "events": [
+            {
+              "type": "openChange",
+              "open": true,
+              "reason": "trigger-focus"
+            },
+            {
+              "type": "geometry",
+              "trigger": {
+                "x": 100.19047546386719,
+                "y": 300.19049072265625,
+                "width": 139.8095245361328,
+                "height": 68.5714111328125
+              },
+              "positioner": {
+                "x": 108.19047546386719,
+                "y": 306.6666564941406,
+                "width": 80,
+                "height": 40
+              },
+              "lines": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "width": 112.76190185546875,
+                  "height": 18.66666603088379
+                },
+                {
+                  "x": 0,
+                  "y": 18.66666603088379,
+                  "width": 132.1592254638672,
+                  "height": 16.380952835083008
+                },
+                {
+                  "x": 0,
+                  "y": 35.0476188659668,
+                  "width": 124.19047546386719,
+                  "height": 16.380952835083008
+                },
+                {
+                  "x": 0,
+                  "y": 51.42856979370117,
+                  "width": 95.61904907226562,
+                  "height": 17.14285659790039
+                }
+              ]
+            }
+          ],
+          "passed": false
+        }
+      }
+    },
     "focus-keeps-hovered-line": {
       "change": "PreviewCardStore.native.js keeps the hovered line across other opens",
       "tarballs": {
-        "react": "95528e89c08f8bdabf32cbfbcb9f90da983276528c7c11246eae62fef9254f31",
+        "react": "7892fb8b9effdabeffa013c9da47f4c4189b81ad03074c3445d3253a1fe26ba0",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
       "cases": {

@@ -19,7 +19,7 @@ LAYER = NATIVE + "utils/popups/portal/NativeOverlayLayer.native.js"
 USE_BUTTON = NATIVE + "internals/use-button/useButton.native.js"
 RELEASE = NATIVE + "utils/popups/portal/nativeReleaseLeave.native.js"
 INLINE_ANCHOR = NATIVE + "preview-card/utils/nativeInlineAnchor.native.js"
-INLINE_RECT = NATIVE + "utils/popups/inlineRect.js"
+INLINE_RECT = NATIVE + "utils/popups/inlineRect.native.js"
 CARD_STORE = NATIVE + "preview-card/store/PreviewCardStore.native.js"
 RECOVERY = "package/android/src/main/java/com/rnbaseui/keyboard/RnbasePopoverFocus.java"
 
@@ -93,8 +93,11 @@ CONTROLS = {
     "release-leave-closes": (RELEASE, [("return release != null", "return false && release != null")]),
     # The hovered line is forgotten, so a bottom card hangs under the last line.
     "ignore-hovered-line": (INLINE_ANCHOR, [("captured?.localPoint ?", "false ?")]),
-    # A top card without a hovered line measures from the last line instead of the first.
-    "top-takes-last-line": (INLINE_RECT, [("side === 't' ? firstRect : lastRect", "lastRect")]),
+    # A top card without a hovered line measures from the last line's own box instead of the first.
+    "top-takes-last-line": (INLINE_RECT, [
+        ("return createRect(targetRect.left, firstRect.top, targetRect.right, lastRect.bottom);",
+         "return side === 't' ? createClientRect(lastRect) : createRect(targetRect.left, firstRect.top, targetRect.right, lastRect.bottom);"),
+    ]),
     # An open for another reason keeps the line an earlier hover chose.
     "focus-keeps-hovered-line": (CARD_STORE, [
         ("if (reason !== REASONS.triggerHover) {", "if (false) {"),
