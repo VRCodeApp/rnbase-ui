@@ -48,6 +48,7 @@ BOTTOM_ANCHORED = {
     "ignore-drawer-axis",
     "ignore-cross-axis",
     "ignore-nested",
+    "nested-swipe",
     "event-target",
     "jitter",
     "mixed-axis",
@@ -128,6 +129,9 @@ class Android:
         node = next(n for n in self.nodes() if n.get("resource-id", "") == test_id)
         left, top, right, bottom = (int(v) / self.scale for v in re.findall(r"\d+", node.get("bounds")))
         return (left + right) / 2, (top + bottom) / 2
+
+    def accessibility_click(self, label):
+        run(*self.adb, "shell", f"CLASSPATH=/data/local/tmp/contact.jar app_process / Click '{label}'")
 
     def disable_ime(self):
         """Disable every enabled input method, and return them so they can be restored."""
@@ -232,7 +236,7 @@ def scroll_list(device):
 
 def replay(device, case):
     device.launch(case["scene"])
-    ready = "ready" if case["scene"] == "focus-disabled" else "area" if case["scene"] in ("swipe-open", "swipe-open-content", "swipe-area-only") else "popup-layout"
+    ready = "ready" if case["scene"] in ("focus-default", "focus-disabled", "focus-popover", "focus-menu") else "area" if case["scene"] in ("swipe-open", "swipe-open-content", "swipe-area-only") else "popup-layout"
     wait_for(device, lambda e: e["type"] == ready, f"{case['key']} {ready}")
     time.sleep(1.5)
     record = {"key": case["key"], "file": case["file"], "line": case["line"], "scene": case["scene"]}
@@ -244,6 +248,10 @@ def replay(device, case):
             device.contact(step[1], samples)
             record.setdefault("contacts", []).append({"tool": step[1], "samples": samples})
             time.sleep(0.8)
+        elif step[0] == "click":
+            device.accessibility_click(step[1])
+            record["accessibilityClick"] = step[1]
+            time.sleep(1.0)
         elif step[0] == "without-ime":
             ime = device.disable_ime()
             record["disabledInputMethods"] = ime

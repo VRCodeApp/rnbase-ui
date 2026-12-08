@@ -161,6 +161,19 @@ def opened_by_trigger(v):
     }
 
 
+def default_focus(v):
+    return {
+        **opened_by_trigger(v),
+        "popup holds input focus": v.marks["opened"]["focused"] == ["popup"],
+        "popup editor never takes focus": not [e for e in v.of("focus") if e["name"] == "popup-input"],
+    }
+
+
+CHECKS["focus-default"] = default_focus
+CHECKS["focus-activate"] = default_focus
+# No declaration: the record is compared between packages.
+for neighbor in ("focus-popover", "focus-menu"):
+    CHECKS[neighbor] = lambda v: {"popup opens": v.shows("Neighbor popup", "opened")}
 CHECKS["focus-disabled"] = lambda v: {
     **opened_by_trigger(v),
     "trigger holds input focus": v.marks["opened"]["focused"] == ["trigger"],
@@ -192,6 +205,26 @@ CHECKS["focus-keys-hosted"] = lambda v: {
     "editor receives both keys": keys(v, "fieldKey", 0, float("inf")) == ["ArrowDown", "a"],
     "no key reaches the View around the root": keys(v, "outerKey", 0, float("inf")) == [],
 }
+
+
+def nested_threshold(v):
+    moves = [e for e in v.of("touch") if e["phase"] == "move"]
+    first_move, end = moves[0]["n"], [e for e in v.of("touch") if e["phase"] == "end"][-1]["n"]
+
+    def marked(part, key, **window):
+        return any(e[key] for e in v.of(part, **window))
+
+    return {
+        "no viewport is marked as holding a nested dialog": not marked("parent-viewport", "nestedDialogOpen")
+        and not marked("child-viewport", "nestedDialogOpen"),
+        "parent is unmarked before movement": not marked("parent-popup", "nestedSwiping", until=first_move),
+        "parent is marked while the contact moves": marked(
+            "parent-popup", "nestedSwiping", after=first_move, until=end
+        ),
+    }
+
+
+CHECKS["nested-swipe"] = nested_threshold
 
 
 def judge(record):

@@ -548,3 +548,7 @@ Installed Drawer replays on Android API 36 and an iOS 27.2 iPhone simulator comp
 An installed replay showed that an unretained Drawer opened after 28 points, because a vertical opening drag mounted no popup to measure. It now measures the popup under the drag and applies upstream's half-size or release-speed rule, which completes the SwipeArea size threshold declaration on both platforms. [Records and limits](../device/drawer-contacts/README.md#opening-threshold)
 
 The same replays showed that a `data-base-ui-swipe-ignore` marker on a plain View did not stop a swipe, because only `Drawer.Content` read it. The viewport now reads the marker from every native host between the touch target and itself. The [installed record](../device/drawer-contacts/swipe-ignore.json) completes Viewport line 745. The axis declarations keep their `defaultPrevented` assertions open.
+
+A mouse press or accessibility activation left a nonmodal Drawer popup without input focus on Android, because its View is not focusable. The popup now asks for focus outside Tab traversal, and the [installed record](../device/drawer-contacts/popup-focus.json) completes Popup lines 97 and 124. Under a `PortalHost`, keys still do not bubble to a logical ancestor of the portal, so line 145 stays partial.
+
+An [installed nested swipe](../device/drawer-contacts/nested-swipe.json) marks the parent only once the child drag passes its threshold, which completes Viewport line 1446.

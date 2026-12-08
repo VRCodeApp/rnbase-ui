@@ -5,6 +5,7 @@ receipt.py scratch-dir android-fingerprint > contacts.json
 receipt.py scratch-dir android-fingerprint --measure commit > size-threshold.json
 receipt.py scratch-dir android-fingerprint --ignore commit > swipe-ignore.json
 receipt.py scratch-dir android-fingerprint --focus commit > popup-focus.json
+receipt.py scratch-dir android-fingerprint --nested commit > nested-swipe.json
 
 scratch-dir holds android.json, ios.json, modules-<platform>.json, one control-<name>.json,
 modules-control-<name>.json and control-<name>/ tarballs for each control, packs-fix2/ with the
@@ -88,7 +89,7 @@ def observed(record):
     return result
 
 
-def against_parent(scratch, host, commit, run, control):
+def against_parent(scratch, host, commit, run, control, label="parent"):
     """A full replay on the package under test, with the failing cases on its parent."""
     receipt = {
         "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
@@ -101,7 +102,7 @@ def against_parent(scratch, host, commit, run, control):
         receipt[platform] = {
             "modules": load(scratch / f"modules-{platform}-{run}.json"),
             "cases": {key: observed(record) for key, record in records.items()},
-            "parent": {
+            label: {
                 "tarballs": load(scratch / f"modules-{control}-{platform}.json")["tarballs"],
                 "cases": {key: observed(record) for key, record in parent.items()},
             },
@@ -110,9 +111,9 @@ def against_parent(scratch, host, commit, run, control):
 
 
 def focus(scratch, host, commit):
-    """The popup focus replays with enableKeyEvents on, and one broken archive for each."""
+    """The popup focus replays with enableKeyEvents on, the same run before the fix, and controls."""
     controls = {}
-    for name in ("ignore-initial-false", "let-navigation-bubble"):
+    for name in ("no-popup-focus-option", "ignore-initial-false", "let-navigation-bubble"):
         records = load(scratch / f"control-{name}.json")
         controls[name] = {
             "tarballs": load(scratch / f"modules-control-{name}.json")["tarballs"],
@@ -128,6 +129,9 @@ def focus(scratch, host, commit):
         "android": {
             "modules": load(scratch / "modules-android-focus.json"),
             "cases": {key: observed(record) for key, record in records.items()},
+        },
+        "beforeFix": {
+            key: observed(record) for key, record in load(scratch / "nb-before.json").items()
         },
         "controls": controls,
     }
@@ -155,6 +159,11 @@ def main():
             },
         },
     }
+    if "--nested" in sys.argv:
+        replay = against_parent(scratch, receipt["host"], sys.argv[-1], "nested", "ctl-n", "neverClaim")
+        json.dump(replay, sys.stdout, indent=1)
+        print()
+        return
     if "--focus" in sys.argv:
         json.dump(focus(scratch, receipt["host"], sys.argv[-1]), sys.stdout, indent=1)
         print()

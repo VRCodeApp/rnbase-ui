@@ -42,7 +42,15 @@ CONTROLS = {
     # initialFocus={false} falls back to the default popup target.
     "ignore-initial-false": (
         POPUP,
-        [("initialFocus: initialFocus ?? popupRef", "initialFocus: initialFocus || popupRef")],
+        [("initialFocus: initialFocus ?? popupRef", "initialFocus: initialFocus || popupRef"),
+         ("focusPopupWithoutTabStop: modal === false && initialFocus === undefined",
+          "focusPopupWithoutTabStop: modal === false && !initialFocus")],
+    ),
+    # The nonmodal popup no longer asks to be focused outside Tab traversal.
+    "no-popup-focus-option": (
+        POPUP,
+        [("focusPopupWithoutTabStop: modal === false && initialFocus === undefined",
+          "focusPopupWithoutTabStop: false")],
     ),
     # Composite keys are read only from the DOM field, which a native key event lacks.
     "let-navigation-bubble": (

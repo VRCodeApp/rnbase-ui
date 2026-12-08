@@ -25,11 +25,18 @@ The `ignore-drawer-axis`, `ignore-cross-axis` and `ignore-nested` records show t
 
 ## Popup focus and keys
 
-[popup-focus.json](popup-focus.json) replays `DrawerPopup.test.tsx` lines 124 and 145 on Android with `enableKeyEvents` on and the soft keyboard disabled. No declaration here is counted as complete.
+[popup-focus.json](popup-focus.json) replays `DrawerPopup.test.tsx` lines 97, 124 and 145 on Android, on an app with `enableKeyEvents` and `dispatchPointerEvents` on. Lines 97 and 124 are counted as complete.
 
-- Line 145 passes with an inline portal: ArrowDown stays inside the popup and `a` reaches the View around the root. Removing the native key fallback lets ArrowDown escape. Under a `PortalHost` that View is no native ancestor of the popup, so neither key reaches it.
-- Line 124's trigger keeps focus after a mouse press, but so does an archive that ignores `initialFocus={false}`. A mouse-opened nonmodal drawer with the default `initialFocus` also leaves focus on the trigger, where upstream focuses the popup: the shared mouse focus command refuses a popup View that is not focusable.
-- Line 97 uses a scripted `.click()`. An accessibility click arrives as the `activate` action, not as a bare `View.performClick()`, so no installed route reproduces it.
+A nonmodal popup with the default `initialFocus` now asks `RnbaseHardwareKeyScope` to focus it although its View stays out of Tab traversal. Before that, a mouse press left focus on the trigger and an accessibility activation moved it nowhere. The record keeps that run as `beforeFix`.
+
+- Line 97's `.click()` has no pointer. The nearest installed routes are a mouse press and an accessibility activation, and both focus the popup and leave its editor unfocused. An archive without the option fails both.
+- Line 124's mouse press leaves focus on the trigger. An archive that ignores `initialFocus={false}` focuses the popup and fails.
+- `focus-popover` and `focus-menu` open a Popover and a Menu by mouse. Neither sends the new option, and both end with the same focus owner before and after.
+- Line 145 stays partial. With an inline portal ArrowDown stays inside the popup and `a` reaches the View around the root. Under a `PortalHost` that View is no native ancestor of the popup, so neither key reaches it, while upstream bubbles `a` out of `Drawer.Portal`.
+
+## Nested swipe threshold
+
+[nested-swipe.json](nested-swipe.json) completes `DrawerViewport.test.tsx` line 1446 on both platforms. A finger on the child drawer's button moves 5 and then 20 points down on Android. The parent popup is unmarked until after the first move and marked while the contact is still down, and neither viewport is ever marked as holding a nested dialog. iOS delivers one 20-point pan. An archive whose pan never claims the responder leaves the parent unmarked on both.
 
 ## Limits
 

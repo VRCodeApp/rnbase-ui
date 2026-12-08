@@ -63,6 +63,9 @@ const measuredLines = new Set([946, 1010, 1336, 1466, 1515, 1608]);
 // Viewport rows replayed with a swipe ignore marker on plain Views.
 const ignored = "swipe-ignore.json";
 const ignoredLines = new Set([745]);
+// Popup rows replayed after the nonmodal popup began taking its own default focus.
+const focused = "popup-focus.json";
+const nested = "nested-swipe.json";
 /** @type {[path: string, line: number, name: string, scenes: string[], platform: string][]} */
 const installedContacts = [
   [
@@ -220,9 +223,32 @@ const installedContacts = [
     ["ignore-bare", "ignore-layout-only"],
     bothFabric,
   ],
+  [
+    viewport,
+    1446,
+    "does not mark nested drawers as swiping until movement passes the threshold",
+    ["nested-swipe"],
+    bothFabric,
+  ],
+  [
+    popup,
+    97,
+    "defaults initial focus to the popup element",
+    ["focus-default", "focus-activate"],
+    androidFabric,
+  ],
+  [
+    popup,
+    124,
+    "leaves focus on the trigger when initial focus is disabled",
+    ["focus-disabled"],
+    androidFabric,
+  ],
 ];
 
 function installedReceipt(path, line) {
+  if (path === popup) return focused;
+  if (path === viewport && line === 1446) return nested;
   if (path === swipeArea && measuredLines.has(line)) return measured;
   if (path === viewport && ignoredLines.has(line)) return ignored;
   return "contacts.json";
@@ -230,7 +256,7 @@ function installedReceipt(path, line) {
 
 function registerInstalledContacts(behaviorCases, behaviorResiduals, dedicatedCases) {
   for (const [path, line, name, scenes, platform] of installedContacts) {
-    const part = path === viewport ? "Viewport" : "SwipeArea";
+    const part = path === viewport ? "Viewport" : path === popup ? "Popup" : "SwipeArea";
     const title = `<Drawer.${part} /> › ${name}`;
     const platformEvidence = {
       platform,
@@ -836,8 +862,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       "The public native backdrop receives the border-inclusive measured child height. Actual Yoga layout and the browser's separate offsetHeight and scrollHeight are outside this renderer.",
     "clears parent nested drawer state when a nested drawer starts closing before unmount":
       "Native asserts the ending state, clears parent ownership and completes the caller-owned exit. The pinned CSS animation timing is browser-specific.",
-    [triggerFocusTitle]:
-      "Both stock API 35 mouse hits reach the nonmodal Drawer trigger. The trigger opens the visible popup once and keeps the same native focus identity across the opening commit and four frames with zero popup focus commands, in both key profiles. On an installed app the trigger also keeps focus when the popup ignores initialFocus={false}, so that observation in device/drawer-contacts/popup-focus.json does not discriminate: a mouse-opened drawer never focuses its popup there. Installed popup focus by mouse and browser click timing remain open.",
+    [triggerFocusTitle]: null,
   };
   const gestureTargetResiduals = {
     "allows clicks on non-interactive elements without data-base-ui-swipe-ignore": null,
@@ -1042,16 +1067,6 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       file: `src/${popup}`,
       title: `<Drawer.Popup /> › ${title}`,
       remaining,
-      ...(title === triggerFocusTitle && {
-        line: 124,
-        platformEvidence: {
-          platform: "android-jvm-api-35",
-          status: "passed",
-          nativeFile: "popup-initial-focus-window.native.test.tsx",
-          receipt: "android-focus-scope/drawer-popup-focus.md",
-          scene: "drawer-false",
-        },
-      }),
     })),
     {
       file: `src/${popup}`,

@@ -1,12 +1,12 @@
 {
   "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
-  "packageSource": "20b1531a",
+  "packageSource": "5e77dfd0",
   "host": {
     "reactNative": "0.88.1 Fabric",
     "android": {
       "buildFingerprint": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
-      "appSha256": "2a3b40470fd709c5d4e709f29252a25675919895187e852252898ceb7c25b0c1",
-      "injectorSha256": "2ca93af72e5c3f8fdda7122f697ad999d3830bb11bb32558b8f81344681293c6",
+      "appSha256": "c02a07895009d4d16d1de62647f7c363b1de747300f423c455fce292af2a24ec",
+      "injectorSha256": "d80a6594c720f376e01f16a83f2f7eb878666e9a8b6fe26909b4bc24ac272e37",
       "dispatchPointerEvents": true,
       "featureFlags": {
         "enableKeyEvents": true
@@ -16,10 +16,10 @@
   "android": {
     "modules": {
       "tarballs": {
-        "react": "b8dc59cb12d0698dee6dfb49488fd4f2f815a65e263ded5e4b57b4b609c5241c",
+        "react": "d410075a868624d8c1e72a9029eff94e29bc913f75372628ff326a6c21260077",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
-      "servedModules": 295,
+      "servedModules": 450,
       "drawerModules": {
         "@rnbase-ui/react/dist/native/@exports/drawer/index.js": "d3b979d02f18bce43a10b3e5843737fb7ea8c2bbf4b916b8a734d8aab51d3959",
         "@rnbase-ui/react/dist/native/dialog/viewport/DialogViewport.native.js": "c8fe6e030920366f9105d45522967e1d06822c3f9bef481a2dbbea3abb72ccc2",
@@ -38,7 +38,7 @@
         "@rnbase-ui/react/dist/native/drawer/indent/DrawerIndent.native.js": "eb1bee165b92d22a7a0b66fe7d7081a585bbe10348c728ea2068e6ea55aacc81",
         "@rnbase-ui/react/dist/native/drawer/index.js": "b3e772571706121121cc2aff15e7599eab3129e14cf31df895d5ef0ce18d545e",
         "@rnbase-ui/react/dist/native/drawer/index.parts.js": "4d826bc23610f287f948cc1737557e52f36c76373cc6650f5c3c1c955e2b434b",
-        "@rnbase-ui/react/dist/native/drawer/popup/DrawerPopup.native.js": "c52a0efda35dd5b4b1c8981c6fa477d8c4313e2843fa335a22b1474b08db5414",
+        "@rnbase-ui/react/dist/native/drawer/popup/DrawerPopup.native.js": "3fe6fbf8940e70616be4cc46c0ac407af83e9e6bac453006fff8373888f28e76",
         "@rnbase-ui/react/dist/native/drawer/popup/DrawerPopupCssVars.js": "9769ca44a0632e4496156f00a08a0d3052a19108c38e31fd7835788265a992b2",
         "@rnbase-ui/react/dist/native/drawer/popup/DrawerPopupDataAttributes.js": "27e9cd7aeee5a2ac1fb2cfb1448c8be054aedee425a70c95f4a510bb7834e0c0",
         "@rnbase-ui/react/dist/native/drawer/portal/DrawerPortal.native.js": "d384617f1a75f107fa74c2e2f94b15dc5aba093f0f74daf1c315001571f8bc7f",
@@ -63,6 +63,189 @@
       }
     },
     "cases": {
+      "focus-default": {
+        "upstream": "src/drawer/popup/DrawerPopup.test.tsx:97",
+        "scene": "focus-default",
+        "requestedContacts": [
+          {
+            "tool": "mouse",
+            "samples": [
+              [0, 205.71428571428572, 196.0],
+              [60, 205.71428571428572, 196.0]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "openChange",
+            "open": true,
+            "reason": "trigger-press"
+          }
+        ],
+        "backdropSwiping": [],
+        "visibleAtMarks": {
+          "opened": [
+            "Drawer popup",
+            "Open drawer",
+            "outer-input",
+            "popup-input",
+            "scene focus-default"
+          ]
+        },
+        "focusedAtMarks": {
+          "opened": ["popup"]
+        },
+        "visible": [
+          "Drawer popup",
+          "Open drawer",
+          "outer-input",
+          "popup-input",
+          "scene focus-default"
+        ],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 205.7,
+            "y": 196
+          },
+          "last": {
+            "phase": "end",
+            "x": 205.7,
+            "y": 196
+          },
+          "count": 2
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "focus-activate": {
+        "upstream": "src/drawer/popup/DrawerPopup.test.tsx:97",
+        "scene": "focus-default",
+        "requestedContacts": [],
+        "callbacks": [
+          {
+            "type": "openChange",
+            "open": true,
+            "reason": "trigger-press"
+          }
+        ],
+        "backdropSwiping": [],
+        "visibleAtMarks": {
+          "opened": [
+            "Drawer popup",
+            "Open drawer",
+            "outer-input",
+            "popup-input",
+            "scene focus-default"
+          ]
+        },
+        "focusedAtMarks": {
+          "opened": ["popup"]
+        },
+        "visible": [
+          "Drawer popup",
+          "Open drawer",
+          "outer-input",
+          "popup-input",
+          "scene focus-default"
+        ],
+        "failedChecks": [],
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "focus-popover": {
+        "upstream": "src/drawer/popup/DrawerPopup.test.tsx:97",
+        "scene": "focus-popover",
+        "requestedContacts": [
+          {
+            "tool": "mouse",
+            "samples": [
+              [0, 205.71428571428572, 140.0],
+              [60, 205.71428571428572, 140.0]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "openChange",
+            "open": true,
+            "reason": "trigger-press"
+          }
+        ],
+        "backdropSwiping": [],
+        "visibleAtMarks": {
+          "opened": ["Neighbor popup", "Open neighbor", "scene focus-popover"]
+        },
+        "focusedAtMarks": {
+          "opened": ["trigger"]
+        },
+        "visible": ["Neighbor popup", "Open neighbor", "scene focus-popover"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 205.7,
+            "y": 140
+          },
+          "last": {
+            "phase": "end",
+            "x": 205.7,
+            "y": 140
+          },
+          "count": 2
+        }
+      },
+      "focus-menu": {
+        "upstream": "src/drawer/popup/DrawerPopup.test.tsx:97",
+        "scene": "focus-menu",
+        "requestedContacts": [
+          {
+            "tool": "mouse",
+            "samples": [
+              [0, 205.71428571428572, 140.0],
+              [60, 205.71428571428572, 140.0]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "openChange",
+            "open": true,
+            "reason": "trigger-press"
+          }
+        ],
+        "backdropSwiping": [],
+        "visibleAtMarks": {
+          "opened": ["Neighbor popup", "Open neighbor", "scene focus-menu"]
+        },
+        "focusedAtMarks": {
+          "opened": ["popup"]
+        },
+        "visible": ["Neighbor popup", "Open neighbor", "scene focus-menu"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 205.7,
+            "y": 140
+          },
+          "last": {
+            "phase": "end",
+            "x": 205.7,
+            "y": 140
+          },
+          "count": 2
+        }
+      },
       "focus-disabled": {
         "upstream": "src/drawer/popup/DrawerPopup.test.tsx:124",
         "scene": "focus-disabled",
@@ -229,10 +412,302 @@
       }
     }
   },
+  "beforeFix": {
+    "focus-default": {
+      "upstream": "src/drawer/popup/DrawerPopup.test.tsx:97",
+      "scene": "focus-default",
+      "requestedContacts": [
+        {
+          "tool": "mouse",
+          "samples": [
+            [0, 205.71428571428572, 196.0],
+            [60, 205.71428571428572, 196.0]
+          ]
+        }
+      ],
+      "callbacks": [
+        {
+          "type": "openChange",
+          "open": true,
+          "reason": "trigger-press"
+        }
+      ],
+      "backdropSwiping": [],
+      "visibleAtMarks": {
+        "opened": [
+          "Drawer popup",
+          "Open drawer",
+          "outer-input",
+          "popup-input",
+          "scene focus-default"
+        ]
+      },
+      "focusedAtMarks": {
+        "opened": ["trigger"]
+      },
+      "visible": [
+        "Drawer popup",
+        "Open drawer",
+        "outer-input",
+        "popup-input",
+        "scene focus-default"
+      ],
+      "failedChecks": ["popup holds input focus"],
+      "delivered": {
+        "first": {
+          "phase": "start",
+          "x": 205.7,
+          "y": 196
+        },
+        "last": {
+          "phase": "end",
+          "x": 205.7,
+          "y": 196
+        },
+        "count": 2
+      },
+      "popup": {
+        "open": true,
+        "swiping": false,
+        "ending": false,
+        "dismiss": false
+      }
+    },
+    "focus-activate": {
+      "upstream": "src/drawer/popup/DrawerPopup.test.tsx:97",
+      "scene": "focus-default",
+      "requestedContacts": [],
+      "callbacks": [
+        {
+          "type": "openChange",
+          "open": true,
+          "reason": "trigger-press"
+        }
+      ],
+      "backdropSwiping": [],
+      "visibleAtMarks": {
+        "opened": [
+          "Drawer popup",
+          "Open drawer",
+          "outer-input",
+          "popup-input",
+          "scene focus-default"
+        ]
+      },
+      "focusedAtMarks": {
+        "opened": ["outer-input"]
+      },
+      "visible": [
+        "Drawer popup",
+        "Open drawer",
+        "outer-input",
+        "popup-input",
+        "scene focus-default"
+      ],
+      "failedChecks": ["popup holds input focus"],
+      "popup": {
+        "open": true,
+        "swiping": false,
+        "ending": false,
+        "dismiss": false
+      }
+    },
+    "focus-popover": {
+      "upstream": "src/drawer/popup/DrawerPopup.test.tsx:97",
+      "scene": "focus-popover",
+      "requestedContacts": [
+        {
+          "tool": "mouse",
+          "samples": [
+            [0, 205.71428571428572, 140.0],
+            [60, 205.71428571428572, 140.0]
+          ]
+        }
+      ],
+      "callbacks": [
+        {
+          "type": "openChange",
+          "open": true,
+          "reason": "trigger-press"
+        }
+      ],
+      "backdropSwiping": [],
+      "visibleAtMarks": {
+        "opened": ["Neighbor popup", "Open neighbor", "scene focus-popover"]
+      },
+      "focusedAtMarks": {
+        "opened": ["trigger"]
+      },
+      "visible": ["Neighbor popup", "Open neighbor", "scene focus-popover"],
+      "failedChecks": [],
+      "delivered": {
+        "first": {
+          "phase": "start",
+          "x": 205.7,
+          "y": 140
+        },
+        "last": {
+          "phase": "end",
+          "x": 205.7,
+          "y": 140
+        },
+        "count": 2
+      }
+    },
+    "focus-menu": {
+      "upstream": "src/drawer/popup/DrawerPopup.test.tsx:97",
+      "scene": "focus-menu",
+      "requestedContacts": [
+        {
+          "tool": "mouse",
+          "samples": [
+            [0, 205.71428571428572, 140.0],
+            [60, 205.71428571428572, 140.0]
+          ]
+        }
+      ],
+      "callbacks": [
+        {
+          "type": "openChange",
+          "open": true,
+          "reason": "trigger-press"
+        }
+      ],
+      "backdropSwiping": [],
+      "visibleAtMarks": {
+        "opened": ["Neighbor popup", "Open neighbor", "scene focus-menu"]
+      },
+      "focusedAtMarks": {
+        "opened": ["popup"]
+      },
+      "visible": ["Neighbor popup", "Open neighbor", "scene focus-menu"],
+      "failedChecks": [],
+      "delivered": {
+        "first": {
+          "phase": "start",
+          "x": 205.7,
+          "y": 140
+        },
+        "last": {
+          "phase": "end",
+          "x": 205.7,
+          "y": 140
+        },
+        "count": 2
+      }
+    }
+  },
   "controls": {
+    "no-popup-focus-option": {
+      "tarballs": {
+        "react": "97eb48ba57617c3cee56d9730000c4558ca78a09ede093e9b4038463ce8b95ff",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "focus-default": {
+          "upstream": "src/drawer/popup/DrawerPopup.test.tsx:97",
+          "scene": "focus-default",
+          "requestedContacts": [
+            {
+              "tool": "mouse",
+              "samples": [
+                [0, 205.71428571428572, 196.0],
+                [60, 205.71428571428572, 196.0]
+              ]
+            }
+          ],
+          "callbacks": [
+            {
+              "type": "openChange",
+              "open": true,
+              "reason": "trigger-press"
+            }
+          ],
+          "backdropSwiping": [],
+          "visibleAtMarks": {
+            "opened": [
+              "Drawer popup",
+              "Open drawer",
+              "outer-input",
+              "popup-input",
+              "scene focus-default"
+            ]
+          },
+          "focusedAtMarks": {
+            "opened": ["trigger"]
+          },
+          "visible": [
+            "Drawer popup",
+            "Open drawer",
+            "outer-input",
+            "popup-input",
+            "scene focus-default"
+          ],
+          "failedChecks": ["popup holds input focus"],
+          "delivered": {
+            "first": {
+              "phase": "start",
+              "x": 205.7,
+              "y": 196
+            },
+            "last": {
+              "phase": "end",
+              "x": 205.7,
+              "y": 196
+            },
+            "count": 2
+          },
+          "popup": {
+            "open": true,
+            "swiping": false,
+            "ending": false,
+            "dismiss": false
+          }
+        },
+        "focus-activate": {
+          "upstream": "src/drawer/popup/DrawerPopup.test.tsx:97",
+          "scene": "focus-default",
+          "requestedContacts": [],
+          "callbacks": [
+            {
+              "type": "openChange",
+              "open": true,
+              "reason": "trigger-press"
+            }
+          ],
+          "backdropSwiping": [],
+          "visibleAtMarks": {
+            "opened": [
+              "Drawer popup",
+              "Open drawer",
+              "outer-input",
+              "popup-input",
+              "scene focus-default"
+            ]
+          },
+          "focusedAtMarks": {
+            "opened": ["outer-input"]
+          },
+          "visible": [
+            "Drawer popup",
+            "Open drawer",
+            "outer-input",
+            "popup-input",
+            "scene focus-default"
+          ],
+          "failedChecks": ["popup holds input focus"],
+          "popup": {
+            "open": true,
+            "swiping": false,
+            "ending": false,
+            "dismiss": false
+          }
+        }
+      }
+    },
     "ignore-initial-false": {
       "tarballs": {
-        "react": "5ee4f2145866efa1afca96058b1dce1ccf4619e6ce8ba6152d628e99cdc5842d",
+        "react": "0890d702e66d540b30e125338fbdf36ebe5bebac489c5a7eaa8e9c10d8a20e9a",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
       "cases": {
@@ -260,10 +735,10 @@
             "opened": ["Drawer popup", "Open drawer", "scene focus-disabled"]
           },
           "focusedAtMarks": {
-            "opened": ["trigger"]
+            "opened": ["popup"]
           },
           "visible": ["Drawer popup", "Open drawer", "scene focus-disabled"],
-          "failedChecks": [],
+          "failedChecks": ["trigger holds input focus", "nothing in the popup takes focus"],
           "delivered": {
             "first": {
               "phase": "start",
@@ -288,7 +763,7 @@
     },
     "let-navigation-bubble": {
       "tarballs": {
-        "react": "d39b1442a7bfd5493038cd3c38e8f4cda4e997fbf15a42716010af7d5b58a526",
+        "react": "d1374cff98c1bad4a8ecc8270c3a9e955a6369dc4a2bbf42ad9c2074465d91c3",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
       "cases": {

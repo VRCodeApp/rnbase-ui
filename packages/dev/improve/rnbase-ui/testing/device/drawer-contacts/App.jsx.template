@@ -2,6 +2,8 @@ import * as React from "react";
 import { Linking, Platform, Pressable, ScrollView, Settings, StyleSheet, Text, TextInput, View } from "react-native";
 import { Combobox } from "@rnbase-ui/react/combobox";
 import { Drawer } from "@rnbase-ui/react/drawer";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Popover } from "@rnbase-ui/react/popover";
 import { PortalHost } from "@rnbase-ui/react/host";
 
 let sequence = 0;
@@ -233,10 +235,15 @@ const focusLog = (name) => ({
   onBlur: () => log("blur", { name }),
 });
 
-/** A nonmodal drawer opened from its own trigger. */
-function FocusOpen({ popupProps }) {
+function Field({ name }) {
+  return <TextInput testID={name} accessibilityLabel={name} style={styles.input} {...focusLog(name)} />;
+}
+
+/** A nonmodal drawer opened from its own trigger, optionally between two editors. */
+function FocusOpen({ popupProps, fields }) {
   return (
     <View style={styles.focusColumn}>
+      {fields && <Field name="outer-input" />}
       <Drawer.Root modal={false} onOpenChange={change}>
         <Drawer.Trigger testID="trigger" style={styles.item} {...focusLog("trigger")}>
           <Text>Open drawer</Text>
@@ -245,11 +252,75 @@ function FocusOpen({ popupProps }) {
           <Drawer.Viewport>
             <Popup {...focusLog("popup")} {...popupProps}>
               <Text>Drawer popup</Text>
+              {fields && <Field name="popup-input" />}
             </Popup>
           </Drawer.Viewport>
         </Drawer.Portal>
       </Drawer.Root>
     </View>
+  );
+}
+
+/** Other popup families opened the same way, to compare their focus across packages. */
+function Neighbor({ Family }) {
+  return (
+    <View style={styles.focusColumn}>
+      <Family.Root onOpenChange={change}>
+        <Family.Trigger testID="trigger" style={styles.item} {...focusLog("trigger")}>
+          <Text>Open neighbor</Text>
+        </Family.Trigger>
+        <Family.Portal>
+          <Family.Positioner>
+            <Family.Popup testID="popup" style={styles.comboPopup} {...focusLog("popup")}>
+              {Family === Menu ? (
+                <Menu.Item testID="item" style={styles.item} {...focusLog("item")}>
+                  <Text>Neighbor popup</Text>
+                </Menu.Item>
+              ) : (
+                <Text>Neighbor popup</Text>
+              )}
+            </Family.Popup>
+          </Family.Positioner>
+        </Family.Portal>
+      </Family.Root>
+    </View>
+  );
+}
+
+/** Report the nested state that a viewport or popup renders on its host. */
+const nestedState = (part) => (host) => {
+  observe(part, {
+    nestedDialogOpen: flag(host, "data-nested-dialog-open"),
+    nestedSwiping: flag(host, "data-nested-drawer-swiping"),
+  });
+  return <View {...host} />;
+};
+
+function NestedSwipe() {
+  return (
+    <Drawer.Root open swipeDirection="down" onOpenChange={change}>
+      <Drawer.Portal>
+        <Drawer.Viewport testID="parent-viewport" render={nestedState("parent-viewport")}>
+          <Drawer.Popup testID="parent-popup" style={[styles.popup, { height: 300 }]} render={nestedState("parent-popup")}>
+            <Drawer.Root open swipeDirection="down" onOpenChange={change}>
+              <Drawer.Portal>
+                <Drawer.Viewport testID="child-viewport" render={nestedState("child-viewport")}>
+                  <Drawer.Popup
+                    testID="child-popup"
+                    style={styles.popup}
+                    onLayout={({ nativeEvent }) => observe("popup-layout", nativeEvent.layout)}
+                  >
+                    <Pressable testID="target" style={styles.target} onPress={() => log("click", {})}>
+                      <Text>Action</Text>
+                    </Pressable>
+                  </Drawer.Popup>
+                </Drawer.Viewport>
+              </Drawer.Portal>
+            </Drawer.Root>
+          </Drawer.Popup>
+        </Drawer.Viewport>
+      </Drawer.Portal>
+    </Drawer.Root>
   );
 }
 
@@ -281,6 +352,10 @@ function FocusKeys() {
 }
 
 const scenes = {
+  "nested-swipe": () => <NestedSwipe />,
+  "focus-default": () => <FocusOpen fields />,
+  "focus-popover": () => <Neighbor Family={Popover} />,
+  "focus-menu": () => <Neighbor Family={Menu} />,
   "focus-disabled": () => <FocusOpen popupProps={{ initialFocus: false }} />,
   "focus-keys": () => <FocusKeys />,
   "focus-keys-hosted": () => <FocusKeys />,

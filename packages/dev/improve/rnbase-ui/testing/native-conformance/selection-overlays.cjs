@@ -2516,24 +2516,10 @@ behaviorResiduals.push(
   })),
   {
     file: "src/drawer/popup/DrawerPopup.test.tsx",
-    line: 97,
-    title: "<Drawer.Popup /> › defaults initial focus to the popup element",
-    remaining:
-      "In both API 35 profiles a stock View.performClick opens the public nonmodal Drawer and focuses the actual popup View. Its visible ReactEditText stays unfocused. Focus also transfers from a preceding focused editor, and the popup releases its temporary focusability after focus moves to its editor. Installed Fabric delivery and other platforms remain unmeasured.",
-    platformEvidence: {
-      platform: "android-jvm-api-35",
-      status: "passed",
-      nativeFile: "popup-initial-focus-window.native.test.tsx",
-      receipt: "android-focus-scope/drawer-popup-focus.md",
-      scene: "drawer-default",
-    },
-  },
-  {
-    file: "src/drawer/popup/DrawerPopup.test.tsx",
     line: 145,
     title: "<Drawer.Popup /> › stops composite navigation keys from escaping the popup",
     remaining:
-      "With generic native key delivery enabled, stock API 35 ArrowDown reaches the focused ReactEditText and stops at the public Drawer Popup, while a reaches the outer callback. Both profiles insert a and preserve editor focus. The generic-off profile emits neither key to Fabric and supplies no propagation assertion. The installed replay in device/drawer-contacts/popup-focus.json passes both assertions with an inline portal. Under a PortalHost the wrapping View is no native ancestor and receives neither key, so the hosted case remains open.",
+      "With generic native key delivery enabled, stock API 35 ArrowDown reaches the focused ReactEditText and stops at the public Drawer Popup, while a reaches the outer callback. Both profiles insert a and preserve editor focus. The generic-off profile emits neither key to Fabric and supplies no propagation assertion. The installed replay in device/drawer-contacts/popup-focus.json passes both assertions with an inline portal. Under a PortalHost the wrapping View is no native ancestor and receives neither key, so the hosted case remains open. This is a port gap: upstream bubbles the key out of Drawer.Portal to its logical ancestor, and a PortalHost does not, so the inline run does not answer the declaration.",
     platformEvidence: {
       platform: "android-jvm-api-35",
       status: "passed",

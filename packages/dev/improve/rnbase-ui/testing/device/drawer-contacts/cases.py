@@ -294,6 +294,36 @@ CASES = [
             ("contact", "finger", line((200, 730), (200, 770), duration=300, steps=10, hold=100)),
         ],
     ),
+    # Upstream's trigger.click() has no pointer. A mouse press and an accessibility activation are
+    # the two installed ways to open from a trigger.
+    case(
+        "focus-default",
+        POPUP,
+        97,
+        "focus-default",
+        [("press-node", "mouse", "trigger"), ("mark", "opened")],
+    ),
+    case(
+        "focus-activate",
+        POPUP,
+        97,
+        "focus-default",
+        [("click", "Open drawer"), ("mark", "opened")],
+    ),
+    case(
+        "focus-popover",
+        POPUP,
+        97,
+        "focus-popover",
+        [("press-node", "mouse", "trigger"), ("mark", "opened")],
+    ),
+    case(
+        "focus-menu",
+        POPUP,
+        97,
+        "focus-menu",
+        [("press-node", "mouse", "trigger"), ("mark", "opened")],
+    ),
     # Upstream's user.click() is a mouse press, which gives the trigger focus before the drawer opens.
     case(
         "focus-disabled",
@@ -332,5 +362,14 @@ CASES = [
             ("key", "A"),
             ("mark", "letter"),
         ],
+    ),
+    # Upstream moves the child's button 5 and then 20 points down.
+    case(
+        "nested-swipe",
+        VIEWPORT,
+        1446,
+        "nested-swipe",
+        [("contact", "finger", [(0, 200, 730), (100, 200, 735), (200, 200, 750), (500, 200, 750), (520, 200, 750)])],
+        platforms=("android", "ios"),
     ),
 ]
