@@ -2863,6 +2863,16 @@ dedicatedCases["popover/popup/PopoverPopup.test.tsx"] = {
     "<Popover.Popup /> › openOnHover: delay + click › returns focus to the trigger if opened by click before the hover delay completes",
   ],
 };
+nativeContracts["release-leave.native.test.tsx"] = Object.fromEntries(
+  ["popover", "preview card"].flatMap((family) =>
+    [
+      "stays open for the leave that React Native sends from a release",
+      "closes when the pointer leaves after a release",
+      "closes for the leave of a pen that cannot hover",
+      "stays open for a trigger's release leave",
+    ].map((title) => [`native release leave on a hover-opened ${family} › ${title}`, 1]),
+  ),
+);
 nativeContracts["popover-accessibility-outside.native.test.tsx"] = Object.fromEntries(
   ["accessibility action", "accessibility tap"].flatMap((kind) =>
     [

@@ -19,7 +19,8 @@ export default definePatch({
 
 import { createChangeEventDetails } from "../../../internals/createBaseUIEventDetails";
 
-import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.native";`,
+import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.native";
+import { isNativeReleaseLeave } from "../portal/nativeReleaseLeave.native";`,
       );
       module.remove("import from @base-ui/utils/shadowDom", "import from @floating-ui/utils/dom");
       module.replace(
@@ -248,6 +249,7 @@ const onPointerMove = useStableCallback((event: PointerEvent) => {
   });
 
 const onPointerLeave = useStableCallback((event: PointerEvent) => {
+    if (isNativeReleaseLeave(event)) return;
     restPoint.current = null;
     clearPendingOpen(true);
     if (!tooltip) closeTimeout.clear();

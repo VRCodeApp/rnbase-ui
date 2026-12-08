@@ -10,6 +10,7 @@ import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import { useTimeout } from "@base-ui/utils/useTimeout";
 import { createChangeEventDetails } from "../../internals/createBaseUIEventDetails";
 import { REASONS } from "../../internals/reasons";
+import { isNativeReleaseLeave } from "../../utils/popups/portal/nativeReleaseLeave.native";
 import { useHoverPopupInteraction } from "../../utils/popups/interactions/useHoverPopupInteraction.native";
 import { nativeHoverClose, nativeHoverOpenEvents } from "../../utils/popups/interactions/useHoverTriggerInteraction.native";
 import { PreviewCardStore } from "../store/PreviewCardStore";
@@ -61,6 +62,7 @@ export function useNativePreviewCardPopupHover(store: PreviewCardStore<unknown>,
     }
   });
   const onPointerLeave = useStableCallback((event: PointerEvent) => {
+    if (isNativeReleaseLeave(event)) return;
     cancelDeferredClose();
     const { nativeEvent } = event;
     const openEvent = store.context.openEvent;

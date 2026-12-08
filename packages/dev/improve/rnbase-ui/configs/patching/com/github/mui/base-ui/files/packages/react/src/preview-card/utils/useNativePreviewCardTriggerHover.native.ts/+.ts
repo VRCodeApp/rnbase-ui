@@ -10,6 +10,7 @@ import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import { useTimeout } from "@base-ui/utils/useTimeout";
 import { createChangeEventDetails } from "../../internals/createBaseUIEventDetails";
 import { REASONS } from "../../internals/reasons";
+import { isNativeReleaseLeave } from "../../utils/popups/portal/nativeReleaseLeave.native";
 import { safePolygon } from "../../utils/popups/interactions/safePolygon.native";
 import { getDelay } from "../../utils/popups/interactions/useHoverShared";
 import {
@@ -84,6 +85,7 @@ export function useNativePreviewCardTriggerHover(
     hover?.onPointerMove(event);
   });
   const onPointerLeave = useStableCallback((event: PointerEvent) => {
+    if (isNativeReleaseLeave(event)) return;
     const previousSample = lastTriggerSample.current;
     lastTriggerSample.current = null;
     tracking.current();

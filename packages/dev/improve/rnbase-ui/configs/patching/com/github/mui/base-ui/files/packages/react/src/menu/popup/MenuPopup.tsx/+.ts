@@ -198,6 +198,7 @@ export default definePatch({
       importFrom("react"),
       `
 import { Platform, TextInput } from 'react-native';
+import { isNativeReleaseLeave } from '../../utils/popups/portal/nativeReleaseLeave.native';
 import { refocusOwner } from '../../filter-dropdown/utils/refocusOwner';
 import { nativeMenuHoverParents } from '../input/nativeMenuInput.native';
 import { getNativeFocusTarget, NativeOverlayFocusContext } from '../../utils/popups/focus/NativeOverlayFocusContext.native';`,
@@ -273,7 +274,8 @@ import { getNativeFocusTarget, NativeOverlayFocusContext } from '../../utils/pop
             const { pointerType } = event.nativeEvent;
             if (pointerType === 'mouse' || pointerType === 'pen') landInNativeMenuSubmenu(store);
           },
-          onPointerLeave() {
+          onPointerLeave(event) {
+            if (isNativeReleaseLeave(event)) return;
             leaveNativeMenuSubmenu(store);
           },
         }`,

@@ -17,6 +17,7 @@ import { useStableCallback } from "@base-ui/utils/useStableCallback";`,
       module.replace(
         "import from ./hoverIntent",
         `import { nativeHoverClose, nativeHoverOpenEvents } from "./useHoverTriggerInteraction.native";
+import { isNativeReleaseLeave } from "../portal/nativeReleaseLeave.native";
 
 import type { UseHoverPopupInteractionProps } from "./useHoverPopupInteraction.ts";
 
@@ -65,6 +66,7 @@ const scheduleClose = useStableCallback((event: MouseEvent, openEvent: Event) =>
   });
 
 const onPointerLeave = useStableCallback((event: PointerEvent) => {
+    if (isNativeReleaseLeave(event)) return;
     const openEvent = store.context.openEvent;
     if (
       event.nativeEvent.pointerType === "touch" ||

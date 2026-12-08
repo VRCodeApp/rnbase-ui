@@ -45,6 +45,7 @@ import { useTransitionStatus } from "../../internals/useTransitionStatus";`,
 import { focusNativeOverlayTarget } from "../../utils/popups/focus/FloatingFocusManager.native";
 
 import { useDismiss } from "../../utils/popups/interactions/useDismiss.native";
+import { isNativeReleaseLeave } from "../../utils/popups/portal/nativeReleaseLeave.native";
 import type { PopupInteractionStore } from "../../utils/popups/types";
 
 import { popupTransitionStateMapping } from "../../utils/popups/popupStateMapping";
@@ -537,6 +538,7 @@ const hoverProps: NavigationMenuRootContext["hoverProps"] = {
       }
     },
     onPointerLeave(event) {
+      if (isNativeReleaseLeave(event)) return;
       if (event.nativeEvent.pointerType === "mouse" || event.nativeEvent.pointerType === "pen") {
         requestHover(null, event);
       }

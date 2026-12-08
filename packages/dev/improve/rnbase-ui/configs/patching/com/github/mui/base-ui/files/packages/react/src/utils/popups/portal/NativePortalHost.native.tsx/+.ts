@@ -7,6 +7,7 @@ export default createModule(
 import * as React from "react";
 import { useIsoLayoutEffect } from "@base-ui/utils/useIsoLayoutEffect";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
+import { recordNativeMouseRelease } from "./nativeReleaseLeave.native";
 import {
   Dimensions,
   findNodeHandle,
@@ -696,6 +697,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
 
   function handlePointerUpCapture(event: PointerEvent) {
     onPointerUpCapture?.(event);
+    recordNativeMouseRelease(event.nativeEvent);
     const press = pointer.current;
     if (press && press.sample.pointerId === event.nativeEvent.pointerId) {
       // A release stopped before it bubbles cannot authorize a later native click.

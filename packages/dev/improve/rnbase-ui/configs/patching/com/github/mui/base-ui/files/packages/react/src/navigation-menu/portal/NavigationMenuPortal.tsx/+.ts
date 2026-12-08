@@ -8,6 +8,7 @@ export default definePatch({
         `import { mergeProps } from "../../merge-props";
 
 import { FloatingPortal } from "../../utils/popups/portal/FloatingPortal.native";
+import { isNativeReleaseLeave } from "../../utils/popups/portal/nativeReleaseLeave.native";
 
 import type {
   NativePortalContainer,
@@ -60,6 +61,7 @@ const pointerProps = mergeProps<"div">(
     {
       onPointerEnter: root.hoverProps.onPointerEnter,
       onPointerLeave(event) {
+        if (isNativeReleaseLeave(event)) return;
         if (event.nativeEvent.pointerType === "mouse" || event.nativeEvent.pointerType === "pen") {
           root.requestHover(null, event, true);
         }

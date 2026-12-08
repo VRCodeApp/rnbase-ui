@@ -47,7 +47,8 @@ import { NativeHardwareNavigationMenuTrigger, NativePopupViewFocusContext, useNa
 import { Platform } from "react-native";
 import { getNativeMouseModifiers, isNativePrimaryResponderClick } from "../../internals/nativeMouseModifiers.native";
 
-import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";`,
+import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
+import { isNativeReleaseLeave } from "../../utils/popups/portal/nativeReleaseLeave.native";`,
       );
       module.replace(
         "import from ../../internals/createBaseUIEventDetails",
@@ -278,6 +279,7 @@ const openContent = open
           }
         },
         onPointerLeave(event: React.PointerEvent) {
+          if (isNativeReleaseLeave(event)) return;
           if (event.nativeEvent.pointerType === "mouse" || event.nativeEvent.pointerType === "pen") {
             updateHover(false, event);
           }

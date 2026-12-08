@@ -8,7 +8,8 @@ export default definePatch({
         `import { useRenderElement } from "../../internals/useRenderElement";
 import { nativeHardwareMenuTag, NativeToastKeyboardContext } from "../../internals/NativeHardwareKeyScope.native";
 import { clearToastHostFocus, endingToastKeyboardTags, firstToastKeyboardTag, registerToastKeyboardRestore, setToastKeyboardFocus, toastMouseOrigin } from "../utils/ToastNativeParts.native";
-import { NativePortalDestinationContext } from "../../utils/popups/portal/NativePortalHost.native";`,
+import { NativePortalDestinationContext } from "../../utils/popups/portal/NativePortalHost.native";
+import { isNativeReleaseLeave } from "../../utils/popups/portal/nativeReleaseLeave.native";`,
       );
       module.remove(
         "import from @base-ui/utils/mergeCleanups",
@@ -236,6 +237,7 @@ React.useEffect(() => {
           insideInput.current.add(event.nativeEvent);
         },
         onPointerLeave(event: React.PointerEvent) {
+          if (isNativeReleaseLeave(event)) return;
           // A finger release can emit pointer leave while the mouse is still hovering.
           if (event.nativeEvent.pointerType !== "touch") {
             leaveHover();
