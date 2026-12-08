@@ -1874,12 +1874,6 @@ const keyboardNativeResiduals = {
   "clears inset and slack when the focused field is removed":
     "The renderer removes the temporary tail while the host remains mounted. In UIKit, removing the focused editor with its nested host dismisses the keyboard and leaves the other scrollers' content sizes and offsets intact. Field-only removal with the UIKit host retained and browser CSS restoration remain open.",
 };
-behaviorResiduals.push({
-  file: "src/drawer/viewport/DrawerViewport.test.tsx",
-  title: "<Drawer.Viewport /> › uses the event target for non-keyboard touch scroll arbitration",
-  remaining:
-    "The browser deliberately gives elementFromPoint a different scroll target. Native delivers the event through the originating ScrollView and verifies that the unrelated scroller's nonzero offset does not claim this swipe.",
-});
 for (const [title, remaining] of Object.entries(keyboardNativeResiduals)) {
   behaviorResiduals.push({
     file: keyboardProviderFile,
@@ -2285,19 +2279,6 @@ behaviorResiduals.push(
       "<Drawer.Root /> › damps active snap point overshoot after the swipe direction is established",
     remaining:
       "The browser keeps the inline transform empty while publishing the damped movement through --drawer-swipe-movement-y. Native applies that same numeric displacement through translateY.",
-  },
-  {
-    file: "src/drawer/swipe-area/DrawerSwipeArea.test.tsx",
-    title:
-      "<Drawer.SwipeArea /> › commits a released-move quick flick exactly once when a real pointerup trails it",
-    remaining:
-      "The browser reports a released move with buttons: 0 before pointerup. The native replay delivers the equivalent end and a second notification to the actual responder release callback.",
-  },
-  {
-    file: "src/drawer/swipe-area/DrawerSwipeArea.test.tsx",
-    title: "<Drawer.SwipeArea /> › does not open on an in-place press-release without movement",
-    remaining:
-      "The browser reports a stationary released move with buttons: 0 followed by pointerup. The native touch samples stay stationary and never obtain the swipe responder.",
   },
   {
     file: "src/drawer/viewport/DrawerViewport.test.tsx",

@@ -54,6 +54,188 @@ const scrollTitles = [
   "does not claim a stationary touch in overflowing content",
 ];
 
+// Installed contact replays recorded in device/drawer-contacts/contacts.json.
+const androidFabric = "android-fabric-api-36";
+const bothFabric = "android-and-ios-fabric";
+/** @type {[path: string, line: number, name: string, scenes: string[], platform: string][]} */
+const installedContacts = [
+  [
+    swipeArea,
+    946,
+    "re-enables outside press dismissal after opening by swipe",
+    ["reenables-outside-press"],
+    bothFabric,
+  ],
+  [
+    swipeArea,
+    1010,
+    "does not dismiss from the $pointerType/$input click synthesized by the swipe-open release",
+    ["release-click-finger", "release-click-mouse", "release-click-stylus"],
+    bothFabric,
+  ],
+  [
+    swipeArea,
+    1466,
+    "opens on a quick flick whose only move is already released (buttons: 0)",
+    ["released-flick-mouse", "released-flick-finger"],
+    androidFabric,
+  ],
+  [
+    swipeArea,
+    1515,
+    "commits a released-move quick flick exactly once when a real pointerup trails it",
+    ["released-flick-once"],
+    androidFabric,
+  ],
+  [
+    swipeArea,
+    1608,
+    "does not open on an in-place press-release without movement",
+    ["in-place-release"],
+    androidFabric,
+  ],
+  [
+    viewport,
+    458,
+    "uses the event target for non-keyboard touch scroll arbitration",
+    ["event-target"],
+    bothFabric,
+  ],
+  [
+    viewport,
+    689,
+    "allows clicks on non-interactive elements without data-base-ui-swipe-ignore",
+    ["tap-content"],
+    bothFabric,
+  ],
+  [
+    viewport,
+    1056,
+    "allows touch gestures on a portaled combobox popup without starting drawer swipe",
+    ["portaled-combobox"],
+    bothFabric,
+  ],
+  [
+    viewport,
+    1154,
+    "still allows touch swipes from elements with legacy data-swipe-ignore",
+    ["legacy-marker"],
+    bothFabric,
+  ],
+  [
+    viewport,
+    1216,
+    "does not start non-touch swipes from Drawer.Content",
+    ["content-mouse"],
+    androidFabric,
+  ],
+  [
+    viewport,
+    3231,
+    "does not lock vertical swipe after minor cross-axis jitter in down drawers",
+    ["cross-axis-jitter"],
+    bothFabric,
+  ],
+  [
+    viewport,
+    3292,
+    "does not hijack cross-axis gestures from mixed-axis scroll containers",
+    ["mixed-axis"],
+    bothFabric,
+  ],
+  [
+    viewport,
+    3660,
+    "uses regular horizontal dismissal when snap points are configured",
+    ["horizontal-snaps"],
+    androidFabric,
+  ],
+  [
+    viewport,
+    3731,
+    "does not dismiss from a fast swipe that was never attributed to the snap point axis",
+    ["diagonal-flick"],
+    androidFabric,
+  ],
+  [
+    viewport,
+    3822,
+    "navigates snap points from a drag that was never attributed to the swipe axis",
+    ["diagonal-drag"],
+    androidFabric,
+  ],
+  [
+    viewport,
+    4073,
+    "does not dismiss from an unattributed fast swipe with snapToSequentialPoints",
+    ["diagonal-flick-sequential"],
+    androidFabric,
+  ],
+  [
+    viewport,
+    4162,
+    "does not start swipe dismissal when closing the snap point is canceled",
+    ["canceled-snap"],
+    androidFabric,
+  ],
+  [
+    viewport,
+    4264,
+    "settles on the nearest snap point when an unattributed drag ends past the last snap point",
+    ["past-last"],
+    androidFabric,
+  ],
+  [
+    viewport,
+    4351,
+    "settles on the nearest snap point when an unattributed drag ends past the last snap point with snapToSequentialPoints",
+    ["past-last-sequential"],
+    androidFabric,
+  ],
+  [
+    viewport,
+    4485,
+    "does not resolve snap points before the popup has a measurable height",
+    ["zero-height"],
+    androidFabric,
+  ],
+  [
+    viewport,
+    4556,
+    "falls back to regular dismissal when all snap points are invalid",
+    ["invalid-snaps"],
+    androidFabric,
+  ],
+];
+
+function registerInstalledContacts(behaviorCases, behaviorResiduals, dedicatedCases) {
+  for (const [path, line, name, scenes, platform] of installedContacts) {
+    const part = path === viewport ? "Viewport" : "SwipeArea";
+    const title = `<Drawer.${part} /> › ${name}`;
+    const platformEvidence = {
+      platform,
+      status: "passed",
+      receipt: "../device/drawer-contacts/contacts.json",
+      scene: scenes.join(", "),
+    };
+    for (let index = behaviorResiduals.length - 1; index >= 0; index -= 1) {
+      const residual = behaviorResiduals[index];
+      if (residual.file === `src/${path}` && residual.title === title) {
+        behaviorResiduals.splice(index, 1);
+      }
+    }
+    const entries = Object.values(dedicatedCases[path]).find((titles) => titles.includes(title));
+    if (entries) {
+      entries[entries.indexOf(title)] = { title, line, platformEvidence };
+    } else {
+      behaviorCases[path].platformEvidenceByLine = {
+        ...behaviorCases[path].platformEvidenceByLine,
+        [line]: platformEvidence,
+      };
+    }
+  }
+}
+
 function replace(node, text) {
   return [node.getStart(), node.getEnd(), text];
 }
@@ -373,28 +555,12 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   const viewportInteractionResiduals = {
     "keeps damped snap-point styles when a duplicate-coordinate pointermove arrives":
       "A measured 100-point native popup retains its −10-point translation after duplicate and cross-axis-only samples. Inline DOM transform and CSS custom-property serialization, and physical mouse delivery, remain open.",
-    "uses regular horizontal dismissal when snap points are configured":
-      "The native 140-point horizontal drag requests one close with snap points configured. The pinned mouse contact and release have no device replay.",
-    "does not dismiss from a fast swipe that was never attributed to the snap point axis":
-      "The original timed diagonal samples select 100px without a null point, close request, or ending and dismiss state. The native scroller contrast leaves the same contact with the original scroll owner. Physical mouse arbitration remains open.",
-    "navigates snap points from a drag that was never attributed to the swipe axis":
-      "The original diagonal samples expand to 200px without requesting a close or marking the popup as ending. Physical mouse arbitration remains open.",
     "clears nested swipe state after an unattributed snap point gesture":
       "The original diagonal child gesture sets the native parent's nested swiping state and positive visual progress, then clears both on release. Browser custom-property serialization and physical diagonal contact remain open.",
     "clears nested swipe state after an attributed drag settles on a snap point":
       "The child settles without ending or dismiss state and clears the native parent's progress and nested swiping state. The earlier iPhone nested replay cleared progress on a short release without snap points. The attributed snap-point release and browser CSS serialization remain open.",
-    "does not dismiss from an unattributed fast swipe with snapToSequentialPoints":
-      "Timed diagonal samples with sequential snap points leave the drawer open, request no null point, and keep the popup's ending and dismiss state clear. Physical mouse arbitration remains open.",
-    "settles on the nearest snap point when an unattributed drag ends past the last snap point":
-      "The 300-point native popup selects 100px and stays open without ending state after the original diagonal samples. Physical mouse arbitration remains open.",
-    "settles on the nearest snap point when an unattributed drag ends past the last snap point with snapToSequentialPoints":
-      "The same diagonal path selects 100px and stays open without ending state in sequential mode. Physical mouse arbitration remains open.",
     "keeps the resting snap point progress when a press never starts a swipe":
       "At the measured 400-point viewport and 300-point popup, native Backdrop opacity stays at 1 across the stationary contact. Browser custom-property serialization and the exact mouse contact remain open.",
-    "does not resolve snap points before the popup has a measurable height":
-      "A zero-height native layout and the original 40-point drag produce no close request. The resize and contact ordering on a device remains open.",
-    "falls back to regular dismissal when all snap points are invalid":
-      "The original unsupported percentage point on a measured 200-point popup permits the 140-point native drag to close. The pinned mouse route has no device replay.",
     "ends swipe drag when the primary mouse button is released mid-gesture":
       "Responder termination clears native swiping and rejects the following samples. The adapter explicitly translates the browser's secondary-only mouse move into termination. A delivered native mouse button transition is unverified.",
     "starts swipe-to-dismiss after a scrollable container reaches the dismiss edge":
@@ -405,8 +571,6 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       "The 3-by-1 sample reaches the native scroller and leaves translation zero. The 12-by-1 sample moves the Drawer 12 points and marks the backdrop swiping. Browser dispatch return values and that exact physical two-step movement remain open.",
     "keeps tracking the finger when a claimed drag returns inside the slop":
       "A claimed native contact follows the full displacement from first touch, reaching 50 and returning to 3 points while still swiping. The web movement is relative to the first claimed move, 30 then a negative value, and its return move is canceled. A physical reversal on the native scroller remains open.",
-    "does not lock vertical swipe after minor cross-axis jitter in down drawers":
-      "The 4-by-3 sample leaves the backdrop idle. At 4-by-28 the native Drawer claims the same contact over a horizontal scroller. Exact physical jitter and arbitration remain open.",
     "does not block vertical scrolling in right drawers when only vertical overflow exists":
       "A 20-point upward pan on iPhone moves the stock vertical ScrollView 9.33 points without starting the rightward Drawer. The DOM touchmove dispatch return value remains browser-specific.",
     "does not block vertical scrolling in left drawers when only vertical overflow exists":
@@ -421,8 +585,6 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       "An interactive native child stays below the threshold at 5 points, then marks the parent swiping with 0.1 progress at 20 points. Both viewport props omit the nested-dialog marker. The earlier 75-point iPhone swipe verifies positive nested progress after claim. A device check at both original steps remains open.",
     "clears nested swiping when a nested drawer swipe is reversed before release":
       "A reversed native child contact resets the parent's state and progress before release while the child remains swiping. The earlier iPhone receipt resets the parent after release. A physical reversal before release and browser custom-property serialization remain open.",
-    "does not start swipe dismissal when closing the snap point is canceled":
-      "The null snap request is canceled, the drawer does not request closure, and no native host commit publishes an ending or dismiss marker. The physical cancel-at-release path remains open.",
   };
   const reopenTitle = "clears kept-mounted swipe state before descendant layout effects on reopen";
   const androidRetryTitle =
@@ -525,8 +687,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       "An already-claimed native Drawer keeps moving with each sample across a late ScrollView begin-drag event. DOM default prevention and OS delivery of the competing event remain open.",
     "prevents touchmove when a scrollable ancestor wraps the popup at the top":
       "The Android responder branch leaves an ancestor ScrollView enabled away from the dismiss edge and reserves it at the top until cancellation. Browser default prevention and Android touch interception remain open.",
-    "does not hijack cross-axis gestures from mixed-axis scroll containers":
-      "Nested vertical and horizontal native ScrollViews retain a cross-axis drag without a Drawer swipe or snap request, even when the contact turns after native horizontal scrolling begins. On Android the nested horizontal scroll moved 127.24 points and both drawers stayed open. Browser dual-axis overflow and a turning native contact remain open.",
+    "does not hijack cross-axis gestures from mixed-axis scroll containers": null,
     "leaves pinch-zoom touchmove to the browser":
       "The native Drawer declines two-contact movement and still accepts a later single-contact drag. The retained Fabric iPhone replay also kept both nested sheets open during a pinch. Browser zoom and Android delivery remain open.",
     "prevents touchmove when there is no scroll container":
@@ -561,8 +722,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       "A drag starting on a Pressable claims the native responder after slop and does not activate the button. Native touch ownership on hardware and the browser's immediate touchstart state remain open.",
     "does not prevent native touch scrolling in portaled descendants":
       "A ScrollView in a separately portaled Popover receives its touch movement without starting a Drawer swipe. Device scroll movement and DOM portal event propagation remain open.",
-    "allows touch gestures on a portaled combobox popup without starting drawer swipe":
-      "The public portaled Combobox list receives a scroll offset while both overlays stay open and the Drawer backdrop stays idle. Native momentum, hit testing and actual device scroll movement remain open.",
+    "allows touch gestures on a portaled combobox popup without starting drawer swipe": null,
   };
   const releasedFlickTitle =
     "opens on a quick flick whose only move is already released (buttons: 0)";
@@ -660,8 +820,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       "Both stock API 35 mouse hits reach the nonmodal Drawer trigger. The trigger opens the visible popup once and keeps the same native focus identity across the opening commit and four frames with zero popup focus commands, in both key profiles. Installed React Native delivery and browser click timing remain separate.",
   };
   const gestureTargetResiduals = {
-    "allows clicks on non-interactive elements without data-base-ui-swipe-ignore":
-      "A native role-less Pressable receives one activation after a stationary contact with no drawer motion or close. DOM click synthesis and eligibility for OS hit testing remain open.",
+    "allows clicks on non-interactive elements without data-base-ui-swipe-ignore": null,
     "does not start touch swipes from elements with data-base-ui-swipe-ignore":
       "A bare marker on native Drawer.Content leaves the popup and backdrop idle through a decisive native drag. Arbitrary DOM descendant matching and physical responder negotiation remain open.",
     'data-base-ui-swipe-ignore axis values › ignores %s touch swipes from elements with the drawer axis value "%s"':
@@ -674,12 +833,10 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       "Both rows remain idle at the first sub-slop sample, move 40 and 100 points on the drawer axis, then request one swipe close. Browser touchmove cancellation and the native responder claim on a device remain open.",
     "data-base-ui-swipe-ignore axis values › keeps an ancestor that ignores all directions in effect over a nested axis value":
       "A marked outer native Content vetoes the child Content's cross-axis opt-out and leaves the drawer resting through release. DOM closest traversal and physical responder arbitration remain open.",
-    "still allows touch swipes from elements with legacy data-swipe-ignore":
-      "The legacy marker leaves the native drawer draggable and a slow 80-point release of a 200-point panel returns to rest without closing. Physical ownership and DOM hit testing remain open.",
+    "still allows touch swipes from elements with legacy data-swipe-ignore": null,
     "treats pen interactions on Drawer.Content as non-touch swipes":
       "The renderer delivers a pen pointer-down and the original 10-point touch move to the same stock button. The move stays unprevented and the Drawer stays at rest. A fresh finger contact can drag. Physical stylus delivery, OS hit testing and browser event synthesis remain open.",
-    "does not start non-touch swipes from Drawer.Content":
-      "A delivered native mouse pointerdown reaches Content without starting a drawer contact. Browser pointer emulation and physical mouse delivery remain open.",
+    "does not start non-touch swipes from Drawer.Content": null,
     "does not start a mouse drag swipe from an SVG inside scrollable content":
       "Native mouse pointerdown and pointermove reach a View inside a native ScrollView with no drawer motion or close. Browser SVG hit testing and physical mouse delivery remain open.",
     "ignores compatibility touch pointer gestures with real displacement":
@@ -700,10 +857,9 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   const swipeInterruptionResiduals = {
     "keeps the drawer open when the release click follows a mid-gesture disable":
       "A controlled native open and disable interrupts the live responder, then its supplied release and initial-tree click leave the drawer open until a fresh native backdrop press. Browser eager open and body-retargeted click synthesis and physical input delivery remain open.",
-    "re-enables outside press dismissal after opening by swipe":
-      "After a native release opens a modal Drawer, a fresh public Backdrop contact closes it with the outside-press reason and removes the popup. The browser's outside mouse click and physical native dismissal remain open.",
+    "re-enables outside press dismissal after opening by swipe": null,
     "does not dismiss from the $pointerType/$input click synthesized by the swipe-open release":
-      "All three pointer metadata rows deliver a supplied click to the native contact's initial host ancestry after responder open. The drawer stays open until a fresh native backdrop press. The original per-input opening dialects, Fabric click synthesis on hardware, and browser click retargeting to an outside backdrop remain open.",
+      null,
     "re-enables outside press dismissal after an interrupted swipe-open gesture":
       "Native responder termination clears the interrupted drag without an open request. A fresh native swipe opens the drawer and a separate native backdrop tap then closes it. The browser opens before interruption and uses mouse button state to interrupt.",
     "keeps the swipe-area movement on the popup when re-grabbed during close":
@@ -908,12 +1064,6 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     })),
     {
       file: `src/${swipeArea}`,
-      title: `<Drawer.SwipeArea /> › ${releasedFlickTitle}`,
-      remaining:
-        "The first displaced native release commits one open request, clears swiping and allows a later outside press. Device delivery of a release-only sample and the browser buttons field remain open.",
-    },
-    {
-      file: `src/${swipeArea}`,
       title: `<Drawer.SwipeArea /> › ${measuredSwipeTitle}`,
       remaining:
         "The renderer and Fabric iPhone replay reject a 70pt opening gesture and accept a 120pt gesture on a measured 200pt retained popup. The browser's during-drag popup mount and Android geometry remain open.",
@@ -943,6 +1093,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
         "Native checks all mounted visual states and the host's removal. Inspecting inline style on the detached host is specific to the DOM.",
     },
   );
+  registerInstalledContacts(behaviorCases, behaviorResiduals, dedicatedCases);
 }
 
 module.exports = { registerDrawerCoverage };

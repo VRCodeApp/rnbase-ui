@@ -1,0 +1,42 @@
+# Drawer contacts on installed Fabric apps
+
+Replays pinned Base UI Drawer declarations (`ecd391a1`) as touch, mouse and stylus contacts on React Native 0.88.1 Fabric, with the packed `@rnbase-ui/react` and `@rnbase-ui/utils` archives installed. [contacts.json](contacts.json) holds the package and served module hashes, host hashes, requested and delivered contacts, callbacks, visible text, final state and the negative controls.
+
+## Results
+
+26 cases pass on an Android API 36 emulator (Pixel 6 profile). Nine of them also pass on an iPhone 17e simulator with iOS 27.2. The inventory counts 21 declarations as complete from this receipt: `DrawerSwipeArea.test.tsx` lines 946, 1010, 1466, 1515 and 1608, and `DrawerViewport.test.tsx` lines 458, 689, 1056, 1154, 1216, 3231, 3292, 3660, 3731, 3822, 4073, 4162, 4264, 4351, 4485 and 4556. Lines 1760 (a CSS variable assertion) and 1377 (a `defaultPrevented` assertion) stay partial. Their `page-scroll` and `content-stylus` records show the observable native behavior only.
+
+Two defects found here are fixed in the tested package:
+
+- Fabric flattened the viewport's `style.pointerEvents: undefined` over its `box-none` prop, so a touch outside the popup never reached the backdrop.
+- Android delivers responder touch start before the pointer down event. A mouse or stylus drag on `Drawer.Content` therefore swiped the drawer.
+
+## Limits
+
+- The Android host sets `ReactFeatureFlags.dispatchPointerEvents` to true. Stock React Native leaves it false and delivers no pointer type, so there `Drawer.Content` cannot tell a mouse or stylus from a finger (lines 1010 and 1216 were not observed in that configuration).
+- Mouse and stylus contacts are injected through `InputManager`, not produced by hardware. iOS cases use finger contacts only.
+- Android resamples injected movement. The diagonal flick paths repeat the last position once before release, and the delivered release can still sit a few points past the requested one.
+- On a device, a bare `data-base-ui-swipe-ignore` marker on an arbitrary `View` does not stop a swipe. Only `Drawer.Content` honors it, and no row here claims otherwise.
+
+## Controls
+
+Metro restarted with `--reset-cache` after each archive swap, so no run could execute a cached transform of the previous archive.
+
+| Control         | Broken member                  | Cases that fail                                                       |
+| --------------- | ------------------------------ | --------------------------------------------------------------------- |
+| parent          | archive built from `e8b7c5f1`  | outside dismissal after swipe-open, stylus and mouse drags on Content |
+| never-claim     | `useNativeDrawerPan.native.js` | swipe opening, swiping state and snap requests                        |
+| claim-all       | `useNativeDrawerPan.native.js` | `in-place-release`, `mixed-axis`                                      |
+| capture-start   | `useNativeDrawerPan.native.js` | `tap-content`                                                         |
+| no-height-guard | `DrawerViewport.native.js`     | `zero-height`                                                         |
+
+`portaled-combobox` (line 1056) passes under every control that ran it, including the parent archive. Its popup renders outside the drawer's native view tree, so none of these breakages reaches the contact. Its record is a positive observation only.
+
+## Reproduce
+
+1. Render `App.jsx.template` as the app entry of a React Native 0.88.1 Fabric host and install the packed archives. Android reads the scene from `rnlane://scene/<name>`, iOS from the `-scene` launch argument. The app ids and Metro port 8191 are constants in `run.py`.
+2. `ANDROID_HOME=... injector/build.sh OUT` compiles the Android contact injector.
+3. `python3 run.py android android.json --serial SERIAL --injector OUT/contact.jar`. For iOS, stream the app's log to a file, open the app once with `agent-device open ... --session rn-sonnet-drawer`, then run `python3 run.py ios ios.json --udid UDID --ios-log FILE`.
+4. `python3 verify.py android.json ios.json` checks each record against its declaration.
+5. `python3 modules.py APP android` compares every served `@rnbase-ui` module with its archive member.
+6. `python3 control.py NAME source.tgz output.tgz` builds a control archive. `receipt.py` assembles `contacts.json`.

@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Assemble contacts.json from the recorded replays, module comparisons and controls.
+
+receipt.py scratch-dir android-fingerprint > contacts.json
+
+scratch-dir holds android.json, ios.json, modules-<platform>.json, one control-<name>.json,
+modules-control-<name>.json and control-<name>/ tarballs for each control, packs-fix2/ with the
+tarballs under test, app/ and injector/contact.jar.
+"""
+
+import hashlib
+import json
+import pathlib
+import sys
+
+from verify import judge
+
+CONTROLS = {
+    "parent": "tarball built from e8b7c5f1, before b25b7aa4 and 75da15ba",
+    "never-claim": "useNativeDrawerPan.native.js never claims the responder",
+    "claim-all": "useNativeDrawerPan.native.js claims every tracked contact and releases it as a long drag",
+    "capture-start": "useNativeDrawerPan.native.js captures every contact as it starts",
+    "no-height-guard": "DrawerViewport.native.js resolves snap points before the popup has a height",
+}
+
+
+def load(path):
+    return json.loads(path.read_text())
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def observed(record):
+    events = record["events"]
+
+    def of(kind):
+        return [e for e in events if e["type"] == kind]
+
+    touches = of("touch")
+    result = {
+        "upstream": f"{record['file']}:{record['line']}",
+        "scene": record["scene"],
+        "requestedContacts": record.get("contacts", []),
+        **({"listSwipe": record["list"]} if "list" in record else {}),
+        "callbacks": [
+            {k: e[k] for k in ("type", "open", "reason", "point") if k in e}
+            for e in events
+            if e["type"] in ("openChange", "snapChange", "click")
+        ],
+        "backdropSwiping": [e["swiping"] for e in of("backdrop")],
+        "visibleAtMarks": {m["name"]: m["visible"] for m in record["marks"]},
+        "visible": record["visible"],
+        "failedChecks": [name for name, passed in judge(record).items() if not passed],
+    }
+    if touches:
+        ends = {"first": touches[0], "last": touches[-1]}
+        result["delivered"] = {
+            key: {k: touch[k] for k in ("phase", "x", "y")} for key, touch in ends.items()
+        }
+        result["delivered"]["count"] = len(touches)
+    for kind, key in (("area", "swipeArea"), ("popup", "popup")):
+        if of(kind):
+            result[key] = {k: v for k, v in of(kind)[-1].items() if k not in ("scene", "n", "type")}
+    scrolls = of("scroll")
+    if scrolls:
+        result["lastScroll"] = {k: scrolls[-1][k] for k in ("name", "x", "y")}
+    return result
+
+
+def main():
+    scratch, fingerprint = pathlib.Path(sys.argv[1]), sys.argv[2]
+    receipt = {
+        "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+        "packageSource": "75da15ba",
+        "host": {
+            "reactNative": "0.88.1 Fabric",
+            "android": {
+                "buildFingerprint": fingerprint,
+                "appSha256": digest(scratch / "app/android/app/build/outputs/apk/debug/app-debug.apk"),
+                "injectorSha256": digest(scratch / "injector/contact.jar"),
+                "dispatchPointerEvents": True,
+            },
+            "ios": {
+                "simulator": "iPhone 17e, iOS 27.2",
+                "appBinarySha256": digest(
+                    scratch / "dd/Build/Products/Debug-iphonesimulator/HelloWorld.app/HelloWorld"
+                ),
+                "contactSource": "agent-device touch contacts",
+            },
+        },
+    }
+    for platform in ("android", "ios"):
+        records = load(scratch / f"{platform}.json")
+        receipt[platform] = {
+            "modules": load(scratch / f"modules-{platform}.json"),
+            "cases": {key: observed(record) for key, record in records.items()},
+        }
+    controls = {}
+    for name, change in CONTROLS.items():
+        records = load(scratch / f"control-{name}.json")
+        modules = load(scratch / f"modules-control-{name}.json")
+        tested = receipt["android"]["modules"]["drawerModules"]
+        controls[name] = {
+            "change": change,
+            "tarballs": modules["tarballs"],
+            "changedDrawerModules": {
+                path: sha for path, sha in modules["drawerModules"].items() if tested.get(path) != sha
+            },
+            "ran": list(records),
+            "failed": {
+                key: observed(record)["failedChecks"]
+                for key, record in records.items()
+                if observed(record)["failedChecks"]
+            },
+        }
+    receipt["controls"] = controls
+    json.dump(receipt, sys.stdout, indent=1)
+    print()
+
+
+if __name__ == "__main__":
+    main()

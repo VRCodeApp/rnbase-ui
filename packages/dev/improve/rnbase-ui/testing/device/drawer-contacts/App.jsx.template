@@ -1,0 +1,377 @@
+import * as React from "react";
+import { Linking, Platform, Pressable, ScrollView, Settings, StyleSheet, Text, View } from "react-native";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { Drawer } from "@rnbase-ui/react/drawer";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+let sequence = 0;
+let scene = "menu";
+function log(type, payload) {
+  console.log(`DRAWER_CONTACT ${JSON.stringify({ scene, n: ++sequence, type, ...payload })}`);
+}
+
+// Report each public state once per change, from the same host props the app renders.
+const states = new Map();
+function observe(part, value) {
+  const next = JSON.stringify(value);
+  if (states.get(part) !== next) {
+    states.set(part, next);
+    log(part, value);
+  }
+}
+const flag = (host, name) => host[name] !== undefined;
+
+function Backdrop() {
+  return (
+    <Drawer.Backdrop
+      style={styles.backdrop}
+      render={(host) => {
+        observe("backdrop", { swiping: flag(host, "data-swiping") });
+        return <View {...host} />;
+      }}
+    />
+  );
+}
+
+function Popup({ style, children, ...props }) {
+  return (
+    <Drawer.Popup
+      testID="popup"
+      {...props}
+      style={[styles.popup, style]}
+      onLayout={({ nativeEvent }) => observe("popup-layout", nativeEvent.layout)}
+      render={(host) => {
+        observe("popup", {
+          open: flag(host, "data-open"),
+          swiping: flag(host, "data-swiping"),
+          ending: flag(host, "data-ending-style"),
+          dismiss: flag(host, "data-swipe-dismiss"),
+        });
+        return <View {...host} />;
+      }}
+    >
+      {children}
+    </Drawer.Popup>
+  );
+}
+
+function change(open, details) {
+  log("openChange", { open, reason: details.reason });
+}
+function snapChange(point, details) {
+  log("snapChange", { point, reason: details.reason });
+}
+
+function Area({ style }) {
+  return (
+    <Drawer.SwipeArea
+      testID="area"
+      style={[styles.area, style]}
+      render={(host) => {
+        observe("area", {
+          open: flag(host, "data-open"),
+          closed: flag(host, "data-closed"),
+          swiping: flag(host, "data-swiping"),
+        });
+        return <View {...host} />;
+      }}
+    />
+  );
+}
+
+/** An uncontrolled drawer that a swipe on the area opens. */
+function SwipeOpen({ popup = true }) {
+  return (
+    <Drawer.Root onOpenChange={change}>
+      <Area />
+      {popup && (
+        <Drawer.Portal>
+          <Drawer.Viewport>
+            <Popup>
+              <Text>Drawer popup</Text>
+            </Popup>
+          </Drawer.Viewport>
+        </Drawer.Portal>
+      )}
+    </Drawer.Root>
+  );
+}
+
+/** A controlled-open drawer that records requests and stays open. */
+function Open({ children, popupStyle, viewportStyle, popupProps, ...rootProps }) {
+  return (
+    <Drawer.Root open onOpenChange={change} onSnapPointChange={snapChange} {...rootProps}>
+      <Drawer.Portal>
+        <Backdrop />
+        <Drawer.Viewport style={viewportStyle}>
+          <Popup style={popupStyle} {...popupProps}>
+            {children}
+          </Popup>
+        </Drawer.Viewport>
+      </Drawer.Portal>
+    </Drawer.Root>
+  );
+}
+
+function Target(props) {
+  return (
+    <View testID="target" collapsable={false} style={styles.target} {...props}>
+      <Text>Action</Text>
+    </View>
+  );
+}
+
+const scrollLog = (name) => ({ nativeEvent }) =>
+  log("scroll", { name, x: nativeEvent.contentOffset.x, y: nativeEvent.contentOffset.y });
+
+function Scroller({ name, width, height, contentWidth, contentHeight, horizontal, offset, children }) {
+  return (
+    <ScrollView
+      testID={name}
+      horizontal={horizontal}
+      bounces={false}
+      overScrollMode="never"
+      nestedScrollEnabled
+      scrollEventThrottle={16}
+      onScroll={scrollLog(name)}
+      contentOffset={offset}
+      style={{ flexGrow: 0, width, height, backgroundColor: "#d9e7c8" }}
+    >
+      {children ?? <View collapsable={false} style={{ width: contentWidth, height: contentHeight }} />}
+    </ScrollView>
+  );
+}
+
+const fruit = [
+  "Apple",
+  "Banana",
+  "Cherry",
+  "Date",
+  "Elderberry",
+  "Fig",
+  "Grape",
+  "Honeydew",
+  "Kiwi",
+  "Lime",
+];
+
+function PortaledCombobox() {
+  return (
+    <Open>
+      <Drawer.Content>
+        <Combobox.Root
+          defaultOpen
+          items={fruit}
+          onOpenChange={(open) => log("comboboxOpen", { open })}
+        >
+          <Combobox.Input testID="combo-input" style={styles.input} />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup style={styles.comboPopup}>
+                <Combobox.List
+                  render={(props) => (
+                    <ScrollView
+                      {...props}
+                      testID="combo-list"
+                      bounces={false}
+                      nestedScrollEnabled
+                      scrollEventThrottle={16}
+                      onScroll={scrollLog("combo-list")}
+                      onLayout={({ nativeEvent }) => log("combo-layout", nativeEvent.layout)}
+                      style={{ maxHeight: 120 }}
+                    />
+                  )}
+                >
+                  {(item) => (
+                    <Combobox.Item key={item} value={item} style={styles.item}>
+                      <Text>{item}</Text>
+                    </Combobox.Item>
+                  )}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      </Drawer.Content>
+    </Open>
+  );
+}
+
+// Snap scenes keep the upstream 400-point viewport and 300-point popup, placed mid-screen so
+// the same displacements stay on screen.
+const snapViewport = { top: 200, bottom: "auto", height: 400 };
+function Snaps({ popupHeight = 300, popupWidth, children, ...rootProps }) {
+  return (
+    <Open
+      swipeDirection="down"
+      viewportStyle={snapViewport}
+      popupStyle={{ height: popupHeight, ...(popupWidth ? { width: popupWidth } : null) }}
+      {...rootProps}
+    >
+      {children ?? <Text>Drawer popup</Text>}
+    </Open>
+  );
+}
+
+function CanceledSnap() {
+  return (
+    <Snaps
+      defaultSnapPoint="100px"
+      snapPoints={["100px", "200px"]}
+      snapToSequentialPoints
+      onSnapPointChange={(point, details) => {
+        snapChange(point, details);
+        if (point === null) details.cancel();
+      }}
+    />
+  );
+}
+
+const scenes = {
+  "swipe-open": () => <SwipeOpen />,
+  "swipe-area-only": () => <SwipeOpen popup={false} />,
+  "tap-content": () => (
+    <Open>
+      <Drawer.Content>
+        <Pressable testID="target" style={styles.target} onPress={() => log("click", {})}>
+          <Text>Action</Text>
+        </Pressable>
+      </Drawer.Content>
+    </Open>
+  ),
+  "content-target": () => (
+    <Open>
+      <Drawer.Content>
+        <Target />
+      </Drawer.Content>
+    </Open>
+  ),
+  legacy: () => (
+    <Open swipeDirection="down">
+      <Target data-swipe-ignore />
+    </Open>
+  ),
+  "event-target": () => (
+    <Open swipeDirection="down">
+      <Scroller name="scroll" height={40}>
+        <Pressable testID="target" style={styles.target} onPress={() => log("click", {})}>
+          <Text>Action</Text>
+        </Pressable>
+        <View collapsable={false} style={{ height: 120 }} />
+      </Scroller>
+      <Scroller name="other-scroll" height={40} contentHeight={120} offset={{ x: 0, y: 40 }} />
+    </Open>
+  ),
+  jitter: () => (
+    <Open swipeDirection="down">
+      <Scroller name="scroll" horizontal width={200} height={80} contentWidth={600} contentHeight={80} />
+    </Open>
+  ),
+  "mixed-axis": () => (
+    <Open swipeDirection="down">
+      <Scroller name="scroll" width={200} height={80}>
+        <Scroller
+          name="inner-scroll"
+          horizontal
+          width={200}
+          height={240}
+          offset={{ x: 100, y: 0 }}
+          contentWidth={600}
+          contentHeight={240}
+        />
+      </Scroller>
+    </Open>
+  ),
+  "page-scroll": () => (
+    <>
+      <ScrollView testID="page" style={styles.page} onScroll={scrollLog("page")} scrollEventThrottle={16}>
+        <View collapsable={false} style={{ height: 5000 }} />
+      </ScrollView>
+      <Open modal={false} swipeDirection="down" snapPoints={[300, 100]} popupStyle={{ height: 300 }}>
+        <Target style={{ height: 100, backgroundColor: "#f0d9b5" }} />
+      </Open>
+    </>
+  ),
+  "portaled-combobox": () => <PortaledCombobox />,
+  "horizontal-snaps": () => (
+    <Snaps swipeDirection="left" snapPoints={["100px", "200px"]} popupWidth={200} />
+  ),
+  "diagonal-flick": () => <Snaps snapPoints={["200px", "100px"]} />,
+  "diagonal-drag": () => <Snaps snapPoints={["100px", "200px"]} />,
+  "diagonal-flick-sequential": () => (
+    <Snaps snapPoints={["100px", "200px"]} snapToSequentialPoints />
+  ),
+  "canceled-snap": () => <CanceledSnap />,
+  "past-last": () => <Snaps snapPoints={["200px", "100px"]} defaultSnapPoint="100px" />,
+  "past-last-sequential": () => (
+    <Snaps snapPoints={["200px", "100px"]} defaultSnapPoint="100px" snapToSequentialPoints />
+  ),
+  "zero-height": () => (
+    <Snaps snapPoints={["100px", "200px"]} popupHeight={0}>
+      <View collapsable={false} style={styles.overflowTarget}>
+        <Text>Drawer popup</Text>
+      </View>
+    </Snaps>
+  ),
+  "invalid-snaps": () => <Snaps snapPoints={["50%"]} popupHeight={200} />,
+};
+
+async function readScene() {
+  if (Platform.OS === "ios") return Settings.get("scene");
+  return (await Linking.getInitialURL())?.split("scene/")[1];
+}
+
+export default function App() {
+  const [name, setName] = React.useState(null);
+  React.useEffect(() => {
+    readScene().then((value) => {
+      scene = value ?? "menu";
+      log("ready", { platform: Platform.OS, version: Platform.Version, fabric: !!global.nativeFabricUIManager });
+      setName(scene);
+    });
+  }, []);
+  const content = scenes[name]?.();
+  const touch = (phase) => ({ nativeEvent }) =>
+    log("touch", {
+      phase,
+      x: Math.round(nativeEvent.pageX * 10) / 10,
+      y: Math.round(nativeEvent.pageY * 10) / 10,
+      t: nativeEvent.timestamp,
+    });
+  const pointer = (phase) => ({ nativeEvent }) =>
+    log("pointer", { phase, pointerType: nativeEvent.pointerType, x: nativeEvent.pageX, y: nativeEvent.pageY });
+  return (
+    <View
+      style={styles.screen}
+      onTouchStart={touch("start")}
+      onTouchMove={touch("move")}
+      onTouchEnd={touch("end")}
+      onTouchCancel={touch("cancel")}
+      onPointerDownCapture={pointer("down")}
+      onPointerUpCapture={pointer("up")}
+      onClickCapture={({ nativeEvent }) => log("clickEvent", { pointerType: nativeEvent.pointerType })}
+    >
+      <PortalHost style={styles.screen}>
+        <Text testID="scene-title" style={styles.title}>
+          {`scene ${name}`}
+        </Text>
+        {content}
+      </PortalHost>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "#f3f1eb" },
+  title: { position: "absolute", top: 60, left: 16 },
+  area: { position: "absolute", left: 0, right: 0, top: 500, height: 200, backgroundColor: "#adc9d9" },
+  outside: { position: "absolute", left: 16, top: 120, width: 140, height: 48, backgroundColor: "#dbe9ed" },
+  backdrop: { backgroundColor: "rgba(0,0,0,0.2)" },
+  popup: { position: "absolute", left: 0, right: 0, bottom: 0, height: 200, backgroundColor: "#fff" },
+  target: { height: 100, backgroundColor: "#f0d9b5" },
+  overflowTarget: { position: "absolute", left: 0, right: 0, top: -100, height: 100, backgroundColor: "#f0d9b5" },
+  page: { position: "absolute", left: 0, right: 0, top: 90, bottom: 0 },
+  input: { height: 40, borderWidth: 1, backgroundColor: "#fff" },
+  comboPopup: { width: 300, backgroundColor: "#fff", borderWidth: 1 },
+  item: { height: 40 },
+});
