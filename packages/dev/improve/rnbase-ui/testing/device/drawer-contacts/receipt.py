@@ -6,6 +6,7 @@ receipt.py scratch-dir android-fingerprint --measure commit > size-threshold.jso
 receipt.py scratch-dir android-fingerprint --ignore commit > swipe-ignore.json
 receipt.py scratch-dir android-fingerprint --focus commit > popup-focus.json
 receipt.py scratch-dir android-fingerprint --nested commit > nested-swipe.json
+receipt.py scratch-dir android-fingerprint --keyboard commit > keyboard-focus.json
 
 scratch-dir holds android.json, ios.json, modules-<platform>.json, one control-<name>.json,
 modules-control-<name>.json and control-<name>/ tarballs for each control, packs-fix2/ with the
@@ -137,6 +138,29 @@ def focus(scratch, host, commit):
     }
 
 
+def with_controls(scratch, host, commit, run, names):
+    """An Android replay, with one deliberately broken archive for each named control."""
+    del host["ios"]
+    records = load(scratch / f"{run}.json")
+    controls = {}
+    for name in names:
+        broken = load(scratch / f"control-{name}.json")
+        controls[name] = {
+            "tarballs": load(scratch / f"modules-control-{name}.json")["tarballs"],
+            "cases": {key: observed(record) for key, record in broken.items()},
+        }
+    return {
+        "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+        "packageSource": commit,
+        "host": host,
+        "android": {
+            "modules": load(scratch / f"modules-android-{run}.json"),
+            "cases": {key: observed(record) for key, record in records.items()},
+        },
+        "controls": controls,
+    }
+
+
 def main():
     scratch, fingerprint = pathlib.Path(sys.argv[1]), sys.argv[2]
     receipt = {
@@ -161,6 +185,14 @@ def main():
     }
     if "--nested" in sys.argv:
         replay = against_parent(scratch, receipt["host"], sys.argv[-1], "nested", "ctl-n", "neverClaim")
+        json.dump(replay, sys.stdout, indent=1)
+        print()
+        return
+    if "--keyboard" in sys.argv:
+        replay = with_controls(
+            scratch, receipt["host"], sys.argv[-1], "vkp",
+            ("blur-and-refocus", "focus-on-contact", "closed-hit-testable"),
+        )
         json.dump(replay, sys.stdout, indent=1)
         print()
         return

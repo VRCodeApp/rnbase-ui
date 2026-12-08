@@ -1,0 +1,355 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "packageSource": "bfceae07",
+  "host": {
+    "reactNative": "0.88.1 Fabric",
+    "android": {
+      "buildFingerprint": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
+      "appSha256": "c02a07895009d4d16d1de62647f7c363b1de747300f423c455fce292af2a24ec",
+      "injectorSha256": "d80a6594c720f376e01f16a83f2f7eb878666e9a8b6fe26909b4bc24ac272e37",
+      "dispatchPointerEvents": true
+    }
+  },
+  "android": {
+    "modules": {
+      "tarballs": {
+        "react": "c079ea4f339de48f527745014944471b62603b36b4eec61ca7abc620c6b3de98",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedModules": 450,
+      "drawerModules": {
+        "@rnbase-ui/react/dist/native/@exports/drawer/index.js": "d3b979d02f18bce43a10b3e5843737fb7ea8c2bbf4b916b8a734d8aab51d3959",
+        "@rnbase-ui/react/dist/native/dialog/viewport/DialogViewport.native.js": "c8fe6e030920366f9105d45522967e1d06822c3f9bef481a2dbbea3abb72ccc2",
+        "@rnbase-ui/react/dist/native/drawer/backdrop/DrawerBackdrop.native.js": "f4271c30aa59556084f8175fef4b18dd83c6674093e51ecb5f921578933d5cad",
+        "@rnbase-ui/react/dist/native/drawer/backdrop/DrawerBackdropCssVars.js": "f1da2adf6b740a881b00f9ff9cf4245d53bad81f45bd7f0270ed718aaedce17e",
+        "@rnbase-ui/react/dist/native/drawer/backdrop/DrawerBackdropDataAttributes.js": "bb64bb8be434b48a846a4172039557ea159fbc9691eefbbc2be5500e7c7eb259",
+        "@rnbase-ui/react/dist/native/drawer/close/DrawerClose.js": "fe1fb8960456c6b0de2e79727e0bb82a387706996b4177229dc72da19e344d25",
+        "@rnbase-ui/react/dist/native/drawer/content/DrawerContent.native.js": "3e546007dbdb22ef8181ca15f6b735fc09660c00fcb157efd09b3c1f1f0a374f",
+        "@rnbase-ui/react/dist/native/drawer/content/NativeDrawerKeyboardScrollView.native.js": "558ba2ae433d07d13e88bfb40f9ccee7f387ccf725692e51aff6d3546e8cded0",
+        "@rnbase-ui/react/dist/native/drawer/content/drawerContentAttribute.js": "7efa7e46af29524a80d5c0250e7a1362da88d8a831bfab2bb0d231e0d17d74b4",
+        "@rnbase-ui/react/dist/native/drawer/content/useNativeDrawerKeyboardScroll.native.js": "c5de5cbf90e5c4d9906a66ad38155e311257ed55b9b2ec33d881739d0b323895",
+        "@rnbase-ui/react/dist/native/drawer/content/useNativeDrawerScrollGesture.native.js": "c77a1adbba5bfe4be0068f25e32a4495fe686d7f13182550522157cc2bbac6cf",
+        "@rnbase-ui/react/dist/native/drawer/description/DrawerDescription.js": "9a35239630948a078b51934efa14573466a5a1fa7265818be091ecc9c38c07bf",
+        "@rnbase-ui/react/dist/native/drawer/handle.js": "e1e4ab655dd9bfb71bd9cc8f78516c7bc6bb5c83593ad621ccc441fe77150064",
+        "@rnbase-ui/react/dist/native/drawer/indent-background/DrawerIndentBackground.js": "b15b3cea1dd6377c984d297e19ce4f3d65b747ed331ab0f84c5e7a5a7daa63b6",
+        "@rnbase-ui/react/dist/native/drawer/indent/DrawerIndent.native.js": "eb1bee165b92d22a7a0b66fe7d7081a585bbe10348c728ea2068e6ea55aacc81",
+        "@rnbase-ui/react/dist/native/drawer/index.js": "b3e772571706121121cc2aff15e7599eab3129e14cf31df895d5ef0ce18d545e",
+        "@rnbase-ui/react/dist/native/drawer/index.parts.js": "4d826bc23610f287f948cc1737557e52f36c76373cc6650f5c3c1c955e2b434b",
+        "@rnbase-ui/react/dist/native/drawer/popup/DrawerPopup.native.js": "3fe6fbf8940e70616be4cc46c0ac407af83e9e6bac453006fff8373888f28e76",
+        "@rnbase-ui/react/dist/native/drawer/popup/DrawerPopupCssVars.js": "9769ca44a0632e4496156f00a08a0d3052a19108c38e31fd7835788265a992b2",
+        "@rnbase-ui/react/dist/native/drawer/popup/DrawerPopupDataAttributes.js": "27e9cd7aeee5a2ac1fb2cfb1448c8be054aedee425a70c95f4a510bb7834e0c0",
+        "@rnbase-ui/react/dist/native/drawer/portal/DrawerPortal.native.js": "d384617f1a75f107fa74c2e2f94b15dc5aba093f0f74daf1c315001571f8bc7f",
+        "@rnbase-ui/react/dist/native/drawer/provider/DrawerProvider.js": "8024edcab7561aff23faa9b3d66891874a48665dcc2defd4aee80dabf18a72b9",
+        "@rnbase-ui/react/dist/native/drawer/provider/DrawerProviderContext.js": "9a944c61c8f012ae5ca795361491c205856794e4a526eec89a9320e6865723f8",
+        "@rnbase-ui/react/dist/native/drawer/root/DrawerRoot.native.js": "d62d37f3c090af7411fc7b57233f8b132a02628f74dc01557e99fa088d756c92",
+        "@rnbase-ui/react/dist/native/drawer/root/DrawerRootContext.js": "009df4ba639928dd3114e3907728d1add9fa94cf350c524db8903c894f5c5d4b",
+        "@rnbase-ui/react/dist/native/drawer/root/useDrawerSnapPoints.native.js": "46db41961ec35b17358b6b89e69c2da1e65a1857520f0aa8c8f84c9b86040c0e",
+        "@rnbase-ui/react/dist/native/drawer/swipe-area/DrawerSwipeArea.native.js": "4303d9e27a7d82327918eac250f18602d5ba15fb5d13850ca510db32a9c1207e",
+        "@rnbase-ui/react/dist/native/drawer/swipe-area/DrawerSwipeAreaDataAttributes.js": "d14da02462a8cd4033c0b189fb8c2464f1222f813cc654dea1ec0b695cf0e2ba",
+        "@rnbase-ui/react/dist/native/drawer/title/DrawerTitle.js": "e1cadef6c9124e8c27027ee5fccc8adb11798234c1a2180127d9fa3c05bcb251",
+        "@rnbase-ui/react/dist/native/drawer/trigger/DrawerTrigger.js": "13f6a9bf7a876d5073e33e1f451dae9787777f5ed93289d835d9f34e27cc3787",
+        "@rnbase-ui/react/dist/native/drawer/viewport/DrawerViewport.native.js": "665eea5e71d68eb2504b56c0ef2206e0593d1bc83078024837255e69102ffc58",
+        "@rnbase-ui/react/dist/native/drawer/viewport/DrawerViewportContext.js": "dbcf1c561b27f0c3188e77f2bc314f17f7381554da636ec88964095b077571e2",
+        "@rnbase-ui/react/dist/native/drawer/viewport/DrawerViewportCssVars.js": "364cafee211fd5d4fb3db0b13ee1230f01424536bf3637e3126fe1cdea91938a",
+        "@rnbase-ui/react/dist/native/drawer/viewport/DrawerViewportDataAttributes.js": "d6cd9bbdf3af352a5076341dab58b3c76ae763c3f6653b377f7fa6dbe5869e76",
+        "@rnbase-ui/react/dist/native/drawer/viewport/nativeDrawerBackdropState.native.js": "fa54362adb3b49bcb22162e977c7963909b196800323e4de93774fe7f9672971",
+        "@rnbase-ui/react/dist/native/drawer/viewport/resolveNativeDrawerSnap.native.js": "744ee5d02ad6419c4f8adb9b83a6b83550b70c3b14be0a39ddd63767deb88dd2",
+        "@rnbase-ui/react/dist/native/drawer/viewport/useNativeDrawerPan.native.js": "4938c363b7542b07c10334486ad2ea1ed0da4b89c1acf7fb8243f99efc583b6e",
+        "@rnbase-ui/react/dist/native/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.native.js": "90287ff8237f4a52a5ce322961bef64f52afd519d2ac5f13464bbd9b06f3cc3f",
+        "@rnbase-ui/react/dist/native/drawer/virtual-keyboard-provider/nativeDrawerKeyboardScope.native.js": "20f36893bf41ae80583339bb955c768a59372666f26ff711c3896aedb572c18c"
+      }
+    },
+    "cases": {
+      "keyboard-transfer": {
+        "upstream": "src/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.test.tsx:2988",
+        "scene": "keyboard-transfer",
+        "requestedContacts": [],
+        "callbacks": [],
+        "backdropSwiping": [],
+        "visibleAtMarks": {
+          "moved": ["scene keyboard-transfer"]
+        },
+        "focusedAtMarks": {
+          "moved": ["second"]
+        },
+        "visible": ["scene keyboard-transfer"],
+        "failedChecks": [],
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "keyboard-closed": {
+        "upstream": "src/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.test.tsx:3932",
+        "scene": "keyboard-closed",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 205.71428571428572, 774.2857142857143],
+              [60, 205.71428571428572, 774.2857142857143]
+            ]
+          },
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 205.71428571428572, 734.2857142857143],
+              [60, 205.71428571428572, 734.2857142857143]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "openChange",
+            "open": false,
+            "reason": "close-press"
+          }
+        ],
+        "backdropSwiping": [],
+        "visibleAtMarks": {
+          "closed": ["Close", "inside", "scene keyboard-closed"],
+          "touched": ["Close", "inside", "scene keyboard-closed"]
+        },
+        "focusedAtMarks": {
+          "closed": [],
+          "touched": []
+        },
+        "visible": ["Close", "inside", "scene keyboard-closed"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 205.7,
+            "y": 774.3
+          },
+          "last": {
+            "phase": "end",
+            "x": 205.7,
+            "y": 734.3
+          },
+          "count": 4
+        },
+        "popup": {
+          "open": false,
+          "swiping": false,
+          "ending": true,
+          "dismiss": false
+        }
+      },
+      "keyboard-outside": {
+        "upstream": "src/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.test.tsx:3984",
+        "scene": "keyboard-outside",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 205.71428571428572, 734.2857142857143],
+              [25, 205.71428571428572, 684.7619047619048],
+              [50, 205.71428571428572, 635.2380952380953],
+              [75, 205.71428571428572, 585.7142857142858],
+              [100, 205.71428571428572, 536.1904761904763],
+              [125, 205.71428571428572, 486.66666666666674],
+              [150, 205.71428571428572, 437.14285714285717],
+              [175, 205.71428571428572, 387.61904761904765],
+              [200, 205.71428571428572, 338.09523809523813],
+              [225, 205.71428571428572, 288.57142857142856],
+              [250, 205.71428571428572, 239.0476190476191],
+              [275, 205.71428571428572, 189.52380952380952],
+              [300, 205.71428571428572, 140.0],
+              [320, 205.71428571428572, 140.0]
+            ]
+          }
+        ],
+        "callbacks": [],
+        "backdropSwiping": [],
+        "visibleAtMarks": {
+          "lifted": ["inside", "outside", "scene keyboard-outside"]
+        },
+        "focusedAtMarks": {
+          "lifted": []
+        },
+        "visible": ["inside", "outside", "scene keyboard-outside"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 205.7,
+            "y": 734.3
+          },
+          "last": {
+            "phase": "end",
+            "x": 205.7,
+            "y": 140
+          },
+          "count": 14
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      }
+    }
+  },
+  "controls": {
+    "blur-and-refocus": {
+      "tarballs": {
+        "react": "633022c3665c759ee0033a9d687e14ee15b19e668b5c5b63a437d986ab7952cc",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "keyboard-transfer": {
+          "upstream": "src/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.test.tsx:2988",
+          "scene": "keyboard-transfer",
+          "requestedContacts": [],
+          "callbacks": [],
+          "backdropSwiping": [],
+          "visibleAtMarks": {
+            "moved": ["scene keyboard-transfer"]
+          },
+          "focusedAtMarks": {
+            "moved": ["second"]
+          },
+          "visible": ["scene keyboard-transfer"],
+          "failedChecks": ["second field takes focus once", "second field never blurs"],
+          "popup": {
+            "open": true,
+            "swiping": false,
+            "ending": false,
+            "dismiss": false
+          }
+        }
+      }
+    },
+    "focus-on-contact": {
+      "tarballs": {
+        "react": "1ef29402d74fe6c4b639e95b5a6cedd2ea9104dde36137a9f9f76e94986dac74",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "keyboard-outside": {
+          "upstream": "src/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.test.tsx:3984",
+          "scene": "keyboard-outside",
+          "requestedContacts": [
+            {
+              "tool": "finger",
+              "samples": [
+                [0, 205.71428571428572, 734.2857142857143],
+                [25, 205.71428571428572, 684.7619047619048],
+                [50, 205.71428571428572, 635.2380952380953],
+                [75, 205.71428571428572, 585.7142857142858],
+                [100, 205.71428571428572, 536.1904761904763],
+                [125, 205.71428571428572, 486.66666666666674],
+                [150, 205.71428571428572, 437.14285714285717],
+                [175, 205.71428571428572, 387.61904761904765],
+                [200, 205.71428571428572, 338.09523809523813],
+                [225, 205.71428571428572, 288.57142857142856],
+                [250, 205.71428571428572, 239.0476190476191],
+                [275, 205.71428571428572, 189.52380952380952],
+                [300, 205.71428571428572, 140.0],
+                [320, 205.71428571428572, 140.0]
+              ]
+            }
+          ],
+          "callbacks": [],
+          "backdropSwiping": [],
+          "visibleAtMarks": {
+            "lifted": ["inside", "outside", "scene keyboard-outside"]
+          },
+          "focusedAtMarks": {
+            "lifted": ["inside"]
+          },
+          "visible": ["inside", "outside", "scene keyboard-outside"],
+          "failedChecks": ["inside field takes no focus"],
+          "delivered": {
+            "first": {
+              "phase": "start",
+              "x": 205.7,
+              "y": 734.3
+            },
+            "last": {
+              "phase": "end",
+              "x": 205.7,
+              "y": 140
+            },
+            "count": 14
+          },
+          "popup": {
+            "open": true,
+            "swiping": false,
+            "ending": false,
+            "dismiss": false
+          }
+        }
+      }
+    },
+    "closed-hit-testable": {
+      "tarballs": {
+        "react": "82b8880679da33c69e04914be207a9bac1c178b6a706a32d26603939de972bbf",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "keyboard-closed": {
+          "upstream": "src/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.test.tsx:3932",
+          "scene": "keyboard-closed",
+          "requestedContacts": [
+            {
+              "tool": "finger",
+              "samples": [
+                [0, 205.71428571428572, 774.2857142857143],
+                [60, 205.71428571428572, 774.2857142857143]
+              ]
+            },
+            {
+              "tool": "finger",
+              "samples": [
+                [0, 205.71428571428572, 734.2857142857143],
+                [60, 205.71428571428572, 734.2857142857143]
+              ]
+            }
+          ],
+          "callbacks": [
+            {
+              "type": "openChange",
+              "open": false,
+              "reason": "close-press"
+            }
+          ],
+          "backdropSwiping": [],
+          "visibleAtMarks": {
+            "closed": ["Close", "inside", "scene keyboard-closed"],
+            "touched": ["Close", "inside", "scene keyboard-closed"]
+          },
+          "focusedAtMarks": {
+            "closed": [],
+            "touched": []
+          },
+          "visible": ["Close", "inside", "scene keyboard-closed"],
+          "failedChecks": [],
+          "delivered": {
+            "first": {
+              "phase": "start",
+              "x": 205.7,
+              "y": 774.3
+            },
+            "last": {
+              "phase": "end",
+              "x": 205.7,
+              "y": 734.3
+            },
+            "count": 4
+          },
+          "popup": {
+            "open": false,
+            "swiping": false,
+            "ending": true,
+            "dismiss": false
+          }
+        }
+      }
+    }
+  }
+}

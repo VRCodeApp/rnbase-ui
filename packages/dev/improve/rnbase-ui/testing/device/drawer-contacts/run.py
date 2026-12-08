@@ -236,7 +236,7 @@ def scroll_list(device):
 
 def replay(device, case):
     device.launch(case["scene"])
-    ready = "ready" if case["scene"] in ("focus-default", "focus-disabled", "focus-popover", "focus-menu") else "area" if case["scene"] in ("swipe-open", "swipe-open-content", "swipe-area-only") else "popup-layout"
+    ready = "ready" if case["scene"] in ("focus-default", "focus-disabled", "focus-popover", "focus-menu", "keyboard-transfer") else "area" if case["scene"] in ("swipe-open", "swipe-open-content", "swipe-area-only") else "popup-layout"
     wait_for(device, lambda e: e["type"] == ready, f"{case['key']} {ready}")
     time.sleep(1.5)
     record = {"key": case["key"], "file": case["file"], "line": case["line"], "scene": case["scene"]}
@@ -248,6 +248,19 @@ def replay(device, case):
             device.contact(step[1], samples)
             record.setdefault("contacts", []).append({"tool": step[1], "samples": samples})
             time.sleep(0.8)
+        elif step[0] == "locate":
+            located = device.center(step[1])
+            record["located"] = {step[1]: located}
+        elif step[0] == "press-located":
+            x, y = located
+            device.contact(step[1], [(0, x, y), (60, x, y)])
+            record.setdefault("contacts", []).append({"tool": step[1], "samples": [(0, x, y), (60, x, y)]})
+            time.sleep(1.5)
+        elif step[0] == "drag-nodes":
+            samples = line(device.center(step[2]), device.center(step[3]), duration=300, steps=12)
+            device.contact(step[1], samples)
+            record.setdefault("contacts", []).append({"tool": step[1], "samples": samples})
+            time.sleep(1.5)
         elif step[0] == "click":
             device.accessibility_click(step[1])
             record["accessibilityClick"] = step[1]
@@ -273,7 +286,7 @@ def replay(device, case):
         else:
             events = device.events()
             mark = {"name": step[1], "after": events[-1]["n"], "visible": device.visible_text()}
-            if case["file"].endswith("DrawerPopup.test.tsx"):
+            if case["file"].endswith(("DrawerPopup.test.tsx", "DrawerVirtualKeyboardProvider.test.tsx")):
                 mark["focused"] = device.focused()
             marks.append(mark)
     time.sleep(0.8)

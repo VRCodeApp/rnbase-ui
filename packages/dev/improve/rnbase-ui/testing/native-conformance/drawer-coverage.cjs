@@ -66,6 +66,7 @@ const ignoredLines = new Set([745]);
 // Popup rows replayed after the nonmodal popup began taking its own default focus.
 const focused = "popup-focus.json";
 const nested = "nested-swipe.json";
+const keyboardFocus = "keyboard-focus.json";
 /** @type {[path: string, line: number, name: string, scenes: string[], platform: string][]} */
 const installedContacts = [
   [
@@ -224,6 +225,20 @@ const installedContacts = [
     bothFabric,
   ],
   [
+    keyboardProvider,
+    2988,
+    "does not blur and re-focus for focus changes while the keyboard is closed",
+    ["keyboard-transfer"],
+    androidFabric,
+  ],
+  [
+    keyboardProvider,
+    3984,
+    "does not focus a lift-point target outside the drawer",
+    ["keyboard-outside"],
+    androidFabric,
+  ],
+  [
     viewport,
     1446,
     "does not mark nested drawers as swiping until movement passes the threshold",
@@ -248,6 +263,7 @@ const installedContacts = [
 
 function installedReceipt(path, line) {
   if (path === popup) return focused;
+  if (path === keyboardProvider) return keyboardFocus;
   if (path === viewport && line === 1446) return nested;
   if (path === swipeArea && measuredLines.has(line)) return measured;
   if (path === viewport && ignoredLines.has(line)) return ignored;
@@ -256,7 +272,12 @@ function installedReceipt(path, line) {
 
 function registerInstalledContacts(behaviorCases, behaviorResiduals, dedicatedCases) {
   for (const [path, line, name, scenes, platform] of installedContacts) {
-    const part = path === viewport ? "Viewport" : path === popup ? "Popup" : "SwipeArea";
+    const part = {
+      [viewport]: "Viewport",
+      [popup]: "Popup",
+      [keyboardProvider]: "VirtualKeyboardProvider",
+      [swipeArea]: "SwipeArea",
+    }[path];
     const title = `<Drawer.${part} /> › ${name}`;
     const platformEvidence = {
       platform,
@@ -818,7 +839,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "captures an initially focused input without attempting an unnecessary page restore":
       "The provider reads the existing native keyboard frame and focused autoFocus host during mount, adds the measured slack, and sends no unnecessary scroll command. Physical initial focus and browser page restoration remain open.",
     "ignores a directly captured touch target while a closed drawer remains mounted":
-      "The closed, retained viewport disables hit testing, drops the previous slack and issues no focus or alignment request when a retained field receives supplied touch samples. Browser point hit testing and device delivery remain open.",
+      "The closed, retained viewport disables hit testing, drops the previous slack and issues no focus or alignment request when a retained field receives supplied touch samples. An installed tap on the retained field's former position also leaves it unfocused (device/drawer-contacts/keyboard-focus.json), but no broken archive tried made that tap focus it, so the observation does not discriminate. The browser's direct dispatch to a captured target remains open.",
     "activates an item on the first tap while the keyboard is open":
       "UIKit hits the same item at touch down and lift with the keyboard open. Both the direct and scrolled items activate once before the consumer blurs the editor. The scroller releases its slack after blur. Browser compatibility mouse events and CSS inset reset remain literal assertions.",
     "clears keyboard state when a tapped input redirects focus away":

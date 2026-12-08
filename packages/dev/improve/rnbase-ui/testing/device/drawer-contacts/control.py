@@ -52,6 +52,26 @@ CONTROLS = {
         [("focusPopupWithoutTabStop: modal === false && initialFocus === undefined",
           "focusPopupWithoutTabStop: false")],
     ),
+    # A closed viewport and popup that stay hit testable.
+    "closed-hit-testable": [
+        (VIEWPORT, [('pointerEvents: open ? "box-none" : "none",', 'pointerEvents: "box-none",')]),
+        (POPUP, [('pointerEvents: opening ? "none" : undefined,',
+                  'pointerEvents: "auto",\n                inert: false,')]),
+    ],
+    # The popup focuses whatever a contact starts on.
+    "focus-on-contact": (
+        POPUP,
+        [("onTouchStart(event) {", "onTouchStart(event) {\n                    event.target.focus?.();")],
+    ),
+    # The popup blurs and refocuses a field the first time it takes focus.
+    "blur-and-refocus": (
+        POPUP,
+        [("onKeyDown(event) {",
+          "onFocus(event) {\n                    const field = event.target;\n"
+          "                    if (field.refocused) return;\n                    field.refocused = true;\n"
+          "                    field.blur?.();\n                    field.focus?.();\n                },\n"
+          "                onKeyDown(event) {")],
+    ),
     # Composite keys are read only from the DOM field, which a native key event lacks.
     "let-navigation-bubble": (
         POPUP,
@@ -62,15 +82,16 @@ CONTROLS = {
 
 def main():
     name, source, output = sys.argv[1:]
-    member_name, edits = CONTROLS[name]
+    control = CONTROLS[name]
+    changes = dict(control if isinstance(control, list) else [control])
     with tarfile.open(source) as original, tarfile.open(output, "w:gz") as packed:
         for member in original.getmembers():
             data = original.extractfile(member).read() if member.isfile() else None
-            if member.name == member_name:
+            if member.name in changes:
                 text = data.decode()
-                for old, new in edits:
+                for old, new in changes[member.name]:
                     if text.count(old) != 1:
-                        raise SystemExit(f"Expected one match in {member_name}: {old!r}")
+                        raise SystemExit(f"Expected one match in {member.name}: {old!r}")
                     text = text.replace(old, new)
                 data = text.encode()
                 member.size = len(data)

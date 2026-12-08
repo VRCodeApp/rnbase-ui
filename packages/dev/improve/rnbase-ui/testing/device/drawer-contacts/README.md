@@ -38,6 +38,16 @@ A nonmodal popup with the default `initialFocus` now asks `RnbaseHardwareKeyScop
 
 [nested-swipe.json](nested-swipe.json) completes `DrawerViewport.test.tsx` line 1446 on both platforms. A finger on the child drawer's button moves 5 and then 20 points down on Android. The parent popup is unmarked until after the first move and marked while the contact is still down, and neither viewport is ever marked as holding a nested dialog. iOS delivers one 20-point pan. An archive whose pan never claims the responder leaves the parent unmarked on both.
 
+## Keyboard provider focus
+
+[keyboard-focus.json](keyboard-focus.json) completes `DrawerVirtualKeyboardProvider.test.tsx` lines 2988 and 3984 on Android.
+
+- Line 2988 moves focus between two fields with no input method enabled. The second field takes focus once and never blurs. An archive that blurs and refocuses a field fails.
+- Line 3984 drags from the field inside the drawer to one outside it. Neither takes focus. An archive that focuses whatever a contact starts on fails.
+- Line 3932 stays partial. A tap where a closed, retained drawer's field sits leaves it unfocused, but disabling both of the port's hit testing guards still does, so the record does not discriminate.
+
+Line 1023 also asserts the browser's keyboard inset CSS variable, and the other declarations in that file each assert a DOM scroll call, CSS value, event cancellation or visual viewport state that their catalog entry names.
+
 ## Limits
 
 - The Android host sets `ReactFeatureFlags.dispatchPointerEvents` to true. Stock React Native leaves it false and delivers no pointer type, so there `Drawer.Content` cannot tell a mouse or stylus from a finger (lines 1010 and 1216 were not observed in that configuration).

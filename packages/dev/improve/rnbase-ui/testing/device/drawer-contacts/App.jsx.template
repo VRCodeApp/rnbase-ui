@@ -324,6 +324,84 @@ function NestedSwipe() {
   );
 }
 
+/** A field that two programmatic focus moves visit without a touch. */
+function KeyboardTransfer() {
+  const first = React.useRef(null);
+  const second = React.useRef(null);
+  React.useEffect(() => {
+    const timers = [
+      setTimeout(() => first.current.focus(), 7000),
+      setTimeout(() => {
+        log("transfer", {});
+        second.current.focus();
+      }, 9000),
+    ];
+    return () => timers.forEach(clearTimeout);
+  }, []);
+  return (
+    <Drawer.Root open modal={false}>
+      <Drawer.VirtualKeyboardProvider>
+        <Drawer.Portal>
+          <Drawer.Viewport>
+            <Popup initialFocus={false}>
+              <TextInput ref={first} testID="first" style={styles.input} {...focusLog("first")} />
+              <TextInput ref={second} testID="second" style={styles.input} {...focusLog("second")} />
+            </Popup>
+          </Drawer.Viewport>
+        </Drawer.Portal>
+      </Drawer.VirtualKeyboardProvider>
+    </Drawer.Root>
+  );
+}
+
+/** A drawer that stays mounted after it closes. */
+function KeyboardClosed() {
+  return (
+    <Drawer.Root
+      defaultOpen
+      modal={false}
+      onOpenChange={(open, details) => {
+        change(open, details);
+        if (!open) details.preventUnmountOnClose();
+      }}
+    >
+      <Drawer.VirtualKeyboardProvider>
+        <Drawer.Portal>
+          <Drawer.Viewport>
+            <Popup initialFocus={false}>
+              <Field name="inside" />
+              <Drawer.Close testID="close" style={styles.item}>
+                <Text>Close</Text>
+              </Drawer.Close>
+            </Popup>
+          </Drawer.Viewport>
+        </Drawer.Portal>
+      </Drawer.VirtualKeyboardProvider>
+    </Drawer.Root>
+  );
+}
+
+function KeyboardOutside() {
+  return (
+    <>
+      <View style={styles.focusColumn}>
+        <Field name="outside" />
+      </View>
+      <Drawer.Root open modal={false}>
+        <Drawer.VirtualKeyboardProvider>
+          <Drawer.Portal>
+            <Drawer.Viewport>
+              <Popup initialFocus={false}>
+                <Field name="inside" />
+              </Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.VirtualKeyboardProvider>
+      </Drawer.Root>
+    </>
+  );
+}
+
 /** An open nonmodal drawer inside a View that listens for keys. */
 function FocusKeys() {
   return (
@@ -353,6 +431,9 @@ function FocusKeys() {
 
 const scenes = {
   "nested-swipe": () => <NestedSwipe />,
+  "keyboard-transfer": () => <KeyboardTransfer />,
+  "keyboard-closed": () => <KeyboardClosed />,
+  "keyboard-outside": () => <KeyboardOutside />,
   "focus-default": () => <FocusOpen fields />,
   "focus-popover": () => <Neighbor Family={Popover} />,
   "focus-menu": () => <Neighbor Family={Menu} />,

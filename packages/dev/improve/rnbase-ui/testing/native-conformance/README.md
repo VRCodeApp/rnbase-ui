@@ -554,3 +554,5 @@ The same replays showed that a `data-base-ui-swipe-ignore` marker on a plain Vie
 A mouse press or accessibility activation left a nonmodal Drawer popup without input focus on Android, because its View is not focusable. The popup now asks for focus outside Tab traversal, and the [installed record](../device/drawer-contacts/popup-focus.json) completes Popup lines 97 and 124. Under a `PortalHost`, keys still do not bubble to a logical ancestor of the portal, so line 145 stays partial.
 
 An [installed nested swipe](../device/drawer-contacts/nested-swipe.json) marks the parent only once the child drag passes its threshold, which completes Viewport line 1446.
+
+[Installed keyboard focus replays](../device/drawer-contacts/keyboard-focus.json) complete VirtualKeyboardProvider lines 2988 and 3984.

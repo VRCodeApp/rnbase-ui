@@ -227,6 +227,34 @@ def nested_threshold(v):
 CHECKS["nested-swipe"] = nested_threshold
 
 
+def focus_events(v, name, kind="focus"):
+    return [e for e in v.of(kind) if e["name"] == name]
+
+
+CHECKS["keyboard-transfer"] = lambda v: {
+    "second field takes focus once": len(focus_events(v, "second")) == 1,
+    "second field never blurs": focus_events(v, "second", "blur") == [],
+    "second field holds focus": v.marks["moved"]["focused"] == ["second"],
+}
+CHECKS["keyboard-closed"] = lambda v: {
+    "drawer closed and stayed mounted": v.opens == [(False, "close-press")]
+    and any(not e["open"] for e in v.of("popup")),
+    "retained field never takes focus": focus_events(v, "inside") == []
+    and v.marks["touched"]["focused"] != ["inside"],
+}
+def no_focus_after_touch(v, name):
+    down = v.of("touch")[0]["n"]
+    return not [e for e in focus_events(v, name) if e["n"] > down]
+
+
+# Android can give the first field focus at launch, before any contact.
+CHECKS["keyboard-outside"] = lambda v: {
+    "inside field takes no focus": focus_events(v, "inside") == []
+    and "inside" not in v.marks["lifted"]["focused"],
+    "outside field takes no focus from the contact": no_focus_after_touch(v, "outside"),
+}
+
+
 def judge(record):
     view = View(record)
     ready = view.of("ready")

@@ -7,6 +7,7 @@ The file path and line name the pinned Base UI declaration at ecd391a1.
 AREA = "src/drawer/swipe-area/DrawerSwipeArea.test.tsx"
 VIEWPORT = "src/drawer/viewport/DrawerViewport.test.tsx"
 POPUP = "src/drawer/popup/DrawerPopup.test.tsx"
+KEYBOARD = "src/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.test.tsx"
 
 
 def line(start, end, duration=160, steps=8, hold=20):
@@ -371,5 +372,35 @@ CASES = [
         "nested-swipe",
         [("contact", "finger", [(0, 200, 730), (100, 200, 735), (200, 200, 750), (500, 200, 750), (520, 200, 750)])],
         platforms=("android", "ios"),
+    ),
+    # Upstream moves focus with the keyboard closed, so no input method is enabled here.
+    case(
+        "keyboard-transfer",
+        KEYBOARD,
+        2988,
+        "keyboard-transfer",
+        [("without-ime",), ("wait", 11), ("mark", "moved")],
+    ),
+    # The field's position is read before the drawer closes, then touched after it.
+    case(
+        "keyboard-closed",
+        KEYBOARD,
+        3932,
+        "keyboard-closed",
+        [
+            ("locate", "inside"),
+            ("press-node", "finger", "close"),
+            ("mark", "closed"),
+            ("press-located", "finger"),
+            ("mark", "touched"),
+        ],
+    ),
+    # Upstream lifts over the outside field after starting on the inside one.
+    case(
+        "keyboard-outside",
+        KEYBOARD,
+        3984,
+        "keyboard-outside",
+        [("drag-nodes", "finger", "inside", "outside"), ("mark", "lifted")],
     ),
 ]
