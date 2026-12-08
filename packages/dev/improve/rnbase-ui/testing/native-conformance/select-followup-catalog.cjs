@@ -701,6 +701,9 @@ const triggerReleaseContracts = {
   "discards asynchronous bounds after %s": 3,
 };
 const nativeContracts = {
+  "portal-underlay-flattening.native.test.tsx": {
+    "keeps the app content under one native view while a modal popup opens and closes": 1,
+  },
   [embeddedFixture]: {
     "<Select.Root /> › keeps its list exposed when a second portal of the popup mounts above it": 1,
   },

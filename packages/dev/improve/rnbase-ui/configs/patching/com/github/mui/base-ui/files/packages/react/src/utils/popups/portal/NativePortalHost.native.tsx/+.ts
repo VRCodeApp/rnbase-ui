@@ -951,7 +951,9 @@ export const PortalHost = React.forwardRef(function PortalHost(
         }}
       >
         <View
-          collapsable={scrollBoundaryProps?.collapsable}
+          // The modal accessibility props below make this a native view only while a popup is open.
+          // Flattening it again on close would move all app content and drop the returned focus.
+          collapsable={false}
           ref={registerUnderlay}
           style={styles.root}
           onFocusCapture={(event: PortalFocusEvent) => {
