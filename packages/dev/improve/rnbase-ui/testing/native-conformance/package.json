@@ -47,6 +47,7 @@
     "#controls-gaps": "./controls-gaps.cjs",
     "#controls-source": "./controls-source.cjs",
     "#dialog-toast-installed-cases": "./dialog-toast-installed-cases.cjs",
+    "#scroll-area-tab-installed-cases": "./scroll-area-tab-installed-cases.cjs",
     "#utility-fabric-events": "./utility-fabric-events.jsx",
     "#default-form-submitter-fixture": "./default-form-submitter-fixture.tsx",
     "#device-evidence": "./device-evidence.cjs",

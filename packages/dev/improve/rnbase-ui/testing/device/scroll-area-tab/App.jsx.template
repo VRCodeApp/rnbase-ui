@@ -1,0 +1,73 @@
+import * as React from "react";
+import { Linking, Platform, Pressable, Text, View } from "react-native";
+import { ScrollArea } from "@rnbase-ui/react/scroll-area";
+
+let count = 0;
+let scene = "";
+const log = (type, detail) =>
+  console.log(`SCROLL_AREA_TAB ${JSON.stringify({ n: ++count, scene, type, ...detail })}`);
+
+function Button({ id, onPress }) {
+  return (
+    <Pressable
+      focusable
+      testID={id}
+      onPress={onPress}
+      style={{ width: 160, height: 44, margin: 4, backgroundColor: "#ddd", justifyContent: "center" }}
+    >
+      <Text>{id}</Text>
+    </Pressable>
+  );
+}
+
+// ScrollAreaRoot.test.tsx:561 mounts oversized content after the first measurement.
+// ScrollAreaViewport.test.tsx:23 gives an empty viewport tabIndex 0.
+function Example({ tabIndex }) {
+  const [show, setShow] = React.useState(false);
+  const [overflow, setOverflow] = React.useState("false,false");
+  React.useEffect(() => log("overflow", { axes: overflow }), [overflow]);
+  return (
+    <View style={{ padding: 40, gap: 8 }}>
+      <Button id="before" onPress={() => {}} />
+      <ScrollArea.Root
+        testID="root"
+        style={(state) => {
+          const next = `${state.hasOverflowX},${state.hasOverflowY}`;
+          if (next !== overflow) queueMicrotask(() => setOverflow(next));
+          return { width: 200, height: 200 };
+        }}
+      >
+        <ScrollArea.Viewport
+          testID="viewport"
+          tabIndex={tabIndex}
+          style={{ width: 200, height: 200 }}
+          onLayout={({ nativeEvent }) => log("layout", { height: nativeEvent.layout.height })}
+        >
+          {show && (
+            <ScrollArea.Content>
+              <View style={{ width: 1000, height: 1000, backgroundColor: "#acf" }} />
+            </ScrollArea.Content>
+          )}
+        </ScrollArea.Viewport>
+        <ScrollArea.Scrollbar orientation="vertical">
+          <ScrollArea.Thumb />
+        </ScrollArea.Scrollbar>
+      </ScrollArea.Root>
+      <Button id="show" onPress={() => (log("show", {}), setShow(true))} />
+    </View>
+  );
+}
+
+export default function App() {
+  const [name, setName] = React.useState(null);
+  React.useEffect(() => {
+    Linking.getInitialURL().then((url) => {
+      scene = url?.split("scene/")[1] ?? "";
+      log("ready", { platform: Platform.OS, version: Platform.Version, fabric: !!global.nativeFabricUIManager });
+      setName(scene);
+    });
+  }, []);
+  if (name === "late-content") return <Example />;
+  if (name === "tab-index") return <Example tabIndex={0} />;
+  return null;
+}
