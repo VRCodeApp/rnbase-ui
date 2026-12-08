@@ -2,6 +2,8 @@
 
 `dialog-toast.json` records an Android API 36 Fabric app (React Native 0.88.1) driving the packed package with injected mouse, touch and keys, and with the notification shade for window blur and focus. Each case names its upstream test, and every case has a control: a package with one behaviour broken that fails the same check.
 
+The package was packed from `74441e82` before the branch was rebased. The rebases added only an iOS file to the packaged sources.
+
 ## Run
 
 ```sh
