@@ -276,5 +276,691 @@
       }
     }
   },
-  "visitExcludedAppSha256": "ab0a1dbaf1075078de11f9cc62b985a09b2ab94dc69d8146d96db265a59e1d06"
+  "visitExcludedAppSha256": "ab0a1dbaf1075078de11f9cc62b985a09b2ab94dc69d8146d96db265a59e1d06",
+  "pointerRows": {
+    "host": "ReactFeatureFlags.dispatchPointerEvents = true",
+    "matched": {
+      "packages": {
+        "react": "be1c8ef5a2826e3897b058d87e698728d8e230959088fd77d54da3574aabd76b",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedFixtureSha256": "03afe340ef69bd209fc4363235cea49378ed08ce39a6b2845fe059d6851c72db",
+      "servedModules": {
+        "combobox/utils/nativeCombobox.native.js": "454855ca52d46e7744e99c5fec21275526e981e095e8d1e2581674cb27a46651",
+        "combobox/root/AriaCombobox.native.js": "0de8da7af7f4c8ec3226ce2f9ec94341e7382e4341d1162f447bf55f24ffc8ae",
+        "combobox/item/ComboboxItem.native.js": "8ac33e11d3c8ffe29ca50dc9091b18a6a73177b178fe5345797ce70744d54cb5",
+        "autocomplete/root/AutocompleteRoot.native.js": "07b4a0ecd72a87a70e41e503ccccb87d94cbe7df93cb9abad2a0530a22b54288",
+        "combobox/input/ComboboxInput.native.js": "ea04d9009d6a79bc570c867e1710a2abf1c25111a3dd4e520e7e080889bea666",
+        "combobox/popup/ComboboxPopup.native.js": "0bcc0ffb5e7217953256d9ccaa0f749bfa5f8cfa533bf3a5afe881ee7c83dafe",
+        "combobox/chip-remove/ComboboxChipRemove.native.js": "3d00b11cd47fc06617b7f841560c86c957f4dd7e6653897e0d7f5b2e44a46614"
+      },
+      "results": {
+        "blur-1876": "passed",
+        "blur-1925": "passed",
+        "hover-2190": "passed",
+        "hover-2233": "passed",
+        "dialog-11819": "passed",
+        "store-246": "passed",
+        "touch-623": "passed",
+        "escape-673": "passed",
+        "escape-673-retained": "passed",
+        "inline-626": "passed",
+        "inline-626-editable": "passed",
+        "caret-505": "passed",
+        "caret-524": "passed",
+        "tab-1284": "passed",
+        "chip-10209": "passed"
+      },
+      "cases": {
+        "blur-1876": {
+          "steps": [
+            {
+              "step": "initial selection",
+              "highlighted": ["banana"]
+            },
+            {
+              "action": "primary mouse press input held 0ms",
+              "afterRecord": 10
+            },
+            {
+              "step": "editor",
+              "focused": "input"
+            },
+            {
+              "action": "key tab",
+              "afterRecord": 13
+            },
+            {
+              "step": "Tab left the editor",
+              "inputFocused": false
+            },
+            {
+              "action": "primary mouse press change held 0ms",
+              "afterRecord": 14
+            },
+            {
+              "step": "the value changed to cherry",
+              "changed": true
+            },
+            {
+              "step": "no active descendant",
+              "active": null
+            },
+            {
+              "step": "no highlight after the value change",
+              "highlighted": []
+            }
+          ],
+          "callbacks": []
+        },
+        "blur-1925": {
+          "steps": [
+            {
+              "action": "primary mouse press input held 0ms",
+              "afterRecord": 7
+            },
+            {
+              "step": "editor",
+              "focused": "input"
+            },
+            {
+              "action": "key tab",
+              "afterRecord": 8
+            },
+            {
+              "step": "Tab left the editor",
+              "inputFocused": false
+            },
+            {
+              "action": "primary mouse press resolve held 0ms",
+              "afterRecord": 9
+            },
+            {
+              "step": "the selection resolved",
+              "resolved": true
+            },
+            {
+              "step": "no active descendant",
+              "active": null
+            },
+            {
+              "step": "banana is not highlighted",
+              "highlighted": []
+            },
+            {
+              "step": "no scroll to the resolved selection",
+              "listScrolled": false
+            }
+          ],
+          "callbacks": []
+        },
+        "hover-2190": {
+          "steps": [
+            {
+              "action": "mouse move (352, 448) to (352, 332)",
+              "afterRecord": 8
+            },
+            {
+              "step": "pointer over apple",
+              "highlighted": ["apple"]
+            },
+            {
+              "step": "banana arrived",
+              "resolved": true
+            },
+            {
+              "step": "the pointer highlight stays",
+              "highlighted": ["apple"]
+            },
+            {
+              "step": "active descendant is apple",
+              "active": "base-ui-_r_0_-0"
+            },
+            {
+              "step": "no scroll to the resolved selection",
+              "listScrolled": false
+            }
+          ],
+          "callbacks": []
+        },
+        "hover-2233": {
+          "steps": [
+            {
+              "action": "mouse move (352, 448) to (352, 332)",
+              "afterRecord": 8
+            },
+            {
+              "step": "pointer over apple",
+              "highlighted": ["apple"]
+            },
+            {
+              "action": "mouse move (352, 332) to (352, 448)",
+              "afterRecord": 11
+            },
+            {
+              "step": "pointer left",
+              "highlighted": []
+            },
+            {
+              "step": "banana arrived",
+              "resolved": true
+            },
+            {
+              "step": "no highlight returns",
+              "highlighted": []
+            },
+            {
+              "step": "no active descendant",
+              "active": null
+            },
+            {
+              "step": "no scroll to the resolved selection",
+              "listScrolled": false
+            }
+          ],
+          "callbacks": []
+        },
+        "dialog-11819": {
+          "steps": [
+            {
+              "action": "primary mouse press dialog-trigger held 0ms",
+              "afterRecord": 7
+            },
+            {
+              "step": "the dialog opened",
+              "dialogPresent": true
+            },
+            {
+              "step": "dialog name",
+              "label": "Fruit chooser"
+            },
+            {
+              "action": "primary mouse press input held 0ms",
+              "afterRecord": 7
+            },
+            {
+              "step": "editor",
+              "focused": "input"
+            },
+            {
+              "action": "type ap",
+              "afterRecord": 7
+            },
+            {
+              "step": "typed",
+              "inputText": "ap"
+            },
+            {
+              "step": "Banana is filtered out",
+              "option-BananaPresent": false
+            },
+            {
+              "action": "primary mouse press option-Apple held 0ms",
+              "afterRecord": 13
+            },
+            {
+              "step": "the dialog closed",
+              "dialogPresent": false
+            },
+            {
+              "step": "trigger text",
+              "triggerText": "Apple"
+            }
+          ],
+          "callbacks": []
+        },
+        "store-246": {
+          "steps": [
+            {
+              "step": "anchored to the input on mount",
+              "anchor": "input"
+            },
+            {
+              "action": "primary mouse press trigger held 0ms",
+              "afterRecord": 7
+            },
+            {
+              "step": "a trigger press opened the popup",
+              "open": true
+            },
+            {
+              "step": "the anchor stays on the input",
+              "anchor": "input"
+            },
+            {
+              "action": "key escape",
+              "afterRecord": 9
+            },
+            {
+              "step": "Escape closed the popup",
+              "open": false
+            },
+            {
+              "step": "the anchor stays after close",
+              "anchor": "input"
+            },
+            {
+              "action": "primary mouse press clear-positioning held 0ms",
+              "afterRecord": 10
+            },
+            {
+              "step": "clearPositioning removed the anchor",
+              "anchor": null
+            },
+            {
+              "action": "primary mouse press input held 0ms",
+              "afterRecord": 12
+            },
+            {
+              "step": "pressing the input reopened",
+              "open": true
+            },
+            {
+              "step": "the anchor is restored",
+              "anchor": "input"
+            }
+          ],
+          "callbacks": []
+        },
+        "touch-623": {
+          "steps": [
+            {
+              "action": "primary mouse press trigger held 0ms",
+              "afterRecord": 6
+            },
+            {
+              "step": "open",
+              "open": true
+            },
+            {
+              "action": "mouse move (352, 579) to (352, 464)",
+              "afterRecord": 9
+            },
+            {
+              "step": "Alpha highlighted",
+              "highlighted": ["alpha"]
+            },
+            {
+              "action": "inject two 352 464 352 579",
+              "afterRecord": 13
+            },
+            {
+              "step": "one commit of alpha",
+              "valueCalls": [
+                {
+                  "value": "alpha",
+                  "reason": "item-press"
+                }
+              ]
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "value",
+              "value": "alpha",
+              "reason": "item-press"
+            }
+          ]
+        },
+        "escape-673": {
+          "steps": [
+            {
+              "action": "primary mouse press trigger held 0ms",
+              "afterRecord": 6
+            },
+            {
+              "step": "open",
+              "open": true
+            },
+            {
+              "action": "key escape",
+              "afterRecord": 7
+            },
+            {
+              "step": "Escape closed the popup under the held finger",
+              "open": false
+            },
+            {
+              "step": "no commit from the unreleased press",
+              "valueCalls": []
+            },
+            {
+              "action": "mouse drag (352, 333) to (352, 345)",
+              "afterRecord": 13
+            },
+            {
+              "step": "the drag selection commits once",
+              "valueCalls": [
+                {
+                  "value": "alpha",
+                  "reason": "item-press"
+                }
+              ]
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "value",
+              "value": "alpha",
+              "reason": "item-press"
+            }
+          ]
+        },
+        "escape-673-retained": {
+          "steps": [
+            {
+              "action": "primary mouse press trigger held 0ms",
+              "afterRecord": 6
+            },
+            {
+              "step": "open",
+              "open": true
+            },
+            {
+              "action": "key escape",
+              "afterRecord": 7
+            },
+            {
+              "step": "Escape closed the popup under the held finger",
+              "open": false
+            },
+            {
+              "step": "no commit from the unreleased press",
+              "valueCalls": []
+            },
+            {
+              "action": "mouse drag (352, 333) to (352, 345)",
+              "afterRecord": 13
+            },
+            {
+              "step": "the drag selection commits once",
+              "valueCalls": [
+                {
+                  "value": "alpha",
+                  "reason": "item-press"
+                }
+              ]
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "value",
+              "value": "alpha",
+              "reason": "item-press"
+            }
+          ]
+        },
+        "inline-626": {
+          "steps": [
+            {
+              "action": "primary mouse press focus-input held 0ms",
+              "afterRecord": 3
+            },
+            {
+              "step": "focused by ref",
+              "focused": "input"
+            },
+            {
+              "action": "key down",
+              "afterRecord": 5
+            },
+            {
+              "action": "key down",
+              "afterRecord": 6
+            },
+            {
+              "step": "two Down presses",
+              "highlighted": ["alpha"]
+            },
+            {
+              "step": "editor after highlighting",
+              "editorText": ""
+            },
+            {
+              "step": "no value change",
+              "valueCalls": []
+            }
+          ],
+          "callbacks": []
+        },
+        "inline-626-editable": {
+          "steps": [
+            {
+              "action": "primary mouse press focus-input held 0ms",
+              "afterRecord": 3
+            },
+            {
+              "step": "focused by ref",
+              "focused": "input"
+            },
+            {
+              "action": "key down",
+              "afterRecord": 5
+            },
+            {
+              "action": "key down",
+              "afterRecord": 7
+            },
+            {
+              "step": "two Down presses",
+              "highlighted": ["alpha"]
+            },
+            {
+              "step": "editor after highlighting",
+              "editorText": "alpha"
+            }
+          ],
+          "callbacks": []
+        },
+        "caret-505": {
+          "steps": [
+            {
+              "action": "primary mouse press input held 0ms",
+              "afterRecord": 5
+            },
+            {
+              "step": "editor",
+              "focused": "input"
+            },
+            {
+              "action": "type banana",
+              "afterRecord": 7
+            },
+            {
+              "step": "typed",
+              "inputText": "banana",
+              "inputSelection": [6, 6]
+            },
+            {
+              "action": "key home",
+              "afterRecord": 18
+            },
+            {
+              "step": "Home",
+              "inputSelection": [0, 0],
+              "inputText": "banana"
+            }
+          ],
+          "callbacks": []
+        },
+        "caret-524": {
+          "steps": [
+            {
+              "action": "primary mouse press input held 0ms",
+              "afterRecord": 5
+            },
+            {
+              "step": "editor",
+              "focused": "input"
+            },
+            {
+              "action": "type apple",
+              "afterRecord": 10
+            },
+            {
+              "step": "typed",
+              "inputText": "apple",
+              "inputSelection": [5, 5]
+            },
+            {
+              "action": "key end",
+              "afterRecord": 15
+            },
+            {
+              "step": "End at the end",
+              "inputSelection": [5, 5]
+            },
+            {
+              "action": "key left",
+              "afterRecord": 16
+            },
+            {
+              "action": "key left",
+              "afterRecord": 17
+            },
+            {
+              "step": "caret moved inside",
+              "inputSelection": [3, 3]
+            },
+            {
+              "action": "key end",
+              "afterRecord": 18
+            },
+            {
+              "step": "End",
+              "inputSelection": [5, 5],
+              "inputText": "apple"
+            }
+          ],
+          "callbacks": []
+        },
+        "tab-1284": {
+          "steps": [
+            {
+              "action": "primary mouse press input held 0ms",
+              "afterRecord": 4
+            },
+            {
+              "step": "editor",
+              "focused": "input"
+            },
+            {
+              "action": "key tab",
+              "afterRecord": 6
+            },
+            {
+              "step": "Tab",
+              "focused": "extra"
+            },
+            {
+              "action": "key tab",
+              "afterRecord": 8
+            },
+            {
+              "step": "Tab from the last control returns to the editor",
+              "focused": "input"
+            }
+          ],
+          "callbacks": []
+        },
+        "chip-10209": {
+          "steps": [
+            {
+              "action": "primary mouse press input held 0ms",
+              "afterRecord": 8
+            },
+            {
+              "step": "editor",
+              "focused": "input"
+            },
+            {
+              "action": "key down",
+              "afterRecord": 11
+            },
+            {
+              "step": "ArrowDown highlighted an item",
+              "highlight": "TypeScript"
+            },
+            {
+              "action": "primary mouse press remove-TypeScript held 0ms",
+              "afterRecord": 14
+            },
+            {
+              "step": "removing the highlighted chip",
+              "highlighted": []
+            },
+            {
+              "step": "highlight cleared",
+              "highlight": null
+            },
+            {
+              "step": "one removal",
+              "valueCalls": [
+                {
+                  "value": ["JavaScript"],
+                  "reason": "chip-remove-press"
+                }
+              ]
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "value",
+              "value": ["JavaScript"],
+              "reason": "chip-remove-press"
+            }
+          ]
+        }
+      }
+    },
+    "negativeControls": {
+      "restore-selected": {
+        "reactPackageSha256": "cd4499dcc58fdc4025f0abb4c8c7095a736309e96b4584c8cb69e2a82d545d6c",
+        "results": {
+          "blur-1876": "no active descendant: expected active None, observed 'base-ui-_r_0_-2'",
+          "hover-2233": "no highlight returns: expected [] highlighted, observed ['banana']",
+          "blur-1925": "no active descendant: expected active None, observed 'base-ui-_r_0_-1'",
+          "hover-2190": "the pointer highlight stays: expected ['apple'] highlighted, observed ['banana']"
+        }
+      },
+      "keep-dialog-open": {
+        "reactPackageSha256": "f5172ed0939ffddeed01456c9d224ce7e72d6295733888e63147482c8901d98a",
+        "results": {
+          "dialog-11819": "the dialog closed: dialog present should be False"
+        }
+      },
+      "no-anchor-restore": {
+        "reactPackageSha256": "29b8e3548b3f7fa411087df383b805f8e813e3a73332c268062fa4b40392470f",
+        "results": {
+          "store-246": "the anchor stays after close: expected anchor 'input', observed None"
+        }
+      },
+      "release-commits": {
+        "reactPackageSha256": "83254a35780a80a5453d419d9a68d7eec42287aa2a77396ba41acdd78fafa0b7",
+        "results": {
+          "touch-623": "one commit of alpha: expected value calls [{'value': 'alpha', 'reason': 'item-press'}], observed [{'value': 'alpha', 'reason': 'item-press'}, {'value': 'alpha', 'reason': 'item-press'}]"
+        }
+      },
+      "commit-after-close": {
+        "reactPackageSha256": "26ba8cf1f3bb915c21ada67629a4a45b90ed0cf1ec8da43e5deeef715a916c62",
+        "results": {
+          "escape-673": "no commit from the unreleased press: expected value calls [], observed [{'value': 'alpha', 'reason': 'item-press'}]",
+          "escape-673-retained": "no commit from the unreleased press: expected value calls [], observed [{'value': 'alpha', 'reason': 'item-press'}]"
+        }
+      },
+      "no-drag-commit": {
+        "reactPackageSha256": "02b5f7ae9307842fb877ba6d1a72a1e15cab42b8d847a930d365d350cdc60442",
+        "results": {
+          "escape-673": "the drag selection commits once: expected value calls [{'value': 'alpha', 'reason': 'item-press'}], observed []",
+          "escape-673-retained": "the drag selection commits once: expected value calls [{'value': 'alpha', 'reason': 'item-press'}], observed []"
+        }
+      },
+      "stale-press": {
+        "reactPackageSha256": "c3b95da4b6373fd356610e30b2c0736e9d4ff369181884da6722f9597baae53d",
+        "results": {
+          "escape-673-retained": "the drag selection commits once: expected value calls [{'value': 'alpha', 'reason': 'item-press'}], observed []"
+        }
+      }
+    }
+  }
 }

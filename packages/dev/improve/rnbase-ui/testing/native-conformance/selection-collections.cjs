@@ -1700,12 +1700,10 @@ const comboboxTriggerAnchorCases = {
 
 const comboboxTriggerMultilineTitle =
   "<Combobox.Trigger /> › interaction behavior › does not open on ArrowDown/ArrowUp when reference is a textarea";
-const comboboxTriggerDragCases = {
-  "<Combobox.Trigger /> › drag selection › does not double-commit when a non-primary touch lands on another item":
-    "Replays distinct primary and secondary touch IDs after a held mouse open and observes a single Pressability selection. Actual multi-touch and browser compatibility-event delivery remain unverified.",
-  "<Combobox.Trigger /> › drag selection › commits a later drag-select onto an item whose earlier pointerdown never released":
-    "Replays Escape after an unmatched item pointerdown and verifies a later release selects the same retained option host. Physical Escape and pointer routing remain unverified.",
-};
+const comboboxTriggerDragCases = [
+  "does not double-commit when a non-primary touch lands on another item",
+  "commits a later drag-select onto an item whose earlier pointerdown never released",
+].map((title) => `<Combobox.Trigger /> › drag selection › ${title}`);
 
 const menuPopupEntryFile = "menu/popup/MenuPopupEnterTransition.test.tsx";
 const menuModalFocus = [
@@ -2558,7 +2556,7 @@ const dedicatedCases = {
     ),
     "combobox-trigger-editor.native.test.tsx": [comboboxTriggerMultilineTitle],
     "combobox-trigger-drag.native.test.tsx": [
-      ...Object.keys(comboboxTriggerDragCases),
+      ...comboboxTriggerDragCases,
       ...comboboxHeldRelease.dragCases.map(({ line, title }) => ({
         line,
         title,
@@ -3359,6 +3357,7 @@ const nativeContracts = {
   ),
   "combobox-trigger-drag.native.test.tsx": {
     "<Combobox.Trigger /> › drag selection › honors controlled open and value vetoes on a native drag": 1,
+    "<Combobox.Trigger /> › drag selection › ignores the release of an item press that Escape closed under the finger": 1,
   },
   "combobox-field-boundaries.native.test.tsx": {
     "waits for native popup focus movement when blur omits the related target": 1,
@@ -4152,7 +4151,7 @@ behaviorResiduals.push(
       "android-focus-scope/combobox-restoration-index.md",
     ),
     remaining:
-      "In both mounted Android key profiles, Tab moves focus to the value-changing button and clears the highlight before its click. A primary mouse click alone reaches the button but leaves focus in the editor and the old option highlighted. The upstream click-induced blur remains open.",
+      "On the installed Android app with pointer dispatch enabled, every assertion holds after Tab leaves the editor: no active descendant and no highlight after the value changes (device/combobox-rows-android). The same holds in both mounted Android key profiles. An Android mouse click on the button does not take focus from the editor, so the upstream click-induced blur remains open.",
   },
   {
     file: "src/combobox/root/ComboboxRoot.test.tsx",
@@ -4198,25 +4197,28 @@ behaviorResiduals.push(
       remaining,
     })),
   ),
-  ...comboboxDialogPattern.declarations.map(({ title, line, remaining }) => {
-    const scene = String(line);
-    if (!comboboxDialogPattern.observations[scene]?.actions.length) {
-      throw new Error(`Missing Android Combobox dialog pattern observations at line ${line}`);
-    }
-    return {
-      file: comboboxDialogPattern.upstream.file,
-      line,
-      title,
-      remaining,
-      platformEvidence: {
-        platform: "android-jvm-api-35",
-        status: "passed",
-        nativeFile: "combobox-dialog-pattern-window.native.test.tsx",
-        receipt: "android-focus-scope/combobox-dialog-pattern-observations.json",
-        scene,
-      },
-    };
-  }),
+  // Line 11819 is complete on installed Android; see combobox-rows-android.
+  ...comboboxDialogPattern.declarations
+    .filter(({ line }) => line !== 11819)
+    .map(({ title, line, remaining }) => {
+      const scene = String(line);
+      if (!comboboxDialogPattern.observations[scene]?.actions.length) {
+        throw new Error(`Missing Android Combobox dialog pattern observations at line ${line}`);
+      }
+      return {
+        file: comboboxDialogPattern.upstream.file,
+        line,
+        title,
+        remaining,
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "combobox-dialog-pattern-window.native.test.tsx",
+          receipt: "android-focus-scope/combobox-dialog-pattern-observations.json",
+          scene,
+        },
+      };
+    }),
   // Home and End are complete on installed Android; see combobox-rows-android.
   ...Object.entries(comboboxNativeCaretCases)
     .filter(([title]) => !/pressing (Home|End) moves caret/.test(title))
@@ -4260,33 +4262,15 @@ behaviorResiduals.push(
       remaining:
         "The mounted API 35 Window verifies the highlighted Beta option, focus and one selection on release in both pointer profiles. The original also reads the literal DOM data-highlighted attribute.",
     })),
-  ...Object.entries(comboboxTriggerDragCases).map(([title, remaining]) => ({
-    file: "src/combobox/trigger/ComboboxTrigger.test.tsx",
-    title,
-    remaining,
-  })),
 );
-behaviorResiduals.push(
-  {
-    file: "src/combobox/root/ComboboxRoot.test.tsx",
-    line: 1925,
-    title: comboboxInlineRegistrationCases[0],
-    platformEvidence: inlineSelectionEvidence("late-blur"),
-    remaining:
-      "The outside mouse press reaches its button while the Android editor keeps focus. A real Tab blurs the editor. Both routes resolve banana with no active descendant, highlight or scroll command, and the stock ScrollView holds offset 12. Click-induced blur remains open.",
-  },
-  ...[
-    [2190, comboboxInlineRegistrationCases[1], "late-hover"],
-    [2233, comboboxInlineRegistrationCases[2], "late-leave"],
-  ].map(([line, title, scene]) => ({
-    file: "src/combobox/root/ComboboxRoot.test.tsx",
-    line,
-    title,
-    platformEvidence: inlineSelectionEvidence(scene),
-    remaining:
-      "With Android pointer dispatch enabled, a Window mouse move reaches apple. The editor tracks the highlighted row by its mounted native ID. Resolving banana preserves the prior hover or leave state, issues no scroll command and keeps the measured offset at 12. With pointer dispatch disabled the Window hit reaches apple but no idle move reaches Fabric.",
-  })),
-);
+behaviorResiduals.push({
+  file: "src/combobox/root/ComboboxRoot.test.tsx",
+  line: 1925,
+  title: comboboxInlineRegistrationCases[0],
+  platformEvidence: inlineSelectionEvidence("late-blur"),
+  remaining:
+    "On the installed Android app with pointer dispatch enabled, every assertion holds after Tab leaves the editor: the resolved banana gets no active descendant, highlight or scroll (device/combobox-rows-android). An Android mouse click does not take focus from the editor, so the upstream click-induced blur remains open.",
+});
 const comboboxPopupInstantObservations = {
   231: "Stock editor mouse input opens the popup; Escape unmounts it after a first closed state of dismiss.",
   245: "The same native hosts stay shown with dismiss during a caller-owned Animated exit, then detach on completion.",

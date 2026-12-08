@@ -1,4 +1,4 @@
-# Combobox and Autocomplete keys and chip removal on installed Android
+# Combobox and Autocomplete rows on installed Android
 
 On an API 36 emulator, a React Native 0.88.1 Fabric app received hardware keys from `adb shell input keyboard` and primary mouse presses from the shared mouse injector. Every scene passed. [Package hashes, served module hashes, steps, callbacks and controls](observations.json)
 
@@ -10,18 +10,42 @@ On an API 36 emulator, a React Native 0.88.1 Fabric app received hardware keys f
 | ComboboxRoot 1284    | `tab-1284`   | In a modal popup, Tab moves from the editor to the extra control and then back to the editor.                                             |
 | ComboboxRoot 10209   | `chip-10209` | Pressing the remove button of the highlighted item's chip clears the highlight, reports no highlighted value and removes only that value. |
 
+## Pointer rows
+
+These scenes run with `ReactFeatureFlags.dispatchPointerEvents` set to true in the app. Stock React Native leaves it false and delivers no idle mouse move, so the hover rows hold in this host only. Mouse input comes from `MouseGesture`, and two fingers from the `two` command of the number replay's `Input`.
+
+| Upstream line       | Scene          | Result                                                                                                                                                                 |
+| ------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ComboboxRoot 2190   | `hover-2190`   | The mouse rests on apple. When banana arrives, apple stays highlighted and active, and the list does not scroll.                                                       |
+| ComboboxRoot 2233   | `hover-2233`   | The mouse enters apple and leaves. When banana arrives, nothing is highlighted or active, and the list does not scroll.                                                |
+| ComboboxRoot 11819  | `dialog-11819` | A trigger press opens the dialog named "Fruit chooser". Typing `ap` and pressing Apple closes it and updates the trigger text. Android exposes no dialog role.         |
+| Combobox store 246  | `store-246`    | The private store anchors to the input host on mount, after a trigger press and after Escape, loses it on `clearPositioning()` and restores it on reopening.           |
+| ComboboxTrigger 623 | `touch-623`    | A second finger on Beta while the first is on Alpha commits Alpha once.                                                                                                |
+| ComboboxTrigger 673 | `escape-673`   | Escape closes the popup under a held finger. Lifting commits nothing, and a later mouse drag from the trigger commits Alpha once. `-retained` keeps the popup mounted. |
+
+ComboboxRoot 1876 and 1925 stay partial. `blur-1876` and `blur-1925` pass when Tab moves focus out of the editor, but upstream moves it with a click, and an Android mouse click does not take focus.
+
 ## Fixed
+
+Pressing an item, closing the popup with Escape and then lifting the finger selected the item. `ComboboxItem` now ignores the release of a press that the popup closed under, unless the list is inline. The packed test "ignores the release of an item press that Escape closed under the finger" and the control `commit-after-close` fail without the change.
 
 Before this change, Tab from the popup editor of a modal Combobox focused the hidden accessibility Dismiss button. The modal Tab loop in `RnbaseDialogKeyboard` now skips controls registered as excluded from keyboard traversal, as the other popup keyboard handlers already did. `TriggerFocusDialogTest.modalTabSkipsAControlExcludedFromKeyboardTraversal` fails without the change.
 
 ## Controls
 
-| Control          | Change                                      | Failed scenes        |
-| ---------------- | ------------------------------------------- | -------------------- |
-| `readonly-fill`  | Inline completion ignores `readOnly`        | inline-626           |
-| `claim-home-end` | The key scope claims Home and End           | caret-505, caret-524 |
-| `keep-highlight` | Removing the highlighted chip keeps it lit  | chip-10209           |
-| `visit-excluded` | The modal Tab loop visits excluded controls | tab-1284             |
+| Control              | Change                                      | Failed scenes                                |
+| -------------------- | ------------------------------------------- | -------------------------------------------- |
+| `readonly-fill`      | Inline completion ignores `readOnly`        | inline-626                                   |
+| `claim-home-end`     | The key scope claims Home and End           | caret-505, caret-524                         |
+| `keep-highlight`     | Removing the highlighted chip keeps it lit  | chip-10209                                   |
+| `visit-excluded`     | The modal Tab loop visits excluded controls | tab-1284                                     |
+| `restore-selected`   | A resolved selection takes the highlight    | blur-1876, blur-1925, hover-2190, hover-2233 |
+| `keep-dialog-open`   | A single selection leaves the popup open    | dialog-11819                                 |
+| `no-anchor-restore`  | Reopening does not restore a cleared anchor | store-246                                    |
+| `release-commits`    | Every item release commits                  | touch-623                                    |
+| `commit-after-close` | A release after the popup closed commits    | escape-673, escape-673-retained              |
+| `no-drag-commit`     | A drag released on an item never commits    | escape-673, escape-673-retained              |
+| `stale-press`        | A close keeps the unreleased press          | escape-673-retained                          |
 
 `visit-excluded` changes Java, so it needs a rebuilt app.
 

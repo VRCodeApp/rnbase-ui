@@ -8,9 +8,40 @@ NATIVE = "package/dist/native/"
 AUTOCOMPLETE = NATIVE + "autocomplete/root/AutocompleteRoot.native.js"
 INPUT = NATIVE + "combobox/input/ComboboxInput.native.js"
 REMOVE = NATIVE + "combobox/chip-remove/ComboboxChipRemove.native.js"
+ROOT = NATIVE + "combobox/root/AriaCombobox.native.js"
+ITEM = NATIVE + "combobox/item/ComboboxItem.native.js"
+UTILS = NATIVE + "combobox/utils/nativeCombobox.native.js"
+STORE = NATIVE + "utils/popups/value-popup/ValuePopupStore.js"
 DIALOG = "package/android/src/main/java/com/rnbaseui/keyboard/RnbaseDialogKeyboard.java"
 
 CONTROLS = {
+    # A resolved or changed selection takes the highlight, focused or not.
+    "restore-selected": {ROOT: [(
+        "if (open && (!closeQueryReleased || !hasItems)) {",
+        "if (open && hasItems && flatFilteredValues.includes(selectedValue)) {\n"
+        "            setIndices({ activeIndex: flatFilteredValues.indexOf(selectedValue) });\n"
+        "        }\n"
+        "        if (open && (!closeQueryReleased || !hasItems)) {")]},
+    # A single selection leaves the popup open.
+    "keep-dialog-open": {ROOT: [(
+        "return;\n            }\n            store.setOpen(false, eventDetails);\n        }\n    });",
+        "return;\n            }\n        }\n    });")]},
+    # Opening and positioner changes no longer restore a cleared anchor.
+    "no-anchor-restore": {STORE: [(
+        "this.getAnchorElement(previous) ||\n"
+        "            popupStoreSelectors.open(newState) !== popupStoreSelectors.open(previous) ||\n"
+        "            newState.positionerElement !== previous.positionerElement) {",
+        "this.getAnchorElement(previous)) {")]},
+    # Every item release commits, with or without a drag.
+    "release-commits": {UTILS: [("if (!drag)\n        return false;\n    const startedOnItem",
+                                 "if (!drag)\n        return true;\n    const startedOnItem")]},
+    # A release after the popup closed under the press still commits.
+    "commit-after-close": {ITEM: [("if (closedUnderPress) {", "if (false) {")]},
+    # A drag released on an item never commits.
+    "no-drag-commit": {UTILS: [("if (startedOnItem)\n        return false;", "return false;")]},
+    # A close keeps the item whose press never released.
+    "stale-press": {ROOT: [("pointerDownItemRef.current = null;\n            clearNativeComboboxOpeningDrag(store);",
+                            "clearNativeComboboxOpeningDrag(store);")]},
     # Inline completion ignores readOnly.
     "readonly-fill": {AUTOCOMPLETE: [("&& !props.readOnly;", ";")]},
     # The key scope claims Home and End from the editor.

@@ -39,6 +39,12 @@ const comboboxRows = [
   ["combobox/input/ComboboxInput.test.tsx", 524, "caret-524"],
   ["combobox/root/ComboboxRoot.test.tsx", 1284, "tab-1284"],
   ["combobox/root/ComboboxRoot.test.tsx", 10209, "chip-10209"],
+  ["combobox/root/ComboboxRoot.test.tsx", 2190, "hover-2190"],
+  ["combobox/root/ComboboxRoot.test.tsx", 2233, "hover-2233"],
+  ["combobox/root/ComboboxRoot.test.tsx", 11819, "dialog-11819"],
+  ["combobox/store.test.tsx", 246, "store-246"],
+  ["combobox/trigger/ComboboxTrigger.test.tsx", 623, "touch-623"],
+  ["combobox/trigger/ComboboxTrigger.test.tsx", 673, "escape-673 and escape-673-retained"],
 ].map(([file, line, scene]) => [file, line, scene, "combobox-rows-android"]);
 
 const installedRows = [...keyboardAndPointer, ...autofill, ...comboboxRows].map(

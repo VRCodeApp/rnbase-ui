@@ -81,12 +81,6 @@ const behaviorResiduals = [
       "The React server prepares one named external Autocomplete editor. A fresh native mount registers that stock editor as the sole Form owner and submits its latest value. The named HTML input count and same-tree browser hydration remain browser-specific.",
   },
   {
-    file: `src/${storeFile}`,
-    title: anchorTitle,
-    remaining:
-      "Observes the native input host's identity in the store on mount, open, close, and re-open after clearPositioning. The native renderer delivers press and Escape rather than browser mouse dispatch and physical input.",
-  },
-  {
     file: `src/${partsFile}`,
     title: partsTitles[1],
     remaining:

@@ -20,7 +20,7 @@ import { activateNativeComboboxItem, hoverNativeComboboxDrag, registerComboboxRe
     );
     after(
       find("const itemRef = React.useRef<HTMLDivElement | null>(null);"),
-      "\n  const setNativeOrder = useNativeComboboxItemOrder();\n  const pressedPointer = React.useRef<string>();\n  const mouse = Platform.OS === 'android' ? getNativeMouseModifiers() : null;",
+      "\n  const setNativeOrder = useNativeComboboxItemOrder();\n  const pressedPointer = React.useRef<string>();\n  const pressedWhileOpen = React.useRef(false);\n  const mouse = Platform.OS === 'android' ? getNativeMouseModifiers() : null;",
     );
     replace(
       "[buttonRef, forwardedRef, listItem.ref, itemRef]",
@@ -40,6 +40,12 @@ import { activateNativeComboboxItem, hoverNativeComboboxDrag, registerComboboxRe
     replace(
       "function commitSelection(nativeEvent: MouseEvent) { $$$BODY }",
       `function commitSelection(event: React.MouseEvent) {
+    // A popup that closed under a held press hides the item, so the release selects nothing.
+    const closedUnderPress = pressedWhileOpen.current && !store.state.open && !store.state.inline;
+    pressedWhileOpen.current = false;
+    if (closedUnderPress) {
+      return;
+    }
     const native = event.nativeEvent;
     const responderMouse = isNativePrimaryResponderClick(mouse, event);
     const pointer = responderMouse ? 'mouse' : (native as PointerEvent).pointerType || pressedPointer.current;
@@ -81,6 +87,9 @@ import { activateNativeComboboxItem, hoverNativeComboboxDrag, registerComboboxRe
     },
     onPointerCancel() {
       pressedPointer.current = undefined;
+    },
+    onPressIn() {
+      pressedWhileOpen.current = store.state.open;
     }`),
     );
     removeProperty(method("onMouseDown"));

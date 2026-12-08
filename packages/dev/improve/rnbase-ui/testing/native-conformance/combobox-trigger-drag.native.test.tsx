@@ -1,5 +1,5 @@
 import { Combobox } from "@rnbase-ui/react/combobox";
-import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { useState } from "react";
 
 const { queryNativeRole, renderFixture } = require("#fixture");
@@ -255,6 +255,45 @@ describe("<Combobox.Trigger />", () => {
         [true, expect.objectContaining({ reason: "trigger-press", event: reopened })],
         [false, expect.objectContaining({ reason: "item-press", event: release })],
       ]);
+    });
+
+    it("ignores the release of an item press that Escape closed under the finger", async () => {
+      const onValueChange = jest.fn();
+      await renderComboboxEditing(
+        renderFixture,
+        <DragCombobox inside={false} onValueChange={onValueChange} />,
+      );
+      // Drive the responder itself. Fabric delivers the release to the hidden host, which
+      // fireEvent would skip.
+      const responder = async (type: "onResponderGrant" | "onResponderRelease") => {
+        const target = host("alpha");
+        const event = collectionKeyEvent({
+          pageX: 150,
+          pageY: 160,
+          locationX: 1,
+          locationY: 1,
+          timestamp: Date.now(),
+          touches: [],
+          changedTouches: [],
+        });
+        event.currentTarget = event.target = nativePublicHost(target);
+        event.persist = () => {};
+        event.dispatchConfig = { registrationName: type };
+        await act(() => target.props[type](event));
+        await waitForNativeTimer(200);
+        await flushComboboxFocus();
+      };
+      await openHeld();
+      await responder("onResponderGrant");
+      await comboboxKeyDown(host("editor"), { key: "Escape" }, true);
+      await waitFor(() => expect(queryNativeRole("queryByRole", "list")).toBeNull());
+      await responder("onResponderRelease");
+      expect(onValueChange).not.toHaveBeenCalled();
+      // The next press on the same host selects as usual.
+      await openHeld();
+      await responder("onResponderGrant");
+      await responder("onResponderRelease");
+      expect(onValueChange).toHaveBeenCalledTimes(1);
     });
 
     it("does not commit selection if the pointer never hovers the item", async () => {

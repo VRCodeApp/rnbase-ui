@@ -12,6 +12,7 @@ import java.lang.reflect.Method;
  * <pre>
  * Input wheel x y vscroll hscroll shift(0|1)
  * Input drag fingers(1|2) x y dx dy
+ * Input two x1 y1 x2 y2    (second finger down while the first is down; the first lifts first)
  * </pre>
  */
 public final class Input {
@@ -26,8 +27,10 @@ public final class Input {
       wheel(f(args[1]), f(args[2]), f(args[3]), f(args[4]), "1".equals(args[5]));
     } else if ("drag".equals(args[0])) {
       drag(Integer.parseInt(args[1]), f(args[2]), f(args[3]), f(args[4]), f(args[5]));
+    } else if ("two".equals(args[0])) {
+      two(f(args[1]), f(args[2]), f(args[3]), f(args[4]));
     } else {
-      throw new IllegalArgumentException("Use Input wheel|drag");
+      throw new IllegalArgumentException("Use Input wheel|drag|two");
     }
   }
 
@@ -99,6 +102,31 @@ public final class Input {
           2, pointers, coords);
     }
     touch(started, MotionEvent.ACTION_UP, 1, pointers, coords);
+  }
+
+  private static void two(float x, float y, float otherX, float otherY) throws Exception {
+    MotionEvent.PointerProperties[] pointers = new MotionEvent.PointerProperties[2];
+    MotionEvent.PointerCoords[] coords = new MotionEvent.PointerCoords[2];
+    for (int i = 0; i < 2; i++) {
+      pointers[i] = new MotionEvent.PointerProperties();
+      pointers[i].id = i;
+      pointers[i].toolType = MotionEvent.TOOL_TYPE_FINGER;
+      coords[i] = new MotionEvent.PointerCoords();
+      coords[i].x = i == 0 ? x : otherX;
+      coords[i].y = i == 0 ? y : otherY;
+      coords[i].pressure = 1;
+      coords[i].size = 1;
+    }
+    long started = SystemClock.uptimeMillis();
+    int second = 1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT;
+    touch(started, MotionEvent.ACTION_DOWN, 1, pointers, coords);
+    Thread.sleep(60);
+    touch(started, MotionEvent.ACTION_POINTER_DOWN | second, 2, pointers, coords);
+    Thread.sleep(150);
+    touch(started, MotionEvent.ACTION_POINTER_UP, 2, pointers, coords);
+    Thread.sleep(150);
+    touch(started, MotionEvent.ACTION_UP, 1,
+        new MotionEvent.PointerProperties[] {pointers[1]}, new MotionEvent.PointerCoords[] {coords[1]});
   }
 
   private static void touch(long started, int action, int count,

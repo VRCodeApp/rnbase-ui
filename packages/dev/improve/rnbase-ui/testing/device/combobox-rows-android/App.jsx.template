@@ -2,7 +2,10 @@ import * as React from "react";
 import { Platform, Pressable, Text, TextInput, TurboModuleRegistry, View } from "react-native";
 import { Autocomplete } from "@rnbase-ui/react/autocomplete";
 import { Combobox } from "@rnbase-ui/react/combobox";
+import { Dialog } from "@rnbase-ui/react/dialog";
 import { PortalHost } from "@rnbase-ui/react/host";
+// The private store that upstream's store test reads.
+import { useComboboxRootContext } from "./node_modules/@rnbase-ui/react/dist/native/combobox/root/ComboboxRootContext";
 
 const collector = `http://${Platform.OS === "android" ? "10.0.2.2" : "localhost"}:8896`;
 const control = { height: 44, width: 220, borderWidth: 1, paddingHorizontal: 8 };
@@ -170,7 +173,199 @@ function RemoveChip() {
   );
 }
 
+// An inline list one row high, so a scroll to a later row moves its offset.
+function InlineItems({ children = (value) => option(value) }) {
+  return (
+    <React.Fragment>
+      <Combobox.Input
+        {...editor}
+        {...editorProps("input")}
+        render={(props) => {
+          observe("active", props["aria-activedescendant"] ?? null);
+          return <TextInput {...props} />;
+        }}
+      />
+      <Combobox.List style={{ height: 44, width: 220, flexGrow: 0 }} onScroll={(event) => record("scroll", { y: event.nativeEvent.contentOffset.y })}>
+        {children}
+      </Combobox.List>
+    </React.Fragment>
+  );
+}
+
+function option(value) {
+  return (
+    <Combobox.Item
+      key={value}
+      id={"option-" + value}
+      testID={"option-" + value}
+      value={value}
+      style={(itemState) => {
+        observe(value + "Highlighted", itemState.highlighted);
+        return { height: 44, paddingHorizontal: 10, backgroundColor: itemState.highlighted ? "#ddd" : "white" };
+      }}
+    >
+      <Text>{value}</Text>
+    </Combobox.Item>
+  );
+}
+
+// ComboboxRoot 1876
+function BlurThenChange() {
+  const [value, setValue] = React.useState("banana");
+  return (
+    <Combobox.Root items={["apple", "banana", "cherry"]} inline open value={value} onValueChange={setValue}>
+      <InlineItems />
+      <Button id="change" onPress={() => { state("changed", true); setValue("cherry"); }} />
+    </Combobox.Root>
+  );
+}
+
+// ComboboxRoot 1925
+function ResolveAfterBlur() {
+  const [value, setValue] = React.useState(null);
+  return (
+    <View>
+      <Combobox.Root items={["apple", "banana", "cherry"]} inline open value={value} onValueChange={setValue}>
+        <InlineItems />
+      </Combobox.Root>
+      <Button id="blur-target" />
+      <Button id="resolve" onPress={() => { state("resolved", true); setValue("banana"); }} />
+    </View>
+  );
+}
+
+// ComboboxRoot 2190 and 2233. The selected item arrives a while after the pointer settles, so no
+// second pointer is needed to deliver it.
+function LateSelection({ leave }) {
+  const [items, setItems] = React.useState(["apple", "cherry"]);
+  const timer = React.useRef(null);
+  const wasOver = React.useRef(false);
+  const resolveLater = () => {
+    timer.current ??= setTimeout(() => {
+      state("resolved", true);
+      setItems(["apple", "banana", "cherry"]);
+    }, 8000);
+  };
+  return (
+    <View>
+      <Combobox.Root
+        items={items}
+        inline
+        open
+        defaultValue="banana"
+        onItemHighlighted={(value) => {
+          state("highlight", value ?? null);
+          if (value === "apple") wasOver.current = true;
+          if (leave ? wasOver.current && value === undefined : value === "apple") resolveLater();
+        }}
+      >
+        <InlineItems />
+      </Combobox.Root>
+      <Button id="outside" />
+    </View>
+  );
+}
+
+// ComboboxRoot 11819
+const fruits = ["Apple", "Banana", "Cherry"];
+function DialogPattern() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <Combobox.Root items={fruits} open={open} onOpenChange={setOpen} inline>
+      <Dialog.Root open={open} onOpenChange={setOpen}>
+        <Dialog.Trigger testID="dialog-trigger" style={button}>
+          <Combobox.Value>
+            {(value) => {
+              observe("triggerText", value == null ? "Select a fruit" : value);
+              return <Text>{value == null ? "Select a fruit" : value}</Text>;
+            }}
+          </Combobox.Value>
+        </Dialog.Trigger>
+        <Dialog.Portal>
+          <Dialog.Popup testID="dialog" aria-label="Fruit chooser" style={popup}>
+            <Combobox.Input {...editor} {...editorProps("input")} placeholder="e.g. Apple" onChangeText={(value) => state("inputText", value)} />
+            <Combobox.List>{(value) => option(value)}</Combobox.List>
+            <Dialog.Close>
+              <Text>Done</Text>
+            </Dialog.Close>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </Combobox.Root>
+  );
+}
+
+// Combobox store 246
+function StoreProbe({ inputRef }) {
+  const store = useComboboxRootContext();
+  React.useEffect(() => {
+    const timer = setInterval(() => {
+      const anchor = store.select("anchorElement");
+      observe("anchor", anchor == null ? null : anchor === inputRef.current ? "input" : "other");
+      observe("open", store.select("open"));
+    }, 200);
+    return () => clearInterval(timer);
+  }, [store, inputRef]);
+  return <Button id="clear-positioning" onPress={() => store.clearPositioning()} />;
+}
+
+function StoreAnchor() {
+  const inputRef = React.useRef(null);
+  return (
+    <View>
+      <Combobox.Root items={["apple", "banana"]}>
+        <StoreProbe inputRef={inputRef} />
+        <Combobox.Input ref={inputRef} {...editor} {...editorProps("input")} />
+        <Combobox.Trigger testID="trigger" style={button}>
+          <Text>Open</Text>
+        </Combobox.Trigger>
+        <Popup Parts={Combobox}>{(value) => option(value)}</Popup>
+      </Combobox.Root>
+    </View>
+  );
+}
+
+// ComboboxTrigger 623 and 673
+function TriggerList({ inputInPopup, keepMounted }) {
+  const options = (
+    <Combobox.List>
+      {option("alpha")}
+      {option("beta")}
+    </Combobox.List>
+  );
+  return (
+    <View>
+      <Combobox.Root
+        onOpenChange={(open) => state("open", open)}
+        onValueChange={(value, details) => record("value", { value, reason: details.reason })}
+      >
+        {inputInPopup ? null : <Combobox.Input {...editor} {...editorProps("input")} />}
+        <Combobox.Trigger testID="trigger" style={button}>
+          <Text>Open</Text>
+        </Combobox.Trigger>
+        <Combobox.Portal keepMounted={keepMounted}>
+          <Combobox.Positioner sideOffset={4}>
+            <Combobox.Popup style={popup}>
+              {inputInPopup ? <Combobox.Input {...editor} {...editorProps("input")} /> : null}
+              {options}
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    </View>
+  );
+}
+
 const scenes = {
+  "blur-1876": () => <BlurThenChange />,
+  "blur-1925": () => <ResolveAfterBlur />,
+  "hover-2190": () => <LateSelection />,
+  "hover-2233": () => <LateSelection leave />,
+  "dialog-11819": () => <DialogPattern />,
+  "store-246": () => <StoreAnchor />,
+  "touch-623": () => <TriggerList inputInPopup />,
+  "escape-673": () => <TriggerList />,
+  "escape-673-retained": () => <TriggerList keepMounted />,
   "inline-626": () => <Inline readOnly />,
   "inline-626-editable": () => <Inline />,
   "caret-505": () => <Caret />,
