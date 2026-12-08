@@ -90,6 +90,13 @@ jest.mock("react-native", () => {
           if (options.supportedCommands.includes("focusMenuTarget")) {
             return { focusMenuTarget: (_scope, tag) => focus(tag) };
           }
+          if (options.supportedCommands.includes("focusMenuTargetFrom")) {
+            return {
+              focusMenuTargetFrom(_scope, source, tag) {
+                if (hosts.get(source)?.deref()?.isFocused()) focus(tag);
+              },
+            };
+          }
           if (options.supportedCommands.includes("focusMenuTabTarget")) {
             return {
               focusMenuTabTarget(scope, source, target) {

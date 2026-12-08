@@ -3463,6 +3463,13 @@ const nativeContracts = {
   "context-menu-underlay.native.test.tsx": {
     "native ContextMenu focus › keeps the app under the same native view while a modal menu opens": 1,
   },
+  "menu-hover-open-focus.native.test.tsx": {
+    "native Menu hover-open focus › focuses the popup without highlighting an item": 1,
+  },
+  "menu-pointer-leave-focus.native.test.tsx": {
+    "native Menu item pointerLeave focus › keeps focus that moved on before the item heard its blur": 1,
+    "native Menu item pointerLeave focus › returns the focus the leaving item still holds to the popup": 1,
+  },
   "menu-filter.native.test.tsx": {
     "native Android Menu activation › reports the original default View click when an enabled item closes the menu": 1,
   },
@@ -3829,7 +3836,7 @@ behaviorResiduals.push({
   file: "src/menu/root/MenuRoot.test.tsx",
   title: menuHoverGap,
   remaining:
-    "The renderer measures the positioned native gap, delivers each outside movement and the popup entry, and verifies the menu survives the close timer. Physical pointer travel speed and browser safe-polygon behavior remain separate checks.",
+    "The renderer measures the positioned native gap, delivers each outside movement and the popup entry, and verifies the menu survives the close timer. On an installed Android app with a 24 point gap, a mouse that took longer than 40 ms to cross closed the hover-opened menu: MenuTrigger drops safePolygon and useHoverTriggerInteraction waits only hoverTransitDelay. Upstream keeps the menu open.",
 });
 for (const [file, cases] of Object.entries(editorValidationCases)) {
   const behavior = behaviorCases[file.slice("src/".length)];
@@ -4517,7 +4524,10 @@ for (const title of menuPositionerNodeCases) {
     file: `src/${menuPositionerFile}`,
     title: `<Menu.Positioner /> › ${title}`,
     remaining:
-      "The mounted native ref replaces the DOM query in the same emitter log. Escape reaches the popup's native host handler in the renderer. OS delivery and native focus at dispatch are outside this case.",
+      "The mounted native ref replaces the DOM query in the same emitter log. Escape reaches the popup's native host handler in the renderer. OS delivery and native focus at dispatch are outside this case." +
+      (title.includes("popover nested in it")
+        ? " On an installed Android app, Escape closes the nested Popover without returning focus to its trigger, as a plain Popover also does, so the upstream log with the second Escape cannot be replayed."
+        : ""),
   });
 }
 

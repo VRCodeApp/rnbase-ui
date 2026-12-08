@@ -46,7 +46,7 @@ import { stopEvent } from '../../utils/popups/event';`,
       `
 import { refreshNativeListViewport } from '../../utils/popups/viewport/nativeListViewport.native';
 import { setNativeListPointerHighlight, useNativeListHighlightScroll } from '../../utils/popups/viewport/useNativeListHighlightScroll.native';
-import { focusNativeHardwareMenuTarget, hasNativeHardwareMenu } from '../../internals/NativeHardwareKeyScope.native';
+import { focusNativeHardwareMenuTarget, hasNativeHardwareMenu, nativeHardwareMenuTag } from '../../internals/NativeHardwareKeyScope.native';
 import { nativePortalContains, useAcceptedNativePortalFocusOut } from '../../utils/popups/portal/NativePortalHost.native';
 import { nativeOverlayOwnsStore } from '../../utils/popups/portal/NativeOverlayLayer.native';
 import { isDisabledNativeMenuItem, isUnavailableNativeMenuItem, nativeMenuHardwareState, requestNativeMenuItemFocus } from '../utils/nativeMenuHardware.native';
@@ -102,7 +102,7 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
       // A ScrollView or Popup takes focus through the portal's registered tag.
       if (list && !('getNativeScrollRef' in list)) {
         list.focus();
-      } else if (!focusNativeHardwareMenuTarget(target)) {
+      } else if (!focusNativeHardwareMenuTarget(target, nativeHardwareMenuTag(item))) {
         target?.focus();
       }
     }

@@ -438,6 +438,15 @@ const menuCommands = hasNativeHardwareMenu
       ) => void;
     }>({ supportedCommands: ["focusMenuTarget"] })
   : null;
+const menuLeaveCommands = hasNativeHardwareMenu
+  ? codegenNativeCommands<{
+      focusMenuTargetFrom: (
+        ref: React.ComponentRef<NonNullable<typeof HardwareScope>>,
+        sourceTag: number,
+        tag: number,
+      ) => void;
+    }>({ supportedCommands: ["focusMenuTargetFrom"] })
+  : null;
 const menuTabCommands = hasNativeMenuTab
   ? codegenNativeCommands<{
       focusMenuTabTarget: (
@@ -489,15 +498,18 @@ export function focusNativeDialogTarget(
 
 const scopedEvents = new WeakSet<object>();
 const menuFocus = new WeakMap<object, {
-  focus(): boolean;
+  focus(sourceTag?: number | null): boolean;
   moveTab(sourceTag: number, targetTag: number): void;
 }>();
 export function hasNativeHardwareMenuTarget(target: object | null | undefined) {
   return target != null && menuFocus.has(target);
 }
 
-export function focusNativeHardwareMenuTarget(target: object | null | undefined) {
-  return target != null && (menuFocus.get(target)?.focus() ?? false);
+export function focusNativeHardwareMenuTarget(
+  target: object | null | undefined,
+  sourceTag?: number | null,
+) {
+  return target != null && (menuFocus.get(target)?.focus(sourceTag) ?? false);
 }
 
 export function focusNativeMenuTabTarget(anchor: object, sourceTag: number, targetTag: number) {
@@ -548,9 +560,10 @@ function useMenuFocusRegistration(
   React.useLayoutEffect(() => {
     const registrations = targets.map(({ element, tag }) => {
       const registration = {
-        focus() {
+        focus(sourceTag?: number | null) {
           if (!scopeRef.current || !menuCommands) return false;
-          menuCommands.focusMenuTarget(scopeRef.current, tag);
+          if (sourceTag == null) menuCommands.focusMenuTarget(scopeRef.current, tag);
+          else menuLeaveCommands?.focusMenuTargetFrom(scopeRef.current, sourceTag, tag);
           return true;
         },
         moveTab(sourceTag: number, targetTag: number) {

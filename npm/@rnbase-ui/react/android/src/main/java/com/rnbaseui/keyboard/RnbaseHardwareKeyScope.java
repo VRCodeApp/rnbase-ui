@@ -510,6 +510,14 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     focusMenuTarget(tag, getRootView().findFocus(), 3);
   }
 
+  void focusMenuTargetFrom(int sourceTag, int tag) {
+    // Focus can move on before JavaScript hears the blur, such as into a Dialog that
+    // the leaving row opened. The row gives up only the focus it still holds.
+    View current = getRootView().findFocus();
+    if (current != null && current.getId() != sourceTag) return;
+    focusMenuTarget(tag);
+  }
+
   void setPopupViewFocus(boolean enabled) {
     popupViewFocus = enabled;
     if (!enabled) cancelPopupFocus();

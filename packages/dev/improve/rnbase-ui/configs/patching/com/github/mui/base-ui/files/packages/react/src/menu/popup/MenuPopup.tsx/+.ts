@@ -184,9 +184,9 @@ export default definePatch({
 
   useNativeMenuDefaultInitialFocus(
     store,
+    // A hover opening leaves focus on the popup, with no row highlighted.
     initialFocusProp === true ||
-      (initialFocusProp === undefined &&
-        (parent.type !== 'menu' || lastOpenChangeReason !== REASONS.triggerHover)),
+      (initialFocusProp === undefined && lastOpenChangeReason !== REASONS.triggerHover),
     parent.type === undefined && openMethod === null && initialFocusProp === undefined,
   );`,
     );
