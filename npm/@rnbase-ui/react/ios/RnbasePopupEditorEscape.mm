@@ -285,6 +285,21 @@ void releaseEditor(RCTTextInputComponentView *view)
 
 @end
 
+#if !TARGET_OS_TV
+// React Native 0.88.1 enables RCTViewComponentView.canBecomeFirstResponder under
+// enableImperativeFocus. RCTTextInputComponentView delegates focus/blur to its backed
+// UITextField/UITextView without overriding canBecomeFirstResponder, so blurring the
+// editor lets UIKit promote the wrapper itself to first responder and fire a spurious onFocus.
+@implementation RCTTextInputComponentView (RnbaseTextInputResponder)
+
+- (BOOL)canBecomeFirstResponder
+{
+  return NO;
+}
+
+@end
+#endif
+
 // React Native creates a build-linked legacy module with a bare `new`, which skips
 // setSurfacePresenter:. A TurboModule is created through the host, which supplies it.
 @interface RnbasePopupEditorEscape : NSObject <RCTBridgeModule, RCTTurboModule, RCTSurfacePresenterObserver>

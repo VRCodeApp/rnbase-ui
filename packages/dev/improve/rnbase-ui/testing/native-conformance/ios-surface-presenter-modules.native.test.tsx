@@ -25,3 +25,13 @@ it("creates every presenter-bound iOS module through the TurboModule host", () =
     ].map((name) => ({ name, turboModule: true, createsTurboModule: true })),
   );
 });
+
+// React Native 0.88.1's RCTViewComponentView enables canBecomeFirstResponder under
+// enableImperativeFocus. Without overriding it on RCTTextInputComponentView, blurring the backed
+// UITextField promotes the wrapper to first responder and immediately emits a spurious onFocus.
+it("keeps RCTTextInputComponentView from becoming first responder on iOS blur", () => {
+  const source = readFileSync(join(ios, "RnbasePopupEditorEscape.mm"), "utf8");
+  expect(source).toMatch(
+    /@implementation\s+RCTTextInputComponentView\s*\([^)]+\)[\s\S]*?-\s*\(BOOL\)canBecomeFirstResponder\s*\{\s*return\s+NO;\s*\}/,
+  );
+});

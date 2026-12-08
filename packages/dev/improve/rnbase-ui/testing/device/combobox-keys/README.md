@@ -51,6 +51,8 @@ Android used to keep the editor focused and the popup open on Tab. The popup now
 
 Android Shift+Tab from a popup editor also stopped at the trigger with the popup open. The keyboard scope now passes the trigger, as the browser's focus guard does, and keeps the trigger only when nothing precedes it. The parent Java fails popup-shift-tab and passes popup-tab and external-shift-tab. `ComboboxTabTest` covers both cases on the JVM. See `popupShiftTab` in `observations.json`. The iPhone was not rerun for this change.
 
+On an iPhone host with `enableImperativeFocus` (`../view-keys-ios/FocusFlags.mm`), `RCTViewComponentView` returns `YES` from `canBecomeFirstResponder` and emits `onFocus` in `becomeFirstResponder`. `RCTTextInputComponentView` inherits that without overriding `canBecomeFirstResponder`, so blurring the backed `UITextField` on Tab promoted `RCTTextInputComponentView` itself to first responder and immediately emitted `onFocus`, failing `tab-after-enter` and `external-shift-tab` (and causing a focus flicker in `popup-tab`). `RnbasePopupEditorEscape.mm` now overrides `canBecomeFirstResponder` to `NO` on `RCTTextInputComponentView` on iOS (`!TARGET_OS_TV`). All 14 applicable scenes pass on the `enableImperativeFocus` host and the Tab scenes pass on the stock host. See `iosImperativeFocusTab` in `observations.json`.
+
 ## Android popup editor focus
 
 Android runs view commands before pending mount items, so a focus command can reach a popup that is still hidden. An earlier fix waited three frames. The popup editor now takes focus through the keyboard scope's `focusPopupView` command, which waits until the target is shown. The frame wait is gone.
