@@ -398,6 +398,10 @@ function disposition(title) {
 }
 
 const nativeContracts = {
+  "popup-editor-kept-focus-android.native.test.tsx": {
+    "waits for Android to show a kept popup before focusing its editor": 1,
+    "focuses the editor of a newly mounted popup on the next frame": 1,
+  },
   "ios-surface-presenter-modules.native.test.tsx": {
     "creates every presenter-bound iOS module through the TurboModule host": 1,
   },

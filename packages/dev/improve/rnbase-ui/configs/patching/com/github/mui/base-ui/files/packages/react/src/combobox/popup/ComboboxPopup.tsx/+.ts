@@ -106,7 +106,7 @@ import { NativeInitialFocusContext, firstNativeInitialFocus, type NativeFocusTar
         (node) => node.text() === "returnFocus={resolvedFinalFocus}",
         "popup return-focus prop",
       ),
-      "\n      preserveFocusOnFocusOut={finalFocus == null}\n      hiddenFocusPopup={popupElement}",
+      "\n      preserveFocusOnFocusOut={finalFocus == null}\n      hiddenFocusPopup={popupElement}\n      awaitNativeMount",
     );
     const manager = kind(
       "jsx_element",

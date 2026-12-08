@@ -415,6 +415,8 @@ export type FloatingFocusManagerProps = Omit<
   contextMenuPointerTime?: number | undefined;
   contextMenuPopupRef?: React.RefObject<HTMLElement | null> | undefined;
   returnFocus?: NativeOverlayFocus | undefined;
+  /** Waits for Android to show a popup that was mounted while closed before focusing in it. */
+  awaitNativeMount?: boolean | undefined;
   hiddenFocusPopup?: HTMLElement | null | undefined;
   restoreOnUnmount?: boolean | undefined;
   restorePreviousTrigger?: boolean | undefined;
@@ -646,6 +648,7 @@ function useNativeFocusBoundary(
   explicitReturnFocus,
   returnFocus,
   restoreFocus,
+  awaitNativeMount = false,
   hiddenFocusPopup,
   restoreOnUnmount = false,
   restorePreviousTrigger = false,
@@ -753,6 +756,7 @@ useNativeFocusBoundary(
 );
 
 const wasOpen = React.useRef(false);
+  const mountedClosed = React.useRef(false);
 
 const previousFocus = React.useRef<NativeFocusTarget | null>(null);
 const previousItemClose = React.useRef<ReturnType<typeof consumeNativeItemClose>>(null);
@@ -1229,8 +1233,15 @@ React.useLayoutEffect(() => {
       }
       const interactions = focusScope?.current.interactions;
       const focused = TextInput.State.currentlyFocusedInput() ?? focusScope?.current.focused;
-      let frame = requestAnimationFrame(() => {
+      // Android runs a focus command before pending mounts. A popup that was
+      // mounted while closed is still hidden natively on the next frame.
+      let frames = awaitNativeMount && Platform.OS === "android" && mountedClosed.current ? 3 : 1;
+      let frame = requestAnimationFrame(function initialFocusFrame() {
         if (!store.select("open")) return;
+        if (--frames > 0) {
+          frame = requestAnimationFrame(initialFocusFrame);
+          return;
+        }
         runInitialFocus(false, (popup, target, candidates) => {
           // A newly mounted TextInput can become first responder before its
           // focus event reaches JavaScript. Wait for native mount and dispatch.
@@ -1252,10 +1263,11 @@ React.useLayoutEffect(() => {
       return () => cancelAnimationFrame(frame);
     }
     if (!open) {
+      mountedClosed.current = true;
       restoreAfterClose();
     }
     return undefined;
-  }, [disabled, focusScope, initialFocusCandidates, open, restoreAfterClose, runInitialFocus, store]);`,
+  }, [awaitNativeMount, disabled, focusScope, initialFocusCandidates, open, restoreAfterClose, runInitialFocus, store]);`,
         );
         body.remove(
           "const floating",
