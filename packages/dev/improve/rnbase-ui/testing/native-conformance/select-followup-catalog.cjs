@@ -142,6 +142,17 @@ const installed = (
 // Android reruns that have a failing Android control, mostly in the pointer-event host.
 const installedAndroid = (line, title, scene) =>
   installed(line, title, scene, "android-fabric-api-36", "android-pointer");
+// iOS rows that need View focus, run in a host with enableImperativeFocus.
+const installedIosFocus = (line, title, scene) => ({
+  line,
+  title,
+  platformEvidence: {
+    platform: "ios-fabric-imperative-focus",
+    status: "passed",
+    receipt: "../device/select-focus-ios/receipt.json",
+    scene,
+  },
+});
 const triggerSides = [
   "sets data-popup-side to the current popup side",
   "sets data-popup-side to the resolved side when alignItemWithTrigger is active",
@@ -415,12 +426,18 @@ const dedicatedCases = {
       installed(1234, rootEmbedded[0], "portalled"),
       installed(2869, rootEmbedded[1], "popover-modal"),
       rootEmbedded[2],
-      restoreOpener,
+      installedIosFocus(2943, restoreOpener, "opener"),
       installedAndroid(2760, heldNested[0], "popover-gala"),
       installedAndroid(2808, heldNested[1], "popover-reopen"),
       installedAndroid(2996, heldNested[2], "popover-drag"),
     ],
-    [formFixture]: [...rootForm, ...fieldValidation, serializeEmptyMultiple],
+    [formFixture]: [
+      ...rootForm.slice(0, 11),
+      installedIosFocus(4652, rootForm[11], "select-label"),
+      ...rootForm.slice(12),
+      ...fieldValidation,
+      serializeEmptyMultiple,
+    ],
     [highlightFixture]: [...rootHighlight, touchHighlight],
     [focusRoutingFixture]: fieldFocus,
     [lifecycleFixture]: [
@@ -445,7 +462,7 @@ const formData =
 const readOnly =
   "Checks read-only state or refused selection through the public native hosts. The original aria-readonly attribute has no React Native projection.";
 const labelFocus =
-  "Checks the native label association and the trigger focus request. HTML label default activation and physical focus remain unverified.";
+  "Checks the native label association and the trigger focus request. The upstream label click also opens the list and focuses it, which the native label does not do.";
 
 const behaviorResiduals = [
   ...selectFocusEvidence.cases
@@ -540,11 +557,6 @@ const behaviorResiduals = [
     rootPath,
     [retainedOptionFocus],
     "Forwards Tab from the focused native option, checks the public close reason and non-focusable retained hosts, and verifies that the following editor keeps its fixture focus through unmount. Physical Tab traversal and browser tabindex remain unverified.",
-  ),
-  ...residual(
-    rootPath,
-    [restoreOpener],
-    "Checks the selected value, parent popup and native opener focus command after replaying PortalHost focus capture. Platform focus delivery remains unverified.",
   ),
   ...residual(
     filterPath,
@@ -679,7 +691,7 @@ const behaviorResiduals = [
     [rootForm[7]],
     "Checks the root's native ID and the label-to-trigger relationship. The HTML label for attribute remains browser-specific.",
   ),
-  ...residual(rootPath, rootForm.slice(11, 14), labelFocus),
+  ...residual(rootPath, rootForm.slice(12, 14), labelFocus),
   ...residual(
     rootPath,
     [serializeEmptyMultiple],

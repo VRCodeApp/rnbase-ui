@@ -1,0 +1,225 @@
+import * as React from "react";
+import { Dimensions, Pressable, Text, TextInput, TurboModuleRegistry, View } from "react-native";
+import * as Flags from "react-native/src/private/featureflags/ReactNativeFeatureFlags";
+import { Field } from "@rnbase-ui/react/field";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Popover } from "@rnbase-ui/react/popover";
+import { Select } from "@rnbase-ui/react/select";
+
+const row = { paddingHorizontal: 12, paddingVertical: 8 };
+const control = { width: 200, height: 36, borderWidth: 1, justifyContent: "center", marginBottom: 8 };
+const surface = { backgroundColor: "white", borderWidth: 1, width: 220 };
+
+let scene = null;
+function record(event, fields = {}) {
+  console.info("SELECT_SAMPLE " + JSON.stringify({ scene, event, ...fields }));
+}
+
+// Focus, blur and key events as the host delivers them.
+const watch = (target) => ({
+  testID: target,
+  onFocus: () => record("focus", { target }),
+  onBlur: () => record("blur", { target }),
+  onKeyDown: (event) => record("keydown", { target, key: event.nativeEvent.key }),
+  onKeyUp: (event) => record("keyup", { target, key: event.nativeEvent.key }),
+});
+
+function Button({ id, onPress, children, ...props }) {
+  return (
+    <Pressable
+      {...watch(id)}
+      style={control}
+      onPress={() => {
+        record("press", { target: id });
+        onPress?.();
+      }}
+      {...props}
+    >
+      <Text>{children ?? id}</Text>
+    </Pressable>
+  );
+}
+
+function Editor({ id, ref }) {
+  return (
+    <TextInput
+      {...watch(id)}
+      ref={ref}
+      style={control}
+      autoCorrect={false}
+      autoCapitalize="none"
+      onKeyPress={(event) => record("keypress", { target: id, key: event.nativeEvent.key })}
+      onChangeText={(text) => record("text", { target: id, text })}
+    />
+  );
+}
+
+// A browser click focuses what it presses. A touch does not, so these ask on press in.
+function ClickItem({ value }) {
+  const ref = React.useRef(null);
+  return (
+    <Select.Item
+      value={value}
+      ref={ref}
+      {...watch("option-" + value)}
+      onPressIn={() => ref.current?.focus()}
+      style={row}
+    >
+      <Select.ItemText>{value}</Select.ItemText>
+    </Select.Item>
+  );
+}
+
+function Choices({ click }) {
+  return (
+    <Select.Portal>
+      <Select.Positioner alignItemWithTrigger={false}>
+        <Select.Popup testID="select-popup" style={surface}>
+          {["one", "two"].map((value) => click ? (
+            <ClickItem key={value} value={value} />
+          ) : (
+            <Select.Item key={value} value={value} testID={"option-" + value} style={row}>
+              <Select.ItemText>{value}</Select.ItemText>
+            </Select.Item>
+          ))}
+        </Select.Popup>
+      </Select.Positioner>
+    </Select.Portal>
+  );
+}
+
+const callbacks = {
+  onOpenChange: (open, details) => record("select-open", { open, reason: details.reason }),
+  onValueChange: (value, details) => record("value", { value, reason: details.reason }),
+};
+
+function Delivery() {
+  const pressable = React.useRef(null);
+  const input = React.useRef(null);
+  const trigger = React.useRef(null);
+  const request = (name, ref) => () => {
+    record("request", { target: name, hasFocus: typeof ref.current?.focus === "function" });
+    ref.current?.focus?.();
+  };
+  return (
+    <View>
+      {/* The request buttons stay outside the focus targets they ask for. */}
+      <Button id="ask-pressable" onPress={request("pressable", pressable)} />
+      <Button id="ask-input" onPress={request("input", input)} />
+      <Button id="ask-trigger" onPress={request("trigger", trigger)} />
+      <Button id="stock-pressable" ref={pressable} focusable />
+      <Editor id="stock-input" ref={input} />
+      <Select.Root {...callbacks}>
+        <Select.Trigger {...watch("select-trigger")} ref={trigger} style={control}>
+          <Select.Value placeholder="Pick one" />
+        </Select.Trigger>
+        <Choices />
+      </Select.Root>
+    </View>
+  );
+}
+
+function Opener() {
+  const [open, setOpen] = React.useState(false);
+  const opener = React.useRef(null);
+  return (
+    <Popover.Root defaultOpen>
+      <Popover.Trigger testID="popover-trigger" style={control}>
+        <Text>Open popover</Text>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner sideOffset={8}>
+          <Popover.Popup testID="popover-popup" initialFocus={false} style={[surface, { padding: 8 }]}>
+            <Button id="opener" ref={opener} onPressIn={() => opener.current?.focus()} onPress={() => setOpen(true)}>
+              Open select programmatically
+            </Button>
+            <Select.Root
+              {...callbacks}
+              open={open}
+              onOpenChange={(next, details) => {
+                callbacks.onOpenChange(next, details);
+                setOpen(next);
+              }}
+            >
+              <Select.Trigger {...watch("select-trigger")} style={control}>
+                <Select.Value placeholder="Pick one" />
+              </Select.Trigger>
+              <Choices click />
+            </Select.Root>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
+function Labelled({ field, id }) {
+  const content = (
+    <Select.Root {...callbacks}>
+      {field ? null : (
+        <Select.Label testID="label" style={row}>
+          Font
+        </Select.Label>
+      )}
+      <Select.Trigger {...watch("select-trigger")} id={id} style={control}>
+        <Select.Value placeholder="Pick one" />
+      </Select.Trigger>
+      <Choices />
+    </Select.Root>
+  );
+  return (
+    <View>
+      <Editor id="outside" />
+      {field ? (
+        <Field.Root>
+          <Field.Label testID="label" style={row}>
+            Font
+          </Field.Label>
+          {content}
+        </Field.Root>
+      ) : (
+        content
+      )}
+    </View>
+  );
+}
+
+const scenes = {
+  delivery: () => <Delivery />,
+  opener: () => <Opener />,
+  "select-label": () => <Labelled />,
+  "field-label": () => <Labelled field />,
+  "field-label-id": () => <Labelled field id="x-id" />,
+};
+
+export default function App() {
+  const [current, setCurrent] = React.useState(null);
+  React.useEffect(() => {
+    record("ready", {
+      bundle: TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL,
+      window: Dimensions.get("window"),
+      flags: { enableImperativeFocus: Flags.enableImperativeFocus(), enableKeyEvents: Flags.enableKeyEvents() },
+    });
+  }, [current]);
+  return (
+    <PortalHost style={{ flex: 1 }}>
+      <View style={{ flex: 1, paddingTop: 60, paddingHorizontal: 16 }}>
+        {current === null
+          ? Object.keys(scenes).map((name) => (
+              <Pressable
+                key={name}
+                testID={"scene-" + name}
+                style={row}
+                onPress={() => {
+                  scene = name;
+                  setCurrent(name);
+                }}
+              >
+                <Text>{name}</Text>
+              </Pressable>
+            ))
+          : scenes[current]()}
+      </View>
+    </PortalHost>
+  );
+}

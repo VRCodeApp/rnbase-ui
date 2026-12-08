@@ -1,0 +1,313 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "packageSource": "35ecddf8 plus the same-popup portal exposure fix",
+  "reactNative": "0.88.1 Fabric",
+  "device": "iOS 27.2 simulator",
+  "input": "touch through agent-device, hardware keys as USB HID usages through idb_companion",
+  "packages": {
+    "react": "5c6037d1aed2fc6e205e0da24ef1293ee3cb9e964462a1f86e47d45202c480d3",
+    "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+  },
+  "fixtureSha256": "dc2fc33f6815ac62d62ddc7d02906259bdb813a208a892d8a4ad5245b6dbe350",
+  "servedModules": {
+    "select/label/SelectLabel.native.js": "5cb40c21ec1b3ea12afe5f07d78a6b2d4f6ef7b3cda560086200b8d5f65bc33f",
+    "select/popup/SelectPopup.native.js": "642d494857bb6c667f44b960f124576d6b1d0a1e4f681e9848dd31a42dee3db8",
+    "select/trigger/SelectTrigger.native.js": "0f1f7054595b9742e12a458c12fd590aafd6549f8f8fddae478bb7deb636d89e",
+    "select/item/SelectItem.native.js": "fd55bb8142eeb18619f292957d80d2fedaea6a32fceb7b8d9401ce3761d040ee",
+    "utils/popups/focus/FloatingFocusManager.native.js": "8bed107ba93742d6c461c5d5723591beecf2ba20bd269a64da72899f68cadb60"
+  },
+  "upstream": {
+    "opener": "select/root/SelectRoot.test.tsx:2943",
+    "select-label": "select/root/SelectRoot.test.tsx:4652"
+  },
+  "hosts": {
+    "focus": {
+      "app": {
+        "binary": "HelloWorld.debug.dylib",
+        "sha256": "6bb00c687ac51b85ec83538c854c31cf6389a5507431ce938d37f1de9b550157"
+      },
+      "hostSourceSha256": "e70a040c135d6be5e663654901e7b04b4de72947d6f2691be6927782dc770ae6",
+      "flags": {
+        "enableImperativeFocus": true,
+        "enableKeyEvents": true
+      },
+      "scenes": {
+        "delivery": {
+          "status": "passed",
+          "requests": {
+            "stock-pressable": {
+              "events": [
+                {
+                  "event": "press",
+                  "target": "ask-pressable"
+                },
+                {
+                  "event": "request",
+                  "target": "pressable",
+                  "hasFocus": true
+                },
+                {
+                  "event": "focus",
+                  "target": "stock-pressable"
+                }
+              ],
+              "firstResponder": "stock-pressable"
+            },
+            "select-trigger": {
+              "events": [
+                {
+                  "event": "press",
+                  "target": "ask-trigger"
+                },
+                {
+                  "event": "request",
+                  "target": "trigger",
+                  "hasFocus": true
+                },
+                {
+                  "event": "blur",
+                  "target": "stock-pressable"
+                },
+                {
+                  "event": "focus",
+                  "target": "select-trigger"
+                }
+              ],
+              "firstResponder": "select-trigger"
+            },
+            "stock-input": {
+              "events": [
+                {
+                  "event": "press",
+                  "target": "ask-input"
+                },
+                {
+                  "event": "request",
+                  "target": "input",
+                  "hasFocus": true
+                },
+                {
+                  "event": "blur",
+                  "target": "select-trigger"
+                },
+                {
+                  "event": "focus",
+                  "target": "stock-input"
+                }
+              ],
+              "firstResponder": "stock-input"
+            }
+          },
+          "keys": {
+            "stock-input": {
+              "a": [
+                {
+                  "event": "keypress",
+                  "target": "stock-input",
+                  "key": "a"
+                },
+                {
+                  "event": "text",
+                  "target": "stock-input",
+                  "text": "a"
+                }
+              ]
+            },
+            "stock-pressable": {
+              "a": [],
+              "tab": [],
+              "space": [],
+              "return": [],
+              "down": [],
+              "escape": []
+            },
+            "select-trigger": {
+              "a": [],
+              "tab": [],
+              "space": [],
+              "return": [],
+              "down": [],
+              "escape": []
+            }
+          }
+        },
+        "opener": {
+          "status": "passed",
+          "opened": [
+            {
+              "event": "focus",
+              "target": "opener"
+            },
+            {
+              "event": "press",
+              "target": "opener"
+            }
+          ],
+          "chosen": [
+            {
+              "event": "blur",
+              "target": "opener"
+            },
+            {
+              "event": "focus",
+              "target": "option-two"
+            },
+            {
+              "event": "focus",
+              "target": "option-two"
+            },
+            {
+              "event": "value",
+              "value": "two",
+              "reason": "item-press"
+            },
+            {
+              "event": "select-open",
+              "open": false,
+              "reason": "item-press"
+            },
+            {
+              "event": "blur",
+              "target": "option-two"
+            },
+            {
+              "event": "focus",
+              "target": "opener"
+            }
+          ],
+          "listOpen": false,
+          "popoverOpen": true,
+          "firstResponder": "opener"
+        },
+        "select-label": {
+          "status": "passed",
+          "label": [
+            {
+              "event": "blur",
+              "target": "outside"
+            },
+            {
+              "event": "focus",
+              "target": "select-trigger"
+            }
+          ],
+          "listOpen": false,
+          "firstResponder": "select-trigger"
+        }
+      }
+    },
+    "stock": {
+      "app": {
+        "binary": "HelloWorld.debug.dylib",
+        "sha256": "8d61e30ec5c00516c9915f121577aebc02de7728c78322aa093edf3c85a7819f"
+      },
+      "flags": {
+        "enableImperativeFocus": false,
+        "enableKeyEvents": false
+      },
+      "scenes": {
+        "delivery": {
+          "status": "passed",
+          "requests": {
+            "stock-pressable": {
+              "events": [
+                {
+                  "event": "press",
+                  "target": "ask-pressable"
+                },
+                {
+                  "event": "request",
+                  "target": "pressable",
+                  "hasFocus": true
+                }
+              ],
+              "firstResponder": null
+            },
+            "select-trigger": {
+              "events": [
+                {
+                  "event": "press",
+                  "target": "ask-trigger"
+                },
+                {
+                  "event": "request",
+                  "target": "trigger",
+                  "hasFocus": true
+                }
+              ],
+              "firstResponder": null
+            },
+            "stock-input": {
+              "events": [
+                {
+                  "event": "press",
+                  "target": "ask-input"
+                },
+                {
+                  "event": "request",
+                  "target": "input",
+                  "hasFocus": true
+                },
+                {
+                  "event": "focus",
+                  "target": "stock-input"
+                }
+              ],
+              "firstResponder": "stock-input"
+            }
+          },
+          "keys": {
+            "stock-input": {
+              "a": [
+                {
+                  "event": "keypress",
+                  "target": "stock-input",
+                  "key": "a"
+                },
+                {
+                  "event": "text",
+                  "target": "stock-input",
+                  "text": "a"
+                }
+              ]
+            }
+          }
+        },
+        "opener": {
+          "status": "failed",
+          "error": "[{'event': 'press', 'target': 'opener'}]"
+        },
+        "select-label": {
+          "status": "failed",
+          "error": "[]"
+        }
+      }
+    }
+  },
+  "controls": [
+    {
+      "changedReactMember": "dist/native/select/label/SelectLabel.native.js",
+      "change": "Drop the label press's focus request.",
+      "reactArchiveSha256": "6d02d9dca514d870b2d25c2b565760105ee81ff1c8b1334205fad05b59d365a8",
+      "servedMemberSha256": "b418d65d737ae805180267d30ae02c6cc743fb8b13784997945053d7afca0e89",
+      "scenes": {
+        "select-label": {
+          "status": "failed",
+          "error": "[]"
+        }
+      }
+    },
+    {
+      "changedReactMember": "dist/native/select/popup/SelectPopup.native.js",
+      "change": "Return focus to the trigger instead of the previous target.",
+      "reactArchiveSha256": "e39910f9a4c12787e7a7647569b15f0619e84728bd90d7344b70f981693a0e7f",
+      "servedMemberSha256": "75451e932768f5c4a327939f4574d91cc293734a346f1a0fbc1fb59a2d8879c9",
+      "scenes": {
+        "opener": {
+          "status": "failed",
+          "error": "Focus did not return to the opener: [('blur', 'opener'), ('focus', 'option-two'), ('focus', 'option-two'), ('blur', 'option-two'), ('focus', 'select-trigger')]"
+        }
+      }
+    }
+  ]
+}
