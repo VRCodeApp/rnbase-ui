@@ -23,6 +23,7 @@ const { privatePointerDisposition } = require("#selection-private-pointer");
 const { focusTestHelperDisposition } = require("#selection-focus-test-helpers");
 const { sharedCases, sharedGaps } = require("#shared-selection");
 const { temporalRows } = require("#temporal-cases");
+const { installedMenuRows } = require("#menu-installed-android-catalog");
 const {
   arrayLiteralOf,
   callName,
@@ -822,6 +823,13 @@ function inventory() {
     return [...behaviorRows(path, source), ...apiRows(path, source)];
   });
   classifyBehaviorDispositions(rows);
+  for (const { file, line, platformEvidence } of installedMenuRows) {
+    const matches = rows.filter((row) => row.file === file && row.line === line);
+    if (matches.length !== 1 || !["generated-behavior", "dedicated"].includes(matches[0].status)) {
+      throw new Error(`Expected one completed row for ${file}:${line}`);
+    }
+    matches[0].platformEvidence = platformEvidence;
+  }
   const definitions = helperDefinitions();
   rows.push(...mappedSharedCases(definitions, helperRegistrations));
   rows.push(...temporalRows());

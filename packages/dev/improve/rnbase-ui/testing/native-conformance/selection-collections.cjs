@@ -8,6 +8,7 @@ const anchoredTouchScroll = require("#anchored-touch-scroll-catalog");
 const { behaviorResiduals: privateComboboxResiduals } = require("#combobox-private-selection");
 const { behaviorResiduals: menuTransitionResiduals } = require("#menu-transition-cases");
 const menuFilterTail = require("#menu-filter-tail-catalog");
+const { installedMenuRows } = require("#menu-installed-android-catalog");
 const menuTabRows = require("#menu-tab-cases");
 const menuDialogWindowCases = require("#menu-dialog-window-cases");
 const { comboboxPortableSource } = require("#combobox-portable-source");
@@ -4796,6 +4797,18 @@ nativeContracts[anchoredTouchFile] = {
   "does not hold a nonmodal %s trigger contact": 2,
   "leaves the parent %s trigger unheld while its nested Popover is open": 2,
 };
+
+// The installed Fabric replays observed every assertion these residuals left open.
+for (const { file, line, title } of installedMenuRows) {
+  const index = behaviorResiduals.findIndex(
+    (residual) =>
+      residual.file === file &&
+      residual.title === title &&
+      (residual.line === undefined || residual.line === line),
+  );
+  if (index < 0) throw new Error(`No residual to close for ${file}:${line}`);
+  behaviorResiduals.splice(index, 1);
+}
 
 module.exports = {
   behaviorCases,

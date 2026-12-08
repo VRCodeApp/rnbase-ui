@@ -1,0 +1,2786 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "packageSource": "e5ff9ac6+menu-fixes",
+  "packages": {
+    "react": "bbcfe39d2fbcd7af9dc32ad4ce92a378e00a5560c8921527a0bccc9c4de13b56",
+    "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+  },
+  "host": {
+    "buildFingerprint": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
+    "reactNative": "0.88.1 Fabric, ReactFeatureFlags.dispatchPointerEvents",
+    "appSha256": "31513a5c156d2dc65d5d6611e6c8121d2261f6ff289fba7f13bbb0a0c3545020"
+  },
+  "cases": {
+    "fsub-plain-filter": {
+      "upstream": ["menu/filter-submenu-root/MenuFilterSubmenuRoot.test.tsx:695"],
+      "observed": {
+        "initialFocus": ["First"],
+        "highlighted": ["First"],
+        "notHighlighted": ["more"],
+        "submenuShown": false
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "keys": ["TAB"]
+        },
+        {
+          "keys": ["ENTER"]
+        },
+        {
+          "keys": ["DPAD_RIGHT"]
+        },
+        {
+          "keys": ["DPAD_DOWN"]
+        },
+        {
+          "keys": ["DPAD_LEFT"]
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796692860651,
+          "event": "down",
+          "x": 109,
+          "y": 80,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796692860663,
+          "event": "release",
+          "x": 109,
+          "y": 80,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796692865183,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796692872024,
+          "event": "open",
+          "target": "submenu",
+          "open": true,
+          "reason": "list-navigation"
+        },
+        {
+          "at": 1796692876408,
+          "event": "open",
+          "target": "submenu",
+          "open": false,
+          "reason": "list-navigation"
+        }
+      ]
+    },
+    "fsub-filter-plain": {
+      "upstream": ["menu/filter-submenu-root/MenuFilterSubmenuRoot.test.tsx:695"],
+      "observed": {
+        "initialFocus": ["parent-input"],
+        "highlighted": ["First"],
+        "notHighlighted": ["more"],
+        "submenuShown": false
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "keys": ["TAB"]
+        },
+        {
+          "keys": ["ENTER"]
+        },
+        {
+          "keys": ["DPAD_RIGHT"]
+        },
+        {
+          "keys": ["DPAD_DOWN"]
+        },
+        {
+          "keys": ["DPAD_LEFT"]
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796692890643,
+          "event": "down",
+          "x": 303,
+          "y": 80,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796692890649,
+          "event": "release",
+          "x": 303,
+          "y": 80,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796692895035,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796692901998,
+          "event": "open",
+          "target": "submenu",
+          "open": true,
+          "reason": "list-navigation"
+        },
+        {
+          "at": 1796692906342,
+          "event": "open",
+          "target": "submenu",
+          "open": false,
+          "reason": "list-navigation"
+        }
+      ]
+    },
+    "fsub-filter-filter": {
+      "upstream": ["menu/filter-submenu-root/MenuFilterSubmenuRoot.test.tsx:695"],
+      "observed": {
+        "initialFocus": ["parent-input"],
+        "highlighted": ["First"],
+        "notHighlighted": ["more"],
+        "submenuShown": false
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "keys": ["TAB"]
+        },
+        {
+          "keys": ["ENTER"]
+        },
+        {
+          "keys": ["DPAD_RIGHT"]
+        },
+        {
+          "keys": ["DPAD_DOWN"]
+        },
+        {
+          "keys": ["DPAD_LEFT"]
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796692920043,
+          "event": "down",
+          "x": 109,
+          "y": 120,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796692920048,
+          "event": "release",
+          "x": 109,
+          "y": 120,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796692924484,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796692931358,
+          "event": "open",
+          "target": "submenu",
+          "open": true,
+          "reason": "list-navigation"
+        },
+        {
+          "at": 1796692935707,
+          "event": "open",
+          "target": "submenu",
+          "open": false,
+          "reason": "list-navigation"
+        }
+      ]
+    },
+    "popovers": {
+      "upstream": ["menu/root/MenuRoot.detached-triggers.test.tsx:834"],
+      "observed": {
+        "nestedFocus": ["nested"],
+        "menuShown": false
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "keys": ["DPAD_DOWN"]
+        },
+        {
+          "keys": ["DPAD_RIGHT"]
+        },
+        {
+          "keys": ["ENTER"]
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796692948797,
+          "event": "down",
+          "x": 303,
+          "y": 120,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796692948813,
+          "event": "release",
+          "x": 303,
+          "y": 120,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796692949494,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "imperative-action"
+        },
+        {
+          "at": 1796692949495,
+          "event": "handle",
+          "id": "menu-trigger-1"
+        },
+        {
+          "at": 1796692950692,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "imperative-action"
+        },
+        {
+          "at": 1796692950694,
+          "event": "handle",
+          "id": "menu-trigger-2"
+        },
+        {
+          "at": 1796692958090,
+          "event": "open",
+          "target": "submenu",
+          "open": true,
+          "reason": "list-navigation"
+        },
+        {
+          "at": 1796692960494,
+          "event": "open",
+          "target": "root",
+          "open": false,
+          "reason": "item-press"
+        },
+        {
+          "at": 1796692960494,
+          "event": "open",
+          "target": "submenu",
+          "open": false,
+          "reason": "item-press"
+        }
+      ]
+    },
+    "submenu-enter": {
+      "upstream": ["menu/submenu-trigger/MenuSubmenuTrigger.test.tsx:31"],
+      "observed": {
+        "focusBeforeKey": ["submenu-trigger"],
+        "key": "ENTER",
+        "submenuShown": true,
+        "parentShown": true
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "trigger",
+          "cursorPx": [243, 215],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": "submenu-trigger",
+          "cursorPx": [243, 329],
+          "buttons": 0
+        },
+        {
+          "keys": ["ENTER"]
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796692973693,
+          "event": "down",
+          "x": 109,
+          "y": 160,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796692973697,
+          "event": "release",
+          "x": 109,
+          "y": 160,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796692979464,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796692979466,
+          "event": "down",
+          "x": 93,
+          "y": 82,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796692979594,
+          "event": "release",
+          "x": 93,
+          "y": 82,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796692986158,
+          "event": "open",
+          "target": "submenu",
+          "open": true,
+          "reason": "trigger-hover"
+        },
+        {
+          "at": 1796692993181,
+          "event": "open",
+          "target": "submenu",
+          "open": true,
+          "reason": "trigger-press"
+        }
+      ]
+    },
+    "submenu-space": {
+      "upstream": ["menu/submenu-trigger/MenuSubmenuTrigger.test.tsx:31"],
+      "observed": {
+        "focusBeforeKey": ["submenu-trigger"],
+        "key": "SPACE",
+        "submenuShown": true,
+        "parentShown": true
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "trigger",
+          "cursorPx": [243, 215],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": "submenu-trigger",
+          "cursorPx": [243, 329],
+          "buttons": 0
+        },
+        {
+          "keys": ["SPACE"]
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796693005680,
+          "event": "down",
+          "x": 109,
+          "y": 160,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693005683,
+          "event": "release",
+          "x": 109,
+          "y": 160,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693011627,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796693011629,
+          "event": "down",
+          "x": 93,
+          "y": 82,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693011738,
+          "event": "release",
+          "x": 93,
+          "y": 82,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693018420,
+          "event": "open",
+          "target": "submenu",
+          "open": true,
+          "reason": "trigger-hover"
+        },
+        {
+          "at": 1796693025615,
+          "event": "open",
+          "target": "submenu",
+          "open": true,
+          "reason": "trigger-press"
+        }
+      ]
+    },
+    "hover-escape-contained": {
+      "upstream": ["menu/root/MenuRoot.test.tsx:1166"],
+      "observed": {
+        "focusBeforeEscape": ["submenu-trigger"],
+        "submenuShown": false,
+        "menuShown": true
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "trigger",
+          "cursorPx": [243, 215],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": "submenu-trigger",
+          "cursorPx": [243, 643],
+          "buttons": 0
+        },
+        {
+          "keys": ["ESCAPE"]
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796693039044,
+          "event": "down",
+          "x": 303,
+          "y": 200,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693039049,
+          "event": "release",
+          "x": 303,
+          "y": 200,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693044862,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796693044865,
+          "event": "down",
+          "x": 93,
+          "y": 82,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693044991,
+          "event": "release",
+          "x": 93,
+          "y": 82,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693051479,
+          "event": "open",
+          "target": "submenu",
+          "open": true,
+          "reason": "trigger-hover"
+        },
+        {
+          "at": 1796693058609,
+          "event": "open",
+          "target": "submenu",
+          "open": false,
+          "reason": "escape-key"
+        }
+      ]
+    },
+    "shift-tab-contained": {
+      "upstream": ["menu/root/MenuRoot.test.tsx:1307"],
+      "observed": {
+        "focusBefore": ["item-4_1"],
+        "focusAfter": ["submenu-trigger"],
+        "submenuShown": false,
+        "menuShown": true
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "trigger",
+          "cursorPx": [243, 215],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": "submenu-trigger",
+          "cursorPx": [243, 643],
+          "buttons": 0
+        },
+        {
+          "move": "item-4_1",
+          "cursorPx": [670, 645],
+          "buttons": 0
+        },
+        {
+          "keys": ["SHIFT_LEFT", "TAB"]
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796693070710,
+          "event": "down",
+          "x": 303,
+          "y": 200,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693070716,
+          "event": "release",
+          "x": 303,
+          "y": 200,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693076459,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796693076460,
+          "event": "down",
+          "x": 93,
+          "y": 82,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693076583,
+          "event": "release",
+          "x": 93,
+          "y": 82,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693083014,
+          "event": "open",
+          "target": "submenu",
+          "open": true,
+          "reason": "trigger-hover"
+        },
+        {
+          "at": 1796693093412,
+          "event": "open",
+          "target": "submenu",
+          "open": false,
+          "reason": "focus-out"
+        }
+      ]
+    },
+    "hover-submenu-contained": {
+      "upstream": ["menu/root/MenuRoot.test.tsx:2671"],
+      "observed": {
+        "menu": true,
+        "submenu": true
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "trigger",
+          "cursorPx": [243, 215],
+          "buttons": 0
+        },
+        {
+          "move": "submenu-trigger",
+          "cursorPx": [243, 643],
+          "buttons": 0
+        },
+        {
+          "move": "item-4_1",
+          "cursorPx": [670, 645],
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796693108747,
+          "event": "down",
+          "x": 303,
+          "y": 240,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693108761,
+          "event": "release",
+          "x": 303,
+          "y": 240,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693113357,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-hover"
+        },
+        {
+          "at": 1796693120537,
+          "event": "open",
+          "target": "submenu",
+          "open": true,
+          "reason": "trigger-hover"
+        }
+      ]
+    },
+    "third-level-contained": {
+      "upstream": ["menu/root/MenuRoot.test.tsx:2721"],
+      "observed": {
+        "submenu": true,
+        "nested-submenu": false,
+        "leftSubmenuTo": [670, 991]
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "trigger",
+          "cursorPx": [243, 215],
+          "buttons": 0
+        },
+        {
+          "move": "submenu-trigger",
+          "cursorPx": [243, 643],
+          "buttons": 0
+        },
+        {
+          "move": "nested-submenu-trigger",
+          "cursorPx": [670, 856],
+          "buttons": 0
+        },
+        {
+          "move": "item-4_2",
+          "cursorPx": [670, 752],
+          "buttons": 0
+        },
+        {
+          "move": [670, 991],
+          "cursorPx": [670, 990],
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796693143234,
+          "event": "down",
+          "x": 303,
+          "y": 240,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693143247,
+          "event": "release",
+          "x": 303,
+          "y": 240,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693147889,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-hover"
+        },
+        {
+          "at": 1796693155243,
+          "event": "open",
+          "target": "submenu",
+          "open": true,
+          "reason": "trigger-hover"
+        },
+        {
+          "at": 1796693162444,
+          "event": "open",
+          "target": "nested-submenu",
+          "open": true,
+          "reason": "trigger-hover"
+        },
+        {
+          "at": 1796693169724,
+          "event": "open",
+          "target": "nested-submenu",
+          "open": false,
+          "reason": "trigger-hover"
+        }
+      ]
+    },
+    "pending-open-contained": {
+      "upstream": ["menu/root/MenuRoot.test.tsx:3019"],
+      "observed": {
+        "childEnteredBeforeOpenMs": 115,
+        "submenuShown": true,
+        "openReason": "trigger-hover"
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": [900, 2000],
+          "cursorPx": [900, 1999],
+          "buttons": 0
+        },
+        {
+          "move": [489, 643],
+          "cursorPx": [490, 643],
+          "buttons": 0
+        },
+        {
+          "move": [429, 643],
+          "buttons": 0
+        },
+        {
+          "move": [174, 643],
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796693193410,
+          "event": "down",
+          "x": 303,
+          "y": 280,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693193415,
+          "event": "release",
+          "x": 303,
+          "y": 280,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693206524,
+          "event": "open",
+          "target": "submenu",
+          "open": true,
+          "reason": "trigger-hover"
+        }
+      ]
+    },
+    "hover-escape-detached": {
+      "upstream": ["menu/root/MenuRoot.test.tsx:1166"],
+      "observed": {
+        "focusBeforeEscape": ["submenu-trigger"],
+        "submenuShown": false,
+        "menuShown": true
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "trigger",
+          "cursorPx": [243, 215],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": "submenu-trigger",
+          "cursorPx": [243, 643],
+          "buttons": 0
+        },
+        {
+          "keys": ["ESCAPE"]
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796693220627,
+          "event": "down",
+          "x": 109,
+          "y": 240,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693220632,
+          "event": "release",
+          "x": 109,
+          "y": 240,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693226481,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796693226482,
+          "event": "down",
+          "x": 93,
+          "y": 82,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693226621,
+          "event": "release",
+          "x": 93,
+          "y": 82,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693233145,
+          "event": "open",
+          "target": "submenu",
+          "open": true,
+          "reason": "trigger-hover"
+        },
+        {
+          "at": 1796693240293,
+          "event": "open",
+          "target": "submenu",
+          "open": false,
+          "reason": "escape-key"
+        }
+      ]
+    },
+    "shift-tab-detached": {
+      "upstream": ["menu/root/MenuRoot.test.tsx:1307"],
+      "observed": {
+        "focusBefore": ["item-4_1"],
+        "focusAfter": ["submenu-trigger"],
+        "submenuShown": false,
+        "menuShown": true
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "trigger",
+          "cursorPx": [243, 215],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": "submenu-trigger",
+          "cursorPx": [243, 643],
+          "buttons": 0
+        },
+        {
+          "move": "item-4_1",
+          "cursorPx": [670, 645],
+          "buttons": 0
+        },
+        {
+          "keys": ["SHIFT_LEFT", "TAB"]
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796693254343,
+          "event": "down",
+          "x": 109,
+          "y": 240,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693254347,
+          "event": "release",
+          "x": 109,
+          "y": 240,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693260225,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796693260226,
+          "event": "down",
+          "x": 93,
+          "y": 82,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693260340,
+          "event": "release",
+          "x": 93,
+          "y": 82,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693266719,
+          "event": "open",
+          "target": "submenu",
+          "open": true,
+          "reason": "trigger-hover"
+        },
+        {
+          "at": 1796693277058,
+          "event": "open",
+          "target": "submenu",
+          "open": false,
+          "reason": "focus-out"
+        }
+      ]
+    },
+    "hover-submenu-detached": {
+      "upstream": ["menu/root/MenuRoot.test.tsx:2671"],
+      "observed": {
+        "menu": true,
+        "submenu": true
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "trigger",
+          "cursorPx": [243, 215],
+          "buttons": 0
+        },
+        {
+          "move": "submenu-trigger",
+          "cursorPx": [243, 643],
+          "buttons": 0
+        },
+        {
+          "move": "item-4_1",
+          "cursorPx": [670, 645],
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796693292410,
+          "event": "down",
+          "x": 109,
+          "y": 280,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693292417,
+          "event": "release",
+          "x": 109,
+          "y": 280,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693296988,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-hover"
+        },
+        {
+          "at": 1796693304046,
+          "event": "open",
+          "target": "submenu",
+          "open": true,
+          "reason": "trigger-hover"
+        }
+      ]
+    },
+    "third-level-detached": {
+      "upstream": ["menu/root/MenuRoot.test.tsx:2721"],
+      "observed": {
+        "submenu": true,
+        "nested-submenu": false,
+        "leftSubmenuTo": [670, 991]
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "trigger",
+          "cursorPx": [243, 215],
+          "buttons": 0
+        },
+        {
+          "move": "submenu-trigger",
+          "cursorPx": [243, 643],
+          "buttons": 0
+        },
+        {
+          "move": "nested-submenu-trigger",
+          "cursorPx": [670, 856],
+          "buttons": 0
+        },
+        {
+          "move": "item-4_2",
+          "cursorPx": [670, 752],
+          "buttons": 0
+        },
+        {
+          "move": [670, 991],
+          "cursorPx": [670, 990],
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796693326395,
+          "event": "down",
+          "x": 109,
+          "y": 280,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693326401,
+          "event": "release",
+          "x": 109,
+          "y": 280,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693331001,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-hover"
+        },
+        {
+          "at": 1796693338298,
+          "event": "open",
+          "target": "submenu",
+          "open": true,
+          "reason": "trigger-hover"
+        },
+        {
+          "at": 1796693345393,
+          "event": "open",
+          "target": "nested-submenu",
+          "open": true,
+          "reason": "trigger-hover"
+        },
+        {
+          "at": 1796693352542,
+          "event": "open",
+          "target": "nested-submenu",
+          "open": false,
+          "reason": "trigger-hover"
+        }
+      ]
+    },
+    "pending-open-detached": {
+      "upstream": ["menu/root/MenuRoot.test.tsx:3019"],
+      "observed": {
+        "childEnteredBeforeOpenMs": 105,
+        "submenuShown": true,
+        "openReason": "trigger-hover"
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": [900, 2000],
+          "cursorPx": [900, 1999],
+          "buttons": 0
+        },
+        {
+          "move": [489, 643],
+          "cursorPx": [490, 643],
+          "buttons": 0
+        },
+        {
+          "move": [429, 643],
+          "buttons": 0
+        },
+        {
+          "move": [174, 643],
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796693373445,
+          "event": "down",
+          "x": 109,
+          "y": 320,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693373450,
+          "event": "release",
+          "x": 109,
+          "y": 320,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693386390,
+          "event": "open",
+          "target": "submenu",
+          "open": true,
+          "reason": "trigger-hover"
+        }
+      ]
+    },
+    "filter-sweep": {
+      "upstream": ["menu/filter-root/MenuFilterRoot.test.tsx:4384"],
+      "observed": {
+        "submenuInputShown": false
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "trigger",
+          "cursorPx": [243, 215],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": "Share",
+          "cursorPx": [243, 674],
+          "buttons": 0
+        },
+        {
+          "move": "share-input",
+          "cursorPx": [676, 682],
+          "buttons": 0
+        },
+        {
+          "move": "Rename",
+          "cursorPx": [243, 464],
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796693399278,
+          "event": "down",
+          "x": 303,
+          "y": 160,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693399282,
+          "event": "release",
+          "x": 303,
+          "y": 160,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693405278,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796693405281,
+          "event": "down",
+          "x": 93,
+          "y": 82,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693405443,
+          "event": "release",
+          "x": 93,
+          "y": 82,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693411922,
+          "event": "open",
+          "target": "share",
+          "open": true,
+          "reason": "trigger-hover"
+        },
+        {
+          "at": 1796693422338,
+          "event": "open",
+          "target": "share",
+          "open": false,
+          "reason": "sibling-open"
+        }
+      ]
+    },
+    "filter-leave": {
+      "upstream": ["menu/filter-root/MenuFilterRoot.test.tsx:4395"],
+      "observed": {
+        "submenuInputShown": false
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "trigger",
+          "cursorPx": [243, 215],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": "Share",
+          "cursorPx": [243, 674],
+          "buttons": 0
+        },
+        {
+          "move": "share-input",
+          "cursorPx": [676, 682],
+          "buttons": 0
+        },
+        {
+          "move": "Email",
+          "cursorPx": [678, 792],
+          "buttons": 0
+        },
+        {
+          "move": "Duplicate",
+          "cursorPx": [243, 570],
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796693436932,
+          "event": "down",
+          "x": 303,
+          "y": 160,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693436942,
+          "event": "release",
+          "x": 303,
+          "y": 160,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693442709,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796693442711,
+          "event": "down",
+          "x": 93,
+          "y": 82,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693442843,
+          "event": "release",
+          "x": 93,
+          "y": 82,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693449229,
+          "event": "open",
+          "target": "share",
+          "open": true,
+          "reason": "trigger-hover"
+        },
+        {
+          "at": 1796693462721,
+          "event": "open",
+          "target": "share",
+          "open": false,
+          "reason": "sibling-open"
+        }
+      ]
+    },
+    "filter-reset": {
+      "upstream": ["menu/filter-root/MenuFilterRoot.test.tsx:4407"],
+      "observed": {
+        "submenuInputShown": false,
+        "reopenedText": "",
+        "queries": ["e", "em", ""]
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "trigger",
+          "cursorPx": [243, 215],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": "Share",
+          "cursorPx": [243, 674],
+          "buttons": 0
+        },
+        {
+          "move": "share-input",
+          "cursorPx": [676, 682],
+          "buttons": 0
+        },
+        {
+          "move": "Rename",
+          "cursorPx": [243, 464],
+          "buttons": 0
+        },
+        {
+          "move": "Share",
+          "cursorPx": [243, 674],
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796693476617,
+          "event": "down",
+          "x": 303,
+          "y": 160,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693476633,
+          "event": "release",
+          "x": 303,
+          "y": 160,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693482579,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796693482581,
+          "event": "down",
+          "x": 93,
+          "y": 82,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693482721,
+          "event": "release",
+          "x": 93,
+          "y": 82,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693489130,
+          "event": "open",
+          "target": "share",
+          "open": true,
+          "reason": "trigger-hover"
+        },
+        {
+          "at": 1796693499588,
+          "event": "query",
+          "value": "e"
+        },
+        {
+          "at": 1796693499659,
+          "event": "query",
+          "value": "em"
+        },
+        {
+          "at": 1796693503767,
+          "event": "open",
+          "target": "share",
+          "open": false,
+          "reason": "sibling-open"
+        },
+        {
+          "at": 1796693503822,
+          "event": "query",
+          "value": ""
+        },
+        {
+          "at": 1796693510925,
+          "event": "open",
+          "target": "share",
+          "open": true,
+          "reason": "trigger-hover"
+        }
+      ]
+    },
+    "hover-into": {
+      "upstream": ["menu/root/MenuRoot.test.tsx:2491"],
+      "observed": {
+        "menu": true,
+        "submenu": true
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "trigger",
+          "cursorPx": [243, 215],
+          "buttons": 0
+        },
+        {
+          "move": "Item",
+          "cursorPx": [243, 329],
+          "buttons": 0
+        },
+        {
+          "move": "submenu-trigger",
+          "cursorPx": [243, 433],
+          "buttons": 0
+        },
+        {
+          "move": "Deep",
+          "cursorPx": [670, 435],
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796693526063,
+          "event": "down",
+          "x": 109,
+          "y": 200,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693526071,
+          "event": "release",
+          "x": 109,
+          "y": 200,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693530636,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-hover"
+        },
+        {
+          "at": 1796693540963,
+          "event": "open",
+          "target": "submenu",
+          "open": true,
+          "reason": "trigger-hover"
+        }
+      ]
+    },
+    "context-sub-trigger": {
+      "upstream": ["context-menu/root/ContextMenuRoot.test.tsx:101"],
+      "observed": {
+        "releaseReachedSubmenuTrigger": true,
+        "submenuShown": false,
+        "submenuCalls": []
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "surface",
+          "cursorPx": [374, 368],
+          "buttons": 0
+        },
+        {
+          "buttons": 2
+        },
+        {
+          "move": "more",
+          "cursorPx": [588, 411],
+          "buttons": 2
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796693563631,
+          "event": "down",
+          "x": 109,
+          "y": 360,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693563646,
+          "event": "release",
+          "x": 109,
+          "y": 360,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693569476,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796693577045,
+          "event": "item-up",
+          "id": "more"
+        },
+        {
+          "at": 1796693577046,
+          "event": "release",
+          "x": 224,
+          "y": 156,
+          "button": 2,
+          "buttons": 0,
+          "pointer": 0
+        }
+      ]
+    },
+    "context-under": {
+      "upstream": ["context-menu/root/ContextMenuRoot.test.tsx:151"],
+      "observed": {
+        "cursorPx": [396.074, 367.809],
+        "itemBoundsPx": [396, 355, 816, 460],
+        "menuShown": true,
+        "calls": [["root", true, "trigger-press"]]
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "surface",
+          "cursorPx": [374, 368],
+          "buttons": 0
+        },
+        {
+          "buttons": 2
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796693590580,
+          "event": "down",
+          "x": 303,
+          "y": 360,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693590584,
+          "event": "release",
+          "x": 303,
+          "y": 360,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693598659,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796693605025,
+          "event": "item-up",
+          "id": "action"
+        },
+        {
+          "at": 1796693605026,
+          "event": "release",
+          "x": 151,
+          "y": 140,
+          "button": 2,
+          "buttons": 0,
+          "pointer": 0
+        }
+      ]
+    },
+    "context-negative": {
+      "upstream": ["context-menu/root/ContextMenuRoot.test.tsx:187"],
+      "observed": {
+        "cursorPx": [396.079, 367.809],
+        "itemBoundsPx": [386, 358, 800, 463],
+        "menuShown": true,
+        "calls": [["root", true, "trigger-press"]]
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "surface",
+          "cursorPx": [374, 368],
+          "buttons": 0
+        },
+        {
+          "buttons": 2
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796693621567,
+          "event": "down",
+          "x": 109,
+          "y": 400,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693621596,
+          "event": "release",
+          "x": 109,
+          "y": 400,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693629727,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796693636042,
+          "event": "item-up",
+          "id": "action"
+        },
+        {
+          "at": 1796693636043,
+          "event": "release",
+          "x": 151,
+          "y": 140,
+          "button": 2,
+          "buttons": 0,
+          "pointer": 0
+        }
+      ]
+    },
+    "context-early": {
+      "upstream": ["context-menu/trigger/ContextMenuTrigger.test.tsx:98"],
+      "observed": {
+        "releaseAfterOpenMs": 292,
+        "releaseDp": [162, 580],
+        "calls": [["root", true, "trigger-press"]],
+        "releaseTargetPx": [425, 1523],
+        "popup": true
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": [540, 1900],
+          "cursorPx": [539, 1899],
+          "buttons": 0
+        },
+        {
+          "move": "surface",
+          "cursorPx": [374, 368],
+          "buttons": 0
+        },
+        {
+          "buttons": 2
+        },
+        {
+          "move": [425, 1523],
+          "buttons": 2
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796693650461,
+          "event": "down",
+          "x": 303,
+          "y": 400,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693650466,
+          "event": "release",
+          "x": 303,
+          "y": 400,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693659243,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796693659535,
+          "event": "release",
+          "x": 162,
+          "y": 580,
+          "button": 2,
+          "buttons": 0,
+          "pointer": 0
+        }
+      ]
+    },
+    "context-late": {
+      "upstream": ["context-menu/trigger/ContextMenuTrigger.test.tsx:128"],
+      "observed": {
+        "releaseAfterOpenMs": 1015,
+        "releaseDp": [162, 580],
+        "calls": [
+          ["root", true, "trigger-press"],
+          ["root", false, "cancel-open"]
+        ],
+        "releaseTargetPx": [425, 1523],
+        "popup": false
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": [540, 1900],
+          "cursorPx": [539, 1899],
+          "buttons": 0
+        },
+        {
+          "move": "surface",
+          "cursorPx": [374, 368],
+          "buttons": 0
+        },
+        {
+          "buttons": 2
+        },
+        {
+          "move": [425, 1523],
+          "buttons": 2
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796693679568,
+          "event": "down",
+          "x": 303,
+          "y": 400,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693679586,
+          "event": "release",
+          "x": 303,
+          "y": 400,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693689198,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796693690211,
+          "event": "open",
+          "target": "root",
+          "open": false,
+          "reason": "cancel-open"
+        },
+        {
+          "at": 1796693690213,
+          "event": "release",
+          "x": 162,
+          "y": 580,
+          "button": 2,
+          "buttons": 0,
+          "pointer": 0
+        }
+      ]
+    },
+    "context-unmount": {
+      "upstream": ["context-menu/trigger/ContextMenuTrigger.test.tsx:207"],
+      "observed": {
+        "releaseAfterOpenMs": 1011,
+        "releaseDp": [162, 580],
+        "calls": [["root", true, "trigger-press"]],
+        "releaseTargetPx": [425, 1523],
+        "popup": true,
+        "surfaceShown": false
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": [540, 1900],
+          "cursorPx": [539, 1899],
+          "buttons": 0
+        },
+        {
+          "move": "surface",
+          "cursorPx": [374, 368],
+          "buttons": 0
+        },
+        {
+          "buttons": 2
+        },
+        {
+          "move": [425, 1523],
+          "buttons": 2
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796693712572,
+          "event": "down",
+          "x": 109,
+          "y": 440,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693712575,
+          "event": "release",
+          "x": 109,
+          "y": 440,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693721431,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796693721516,
+          "event": "trigger-unmounted"
+        },
+        {
+          "at": 1796693722442,
+          "event": "release",
+          "x": 162,
+          "y": 580,
+          "button": 2,
+          "buttons": 0,
+          "pointer": 0
+        }
+      ]
+    },
+    "drag-release": {
+      "upstream": ["menu/popup/MenuPopup.test.tsx:367"],
+      "observed": {
+        "menuShown": false,
+        "finalFocus": ["mouse"],
+        "calls": [
+          ["root", true, "trigger-press"],
+          ["root", false, "item-press"]
+        ]
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "trigger",
+          "cursorPx": [243, 215],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "move": "Close",
+          "cursorPx": [243, 329],
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796693739960,
+          "event": "down",
+          "x": 303,
+          "y": 440,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693739966,
+          "event": "release",
+          "x": 303,
+          "y": 440,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693745742,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796693745744,
+          "event": "down",
+          "x": 93,
+          "y": 82,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693753179,
+          "event": "open",
+          "target": "root",
+          "open": false,
+          "reason": "item-press"
+        },
+        {
+          "at": 1796693753182,
+          "event": "release",
+          "x": 93,
+          "y": 125,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693753221,
+          "event": "final-focus",
+          "type": "mouse"
+        }
+      ]
+    },
+    "item-default": {
+      "upstream": ["menu/item/MenuItem.test.tsx:58"],
+      "observed": {
+        "focusAfterHover": ["start"],
+        "focusWhileHeld": ["item"],
+        "itemEventOrder": ["focus", "item-click", "item-up"],
+        "focusAfterClick": ["item"]
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "start",
+          "cursorPx": [225, 274],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": "item",
+          "cursorPx": [227, 382],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1039, 2199],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796693766778,
+          "event": "down",
+          "x": 109,
+          "y": 480,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693766784,
+          "event": "release",
+          "x": 109,
+          "y": 480,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693772826,
+          "event": "down",
+          "x": 86,
+          "y": 104,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693772910,
+          "event": "release",
+          "x": 86,
+          "y": 104,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693780691,
+          "event": "down",
+          "x": 86,
+          "y": 146,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693783091,
+          "event": "item-click",
+          "id": "item"
+        },
+        {
+          "at": 1796693783092,
+          "event": "item-up",
+          "id": "item"
+        },
+        {
+          "at": 1796693783092,
+          "event": "release",
+          "x": 86,
+          "y": 146,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        }
+      ]
+    },
+    "item-native": {
+      "upstream": ["menu/item/MenuItem.test.tsx:58"],
+      "observed": {
+        "focusAfterHover": ["start"],
+        "focusWhileHeld": ["item"],
+        "itemEventOrder": ["focus", "item-click", "item-up"],
+        "focusAfterClick": ["item"]
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "start",
+          "cursorPx": [225, 274],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": "item",
+          "cursorPx": [227, 382],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796693795099,
+          "event": "down",
+          "x": 303,
+          "y": 480,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693795108,
+          "event": "release",
+          "x": 303,
+          "y": 480,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693801047,
+          "event": "down",
+          "x": 86,
+          "y": 104,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693801132,
+          "event": "release",
+          "x": 86,
+          "y": 104,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796693808759,
+          "event": "down",
+          "x": 86,
+          "y": 146,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796693811141,
+          "event": "item-click",
+          "id": "item"
+        },
+        {
+          "at": 1796693811142,
+          "event": "item-up",
+          "id": "item"
+        },
+        {
+          "at": 1796693811143,
+          "event": "release",
+          "x": 86,
+          "y": 146,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        }
+      ]
+    }
+  },
+  "servedFixtureSha256": "6168c11b00a0fa5dd32e2ae73678a3c28fbbbfbbb4d460299b03ff509bf0978e",
+  "servedModules": {
+    "dist/native/@exports/menu/index.js": "5880aa3b9c209459376737dea99bc65f2247a1ea57cc50486c3213cf2736c0bf",
+    "dist/native/menu/index.js": "5ad7b2e54816853dadb5054563d526a1b461acb0b270ef1c509c10ad135dd77d",
+    "dist/native/menu/index.parts.js": "ece68bb4e1fdbf88855d2d1090ac5649d850ae4374dcea76d4fad1200bef2567",
+    "dist/native/menu/arrow/MenuArrow.js": "bb1c869aedafcec25e39197a5eb159f2c5aec4c67146a83f2db7416db8c7e58a",
+    "dist/native/menu/root/MenuRootContext.js": "85e1ca53662b745821261b39ee78296f2263f90dbab5c71df9c2bf4dd8d55bb8",
+    "dist/native/menu/positioner/MenuPositionerContext.js": "331114fcfa3d710ddf4a4d85a1283d528903489f4a05cd70cf2884cd9b725712",
+    "dist/native/menu/backdrop/MenuBackdrop.native.js": "b2f2fd8cea7bd76cce97e7229db4a219cd076c15be03a35896bb625c86de893f",
+    "dist/native/context-menu/root/ContextMenuRootContext.js": "c981e680aa2cf9c6d0fd81d761bdb9af38286c0b4499e4713861a9e5317c9ca4",
+    "dist/native/menu/checkbox-item/MenuCheckboxItem.native.js": "c556d0ff70c8ed2ad78ce1b38711ff1e26a97206b1df956f6fd887ac2740e642",
+    "dist/native/menu/utils/nativeMenuLabel.native.js": "838da5e5147657d50b10d811150a51ed3204410c84c1d847487bce43a2522825",
+    "dist/native/menu/item/useMenuItem.native.js": "0d05facf18156536101941ef5e10f069f54c3d9319d68aef00a743e7ba4d01bb",
+    "dist/native/menu/item/useNativeMenuItemProps.native.js": "cfb43345af0659a3e39c51a233d2d37be5fa25736108199419f1c8c3c82b758b",
+    "dist/native/menu/utils/nativeMenuHardware.native.js": "9c0ee7352c8372525edad09d6aa9534c204fb64e94fe2e23cee69f10ba19ead9",
+    "dist/native/menu/utils/useNativeMenuHoverBoundary.native.js": "c390b8b5056cb2bce012df89d16494a240d4aba30936069181ade06c20ac2eef",
+    "dist/native/context-menu/trigger/useNativeContextMenuTrigger.native.js": "dad6cba60cfe2ad624e92d17f9fe2f2543c9ba6e0ba990efc6068b1d7021c223",
+    "dist/native/menu/utils/nativeMenuAnchor.native.js": "bb72419b275a3a3c336f23b5753702a02f40d1d45b4beab885c92c13c26710af",
+    "dist/native/menu/utils/useNativeMenuOpenMethod.native.js": "e268a3ec6fa631dc8d80ec23e83ccb8a0ae3013d8ecbcbe57b3edf2e59f41b75",
+    "dist/native/menu/utils/menuTreeEvents.js": "804ad26d97ca1ba015672996664986c785a3ef8d3863adf6564f2179cc55efe4",
+    "dist/native/menu/item/useMenuItemCommonProps.native.js": "e9370c1063cb0545deadcccb4cede6c88be04242094fd9f760988cb2ebc9a7f4",
+    "dist/native/menu/utils/stateAttributesMapping.js": "b2023352d76e168a0ad9251a43285479cb6e87983bbc1f7c452b3e92ad8fae88",
+    "dist/native/menu/checkbox-item/MenuCheckboxItemDataAttributes.js": "ce062d85444b398bccbcbfeb6fbd4db200d1ba513b98adb68d20fa884320e89f",
+    "dist/native/menu/checkbox-item/MenuCheckboxItemContext.js": "a4b46735467cb8eb779ec8b1fb219c2c5dd647982e0b6970a1865e4a63fb0fb2",
+    "dist/native/menu/filter-root/MenuFilterContext.native.js": "bc448c0c5fd96d7c8a0a824e5aef868cd81f582fdc7696aebc6f5f9b5b014663",
+    "dist/native/menu/filter-root/nativeFilteredMenuOrder.native.js": "a109cd08cf770afd260d0ada79aadaa728754e07efea330bac7e882d3cf41cd6",
+    "dist/native/menu/checkbox-item-indicator/MenuCheckboxItemIndicator.native.js": "8ffa2cd0c8e94101b7c7db5c94657885087f0d1204b86b4bba39279c3cea4ba1",
+    "dist/native/menu/clear/MenuClear.js": "ba01661065630c14a27e23994a33e54b49437766137320d6e423ad84886315b4",
+    "dist/native/menu/empty/MenuEmpty.js": "d05c0cef0f0d3e1a9322be7c43c4e6c7da3ec902530c010a1f957d263b1bd707",
+    "dist/native/menu/filter-provider/MenuFilterProvider.js": "a217df09297aaf5a38b0b2f5f32f258c0eebbbee5dc1661defb2b74bce0b863d",
+    "dist/native/menu/filter-root/MenuFilterRoot.js": "89d317a66c72c8eb79aee23661a21dc034e2885f6341ada3da86a6a5c2dbc552",
+    "dist/native/menu/filter-root/useMenuFilterRoot.js": "d774d67904fd5f8fc0eac59a84523897a3542eb69cb67313a1dae3cdc928c7cd",
+    "dist/native/menu/root/MenuRoot.native.js": "c62f653decdfa0ee6c89a6492a684cd042c187bd70236a0431d8b1005295b65d",
+    "dist/native/menu/store/MenuStore.native.js": "fceff0e9b64146245ad431326e2d6de47b8886c38af5a5c1241f9f28bcf9b1f5",
+    "dist/native/menu/filter-root/moveHighlightFrom.js": "04cbfee38d92ae941b9a7488fc5054a37e9b73ee7cedca085e05f075d832d6c9",
+    "dist/native/menu/utils/useSettledNativeMenuHighlight.native.js": "f24da0b95be34a2d27281fe4d8a14a7e4142b817a5275f2f3b87936d156d6a11",
+    "dist/native/menu/filter-provider/MenuFilterProviderContext.js": "a8a5adeb13e76e049c2737d2ca6c4c45ed92a531095407401434b9c7a67099d7",
+    "dist/native/menu/filter-root/MenuFilterDropdown.native.js": "a2035f7415b640f1f90f417e41d4004eae161cb210023ffdee434d19a479bcf6",
+    "dist/native/menu/filter-root/MenuFilterImpl.js": "b29d288ca50cdb60137bd1b17f553df15c232afde8231791fc57699501135a09",
+    "dist/native/menu/filter-root/MenuFilterPopup.native.js": "8f33e8acba499f6d53f9149333425617b698c5c2db638ea27814b02bc34572de",
+    "dist/native/menu/popup/MenuPopup.native.js": "e5b3960c64c3d1a0617d4af98778d28bb3159f0261b3b0a4b954b660eb998ede",
+    "dist/native/menu/submenu-root/MenuSubmenuRootContext.js": "788821bfa6a7c8612034f6663b3abedea913516d00f2c20b003ac8ecadf910a8",
+    "dist/native/menu/input/nativeMenuInput.native.js": "ceae9a45d2c54bc3a3029c5af4184a8a038d0c3d84f322f402b32e65badaa904",
+    "dist/native/menu/filter-root/MenuFilterList.native.js": "72fdce2a10441bcf20d8358094df76b5b91bf443087e3c9b13740fc8f93379a2",
+    "dist/native/menu/filter-root/useMenuFilterKeyDown.native.js": "0747f6ad7f93d11d589672a03edbcf6293d545f1fe1fc4ba58e8db6d9053a65f",
+    "dist/native/menu/filter-root/MenuFilterGroup.js": "8fe7e9166abb0c03be368692e4fcc2b521be222c09edcc57857ba6d944adde9b",
+    "dist/native/menu/group/MenuGroup.js": "1f6fa7c8ddf5db1298c88c2a0460aa85301abb066c52cfcc8545118cecf99488",
+    "dist/native/menu/group/MenuGroupContext.js": "6e9d20f8c5ec593b2ed6f7674a0cb10029e0c7a0e73842565639fe484157efcd",
+    "dist/native/menu/radio-group/MenuRadioGroup.js": "9a6b966c0afa6358e40d70b75b042444b60a989a11247fea6212265a353c5474",
+    "dist/native/menu/radio-group/MenuRadioGroupContext.js": "6fcbc73661a1900beb8ecd0c8fb2ec6e68562b77f806feb1859c9c034b2f10d0",
+    "dist/native/menu/filter-root/useMenuFilterSubmenuTrigger.js": "cfb156f5104b7d8e62b13d7a6a3d0691f52ef7feb624a7a72ad91c8332a8237b",
+    "dist/native/menu/filter-root/useVirtualFocusParentHandoff.native.js": "0fb8d12863a12c9b20f5674b104cbe5d2dd7bb0f79e5d3ff28e83eec4e87d082",
+    "dist/native/menu/filter-submenu-root/MenuFilterSubmenuRoot.native.js": "aa1bbd8f15ff04eae31dde4f2b951de4b94b35c7b8f35b7b303f44064a9c745f",
+    "dist/native/menu/group-label/MenuGroupLabel.js": "00d832a6a79fef473ff0691b4091fec0fa516d0b538640f9336fb10c4c126c4e",
+    "dist/native/menu/store/MenuHandle.js": "188b448f149ac1938002474f9b4b9014ad4007a4c6088b3c9e61c1a1e3190611",
+    "dist/native/menu/input/MenuInput.native.js": "b6191fdc19ac75937fd136dc4ac30924aeb452ade002dff5215b06e3e2341d78",
+    "dist/native/menu/item/MenuItem.native.js": "4b3954a13be18260fa4e93cd56cc7e073492bd74e67fa5abb5e883cbd5b1c441",
+    "dist/native/menu/link-item/MenuLinkItem.native.js": "a3b5eb359858d62216e80920e0b72366c56c2bf387997752854133b563da7fc2",
+    "dist/native/menu/list/MenuList.native.js": "ad700bada42b3754e5aa65cf50d074f71519f2c5a0ceff5c2e9594563f358656",
+    "dist/native/menu/portal/MenuPortal.native.js": "5573022f225271fbcd869f154b9954b7c72183ddccaf0665a7c5660a098ef5ae",
+    "dist/native/menu/portal/useNativeMenuPortalBridge.native.js": "ece14727d259f38155a205104199211a58ec62df471507ff10307418013479ea",
+    "dist/native/menu/portal/MenuPortalContext.js": "c4a6d49038c49d6d4038ed9699d7f183239491e217cd3f0533a9fbe257920f85",
+    "dist/native/popover/root/PopoverRootContext.js": "ecd3b7a6e7b8781d7916509c59db901f6b0ff993e4299d901d13d009f74e5b4b",
+    "dist/native/popover/portal/PopoverPortalContext.js": "7c768457f35eeda7400b794b37cc4bc0b6da15ff1ea8445e4a4cdc78a634a500",
+    "dist/native/popover/store/PopoverStore.js": "84a537d07985514dddf3717e070cac6dae5a8fab790fad8066a04b5d72404d4a",
+    "dist/native/menu/positioner/MenuPositioner.native.js": "b06a11f06ad9c902fc213be31583f251495ad66de552afd0197398e3fec2429c",
+    "dist/native/menu/radio-item/MenuRadioItem.native.js": "28aff6b91e52e0eadbd64143acc7c0f2b813672cb0ecc9cd40d65d0573f609a8",
+    "dist/native/menu/radio-item/MenuRadioItemContext.js": "263633b789d1eaea0a6cddcd2a4108c54692321a5f76c7ae878ef03eba94a27b",
+    "dist/native/menu/radio-item-indicator/MenuRadioItemIndicator.native.js": "2041010d637182653b5ca44aa6985f3ecbd0b6f51059e4ea16272ae6f0725d9e",
+    "dist/native/menu/submenu-root/MenuSubmenuRoot.js": "b2ebf75c24e36a09fa20ca6d09e8e5a44e07ddfb5d70ea289140d414a78957a3",
+    "dist/native/menu/submenu-trigger/MenuSubmenuTrigger.native.js": "be3c7ff049a1530f868d57d04dbe9ee8b51db772267f0bb808c731b983eef067",
+    "dist/native/menu/trigger/MenuTrigger.native.js": "1ea4314d39a986e88cc87d927bb242e03aee54924931621ab2f981b042fa3e60",
+    "dist/native/menu/viewport/MenuViewport.native.js": "0adf346564f34211b12dfaf7f1e5e607cfaab0a44f7275f4f4eff31023d44f52",
+    "dist/native/menu/arrow/MenuArrowDataAttributes.js": "8bfd1baa8220e20b8505c75e84d1dff9fb202ba13ed6ecce47d4df632cc46c97",
+    "dist/native/menu/backdrop/MenuBackdropDataAttributes.js": "2cea6675a24c49856151f8d99c141cb409defc3c5e21bce3c3aa75afc24de5ca",
+    "dist/native/menu/checkbox-item-indicator/MenuCheckboxItemIndicatorDataAttributes.js": "4779850ddc54af977973fe7eb3723f0c018176957c9adca7785ca68f6a706e53",
+    "dist/native/menu/item/MenuItemDataAttributes.js": "d66330eed23342108f6740dacf5dfc3c320300a720571b295d89ea8a6d4c4484",
+    "dist/native/menu/link-item/MenuLinkItemDataAttributes.js": "e0b8647f76c3ae85be0e720911bbdeb86afd55ba4e8cbfb233349da7eef28bcb",
+    "dist/native/menu/popup/MenuPopupDataAttributes.js": "d0a747ccffac0f476c9a38382ff7c5a06543553ad79643bffcf09b9f56a96240",
+    "dist/native/menu/positioner/MenuPositionerCssVars.js": "a45ea80fc67231591e0c0dcc727b556d87b2085932cb58271272201fa12e9654",
+    "dist/native/menu/positioner/MenuPositionerDataAttributes.js": "6aef8b082ae949b0026f4173373b8bd9c5dc36da6ea0a5afbdbe09c28187e8e7",
+    "dist/native/menu/radio-group/MenuRadioGroupDataAttributes.js": "1c1841221e63d07ad0cbffddacef16b803d771df11c5c1b7718cdb34a9d8eb14",
+    "dist/native/menu/radio-item/MenuRadioItemDataAttributes.js": "099f405c88890d3e8413c8b45a11569e7f0f54de40d4f8e302238ade7935f1bd",
+    "dist/native/menu/radio-item-indicator/MenuRadioItemIndicatorDataAttributes.js": "14251b63751ddfc893c411584db70dd30125b7e5479adc0f9ea5f1eb95d74128",
+    "dist/native/menu/trigger/MenuTriggerDataAttributes.js": "59b890270a2c7257ca5ed7c34a26b1d772f64d41c2d9057e98b076ebbfc7379b",
+    "dist/native/menu/viewport/MenuViewportCssVars.js": "f9dddda047401345f05809796e771f5a204664ff6c828c82e0eb314198a1c57a",
+    "dist/native/menu/viewport/MenuViewportDataAttributes.js": "0e3ce89c1a90bcc41c0a9b8a97bf70a18fe5484f009461b030fc75a3ba53a583",
+    "dist/native/menu/submenu-trigger/MenuSubmenuTriggerDataAttributes.js": "480d093bfc2782be1616e3752f45367c5130e25060418919027fd19aece21a74",
+    "dist/native/menu/input/MenuInputDataAttributes.js": "d90a8d758e976e6c6817ff1931ae1b0579d1095ee0081e1c160c58286e977cd6",
+    "dist/native/menu/clear/MenuClearDataAttributes.js": "88414bb5082a186c8431990c18116f9f467b7b535f43d07e8a4ecacc456835a4",
+    "dist/native/@exports/popover/index.js": "af01cf361a7fb4debec469c98c5701a30a897be1eb59ef875033fe4d5b319e65",
+    "dist/native/popover/index.js": "fa5d17d20b1b0f09a9f815c759cab1e66eb571d2db619d9f6dee973bfe6bc277",
+    "dist/native/popover/index.parts.js": "457227804e6bd1272793f30cc09241c37f29fd83055fb0744f2d78a482589f94",
+    "dist/native/popover/arrow/PopoverArrow.js": "930b43b5126fd246c7806f4bf18087efe160f8545aaea6d7881ca48999a9b154",
+    "dist/native/popover/positioner/PopoverPositionerContext.js": "13c8170d144acf8e642f0845a355aab10ae6ce1fb19ad66f7d51899cebbdc978",
+    "dist/native/popover/backdrop/PopoverBackdrop.native.js": "2a7aebef665e500d927aee2de32dfe1eef5a89ad5b8d9a4985cc7c155a21e744",
+    "dist/native/popover/close/PopoverClose.native.js": "b51a99f5460288a560de4a762062042c507c21ffa9a1ef9777db33c1b5b8b539",
+    "dist/native/popover/utils/closePart.js": "b420f7d6f19e36331cca4aefeab712f694ba4e0777bad29ca436d2c0c0b94846",
+    "dist/native/popover/description/PopoverDescription.js": "ad566c91653f7e4a09b4bbf4246dc60d78fc68cb00440dc80eaae1b650778008",
+    "dist/native/popover/store/PopoverHandle.js": "5c2c229d2484871b4fa903838085dcc78cb58afe8f4d2a40ef9c6c1319591740",
+    "dist/native/popover/popup/PopoverPopup.native.js": "29fe4a932837dc25414b4f0e965cfd1478e0045cd97d1c800052375df0abb839",
+    "dist/native/popover/trigger/PopoverTrigger.native.js": "a734f7284ae36e57753339ca6f2341c97edf24514afea9815a2783a8ccecc90f",
+    "dist/native/popover/utils/constants.js": "1af64be98556f0ed1e2a6b700b04dd576fb081bac7f6a1fe2e08cdc38dd86bd4",
+    "dist/native/popover/root/PopoverRoot.native.js": "e83f4a0193fda84144e09202ea1190f23c8a15beda391693649fba7e0c3fadb8",
+    "dist/native/popover/portal/PopoverPortal.native.js": "58891d67d434271712de2b00480259f91a5d9ed4ef46c88babe6cd55474a3dcb",
+    "dist/native/popover/positioner/PopoverPositioner.native.js": "e612a6095763441b038a25b9458236267347d17d06e893f0a9d52bd465eb503d",
+    "dist/native/popover/title/PopoverTitle.js": "6f128b1fa69f35313b52b1de18811e0bd90acf76407d1b6d54336a47bf8511b3",
+    "dist/native/popover/viewport/PopoverViewport.native.js": "0e3f56815f1c387ef377fabc43fccb204e1c395f3a809e90c3d5bff4f1d76768",
+    "dist/native/popover/trigger/PopoverTriggerDataAttributes.js": "a988395d0886c8d8fd72ce61263fe00a7bd3cdd4feb84ab5eccb0b3b9c692a30",
+    "dist/native/popover/positioner/PopoverPositionerCssVars.js": "aee8c968d509a3d9eaa4622fc75915d5bfc72868d401cd386b5e7edef425cb53",
+    "dist/native/popover/positioner/PopoverPositionerDataAttributes.js": "e2e4b8d3cd2fcdaee614c1856a46c147188a7716d3d3098986dc541ea0bf8ced",
+    "dist/native/popover/popup/PopoverPopupCssVars.js": "50ddd4b04d05804d6547214d05288f90cf1baa9170e2f8d6bedd46f985b2f070",
+    "dist/native/popover/popup/PopoverPopupDataAttributes.js": "b58d6be7c422683db74c112c41676763794a456c57875b3b20284d765a8bf1b0",
+    "dist/native/popover/arrow/PopoverArrowDataAttributes.js": "9159c9e61736317a589299b7ebc886256450844cc00041f3469b4c12eb1539d1",
+    "dist/native/popover/backdrop/PopoverBackdropDataAttributes.js": "98cb909bacdf7fb210544eea9cca60d2cbffbb565bcdf16916772d2e5c5fedca",
+    "dist/native/popover/viewport/PopoverViewportCssVars.js": "f9dddda047401345f05809796e771f5a204664ff6c828c82e0eb314198a1c57a",
+    "dist/native/popover/viewport/PopoverViewportDataAttributes.js": "b0692ff6a19f283b1a5861b7b6e35ee5d32feb78ef7111acf8380deadcd7ed05",
+    "dist/native/@exports/context-menu/index.js": "03f296da1b5b5c33412bdfc12958d971d98721768ab826d3faa83b6d6e3d1602",
+    "dist/native/context-menu/index.js": "ed44b260c4f2363eac2470835d9edc234db056599555731b44d54b5149601fdf",
+    "dist/native/context-menu/index.parts.js": "5ffe336a7902c89273d15ab9ef1b68f00f8fa30f0fa7ab48c4069fede459fa67",
+    "dist/native/context-menu/positioner/ContextMenuPositioner.js": "d9b7ae0e8f93cd91f8e042cea9f1935b5e1f6d53e6f0af815419f7e4a0612bf0",
+    "dist/native/context-menu/root/ContextMenuRoot.native.js": "4b7b91b7f894d7f327f4b4f74c64267a988df2306793cdc52d9f82b641688b95",
+    "dist/native/context-menu/trigger/ContextMenuTrigger.native.js": "0dbe523654c46fdacd039234b691d49f0c7c6e2842e7379da745cb401ba90dda",
+    "dist/native/context-menu/trigger/ContextMenuTriggerDataAttributes.js": "6278f64f8acd1326eeecb700964e44fbc35b8d1b5f21d72b86df917109a0c5e4"
+  },
+  "controls": [
+    {
+      "source": "e5ff9ac6",
+      "packages": {
+        "react": "c3181487220f03a8d7a44cbeb957bbd55b224898116f84eb49c02eec28e0e1a0",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "change": "Parent package at e5ff9ac6, without the two fixes.",
+      "results": {
+        "submenu-enter": {
+          "result": "failed",
+          "error": "ENTER closed a menu",
+          "callbacks": [
+            {
+              "at": 1796693847392,
+              "event": "open",
+              "target": "root",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "at": 1796693854241,
+              "event": "open",
+              "target": "submenu",
+              "open": true,
+              "reason": "trigger-hover"
+            },
+            {
+              "at": 1796693861335,
+              "event": "open",
+              "target": "submenu",
+              "open": false,
+              "reason": "trigger-press"
+            }
+          ]
+        },
+        "submenu-space": {
+          "result": "failed",
+          "error": "SPACE closed a menu",
+          "callbacks": [
+            {
+              "at": 1796693881442,
+              "event": "open",
+              "target": "root",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "at": 1796693888264,
+              "event": "open",
+              "target": "submenu",
+              "open": true,
+              "reason": "trigger-hover"
+            },
+            {
+              "at": 1796693895361,
+              "event": "open",
+              "target": "submenu",
+              "open": false,
+              "reason": "trigger-press"
+            }
+          ]
+        },
+        "shift-tab-contained": {
+          "result": "failed",
+          "error": "Expected focus on item-4_1, found ['menu']",
+          "callbacks": [
+            {
+              "at": 1796693913125,
+              "event": "open",
+              "target": "root",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "at": 1796693919727,
+              "event": "open",
+              "target": "submenu",
+              "open": true,
+              "reason": "trigger-hover"
+            }
+          ]
+        },
+        "shift-tab-detached": {
+          "result": "failed",
+          "error": "Expected focus on item-4_1, found ['menu']",
+          "callbacks": [
+            {
+              "at": 1796693958711,
+              "event": "open",
+              "target": "root",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "at": 1796693965567,
+              "event": "open",
+              "target": "submenu",
+              "open": true,
+              "reason": "trigger-hover"
+            }
+          ]
+        },
+        "context-under": {
+          "result": "failed",
+          "error": "The item (396, 381, 816, 486) is not under the cursor (396.079, 367.812)",
+          "callbacks": [
+            {
+              "at": 1796694011559,
+              "event": "open",
+              "target": "root",
+              "open": true,
+              "reason": "trigger-press"
+            }
+          ]
+        },
+        "context-late": {
+          "result": "failed",
+          "error": "[('root', True, 'trigger-press')]",
+          "callbacks": [
+            {
+              "at": 1796694038968,
+              "event": "open",
+              "target": "root",
+              "open": true,
+              "reason": "trigger-press"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "source": "e5ff9ac6+menu-fixes, item focus removed",
+      "packages": {
+        "react": "f7e00ff9521fb9c380134e0a5c7d773f19964ca53568a9f9598e2ffd217f345c",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "change": "Fixed package with only the item focus request on mouse pointer down removed from dist/native/menu/item/MenuItem.native.js.",
+      "results": {
+        "item-default": {
+          "result": "failed",
+          "error": "Expected focus on item, found ['start']",
+          "callbacks": []
+        },
+        "item-native": {
+          "result": "failed",
+          "error": "Expected focus on item, found ['start']",
+          "callbacks": []
+        }
+      }
+    },
+    {
+      "source": "e5ff9ac6+menu-fixes, close type forced",
+      "packages": {
+        "react": "da17764baf2fe1f2c955f1de07038da3d9197d7f053a95a4b7d5e0255c5fad52",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "change": "Fixed package with only the close type forced to keyboard in dist/native/utils/popups/focus/FloatingFocusManager.native.js.",
+      "results": {
+        "drag-release": {
+          "result": "failed",
+          "error": "['keyboard']",
+          "callbacks": [
+            {
+              "at": 1796694190926,
+              "event": "open",
+              "target": "root",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "at": 1796694198409,
+              "event": "open",
+              "target": "root",
+              "open": false,
+              "reason": "item-press"
+            },
+            {
+              "at": 1796694198456,
+              "event": "final-focus",
+              "type": "keyboard"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

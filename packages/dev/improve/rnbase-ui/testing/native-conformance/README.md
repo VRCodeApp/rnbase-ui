@@ -276,6 +276,8 @@ Two Select Field cases cover accepting and canceling a system fill. Accepting ma
 
 Five NumberField cases cover system fills delivered to the installed editor. A fill of `7` displayed `7` and reported `7` once. Clearing a value of `5` emptied the editor and reported `null`. Inside a Field, `42` was displayed and validated once. A canceled `7` left the editor empty and was still validated once. The two lock-state cases remain partial. [Installed NumberField fills and controls](../device/android-autofill-provider/number-field.json)
 
+Twenty Menu and ContextMenu cases run against a mouse and hardware keys in an installed Android Fabric app with React Native pointer dispatch enabled. They cover submenu keyboard closing, hover-opened submenus, filtered submenu hover, held secondary-button releases, drag release and item focus. The replay found three faults in the port, all fixed. Context menu Tab and Shift+Tab still fail on the device. [Installed Menu replay and controls](../device/menu-installed-android/README.md)
+
 The direct Fabric width and bottom-edge assertions pass for both visually hidden styles where applicable. [Android measurements](../device/visually-hidden/android-metrics.md)
 
 On Android and iPhone, typing into Autocomplete reset the same scrollable list from 40 points to zero. Twenty Down presses reached item 19 on Android and on the iPhone with the packaged UIKit responder. Both lists scrolled 380 points while the external editor kept focus. [Autocomplete scroll measurements](../device/collections/scroll-metrics.md)

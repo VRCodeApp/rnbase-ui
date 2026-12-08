@@ -1,0 +1,350 @@
+import * as React from "react";
+import { Pressable, ScrollView, Text, TextInput, TurboModuleRegistry, View } from "react-native";
+import { ContextMenu } from "@rnbase-ui/react/context-menu";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Popover } from "@rnbase-ui/react/popover";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const source = TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL;
+let order = 0;
+let seen = new Map();
+
+function log(event, fields = {}) {
+  console.info("MENU_SAMPLE " + JSON.stringify({ order: ++order, at: Date.now(), event, ...fields }));
+}
+
+// Public render state and native focus of one part, reported only when it changes.
+// The wrapper above PortalHost records what Fabric delivered for each mouse contact.
+function sample(name, { nativeEvent }) {
+  log(name, { x: Math.round(nativeEvent.clientX), y: Math.round(nativeEvent.clientY), button: nativeEvent.button,
+    buttons: nativeEvent.buttons, pointer: nativeEvent.pointerId });
+}
+
+function part(id, extra) {
+  return {
+    testID: id,
+    onFocus: () => log("focus", { id }),
+    onBlur: () => log("blur", { id }),
+    style: (state) => {
+      const sample = { highlighted: state.highlighted, open: state.open };
+      const key = JSON.stringify(sample);
+      if (seen.get(id) !== key) {
+        seen.set(id, key);
+        log("state", { id, ...sample });
+      }
+      return [{ minHeight: 40, minWidth: 150, justifyContent: "center", paddingHorizontal: 8 },
+        state.highlighted ? { backgroundColor: "#bdf" } : null, extra];
+    },
+  };
+}
+
+const change = (target) => (open, details) => log("open", { target, open, reason: details.reason });
+const popupStyle = { backgroundColor: "white", borderWidth: 1, minWidth: 160 };
+const buttonStyle = { height: 44, width: 160, borderWidth: 1, justifyContent: "center", backgroundColor: "white" };
+
+function Popup({ id, children, positioner, ...props }) {
+  return (
+    <Menu.Portal>
+      <Menu.Positioner {...positioner}>
+        <Menu.Popup testID={id} style={popupStyle} {...props}>{children}</Menu.Popup>
+      </Menu.Positioner>
+    </Menu.Portal>
+  );
+}
+
+function Item({ id, label, ...props }) {
+  return <Menu.Item {...part(id)} {...props}><Text>{label ?? id}</Text></Menu.Item>;
+}
+
+function pointerProbe(id) {
+  return {
+    onPointerOver: () => log("pointer-over", { id }),
+    onPointerOut: () => log("pointer-out", { id }),
+  };
+}
+
+function Sub({ id, label, children, rootProps, triggerProps, positioner }) {
+  return (
+    <Menu.SubmenuRoot onOpenChange={change(id)} {...rootProps}>
+      <Menu.SubmenuTrigger {...part(id + "-trigger")} {...pointerProbe(id + "-trigger")} {...triggerProps}>
+        <View testID={id + "-label"} collapsable={false} {...pointerProbe(id + "-label")} style={{ width: 90, height: 24 }}><Text>{label ?? id}</Text></View>
+      </Menu.SubmenuTrigger>
+      <Popup id={id} positioner={{ sideOffset: 4, ...positioner }}>{children}</Popup>
+    </Menu.SubmenuRoot>
+  );
+}
+
+// The pinned TestMenu and its detached arrangement.
+function TestMenu({ detached, rootProps, triggerProps, submenuTriggerProps }) {
+  const [handle] = React.useState(() => Menu.createHandle());
+  const trigger = (
+    <Menu.Trigger handle={detached ? handle : undefined} {...part("trigger", buttonStyle)} {...triggerProps}>
+      <Text>Toggle</Text>
+    </Menu.Trigger>
+  );
+  return (
+    <>
+      <Menu.Root handle={detached ? handle : undefined} onOpenChange={change("root")} {...rootProps}>
+        {detached ? null : trigger}
+        <Popup id="menu">
+          <Item id="item-1" label="Item 1" />
+          <Item id="item-2" label="Item 2" />
+          <Item id="item-3" label="Item 3" disabled />
+          <Sub id="submenu" label="Item 4" triggerProps={submenuTriggerProps}>
+            <Item id="item-4_1" label="Item 4.1" />
+            <Item id="item-4_2" label="Item 4.2" />
+            <Sub id="nested-submenu" label="Item 4.3" triggerProps={submenuTriggerProps}>
+              <Item id="item-4_3_1" label="Item 4.3.1" />
+              <Item id="item-4_3_2" label="Item 4.3.2" />
+            </Sub>
+          </Sub>
+        </Popup>
+      </Menu.Root>
+      {detached ? trigger : null}
+    </>
+  );
+}
+
+function FilterSubmenuCombo({ parentFilterable, submenuFilterable }) {
+  const sub = (
+    <Menu.SubmenuRoot onOpenChange={change("submenu")}>
+      <Menu.SubmenuTrigger {...part("more")}><Text>More</Text></Menu.SubmenuTrigger>
+      <Popup id="submenu">
+        {submenuFilterable && <Menu.Input testID="child-input" accessibilityLabel="Filter child actions" onFocus={() => log("focus", { id: "child-input" })} style={buttonStyle} />}
+        <Menu.List><Item id="Child" /></Menu.List>
+      </Popup>
+    </Menu.SubmenuRoot>
+  );
+  const root = (
+    <Menu.Root orientation="horizontal" onOpenChange={change("root")}>
+      <Menu.Trigger {...part("trigger", buttonStyle)}><Text>Actions</Text></Menu.Trigger>
+      <Popup id="menu">
+        {parentFilterable && <Menu.Input testID="parent-input" accessibilityLabel="Filter actions" onFocus={() => log("focus", { id: "parent-input" })} style={buttonStyle} />}
+        <Menu.List>
+          <Item id="First" />
+          {submenuFilterable ? <Menu.FilterProvider>{sub}</Menu.FilterProvider> : sub}
+          <Item id="Last" />
+        </Menu.List>
+      </Popup>
+    </Menu.Root>
+  );
+  return parentFilterable ? <Menu.FilterProvider>{root}</Menu.FilterProvider> : root;
+}
+
+function AcrossPopovers() {
+  const [handle] = React.useState(() => Menu.createHandle());
+  React.useEffect(() => {
+    const first = setTimeout(() => { handle.open("menu-trigger-1"); log("handle", { id: "menu-trigger-1" }); }, 600);
+    const second = setTimeout(() => { handle.open("menu-trigger-2"); log("handle", { id: "menu-trigger-2" }); }, 1800);
+    return () => { clearTimeout(first); clearTimeout(second); };
+  }, [handle]);
+  return (
+    <>
+      {[1, 2].map((n) => (
+        <Popover.Root key={n} defaultOpen>
+          <Popover.Portal>
+            <Popover.Positioner anchor={{ getBoundingClientRect: () => ({ x: 20, y: 80 + n * 130, width: 1, height: 1, top: 80 + n * 130, left: 20, right: 21, bottom: 81 + n * 130 }) }}>
+              <Popover.Popup testID={"popover-" + n}>
+                <Menu.Trigger handle={handle} id={"menu-trigger-" + n} {...part("menu-trigger-" + n, buttonStyle)}>
+                  <Text>{"Menu " + n}</Text>
+                </Menu.Trigger>
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+      ))}
+      <Menu.Root handle={handle} onOpenChange={change("root")}>
+        <Popup id="menu">
+          <Item id="item" label="Item" />
+          <Sub id="submenu" label="More" triggerProps={{ delay: 0 }}>
+            <Item id="nested" label="Nested item" />
+          </Sub>
+        </Popup>
+      </Menu.Root>
+    </>
+  );
+}
+
+function SubmenuKey() {
+  return (
+    <Menu.Root onOpenChange={change("root")}>
+      <Menu.Trigger {...part("trigger", buttonStyle)}><Text>Actions</Text></Menu.Trigger>
+      <Popup id="parent-menu">
+        <Sub id="submenu" label="More"><Item id="Alpha" /></Sub>
+      </Popup>
+    </Menu.Root>
+  );
+}
+
+function FilterHover() {
+  const [query, setQuery] = React.useState("");
+  return (
+    <Menu.FilterProvider>
+      <Menu.Root onOpenChange={change("root")}>
+        <Menu.Trigger {...part("trigger", buttonStyle)}><Text>Actions</Text></Menu.Trigger>
+        <Popup id="menu" positioner={{ sideOffset: 8 }}>
+          <Menu.Input testID="parent-input" accessibilityLabel="Filter actions" style={buttonStyle} />
+          <Menu.List>
+            <Item id="Rename" />
+            <Item id="Duplicate" />
+            <Menu.FilterProvider onValueChange={(value) => { log("query", { value }); setQuery(value); }}>
+              <Menu.SubmenuRoot onOpenChange={change("share")}>
+                <Menu.SubmenuTrigger delay={0} {...part("Share")}><Text>Share</Text></Menu.SubmenuTrigger>
+                <Popup id="share" positioner={{ sideOffset: 4 }}>
+                  <Menu.Input testID="share-input" accessibilityLabel="Filter sharing options" style={buttonStyle} onFocus={() => log("focus", { id: "share-input" })} />
+                  <Menu.List><Item id="Email" /></Menu.List>
+                </Popup>
+              </Menu.SubmenuRoot>
+            </Menu.FilterProvider>
+          </Menu.List>
+        </Popup>
+      </Menu.Root>
+    </Menu.FilterProvider>
+  );
+}
+
+function HoverIntoSubmenu() {
+  return (
+    <Menu.Root onOpenChange={change("root")}>
+      <Menu.Trigger openOnHover delay={0} closeDelay={0} {...part("trigger", buttonStyle)}><Text>Open</Text></Menu.Trigger>
+      <Popup id="menu">
+        <Item id="Item" />
+        <Sub id="submenu" label="More" triggerProps={{ delay: 0 }}><Item id="Deep" /></Sub>
+      </Popup>
+    </Menu.Root>
+  );
+}
+
+function ContextScene({ variant }) {
+  const [shown, setShown] = React.useState(true);
+  const focusable = variant === "tab";
+  return (
+    <>
+      <ContextMenu.Root
+        onOpenChange={(open, details) => {
+          log("open", { target: "root", open, reason: details.reason });
+          if (open && variant === "unmount") setTimeout(() => { setShown(false); log("trigger-unmounted"); }, 50);
+        }}
+      >
+        {shown ? (
+          <ContextMenu.Trigger
+            {...part("surface", { height: 160, width: 260, borderWidth: 1, backgroundColor: "#eee" })}
+            {...(focusable ? { render: <Pressable focusable accessibilityRole="button" /> } : null)}
+          >
+            <Text>Surface</Text>
+          </ContextMenu.Trigger>
+        ) : null}
+        <ContextMenu.Portal>
+          <ContextMenu.Positioner {...(variant === "under" ? { alignOffset: 0 } : variant === "negative" ? { alignOffset: -5 } : null)}>
+            <ContextMenu.Popup testID="popup" style={variant === "under" ? [popupStyle, { borderWidth: 0 }] : popupStyle}>
+              {variant === "sub-trigger" ? (
+                <ContextMenu.SubmenuRoot onOpenChange={change("submenu")}>
+                  <ContextMenu.SubmenuTrigger openOnHover={false} {...part("more")} onPointerUp={() => log("item-up", { id: "more" })}><Text>More options</Text></ContextMenu.SubmenuTrigger>
+                  <ContextMenu.Portal>
+                    <ContextMenu.Positioner>
+                      <ContextMenu.Popup testID="submenu" style={popupStyle}><ContextMenu.Item {...part("deep")}><Text>Deep action</Text></ContextMenu.Item></ContextMenu.Popup>
+                    </ContextMenu.Positioner>
+                  </ContextMenu.Portal>
+                </ContextMenu.SubmenuRoot>
+              ) : (
+                <ContextMenu.Item {...part("action")} onPointerUp={() => log("item-up", { id: "action" })}><Text>Action</Text></ContextMenu.Item>
+              )}
+            </ContextMenu.Popup>
+          </ContextMenu.Positioner>
+        </ContextMenu.Portal>
+      </ContextMenu.Root>
+      <View testID="outside" style={{ marginTop: 300, height: 120, width: 300, backgroundColor: "#fee" }}><Text>Outside</Text></View>
+    </>
+  );
+}
+
+function DragRelease() {
+  return (
+    <Menu.Root onOpenChange={change("root")}>
+      <Menu.Trigger {...part("trigger", buttonStyle)}><Text>Open</Text></Menu.Trigger>
+      <Popup id="menu" finalFocus={(type) => { log("final-focus", { type }); return true; }}>
+        <Item id="Close" />
+      </Popup>
+    </Menu.Root>
+  );
+}
+
+function ItemPress({ nativeButton }) {
+  return (
+    <Menu.Root open highlightItemOnHover={false}>
+      <Menu.Portal>
+        <Menu.Positioner anchor={{ getBoundingClientRect: () => ({ x: 40, y: 80, width: 1, height: 1, top: 80, left: 40, right: 41, bottom: 81 }) }}>
+          <Menu.Popup testID="menu" style={popupStyle}>
+            <TextInput testID="start" accessibilityLabel="Start" style={buttonStyle} onFocus={() => log("focus", { id: "start" })} onBlur={() => log("blur", { id: "start" })} />
+            <Menu.Item
+              {...part("item")}
+              closeOnClick={false}
+              nativeButton={nativeButton}
+              {...(nativeButton ? { render: <Pressable /> } : null)}
+              onPointerUp={() => log("item-up", { id: "item" })}
+              onClick={() => log("item-click", { id: "item" })}
+            >
+              <Text>Item</Text>
+            </Menu.Item>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  );
+}
+
+const scenes = {
+  "fsub-plain-filter": () => <FilterSubmenuCombo submenuFilterable />,
+  "fsub-filter-plain": () => <FilterSubmenuCombo parentFilterable />,
+  "fsub-filter-filter": () => <FilterSubmenuCombo parentFilterable submenuFilterable />,
+  popovers: () => <AcrossPopovers />,
+  "submenu-key": () => <SubmenuKey />,
+  "filter-hover": () => <FilterHover />,
+  "hover-into": () => <HoverIntoSubmenu />,
+  "tm-contained-esc": () => <TestMenu submenuTriggerProps={{ delay: 0 }} />,
+  "tm-detached-esc": () => <TestMenu detached submenuTriggerProps={{ delay: 0 }} />,
+  "tm-contained-hover": () => <TestMenu triggerProps={{ openOnHover: true, delay: 0 }} submenuTriggerProps={{ delay: 0 }} />,
+  "tm-detached-hover": () => <TestMenu detached triggerProps={{ openOnHover: true, delay: 0 }} submenuTriggerProps={{ delay: 0 }} />,
+  "tm-contained-pending": () => <TestMenu rootProps={{ open: true }} submenuTriggerProps={{ delay: 100 }} />,
+  "tm-detached-pending": () => <TestMenu detached rootProps={{ open: true }} submenuTriggerProps={{ delay: 100 }} />,
+  "ctx-tab": () => <ContextScene variant="tab" />,
+  "ctx-sub-trigger": () => <ContextScene variant="sub-trigger" />,
+  "ctx-under": () => <ContextScene variant="under" />,
+  "ctx-negative": () => <ContextScene variant="negative" />,
+  "ctx-release": () => <ContextScene variant="release" />,
+  "ctx-unmount": () => <ContextScene variant="unmount" />,
+  "drag-release": () => <DragRelease />,
+  "item-default": () => <ItemPress />,
+  "item-native": () => <ItemPress nativeButton />,
+};
+
+export default function App() {
+  const [scene, setScene] = React.useState(null);
+  React.useEffect(() => {
+    log("ready", { renderer: globalThis.nativeFabricUIManager ? "Fabric" : "Paper", bundle: source });
+  }, []);
+  // Wraps the portal host, so releases over the popup backdrop are observed too.
+  return (
+    <View style={{ flex: 1 }} collapsable={false}
+      onPointerDown={(event) => sample("down", event)}
+      onPointerCancel={(event) => sample("cancel", event)}
+      onPointerUp={(event) => sample("release", event)}>
+    <PortalHost>
+      <View style={{ flex: 1, paddingTop: 60, paddingHorizontal: 12, backgroundColor: "white" }}>
+        {scene ? (
+          <View testID={"mounted-" + scene} collapsable={false} style={{ flex: 1 }}>{scenes[scene]()}</View>
+        ) : (
+          <ScrollView contentContainerStyle={{ flexDirection: "row", flexWrap: "wrap" }}>
+            {Object.keys(scenes).map((name) => (
+              <Pressable key={name} testID={"scene-" + name} focusable={false} style={{ width: "50%", height: 40 }}
+                onPress={() => { seen = new Map(); setScene(name); }}>
+                <Text>{name}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        )}
+      </View>
+    </PortalHost>
+    </View>
+  );
+}

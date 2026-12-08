@@ -69,6 +69,7 @@
     "#menu-keyboard-fixture": "./menu-keyboard-fixture.jsx",
     "#filter-trigger-keys": "./android-focus-scope/filter-trigger-keys.json",
     "#menu-filter-tail-catalog": "./menu-filter-tail-catalog.cjs",
+    "#menu-installed-android-catalog": "./menu-installed-android-catalog.cjs",
     "#menu-keyboard-source": "./menu-keyboard-source.cjs",
     "#toast-focus-window-cases": "./toast-focus-window-cases.cjs",
     "#toast-swipe-window-cases": "./toast-swipe-window-cases.cjs",
