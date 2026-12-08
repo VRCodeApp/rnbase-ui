@@ -1,6 +1,6 @@
 {
   "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
-  "packageSource": "c4026750213490614ab0b3d4413a21e7c22c1b53",
+  "packageSource": "5a3d6958",
   "host": {
     "reactNative": "0.88.1 Fabric",
     "android": {
@@ -13,7 +13,7 @@
   "android": {
     "modules": {
       "tarballs": {
-        "react": "7f486be4bb9887e27ba58457a1a18323c0ec08d79df040b14a916c75dfcd7c01",
+        "react": "33a46a255e095efc1d006148a00ba59c8f59c3222046bd0c1013cb7480151d2c",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
       "servedModules": 449,
@@ -50,7 +50,7 @@
         "@rnbase-ui/react/dist/native/popover/viewport/PopoverViewportCssVars.js": "f9dddda047401345f05809796e771f5a204664ff6c828c82e0eb314198a1c57a",
         "@rnbase-ui/react/dist/native/popover/viewport/PopoverViewportDataAttributes.js": "b0692ff6a19f283b1a5861b7b6e35ee5d32feb78ef7111acf8380deadcd7ed05",
         "@rnbase-ui/react/dist/native/utils/popups/interactions/useDismiss.native.js": "d71eb813072d8c7643037066d74066f2ed2c2b6708c8447a4ba6ec58fa43cb04",
-        "@rnbase-ui/react/dist/native/utils/popups/portal/NativeOverlayLayer.native.js": "a0e22f3d81b945737f293adac01c2fb2664cc558ce74ba883d38782c4aa9f6c3"
+        "@rnbase-ui/react/dist/native/utils/popups/portal/NativeOverlayLayer.native.js": "787d0ce2554eed3dfdf851088493bf4b5477c9dfc6bb919f3c30d2e17be2c419"
       }
     },
     "cases": {
@@ -840,6 +840,63 @@
         ],
         "passed": true
       },
+      "virtual-click": {
+        "upstream": "src/popover/root/PopoverRoot.detached-triggers.test.tsx:468",
+        "scene": "virtual-click",
+        "inputs": [
+          ["mouse", "trigger"],
+          ["finger", "popup"],
+          ["keyboard key", "ESCAPE"],
+          ["key", "TAB x2 to trigger"],
+          ["key", "ENTER"],
+          ["accessibility click", "Outside"]
+        ],
+        "marks": {
+          "opened": {
+            "focused": ["popup"],
+            "present": ["outside", "popup", "trigger"]
+          },
+          "closed": {
+            "focused": [],
+            "present": ["outside", "trigger"]
+          },
+          "reopened": {
+            "focused": ["popup"],
+            "present": ["outside", "popup", "trigger"]
+          },
+          "end": {
+            "focused": ["outside"],
+            "present": ["outside", "trigger"]
+          }
+        },
+        "callbacks": [
+          {
+            "type": "openChange",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "type": "openChange",
+            "open": false,
+            "reason": "escape-key"
+          },
+          {
+            "type": "openChange",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "type": "click",
+            "name": "outside"
+          },
+          {
+            "type": "openChange",
+            "open": false,
+            "reason": "outside-press"
+          }
+        ],
+        "passed": true
+      },
       "dialog-after.button": {
         "upstream": "src/popover/root/PopoverRoot.test.tsx:2915",
         "scene": "dialog-after",
@@ -950,67 +1007,13 @@
         ],
         "passed": true
       }
-    },
-    "unclosedCases": {
-      "virtual-click": {
-        "upstream": "src/popover/root/PopoverRoot.detached-triggers.test.tsx:468",
-        "scene": "virtual-click",
-        "inputs": [
-          ["mouse", "trigger"],
-          ["finger", "popup"],
-          ["keyboard key", "ESCAPE"],
-          ["key", "TAB x2 to trigger"],
-          ["key", "ENTER"],
-          ["accessibility click", "Outside"]
-        ],
-        "marks": {
-          "opened": {
-            "focused": ["popup"],
-            "present": ["outside", "popup", "trigger"]
-          },
-          "closed": {
-            "focused": [],
-            "present": ["outside", "trigger"]
-          },
-          "reopened": {
-            "focused": ["popup"],
-            "present": ["outside", "popup", "trigger"]
-          },
-          "end": {
-            "focused": ["popup"],
-            "present": ["outside", "popup", "trigger"]
-          }
-        },
-        "callbacks": [
-          {
-            "type": "openChange",
-            "open": true,
-            "reason": "trigger-press"
-          },
-          {
-            "type": "openChange",
-            "open": false,
-            "reason": "escape-key"
-          },
-          {
-            "type": "openChange",
-            "open": true,
-            "reason": "trigger-press"
-          },
-          {
-            "type": "click",
-            "name": "outside"
-          }
-        ],
-        "passed": false
-      }
     }
   },
   "controls": {
     "no-escape": {
       "change": "useDismiss.native.js never dismisses on Escape",
       "tarballs": {
-        "react": "5e475d8eb23f30f46bb3b1134f894f872d75b3b6b0a65686d224b3f4eb0a097b",
+        "react": "eceef4f195d80314729dfdb8b9f16842a040a7db084b953b82754849f16d09fd",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
       "cases": {
@@ -1089,7 +1092,7 @@
     "no-return-focus": {
       "change": "PopoverPopup.native.js never returns focus on close",
       "tarballs": {
-        "react": "3261924c7fae1cb4b85c40cd9ac870a522599dc366b56bd6387687b8b0f423fd",
+        "react": "148f126dc8fb03bf3171f62f862efc6b5fd3ca43120c2f918a1774ff980e2704",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
       "cases": {
@@ -1173,7 +1176,7 @@
     "hover-takes-focus": {
       "change": "PopoverPopup.native.js manages focus for a hover open as it does for a keyboard open",
       "tarballs": {
-        "react": "2aa593455ee5447e18a01ede0b4c7d66c9e19fc88eeb4f227376a46c8379b7c8",
+        "react": "074ee8040509563e56a067bf804d504738e28c936eb977384cd91603ad76f9fe",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
       "cases": {
@@ -1368,7 +1371,7 @@
     "no-hover-close": {
       "change": "the pointer leaving a trigger or a popup never closes it",
       "tarballs": {
-        "react": "60b6e56b94565fc8a23196889744e6c01a97df68742b3d82bcd6c8392407c3be",
+        "react": "c10c00d0db19be8bfe64380120c6015c0227560f283963e8b06bb50fd1ff325b",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
       "cases": {
@@ -1473,7 +1476,7 @@
     "hover-opens-once": {
       "change": "each popup opens from hover only once",
       "tarballs": {
-        "react": "dc5f2a0c0573a396c3275ef13a30037d861179aeb9559bf743e8e3d3acea83b3",
+        "react": "4f7a2197bfbb7ed76077368a1b6829ef3e140f9f4329948b88213f356cceb118",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
       "cases": {
@@ -1743,7 +1746,7 @@
     "no-nested-suppression": {
       "change": "TooltipTrigger.native.js no longer holds back the parent of a hovered nested trigger",
       "tarballs": {
-        "react": "7b27ba2a7a6c0d3803d1d348d441fa29b85de4192d0a68d2944f9231e630a0d9",
+        "react": "1dbc93238d048f72a146366398df50122cbcd28d3f530d06f0e37e32908784fd",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
       "cases": {
@@ -1785,7 +1788,7 @@
     "release-outside-dismisses": {
       "change": "NativePortalHost.native.js dismisses on a release outside, wherever the press started",
       "tarballs": {
-        "react": "8050fbe18dd28ce00c84fecc6dcb5fe6700ba947ff2b05a59662da092c32089c",
+        "react": "3864d2b4f24321e6ef24e5157749398cc4791ac827524760f35cc4398c2688db",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
       "cases": {
@@ -1822,7 +1825,7 @@
     "nested-is-outside": {
       "change": "PopoverPopup.native.js closes when focus lands beyond its own views, nested popups included",
       "tarballs": {
-        "react": "5b6b7a16c1935bafb658686829cdf471ea7bf7a3ce8ca1bbe9a7cf952a7a46f0",
+        "react": "11350f2c79417ed3cdf609431643fbc4032621e221cf8956118733bc92f01c5b",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
       "cases": {
@@ -1900,7 +1903,7 @@
     "escape-names-parent": {
       "change": "NativeOverlayLayer.native.js gives a popup's key to that popup, not the one open in it",
       "tarballs": {
-        "react": "9b4248cf93813eb1ecb5cde2056ee45ee2fbb75f5cb680629e7ebbc2414005f6",
+        "react": "5a34e0eae4d5a12f33f25798574775d70eecc36744e4e95e87cc2d51964d48ec",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
       "cases": {
@@ -1946,6 +1949,67 @@
               "type": "openChange",
               "open": false,
               "reason": "escape-key"
+            }
+          ],
+          "passed": false
+        }
+      }
+    },
+    "no-activation-dismiss": {
+      "change": "useButton.native.js runs an accessibility activation without telling the portal host",
+      "tarballs": {
+        "react": "2a3ed2b0513ee29743460c599eb29fd97f28a101528ae9500520782e512fedf6",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "virtual-click": {
+          "upstream": "src/popover/root/PopoverRoot.detached-triggers.test.tsx:468",
+          "scene": "virtual-click",
+          "inputs": [
+            ["mouse", "trigger"],
+            ["finger", "popup"],
+            ["keyboard key", "ESCAPE"],
+            ["key", "TAB x2 to trigger"],
+            ["key", "ENTER"],
+            ["accessibility click", "Outside"]
+          ],
+          "marks": {
+            "opened": {
+              "focused": ["popup"],
+              "present": ["outside", "popup", "trigger"]
+            },
+            "closed": {
+              "focused": [],
+              "present": ["outside", "trigger"]
+            },
+            "reopened": {
+              "focused": ["popup"],
+              "present": ["outside", "popup", "trigger"]
+            },
+            "end": {
+              "focused": ["popup"],
+              "present": ["outside", "popup", "trigger"]
+            }
+          },
+          "callbacks": [
+            {
+              "type": "openChange",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "type": "openChange",
+              "open": false,
+              "reason": "escape-key"
+            },
+            {
+              "type": "openChange",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "type": "click",
+              "name": "outside"
             }
           ],
           "passed": false

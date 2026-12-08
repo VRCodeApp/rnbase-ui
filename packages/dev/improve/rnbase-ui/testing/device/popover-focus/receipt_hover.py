@@ -24,9 +24,8 @@ USED = {
     "release-outside-dismisses": "NativePortalHost.native.js dismisses on a release outside, wherever the press started",
     "nested-is-outside": "PopoverPopup.native.js closes when focus lands beyond its own views, nested popups included",
     "escape-names-parent": "NativeOverlayLayer.native.js gives a popup's key to that popup, not the one open in it",
+    "no-activation-dismiss": "useButton.native.js runs an accessibility activation without telling the portal host",
 }
-# Recorded as observed. It closes no row (see the README).
-UNCLOSED = ("virtual-click",)
 CALLBACKS = ("openChange", "childChange", "hintChange", "dialogChange", "click", "submit")
 
 
@@ -52,8 +51,7 @@ def observed(key, record):
 
 def main():
     scratch, fingerprint, commit = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]
-    recorded = {key: observed(key, r) for key, r in load(scratch / "hover.json").items()}
-    cases = {key: case for key, case in recorded.items() if key not in UNCLOSED}
+    cases = {key: observed(key, r) for key, r in load(scratch / "hover.json").items()}
     failed = [key for key, case in cases.items() if not case["passed"]]
     assert not failed, failed
     controls = {}
@@ -86,7 +84,6 @@ def main():
         "android": {
             "modules": load(scratch / "modules-hover.json"),
             "cases": cases,
-            "unclosedCases": {key: recorded[key] for key in UNCLOSED},
         },
         "controls": controls,
     }

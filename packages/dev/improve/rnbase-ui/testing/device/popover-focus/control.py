@@ -16,6 +16,7 @@ HOVER_POPUP = NATIVE + "utils/popups/interactions/useHoverPopupInteraction.nativ
 TOOLTIP = NATIVE + "tooltip/trigger/TooltipTrigger.native.js"
 HOST = NATIVE + "utils/popups/portal/NativePortalHost.native.js"
 LAYER = NATIVE + "utils/popups/portal/NativeOverlayLayer.native.js"
+USE_BUTTON = NATIVE + "internals/use-button/useButton.native.js"
 RECOVERY = "package/android/src/main/java/com/rnbaseui/keyboard/RnbasePopoverFocus.java"
 
 CONTROLS = {
@@ -82,6 +83,8 @@ CONTROLS = {
     "no-outside-press": (DISMISS, [("if (outsidePress === false ||", "if (true ||")]),
     # A key naming a parent popup closes it past the popup open inside it, as before the fix.
     "escape-names-parent": (LAYER, [("store ? keyboardEscapeLayer(store) :", "store ? layers.get(store) :")]),
+    # An accessibility activation runs the Button without telling the portal host, as before the fix.
+    "no-activation-dismiss": (USE_BUTTON, [("finish?.(event.nativeEvent);", "void finish;")]),
     # No popup dismisses on Escape.
     "no-escape": (DISMISS, [("if (!escapeKey) {", "if (true) {")]),
 }

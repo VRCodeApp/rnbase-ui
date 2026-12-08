@@ -4472,6 +4472,12 @@ for (const [path, line, title, scene] of [
     "nested tooltips › should suppress the safePolygon-driven open while a nested trigger is hovered",
     "nested-tooltip",
   ],
+  [
+    "popover/root/PopoverRoot.detached-triggers.test.tsx",
+    468,
+    "<Popover.Root /> › dismisses a keyboard-reopened popup on a virtual outside click after a touch session",
+    "virtual-click",
+  ],
 ]) {
   for (let index = behaviorResiduals.length - 1; index >= 0; index -= 1) {
     const residual = behaviorResiduals[index];
@@ -4560,11 +4566,6 @@ for (const [path, title, remaining] of [
     "popover/root/PopoverRoot.test.tsx",
     "<Popover.Root /> › keeps the popover open when Escape closes a nested dialog after a backdrop press",
     "Native opens the nested dialog, vetoes the backdrop dismissal and replays BackHandler. Browser-only: document.activeElement being document.body after the backdrop press. Unproven: mouse-open focus of the nested input and the Escape after that press on an installed app.",
-  ],
-  [
-    "popover/root/PopoverRoot.detached-triggers.test.tsx",
-    "<Popover.Root /> › dismisses a keyboard-reopened popup on a virtual outside click after a touch session",
-    "An installed Android app completes the inside touch, closes on Escape and reopens from Enter (../device/popover-focus/hover.json, virtual-click). An accessibility service's click on the outside Button then runs the Button without sending the portal host a click, so the popover stays open. That pointerless outside dismissal is an open gap on Android.",
   ],
   [
     "popover/root/PopoverRoot.detached-triggers.test.tsx",

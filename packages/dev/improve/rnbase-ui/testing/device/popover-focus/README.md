@@ -55,14 +55,17 @@ refuses a receipt in which any case lacks a control that fails it.
   focus, so Escape from a parent's button closed the parent past its open child.
   `dismissNativeKeyboardEscape` now starts at the popup open on top of it in the same popup tree.
   `popover-mouse-popup-focus.native.test.tsx` covers it.
+- `virtual-click` (detached-triggers 468) found another. Every activatable Button offers Android an
+  `activate` accessibility action, so an accessibility service ran an outside Button without a
+  click reaching the portal host, and the Popover stayed open. The Button now hands that activation
+  to the host. `popover-accessibility-outside.native.test.tsx` covers it. The replay's `a11y-click`
+  sends `ACTION_CLICK` to the node.
 
 Observed and not fixed:
 
 - A mouse that has not moved since before a hover popup mounted ends its next press with a
   `pointerleave` at release, which closes a hover-opened Popover. A move before the press avoids it,
   and the injected click sends one. React Native's `JSPointerDispatcher` produces these events.
-- An accessibility service's click on a Button outside an open Popover runs the Button but sends
-  the portal host no click event, so the Popover stays open (Popover detached-triggers 468).
 
 ## Pixel rounding
 
