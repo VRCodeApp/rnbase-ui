@@ -1,14 +1,14 @@
 {
   "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
-  "packageSource": "e5ff9ac6+menu-fixes",
+  "packageSource": "cf8bad43 (packed before commit from the same package sources)",
   "packages": {
-    "react": "bbcfe39d2fbcd7af9dc32ad4ce92a378e00a5560c8921527a0bccc9c4de13b56",
+    "react": "a7b827479668acc6f357b963363c3225c448fda51c4d26bfdd47ba873749e599",
     "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
   },
   "host": {
     "buildFingerprint": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
     "reactNative": "0.88.1 Fabric, ReactFeatureFlags.dispatchPointerEvents",
-    "appSha256": "31513a5c156d2dc65d5d6611e6c8121d2261f6ff289fba7f13bbb0a0c3545020"
+    "appSha256": "82f3ec73413847473c7bca38c7c9e7d88b9d906c42cf515db1279db0dd0ffb3d"
   },
   "cases": {
     "fsub-plain-filter": {
@@ -38,13 +38,13 @@
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796692860651,
+          "at": 1796696941191,
           "event": "down",
           "x": 109,
           "y": 80,
@@ -53,7 +53,7 @@
           "pointer": 0
         },
         {
-          "at": 1796692860663,
+          "at": 1796696941196,
           "event": "release",
           "x": 109,
           "y": 80,
@@ -62,21 +62,21 @@
           "pointer": 0
         },
         {
-          "at": 1796692865183,
+          "at": 1796696945846,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796692872024,
+          "at": 1796696952797,
           "event": "open",
           "target": "submenu",
           "open": true,
           "reason": "list-navigation"
         },
         {
-          "at": 1796692876408,
+          "at": 1796696957230,
           "event": "open",
           "target": "submenu",
           "open": false,
@@ -111,13 +111,13 @@
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796692890643,
+          "at": 1796696971285,
           "event": "down",
           "x": 303,
           "y": 80,
@@ -126,7 +126,7 @@
           "pointer": 0
         },
         {
-          "at": 1796692890649,
+          "at": 1796696971299,
           "event": "release",
           "x": 303,
           "y": 80,
@@ -135,21 +135,21 @@
           "pointer": 0
         },
         {
-          "at": 1796692895035,
+          "at": 1796696975938,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796692901998,
+          "at": 1796696982920,
           "event": "open",
           "target": "submenu",
           "open": true,
           "reason": "list-navigation"
         },
         {
-          "at": 1796692906342,
+          "at": 1796696987333,
           "event": "open",
           "target": "submenu",
           "open": false,
@@ -184,13 +184,13 @@
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796692920043,
+          "at": 1796697001867,
           "event": "down",
           "x": 109,
           "y": 120,
@@ -199,7 +199,7 @@
           "pointer": 0
         },
         {
-          "at": 1796692920048,
+          "at": 1796697001878,
           "event": "release",
           "x": 109,
           "y": 120,
@@ -208,21 +208,21 @@
           "pointer": 0
         },
         {
-          "at": 1796692924484,
+          "at": 1796697006552,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796692931358,
+          "at": 1796697013629,
           "event": "open",
           "target": "submenu",
           "open": true,
           "reason": "list-navigation"
         },
         {
-          "at": 1796692935707,
+          "at": 1796697018065,
           "event": "open",
           "target": "submenu",
           "open": false,
@@ -249,13 +249,13 @@
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796692948797,
+          "at": 1796697032221,
           "event": "down",
           "x": 303,
           "y": 120,
@@ -264,7 +264,7 @@
           "pointer": 0
         },
         {
-          "at": 1796692948813,
+          "at": 1796697032227,
           "event": "release",
           "x": 303,
           "y": 120,
@@ -273,45 +273,45 @@
           "pointer": 0
         },
         {
-          "at": 1796692949494,
+          "at": 1796697032933,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "imperative-action"
         },
         {
-          "at": 1796692949495,
+          "at": 1796697032934,
           "event": "handle",
           "id": "menu-trigger-1"
         },
         {
-          "at": 1796692950692,
+          "at": 1796697034134,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "imperative-action"
         },
         {
-          "at": 1796692950694,
+          "at": 1796697034137,
           "event": "handle",
           "id": "menu-trigger-2"
         },
         {
-          "at": 1796692958090,
+          "at": 1796697043130,
           "event": "open",
           "target": "submenu",
           "open": true,
           "reason": "list-navigation"
         },
         {
-          "at": 1796692960494,
+          "at": 1796697045719,
           "event": "open",
           "target": "root",
           "open": false,
           "reason": "item-press"
         },
         {
-          "at": 1796692960494,
+          "at": 1796697045740,
           "event": "open",
           "target": "submenu",
           "open": false,
@@ -331,7 +331,7 @@
       "inputs": [
         {
           "move": "trigger",
-          "cursorPx": [243, 215],
+          "cursorPx": [242, 216],
           "buttons": 0
         },
         {
@@ -342,7 +342,7 @@
         },
         {
           "move": "submenu-trigger",
-          "cursorPx": [243, 329],
+          "cursorPx": [242, 328],
           "buttons": 0
         },
         {
@@ -350,13 +350,13 @@
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796692973693,
+          "at": 1796697059662,
           "event": "down",
           "x": 109,
           "y": 160,
@@ -365,7 +365,7 @@
           "pointer": 0
         },
         {
-          "at": 1796692973697,
+          "at": 1796697059664,
           "event": "release",
           "x": 109,
           "y": 160,
@@ -374,39 +374,39 @@
           "pointer": 0
         },
         {
-          "at": 1796692979464,
+          "at": 1796697065469,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796692979466,
+          "at": 1796697065471,
           "event": "down",
-          "x": 93,
+          "x": 92,
           "y": 82,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796692979594,
+          "at": 1796697065609,
           "event": "release",
-          "x": 93,
+          "x": 92,
           "y": 82,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796692986158,
+          "at": 1796697072205,
           "event": "open",
           "target": "submenu",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796692993181,
+          "at": 1796697079278,
           "event": "open",
           "target": "submenu",
           "open": true,
@@ -426,7 +426,7 @@
       "inputs": [
         {
           "move": "trigger",
-          "cursorPx": [243, 215],
+          "cursorPx": [242, 216],
           "buttons": 0
         },
         {
@@ -437,7 +437,7 @@
         },
         {
           "move": "submenu-trigger",
-          "cursorPx": [243, 329],
+          "cursorPx": [242, 328],
           "buttons": 0
         },
         {
@@ -445,13 +445,13 @@
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796693005680,
+          "at": 1796697093640,
           "event": "down",
           "x": 109,
           "y": 160,
@@ -460,7 +460,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693005683,
+          "at": 1796697093646,
           "event": "release",
           "x": 109,
           "y": 160,
@@ -469,39 +469,39 @@
           "pointer": 0
         },
         {
-          "at": 1796693011627,
+          "at": 1796697099448,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796693011629,
+          "at": 1796697099449,
           "event": "down",
-          "x": 93,
+          "x": 92,
           "y": 82,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796693011738,
+          "at": 1796697099574,
           "event": "release",
-          "x": 93,
+          "x": 92,
           "y": 82,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796693018420,
+          "at": 1796697106062,
           "event": "open",
           "target": "submenu",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796693025615,
+          "at": 1796697113002,
           "event": "open",
           "target": "submenu",
           "open": true,
@@ -520,7 +520,7 @@
       "inputs": [
         {
           "move": "trigger",
-          "cursorPx": [243, 215],
+          "cursorPx": [242, 216],
           "buttons": 0
         },
         {
@@ -531,7 +531,7 @@
         },
         {
           "move": "submenu-trigger",
-          "cursorPx": [243, 643],
+          "cursorPx": [242, 643],
           "buttons": 0
         },
         {
@@ -539,13 +539,13 @@
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796693039044,
+          "at": 1796697125732,
           "event": "down",
           "x": 303,
           "y": 200,
@@ -554,7 +554,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693039049,
+          "at": 1796697125737,
           "event": "release",
           "x": 303,
           "y": 200,
@@ -563,39 +563,39 @@
           "pointer": 0
         },
         {
-          "at": 1796693044862,
+          "at": 1796697131463,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796693044865,
+          "at": 1796697131465,
           "event": "down",
-          "x": 93,
+          "x": 92,
           "y": 82,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796693044991,
+          "at": 1796697131740,
           "event": "release",
-          "x": 93,
+          "x": 92,
           "y": 82,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796693051479,
+          "at": 1796697138192,
           "event": "open",
           "target": "submenu",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796693058609,
+          "at": 1796697145492,
           "event": "open",
           "target": "submenu",
           "open": false,
@@ -615,7 +615,7 @@
       "inputs": [
         {
           "move": "trigger",
-          "cursorPx": [243, 215],
+          "cursorPx": [242, 216],
           "buttons": 0
         },
         {
@@ -626,12 +626,12 @@
         },
         {
           "move": "submenu-trigger",
-          "cursorPx": [243, 643],
+          "cursorPx": [242, 643],
           "buttons": 0
         },
         {
           "move": "item-4_1",
-          "cursorPx": [670, 645],
+          "cursorPx": [671, 647],
           "buttons": 0
         },
         {
@@ -639,13 +639,13 @@
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796693070710,
+          "at": 1796697159336,
           "event": "down",
           "x": 303,
           "y": 200,
@@ -654,7 +654,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693070716,
+          "at": 1796697159342,
           "event": "release",
           "x": 303,
           "y": 200,
@@ -663,39 +663,39 @@
           "pointer": 0
         },
         {
-          "at": 1796693076459,
+          "at": 1796697165192,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796693076460,
+          "at": 1796697165202,
           "event": "down",
-          "x": 93,
+          "x": 92,
           "y": 82,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796693076583,
+          "at": 1796697165344,
           "event": "release",
-          "x": 93,
+          "x": 92,
           "y": 82,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796693083014,
+          "at": 1796697171833,
           "event": "open",
           "target": "submenu",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796693093412,
+          "at": 1796697182221,
           "event": "open",
           "target": "submenu",
           "open": false,
@@ -713,28 +713,28 @@
       "inputs": [
         {
           "move": "trigger",
-          "cursorPx": [243, 215],
+          "cursorPx": [242, 216],
           "buttons": 0
         },
         {
           "move": "submenu-trigger",
-          "cursorPx": [243, 643],
+          "cursorPx": [242, 643],
           "buttons": 0
         },
         {
           "move": "item-4_1",
-          "cursorPx": [670, 645],
+          "cursorPx": [671, 647],
           "buttons": 0
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796693108747,
+          "at": 1796697198048,
           "event": "down",
           "x": 303,
           "y": 240,
@@ -743,7 +743,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693108761,
+          "at": 1796697198053,
           "event": "release",
           "x": 303,
           "y": 240,
@@ -752,14 +752,14 @@
           "pointer": 0
         },
         {
-          "at": 1796693113357,
+          "at": 1796697202606,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796693120537,
+          "at": 1796697209817,
           "event": "open",
           "target": "submenu",
           "open": true,
@@ -778,38 +778,38 @@
       "inputs": [
         {
           "move": "trigger",
-          "cursorPx": [243, 215],
+          "cursorPx": [242, 216],
           "buttons": 0
         },
         {
           "move": "submenu-trigger",
-          "cursorPx": [243, 643],
+          "cursorPx": [242, 643],
           "buttons": 0
         },
         {
           "move": "nested-submenu-trigger",
-          "cursorPx": [670, 856],
+          "cursorPx": [671, 857],
           "buttons": 0
         },
         {
           "move": "item-4_2",
-          "cursorPx": [670, 752],
+          "cursorPx": [671, 751],
           "buttons": 0
         },
         {
           "move": [670, 991],
-          "cursorPx": [670, 990],
+          "cursorPx": [671, 992],
           "buttons": 0
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796693143234,
+          "at": 1796697233050,
           "event": "down",
           "x": 303,
           "y": 240,
@@ -818,7 +818,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693143247,
+          "at": 1796697233054,
           "event": "release",
           "x": 303,
           "y": 240,
@@ -827,28 +827,28 @@
           "pointer": 0
         },
         {
-          "at": 1796693147889,
+          "at": 1796697237688,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796693155243,
+          "at": 1796697245955,
           "event": "open",
           "target": "submenu",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796693162444,
+          "at": 1796697256778,
           "event": "open",
           "target": "nested-submenu",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796693169724,
+          "at": 1796697270014,
           "event": "open",
           "target": "nested-submenu",
           "open": false,
@@ -859,7 +859,7 @@
     "pending-open-contained": {
       "upstream": ["menu/root/MenuRoot.test.tsx:3019"],
       "observed": {
-        "childEnteredBeforeOpenMs": 115,
+        "childEnteredBeforeOpenMs": 109,
         "submenuShown": true,
         "openReason": "trigger-hover"
       },
@@ -867,12 +867,12 @@
       "inputs": [
         {
           "move": [900, 2000],
-          "cursorPx": [900, 1999],
+          "cursorPx": [899, 2000],
           "buttons": 0
         },
         {
           "move": [489, 643],
-          "cursorPx": [490, 643],
+          "cursorPx": [489, 643],
           "buttons": 0
         },
         {
@@ -885,13 +885,13 @@
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796693193410,
+          "at": 1796697298170,
           "event": "down",
           "x": 303,
           "y": 280,
@@ -900,7 +900,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693193415,
+          "at": 1796697298185,
           "event": "release",
           "x": 303,
           "y": 280,
@@ -909,7 +909,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693206524,
+          "at": 1796697311629,
           "event": "open",
           "target": "submenu",
           "open": true,
@@ -928,7 +928,7 @@
       "inputs": [
         {
           "move": "trigger",
-          "cursorPx": [243, 215],
+          "cursorPx": [242, 216],
           "buttons": 0
         },
         {
@@ -939,7 +939,7 @@
         },
         {
           "move": "submenu-trigger",
-          "cursorPx": [243, 643],
+          "cursorPx": [242, 643],
           "buttons": 0
         },
         {
@@ -947,13 +947,13 @@
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796693220627,
+          "at": 1796697323867,
           "event": "down",
           "x": 109,
           "y": 240,
@@ -962,7 +962,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693220632,
+          "at": 1796697323872,
           "event": "release",
           "x": 109,
           "y": 240,
@@ -971,39 +971,39 @@
           "pointer": 0
         },
         {
-          "at": 1796693226481,
+          "at": 1796697331398,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796693226482,
+          "at": 1796697331401,
           "event": "down",
-          "x": 93,
+          "x": 92,
           "y": 82,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796693226621,
+          "at": 1796697333588,
           "event": "release",
-          "x": 93,
+          "x": 92,
           "y": 82,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796693233145,
+          "at": 1796697343965,
           "event": "open",
           "target": "submenu",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796693240293,
+          "at": 1796697351904,
           "event": "open",
           "target": "submenu",
           "open": false,
@@ -1023,7 +1023,7 @@
       "inputs": [
         {
           "move": "trigger",
-          "cursorPx": [243, 215],
+          "cursorPx": [242, 216],
           "buttons": 0
         },
         {
@@ -1034,12 +1034,12 @@
         },
         {
           "move": "submenu-trigger",
-          "cursorPx": [243, 643],
+          "cursorPx": [242, 643],
           "buttons": 0
         },
         {
           "move": "item-4_1",
-          "cursorPx": [670, 645],
+          "cursorPx": [671, 647],
           "buttons": 0
         },
         {
@@ -1047,13 +1047,13 @@
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796693254343,
+          "at": 1796697367742,
           "event": "down",
           "x": 109,
           "y": 240,
@@ -1062,7 +1062,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693254347,
+          "at": 1796697367754,
           "event": "release",
           "x": 109,
           "y": 240,
@@ -1071,39 +1071,39 @@
           "pointer": 0
         },
         {
-          "at": 1796693260225,
+          "at": 1796697373597,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796693260226,
+          "at": 1796697373606,
           "event": "down",
-          "x": 93,
+          "x": 92,
           "y": 82,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796693260340,
+          "at": 1796697373770,
           "event": "release",
-          "x": 93,
+          "x": 92,
           "y": 82,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796693266719,
+          "at": 1796697380360,
           "event": "open",
           "target": "submenu",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796693277058,
+          "at": 1796697390888,
           "event": "open",
           "target": "submenu",
           "open": false,
@@ -1121,28 +1121,28 @@
       "inputs": [
         {
           "move": "trigger",
-          "cursorPx": [243, 215],
+          "cursorPx": [242, 216],
           "buttons": 0
         },
         {
           "move": "submenu-trigger",
-          "cursorPx": [243, 643],
+          "cursorPx": [242, 643],
           "buttons": 0
         },
         {
           "move": "item-4_1",
-          "cursorPx": [670, 645],
+          "cursorPx": [671, 647],
           "buttons": 0
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796693292410,
+          "at": 1796697407132,
           "event": "down",
           "x": 109,
           "y": 280,
@@ -1151,7 +1151,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693292417,
+          "at": 1796697407135,
           "event": "release",
           "x": 109,
           "y": 280,
@@ -1160,14 +1160,14 @@
           "pointer": 0
         },
         {
-          "at": 1796693296988,
+          "at": 1796697411733,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796693304046,
+          "at": 1796697418771,
           "event": "open",
           "target": "submenu",
           "open": true,
@@ -1186,38 +1186,38 @@
       "inputs": [
         {
           "move": "trigger",
-          "cursorPx": [243, 215],
+          "cursorPx": [242, 216],
           "buttons": 0
         },
         {
           "move": "submenu-trigger",
-          "cursorPx": [243, 643],
+          "cursorPx": [242, 643],
           "buttons": 0
         },
         {
           "move": "nested-submenu-trigger",
-          "cursorPx": [670, 856],
+          "cursorPx": [671, 857],
           "buttons": 0
         },
         {
           "move": "item-4_2",
-          "cursorPx": [670, 752],
+          "cursorPx": [671, 751],
           "buttons": 0
         },
         {
           "move": [670, 991],
-          "cursorPx": [670, 990],
+          "cursorPx": [671, 992],
           "buttons": 0
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796693326395,
+          "at": 1796697439798,
           "event": "down",
           "x": 109,
           "y": 280,
@@ -1226,7 +1226,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693326401,
+          "at": 1796697439801,
           "event": "release",
           "x": 109,
           "y": 280,
@@ -1235,28 +1235,28 @@
           "pointer": 0
         },
         {
-          "at": 1796693331001,
+          "at": 1796697444358,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796693338298,
+          "at": 1796697451417,
           "event": "open",
           "target": "submenu",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796693345393,
+          "at": 1796697458487,
           "event": "open",
           "target": "nested-submenu",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796693352542,
+          "at": 1796697465646,
           "event": "open",
           "target": "nested-submenu",
           "open": false,
@@ -1267,7 +1267,7 @@
     "pending-open-detached": {
       "upstream": ["menu/root/MenuRoot.test.tsx:3019"],
       "observed": {
-        "childEnteredBeforeOpenMs": 105,
+        "childEnteredBeforeOpenMs": 109,
         "submenuShown": true,
         "openReason": "trigger-hover"
       },
@@ -1275,12 +1275,12 @@
       "inputs": [
         {
           "move": [900, 2000],
-          "cursorPx": [900, 1999],
+          "cursorPx": [899, 2000],
           "buttons": 0
         },
         {
           "move": [489, 643],
-          "cursorPx": [490, 643],
+          "cursorPx": [489, 643],
           "buttons": 0
         },
         {
@@ -1293,13 +1293,13 @@
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796693373445,
+          "at": 1796697488164,
           "event": "down",
           "x": 109,
           "y": 320,
@@ -1308,7 +1308,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693373450,
+          "at": 1796697488169,
           "event": "release",
           "x": 109,
           "y": 320,
@@ -1317,7 +1317,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693386390,
+          "at": 1796697500945,
           "event": "open",
           "target": "submenu",
           "open": true,
@@ -1334,7 +1334,7 @@
       "inputs": [
         {
           "move": "trigger",
-          "cursorPx": [243, 215],
+          "cursorPx": [242, 216],
           "buttons": 0
         },
         {
@@ -1345,28 +1345,28 @@
         },
         {
           "move": "Share",
-          "cursorPx": [243, 674],
+          "cursorPx": [244, 673],
           "buttons": 0
         },
         {
           "move": "share-input",
-          "cursorPx": [676, 682],
+          "cursorPx": [677, 681],
           "buttons": 0
         },
         {
           "move": "Rename",
-          "cursorPx": [243, 464],
+          "cursorPx": [244, 465],
           "buttons": 0
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796693399278,
+          "at": 1796697514349,
           "event": "down",
           "x": 303,
           "y": 160,
@@ -1375,7 +1375,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693399282,
+          "at": 1796697514353,
           "event": "release",
           "x": 303,
           "y": 160,
@@ -1384,39 +1384,39 @@
           "pointer": 0
         },
         {
-          "at": 1796693405278,
+          "at": 1796697520083,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796693405281,
+          "at": 1796697520085,
           "event": "down",
-          "x": 93,
+          "x": 92,
           "y": 82,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796693405443,
+          "at": 1796697520460,
           "event": "release",
-          "x": 93,
+          "x": 92,
           "y": 82,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796693411922,
+          "at": 1796697527793,
           "event": "open",
           "target": "share",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796693422338,
+          "at": 1796697538228,
           "event": "open",
           "target": "share",
           "open": false,
@@ -1433,7 +1433,7 @@
       "inputs": [
         {
           "move": "trigger",
-          "cursorPx": [243, 215],
+          "cursorPx": [242, 216],
           "buttons": 0
         },
         {
@@ -1444,33 +1444,33 @@
         },
         {
           "move": "Share",
-          "cursorPx": [243, 674],
+          "cursorPx": [244, 673],
           "buttons": 0
         },
         {
           "move": "share-input",
-          "cursorPx": [676, 682],
+          "cursorPx": [677, 681],
           "buttons": 0
         },
         {
           "move": "Email",
-          "cursorPx": [678, 792],
+          "cursorPx": [677, 792],
           "buttons": 0
         },
         {
           "move": "Duplicate",
-          "cursorPx": [243, 570],
+          "cursorPx": [244, 569],
           "buttons": 0
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796693436932,
+          "at": 1796697552964,
           "event": "down",
           "x": 303,
           "y": 160,
@@ -1479,7 +1479,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693436942,
+          "at": 1796697552968,
           "event": "release",
           "x": 303,
           "y": 160,
@@ -1488,39 +1488,39 @@
           "pointer": 0
         },
         {
-          "at": 1796693442709,
+          "at": 1796697558714,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796693442711,
+          "at": 1796697558715,
           "event": "down",
-          "x": 93,
+          "x": 92,
           "y": 82,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796693442843,
+          "at": 1796697558860,
           "event": "release",
-          "x": 93,
+          "x": 92,
           "y": 82,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796693449229,
+          "at": 1796697565266,
           "event": "open",
           "target": "share",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796693462721,
+          "at": 1796697578750,
           "event": "open",
           "target": "share",
           "open": false,
@@ -1539,7 +1539,7 @@
       "inputs": [
         {
           "move": "trigger",
-          "cursorPx": [243, 215],
+          "cursorPx": [242, 216],
           "buttons": 0
         },
         {
@@ -1550,33 +1550,33 @@
         },
         {
           "move": "Share",
-          "cursorPx": [243, 674],
+          "cursorPx": [244, 673],
           "buttons": 0
         },
         {
           "move": "share-input",
-          "cursorPx": [676, 682],
+          "cursorPx": [677, 681],
           "buttons": 0
         },
         {
           "move": "Rename",
-          "cursorPx": [243, 464],
+          "cursorPx": [244, 465],
           "buttons": 0
         },
         {
           "move": "Share",
-          "cursorPx": [243, 674],
+          "cursorPx": [244, 673],
           "buttons": 0
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796693476617,
+          "at": 1796697594115,
           "event": "down",
           "x": 303,
           "y": 160,
@@ -1585,7 +1585,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693476633,
+          "at": 1796697594121,
           "event": "release",
           "x": 303,
           "y": 160,
@@ -1594,61 +1594,61 @@
           "pointer": 0
         },
         {
-          "at": 1796693482579,
+          "at": 1796697599869,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796693482581,
+          "at": 1796697599871,
           "event": "down",
-          "x": 93,
+          "x": 92,
           "y": 82,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796693482721,
+          "at": 1796697600147,
           "event": "release",
-          "x": 93,
+          "x": 92,
           "y": 82,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796693489130,
+          "at": 1796697606849,
           "event": "open",
           "target": "share",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796693499588,
+          "at": 1796697617641,
           "event": "query",
           "value": "e"
         },
         {
-          "at": 1796693499659,
+          "at": 1796697617717,
           "event": "query",
           "value": "em"
         },
         {
-          "at": 1796693503767,
+          "at": 1796697621764,
           "event": "open",
           "target": "share",
           "open": false,
           "reason": "sibling-open"
         },
         {
-          "at": 1796693503822,
+          "at": 1796697621864,
           "event": "query",
           "value": ""
         },
         {
-          "at": 1796693510925,
+          "at": 1796697629156,
           "event": "open",
           "target": "share",
           "open": true,
@@ -1666,33 +1666,33 @@
       "inputs": [
         {
           "move": "trigger",
-          "cursorPx": [243, 215],
+          "cursorPx": [242, 216],
           "buttons": 0
         },
         {
           "move": "Item",
-          "cursorPx": [243, 329],
+          "cursorPx": [242, 328],
           "buttons": 0
         },
         {
           "move": "submenu-trigger",
-          "cursorPx": [243, 433],
+          "cursorPx": [242, 432],
           "buttons": 0
         },
         {
           "move": "Deep",
-          "cursorPx": [670, 435],
+          "cursorPx": [671, 436],
           "buttons": 0
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796693526063,
+          "at": 1796697651448,
           "event": "down",
           "x": 109,
           "y": 200,
@@ -1701,7 +1701,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693526071,
+          "at": 1796697651480,
           "event": "release",
           "x": 109,
           "y": 200,
@@ -1710,18 +1710,172 @@
           "pointer": 0
         },
         {
-          "at": 1796693530636,
+          "at": 1796697656473,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796693540963,
+          "at": 1796697669398,
           "event": "open",
           "target": "submenu",
           "open": true,
           "reason": "trigger-hover"
+        }
+      ]
+    },
+    "context-shift-tab": {
+      "upstream": ["context-menu/root/ContextMenuRoot.test.tsx:286"],
+      "observed": {
+        "focusBefore": ["surface"],
+        "focusInMenu": ["popup"],
+        "focusAfter": ["surface"],
+        "menuShown": false
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "keys": ["TAB"]
+        },
+        {
+          "move": "surface",
+          "cursorPx": [373, 367],
+          "buttons": 0
+        },
+        {
+          "buttons": 2
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "keys": ["SHIFT_LEFT", "TAB"]
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1040, 2200],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796697691264,
+          "event": "down",
+          "x": 303,
+          "y": 320,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796697691269,
+          "event": "release",
+          "x": 303,
+          "y": 320,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796697699383,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796697699475,
+          "event": "release",
+          "x": 142,
+          "y": 140,
+          "button": 2,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796697705883,
+          "event": "open",
+          "target": "root",
+          "open": false,
+          "reason": "focus-out"
+        }
+      ]
+    },
+    "context-tab": {
+      "upstream": ["context-menu/root/ContextMenuRoot.test.tsx:315"],
+      "observed": {
+        "focusBefore": ["surface"],
+        "focusInMenu": ["popup"],
+        "focusAfter": ["surface"],
+        "menuShown": false
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "keys": ["TAB"]
+        },
+        {
+          "move": "surface",
+          "cursorPx": [373, 367],
+          "buttons": 0
+        },
+        {
+          "buttons": 2
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "keys": ["TAB"]
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1040, 2200],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796697721482,
+          "event": "down",
+          "x": 303,
+          "y": 320,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796697721487,
+          "event": "release",
+          "x": 303,
+          "y": 320,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796697729616,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796697729703,
+          "event": "release",
+          "x": 142,
+          "y": 140,
+          "button": 2,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796697736147,
+          "event": "open",
+          "target": "root",
+          "open": false,
+          "reason": "focus-out"
         }
       ]
     },
@@ -1736,7 +1890,7 @@
       "inputs": [
         {
           "move": "surface",
-          "cursorPx": [374, 368],
+          "cursorPx": [373, 367],
           "buttons": 0
         },
         {
@@ -1744,7 +1898,7 @@
         },
         {
           "move": "more",
-          "cursorPx": [588, 411],
+          "cursorPx": [589, 410],
           "buttons": 2
         },
         {
@@ -1752,13 +1906,13 @@
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796693563631,
+          "at": 1796697751366,
           "event": "down",
           "x": 109,
           "y": 360,
@@ -1767,7 +1921,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693563646,
+          "at": 1796697751372,
           "event": "release",
           "x": 109,
           "y": 360,
@@ -1776,19 +1930,19 @@
           "pointer": 0
         },
         {
-          "at": 1796693569476,
+          "at": 1796697757134,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796693577045,
+          "at": 1796697764564,
           "event": "item-up",
           "id": "more"
         },
         {
-          "at": 1796693577046,
+          "at": 1796697764565,
           "event": "release",
           "x": 224,
           "y": 156,
@@ -1801,8 +1955,8 @@
     "context-under": {
       "upstream": ["context-menu/root/ContextMenuRoot.test.tsx:151"],
       "observed": {
-        "cursorPx": [396.074, 367.809],
-        "itemBoundsPx": [396, 355, 816, 460],
+        "cursorPx": [395.057, 367.021],
+        "itemBoundsPx": [395, 354, 815, 459],
         "menuShown": true,
         "calls": [["root", true, "trigger-press"]]
       },
@@ -1810,7 +1964,7 @@
       "inputs": [
         {
           "move": "surface",
-          "cursorPx": [374, 368],
+          "cursorPx": [373, 367],
           "buttons": 0
         },
         {
@@ -1821,13 +1975,13 @@
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796693590580,
+          "at": 1796697776749,
           "event": "down",
           "x": 303,
           "y": 360,
@@ -1836,7 +1990,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693590584,
+          "at": 1796697776754,
           "event": "release",
           "x": 303,
           "y": 360,
@@ -1845,21 +1999,21 @@
           "pointer": 0
         },
         {
-          "at": 1796693598659,
+          "at": 1796697784864,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796693605025,
+          "at": 1796697791096,
           "event": "item-up",
           "id": "action"
         },
         {
-          "at": 1796693605026,
+          "at": 1796697791097,
           "event": "release",
-          "x": 151,
+          "x": 150,
           "y": 140,
           "button": 2,
           "buttons": 0,
@@ -1870,8 +2024,8 @@
     "context-negative": {
       "upstream": ["context-menu/root/ContextMenuRoot.test.tsx:187"],
       "observed": {
-        "cursorPx": [396.079, 367.809],
-        "itemBoundsPx": [386, 358, 800, 463],
+        "cursorPx": [395.062, 367.021],
+        "itemBoundsPx": [385, 357, 799, 462],
         "menuShown": true,
         "calls": [["root", true, "trigger-press"]]
       },
@@ -1879,7 +2033,7 @@
       "inputs": [
         {
           "move": "surface",
-          "cursorPx": [374, 368],
+          "cursorPx": [373, 367],
           "buttons": 0
         },
         {
@@ -1890,13 +2044,13 @@
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796693621567,
+          "at": 1796697805483,
           "event": "down",
           "x": 109,
           "y": 400,
@@ -1905,7 +2059,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693621596,
+          "at": 1796697805489,
           "event": "release",
           "x": 109,
           "y": 400,
@@ -1914,21 +2068,21 @@
           "pointer": 0
         },
         {
-          "at": 1796693629727,
+          "at": 1796697813481,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796693636042,
+          "at": 1796697819729,
           "event": "item-up",
           "id": "action"
         },
         {
-          "at": 1796693636043,
+          "at": 1796697819729,
           "event": "release",
-          "x": 151,
+          "x": 150,
           "y": 140,
           "button": 2,
           "buttons": 0,
@@ -1939,7 +2093,7 @@
     "context-early": {
       "upstream": ["context-menu/trigger/ContextMenuTrigger.test.tsx:98"],
       "observed": {
-        "releaseAfterOpenMs": 292,
+        "releaseAfterOpenMs": 296,
         "releaseDp": [162, 580],
         "calls": [["root", true, "trigger-press"]],
         "releaseTargetPx": [425, 1523],
@@ -1949,12 +2103,12 @@
       "inputs": [
         {
           "move": [540, 1900],
-          "cursorPx": [539, 1899],
+          "cursorPx": [540, 1900],
           "buttons": 0
         },
         {
           "move": "surface",
-          "cursorPx": [374, 368],
+          "cursorPx": [373, 367],
           "buttons": 0
         },
         {
@@ -1969,13 +2123,13 @@
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796693650461,
+          "at": 1796697833998,
           "event": "down",
           "x": 303,
           "y": 400,
@@ -1984,7 +2138,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693650466,
+          "at": 1796697834002,
           "event": "release",
           "x": 303,
           "y": 400,
@@ -1993,14 +2147,14 @@
           "pointer": 0
         },
         {
-          "at": 1796693659243,
+          "at": 1796697842688,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796693659535,
+          "at": 1796697842984,
           "event": "release",
           "x": 162,
           "y": 580,
@@ -2013,7 +2167,7 @@
     "context-late": {
       "upstream": ["context-menu/trigger/ContextMenuTrigger.test.tsx:128"],
       "observed": {
-        "releaseAfterOpenMs": 1015,
+        "releaseAfterOpenMs": 1016,
         "releaseDp": [162, 580],
         "calls": [
           ["root", true, "trigger-press"],
@@ -2026,12 +2180,12 @@
       "inputs": [
         {
           "move": [540, 1900],
-          "cursorPx": [539, 1899],
+          "cursorPx": [540, 1900],
           "buttons": 0
         },
         {
           "move": "surface",
-          "cursorPx": [374, 368],
+          "cursorPx": [373, 367],
           "buttons": 0
         },
         {
@@ -2046,13 +2200,13 @@
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796693679568,
+          "at": 1796697858515,
           "event": "down",
           "x": 303,
           "y": 400,
@@ -2061,7 +2215,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693679586,
+          "at": 1796697858523,
           "event": "release",
           "x": 303,
           "y": 400,
@@ -2070,21 +2224,21 @@
           "pointer": 0
         },
         {
-          "at": 1796693689198,
+          "at": 1796697867098,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796693690211,
+          "at": 1796697868112,
           "event": "open",
           "target": "root",
           "open": false,
           "reason": "cancel-open"
         },
         {
-          "at": 1796693690213,
+          "at": 1796697868114,
           "event": "release",
           "x": 162,
           "y": 580,
@@ -2097,7 +2251,7 @@
     "context-unmount": {
       "upstream": ["context-menu/trigger/ContextMenuTrigger.test.tsx:207"],
       "observed": {
-        "releaseAfterOpenMs": 1011,
+        "releaseAfterOpenMs": 1026,
         "releaseDp": [162, 580],
         "calls": [["root", true, "trigger-press"]],
         "releaseTargetPx": [425, 1523],
@@ -2108,12 +2262,12 @@
       "inputs": [
         {
           "move": [540, 1900],
-          "cursorPx": [539, 1899],
+          "cursorPx": [540, 1900],
           "buttons": 0
         },
         {
           "move": "surface",
-          "cursorPx": [374, 368],
+          "cursorPx": [373, 367],
           "buttons": 0
         },
         {
@@ -2128,13 +2282,13 @@
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796693712572,
+          "at": 1796697883498,
           "event": "down",
           "x": 109,
           "y": 440,
@@ -2143,7 +2297,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693712575,
+          "at": 1796697883502,
           "event": "release",
           "x": 109,
           "y": 440,
@@ -2152,18 +2306,18 @@
           "pointer": 0
         },
         {
-          "at": 1796693721431,
+          "at": 1796697892065,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796693721516,
+          "at": 1796697892151,
           "event": "trigger-unmounted"
         },
         {
-          "at": 1796693722442,
+          "at": 1796697893091,
           "event": "release",
           "x": 162,
           "y": 580,
@@ -2187,7 +2341,7 @@
       "inputs": [
         {
           "move": "trigger",
-          "cursorPx": [243, 215],
+          "cursorPx": [242, 216],
           "buttons": 0
         },
         {
@@ -2195,7 +2349,7 @@
         },
         {
           "move": "Close",
-          "cursorPx": [243, 329],
+          "cursorPx": [242, 328],
           "buttons": 1
         },
         {
@@ -2203,13 +2357,13 @@
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796693739960,
+          "at": 1796697910898,
           "event": "down",
           "x": 303,
           "y": 440,
@@ -2218,7 +2372,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693739966,
+          "at": 1796697910903,
           "event": "release",
           "x": 303,
           "y": 440,
@@ -2227,39 +2381,39 @@
           "pointer": 0
         },
         {
-          "at": 1796693745742,
+          "at": 1796697916881,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796693745744,
+          "at": 1796697916882,
           "event": "down",
-          "x": 93,
+          "x": 92,
           "y": 82,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796693753179,
+          "at": 1796697924649,
           "event": "open",
           "target": "root",
           "open": false,
           "reason": "item-press"
         },
         {
-          "at": 1796693753182,
+          "at": 1796697924652,
           "event": "release",
-          "x": 93,
+          "x": 92,
           "y": 125,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796693753221,
+          "at": 1796697924702,
           "event": "final-focus",
           "type": "mouse"
         }
@@ -2277,7 +2431,7 @@
       "inputs": [
         {
           "move": "start",
-          "cursorPx": [225, 274],
+          "cursorPx": [226, 273],
           "buttons": 0
         },
         {
@@ -2288,7 +2442,7 @@
         },
         {
           "move": "item",
-          "cursorPx": [227, 382],
+          "cursorPx": [226, 383],
           "buttons": 0
         },
         {
@@ -2299,13 +2453,13 @@
         },
         {
           "move": [1040, 2200],
-          "cursorPx": [1039, 2199],
+          "cursorPx": [1040, 2200],
           "buttons": 0
         }
       ],
       "callbacks": [
         {
-          "at": 1796693766778,
+          "at": 1796697938767,
           "event": "down",
           "x": 109,
           "y": 480,
@@ -2314,7 +2468,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693766784,
+          "at": 1796697938780,
           "event": "release",
           "x": 109,
           "y": 480,
@@ -2323,7 +2477,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693772826,
+          "at": 1796697944838,
           "event": "down",
           "x": 86,
           "y": 104,
@@ -2332,7 +2486,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693772910,
+          "at": 1796697944935,
           "event": "release",
           "x": 86,
           "y": 104,
@@ -2341,7 +2495,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693780691,
+          "at": 1796697952529,
           "event": "down",
           "x": 86,
           "y": 146,
@@ -2350,17 +2504,17 @@
           "pointer": 0
         },
         {
-          "at": 1796693783091,
+          "at": 1796697954913,
           "event": "item-click",
           "id": "item"
         },
         {
-          "at": 1796693783092,
+          "at": 1796697954914,
           "event": "item-up",
           "id": "item"
         },
         {
-          "at": 1796693783092,
+          "at": 1796697954914,
           "event": "release",
           "x": 86,
           "y": 146,
@@ -2382,7 +2536,7 @@
       "inputs": [
         {
           "move": "start",
-          "cursorPx": [225, 274],
+          "cursorPx": [226, 273],
           "buttons": 0
         },
         {
@@ -2393,7 +2547,7 @@
         },
         {
           "move": "item",
-          "cursorPx": [227, 382],
+          "cursorPx": [226, 383],
           "buttons": 0
         },
         {
@@ -2405,7 +2559,7 @@
       ],
       "callbacks": [
         {
-          "at": 1796693795099,
+          "at": 1796697966648,
           "event": "down",
           "x": 303,
           "y": 480,
@@ -2414,7 +2568,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693795108,
+          "at": 1796697966653,
           "event": "release",
           "x": 303,
           "y": 480,
@@ -2423,7 +2577,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693801047,
+          "at": 1796697972503,
           "event": "down",
           "x": 86,
           "y": 104,
@@ -2432,7 +2586,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693801132,
+          "at": 1796697972591,
           "event": "release",
           "x": 86,
           "y": 104,
@@ -2441,7 +2595,7 @@
           "pointer": 0
         },
         {
-          "at": 1796693808759,
+          "at": 1796697980314,
           "event": "down",
           "x": 86,
           "y": 146,
@@ -2450,17 +2604,17 @@
           "pointer": 0
         },
         {
-          "at": 1796693811141,
+          "at": 1796697982697,
           "event": "item-click",
           "id": "item"
         },
         {
-          "at": 1796693811142,
+          "at": 1796697982698,
           "event": "item-up",
           "id": "item"
         },
         {
-          "at": 1796693811143,
+          "at": 1796697982698,
           "event": "release",
           "x": 86,
           "y": 146,
@@ -2596,7 +2750,99 @@
     "dist/native/context-menu/trigger/ContextMenuTrigger.native.js": "0dbe523654c46fdacd039234b691d49f0c7c6e2842e7379da745cb401ba90dda",
     "dist/native/context-menu/trigger/ContextMenuTriggerDataAttributes.js": "6278f64f8acd1326eeecb700964e44fbc35b8d1b5f21d72b86df917109a0c5e4"
   },
+  "fixtureSourceCommit": "cf8bad43",
   "controls": [
+    {
+      "source": "98d868e3",
+      "packages": {
+        "react": "07f9246904b071694b435d8c0cbedff3b3130f91d5fb6e3362e05fcaeabc88a2",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "appSha256": "71f8dba3adad68a58832d2619d5ea05f679349ed80e713b86bc2ed9cdc3af992",
+      "change": "Parent package without the PortalHost underlay and context popup focus fixes, native code rebuilt from it.",
+      "results": {
+        "context-tab": {
+          "result": "failed",
+          "error": "Expected focus on popup, found []",
+          "callbacks": [
+            {
+              "at": 1796698098801,
+              "event": "down",
+              "x": 303,
+              "y": 320,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796698098815,
+              "event": "release",
+              "x": 303,
+              "y": 320,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796698106915,
+              "event": "open",
+              "target": "root",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "at": 1796698107012,
+              "event": "release",
+              "x": 142,
+              "y": 140,
+              "button": 2,
+              "buttons": 0,
+              "pointer": 0
+            }
+          ]
+        },
+        "context-shift-tab": {
+          "result": "failed",
+          "error": "Expected focus on popup, found []",
+          "callbacks": [
+            {
+              "at": 1796698138082,
+              "event": "down",
+              "x": 303,
+              "y": 320,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796698138086,
+              "event": "release",
+              "x": 303,
+              "y": 320,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796698146251,
+              "event": "open",
+              "target": "root",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "at": 1796698146342,
+              "event": "release",
+              "x": 142,
+              "y": 140,
+              "button": 2,
+              "buttons": 0,
+              "pointer": 0
+            }
+          ]
+        }
+      }
+    },
     {
       "source": "e5ff9ac6",
       "packages": {
@@ -2725,7 +2971,8 @@
             }
           ]
         }
-      }
+      },
+      "hostNote": "Run on an earlier host APK whose native code came from another lane's cached project; not repeated on the rebuilt host."
     },
     {
       "source": "e5ff9ac6+menu-fixes, item focus removed",
@@ -2745,7 +2992,8 @@
           "error": "Expected focus on item, found ['start']",
           "callbacks": []
         }
-      }
+      },
+      "hostNote": "Run on an earlier host APK whose native code came from another lane's cached project; not repeated on the rebuilt host."
     },
     {
       "source": "e5ff9ac6+menu-fixes, close type forced",
@@ -2780,7 +3028,8 @@
             }
           ]
         }
-      }
+      },
+      "hostNote": "Run on an earlier host APK whose native code came from another lane's cached project; not repeated on the rebuilt host."
     }
   ]
 }

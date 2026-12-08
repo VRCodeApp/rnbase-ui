@@ -92,6 +92,18 @@ const rows = [
     ["context-negative"],
   ],
   [
+    "context-menu/root/ContextMenuRoot.test.tsx",
+    286,
+    "<ContextMenu.Root /> › returns focus to the focused surface when closing with Shift+Tab",
+    ["context-shift-tab"],
+  ],
+  [
+    "context-menu/root/ContextMenuRoot.test.tsx",
+    315,
+    "<ContextMenu.Root /> › returns focus to the focused surface when closing with Tab",
+    ["context-tab"],
+  ],
+  [
     "context-menu/trigger/ContextMenuTrigger.test.tsx",
     98,
     "<ContextMenu.Trigger /> › does not cancel opening menu on mouseup after mousedown outside before 500ms",

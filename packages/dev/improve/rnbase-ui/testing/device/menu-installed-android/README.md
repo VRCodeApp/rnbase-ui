@@ -15,13 +15,14 @@ The host sets `ReactFeatureFlags.dispatchPointerEvents`. Hover and secondary-but
 | MenuRoot 2721                   | A sibling hover closed the third level, and the second level stayed open after the mouse left it.                                   |
 | MenuRoot 3019                   | Crossing onto the trigger's own child before the 100 ms delay still opened the submenu.                                             |
 | MenuFilterRoot 4384, 4395, 4407 | Moving to a parent row closed the filtered submenu. Reopening it after typing `em` showed an empty editor.                          |
+| ContextMenuRoot 286, 315        | With the popup focused after a secondary click, Shift+Tab and Tab each closed the menu and returned focus to the surface.           |
 | ContextMenuRoot 101             | Releasing the held secondary button over a submenu trigger opened nothing.                                                          |
 | ContextMenuRoot 151, 187        | A stationary release reached the item under the cursor and the menu stayed open with one callback.                                  |
 | ContextMenuTrigger 98, 128, 207 | A release outside kept the menu before 500 ms and canceled it after. After the trigger unmounted, the late release changed nothing. |
 | MenuPopup 367                   | A drag release on an item closed the menu and `finalFocus` received `mouse`.                                                        |
 | MenuItem 58                     | Hover left focus on the editor. The button press focused the item before release and click, for both item hosts.                    |
 
-The mouse rows use the non-Mac activation policy, which is Android's. The two context Tab declarations (ContextMenuRoot 286 and 315) did not pass, and the menubar declarations were not measured. Nothing here covers iOS.
+The mouse rows use the non-Mac activation policy, which is Android's. The menubar declarations were not measured. Nothing here covers iOS.
 
 ## Faults found and fixed
 
@@ -29,11 +30,14 @@ The mouse rows use the non-Mac activation policy, which is Android's. The two co
 - A mouse that reached a submenu before the parent trigger's deferred leave settled lost focus to the parent popup.
 - A secondary button held for 500 ms also fired the ContextMenu trigger's long press, which moved the popup and discarded the release that should cancel it.
 
-The recorded packages are `e5ff9ac6` plus these fixes. With the same driver and fixture, the parent package without them failed `submenu-enter`, `submenu-space`, both `shift-tab` cases, `context-under` and `context-late`. Two more tarballs each broke one member of the fixed package: removing the item's focus request on mouse pointer down failed both `item` cases, and forcing the close type to `keyboard` failed `drag-release`. `receipt.json` lists these results under `controls`.
+- PortalHost flattened its underlay view until a modal popup hid the app from accessibility. Opening or closing one reparented the app and dropped the focused view.
+- Fabric could run the context popup's focus command before mounting the popup, so the popup never took focus.
+
+The recorded packages are the sources of `cf8bad43`. The first three faults were fixed earlier; their parent and broken-tarball controls under `controls` ran on an earlier host APK whose native code came from another lane's cached project, and were not repeated. The parent of the last two fixes (`98d868e3`) failed both context Tab cases on a host rebuilt from it. After copying a host project, delete `android/build/generated/autolinking` before building, or Gradle keeps compiling the original project's native sources.
 
 ## Open fault
 
-With the context menu popup focused after a secondary click on a focused surface, Tab closes the menu, returns focus to the surface and loses it again. Shift+Tab neither closes the menu nor keeps focus on the popup. The `context-tab` and `context-shift-tab` cases reproduce both.
+On the installed app, Tab or Shift+Tab inside a modal Dialog moves focus to its full-screen backdrop and then outside the Dialog. A plain Dialog does this on `98d868e3` too. From a Dialog opened by a menu item, a second press reaches a menu item and closes the menu.
 
 ## Replay
 
@@ -44,4 +48,4 @@ python run.py --app "$APP" --evidence "$RUN" --discovery "$EMULATOR_INI" \
   --serial "$SERIAL" --metro-port "$PORT" submenu-enter context-late
 ```
 
-Without case names the driver runs every case, including the two that fail. Extracted package files share one modification time, so touch them and restart Metro with `--reset-cache` after swapping tarballs. Several cases measure 100 ms and 500 ms windows and can fail on a heavily loaded host.
+Without case names the driver runs every case. Extracted package files share one modification time, so touch them and restart Metro with `--reset-cache` after swapping tarballs. Several cases measure 100 ms and 500 ms windows and can fail on a heavily loaded host.
