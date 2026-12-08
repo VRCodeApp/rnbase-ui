@@ -9,6 +9,8 @@ import {
   nativeBubble,
   nativeDrawerPointer,
   nativeDrawerSteps,
+  nativePublicHost,
+  withNativeHostAncestors,
 } from "#overlay-fixture";
 
 type Direction = "down" | "right";
@@ -108,6 +110,42 @@ async function openDrawer(
 }
 
 describe("<Drawer.Viewport />", () => {
+  it.each([
+    { marker: true, rests: true },
+    { marker: "y", rests: true },
+    { marker: "x", rests: false },
+    { marker: undefined, rests: false },
+  ] as const)(
+    "honors a swipe ignore marker of $marker on a plain ancestor View",
+    async ({ marker, rests }) => {
+      const drawer = await openDrawer(
+        "down",
+        <View data-base-ui-swipe-ignore={marker}>
+          <View testID="target" />
+        </View>,
+      );
+      // The test renderer exposes neither Fabric's host ancestry nor a public host's props.
+      const hosts: object[] = [];
+      for (let node = drawer.origin; node?.unstable_fiber?.return?.stateNode; node = node.parent!) {
+        const host = nativePublicHost(node);
+        Object.defineProperty(host, "__internalInstanceHandle", {
+          configurable: true,
+          value: { stateNode: { canonical: { currentProps: node.props } } },
+        });
+        hosts.push(host);
+      }
+      // A 40-point release settles back, so read the drawer while the contact is still down.
+      await withNativeHostAncestors(drawer.origin, async () => {
+        await drawer.swipe([[100, 140]], () => {
+          if (rests) drawer.expectResting();
+          else expect(drawer.popup).not.toHaveStyle({ transform: [{ translateY: 0 }] });
+        });
+      });
+      for (const host of hosts) Reflect.deleteProperty(host, "__internalInstanceHandle");
+      expect(drawer.onOpenChange).toHaveBeenCalledTimes(rests ? 0 : 1);
+    },
+  );
+
   async function checkNativeInputSelection(multiline: boolean) {
     const onSelectionChange = jest.fn();
     const onTouchMove = jest.fn();

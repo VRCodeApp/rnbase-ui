@@ -60,6 +60,7 @@ import { resolveNativeDrawerSnap } from "./resolveNativeDrawerSnap.native";
 
 import {
   canSwipeFromDrawerTarget,
+  markDrawerSwipeIgnoreAncestors,
   drawerTransform,
   isHorizontalDrawer,
   useNativeDrawerPan,
@@ -340,6 +341,7 @@ const pan = useNativeDrawerPan({
     enabled: open && popupElement != null && !nestedOpen && !dismissed,
     allowReverse: useSnaps,
     canStart(event) {
+      markDrawerSwipeIgnoreAncestors(event);
       if (!canSwipeFromDrawerTarget(event, horizontal)) return false;
       if (event.target == null || popupTouches.current.has(event.nativeEvent)) return true;
       // A touch delivered to an outside control or ScrollView keeps its original owner.

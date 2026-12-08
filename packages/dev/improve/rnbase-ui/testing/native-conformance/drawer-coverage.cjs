@@ -956,6 +956,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "<Drawer.Viewport /> › leaves an Android ScrollView available when its wrapping Content ignores drawer swipes": 1,
     "<Drawer.Viewport /> › does not reclaim a cross-axis marker after a decisive competing move": 1,
     "<Drawer.Viewport /> › withdraws a mouse or pen contact whose touch start preceded the pointer down": 1,
+    "<Drawer.Viewport /> › honors a swipe ignore marker of $marker on a plain ancestor View": 4,
   };
   nativeContracts["drawer-viewport-entry.native.test.tsx"] = {
     "<Drawer.Viewport /> › dismisses after the measured iPhone crossing with a slow continuation": 1,

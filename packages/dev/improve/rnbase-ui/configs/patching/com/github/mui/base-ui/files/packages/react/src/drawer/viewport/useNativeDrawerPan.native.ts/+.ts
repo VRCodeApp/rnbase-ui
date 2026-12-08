@@ -81,6 +81,24 @@ export function markDrawerSwipeIgnore(event: GestureResponderEvent, axis: string
   swipeIgnoreAxes.set(event.nativeEvent, axes);
 }
 
+type MarkedNode = {
+  parentElement?: MarkedNode | null;
+  __internalInstanceHandle?: { stateNode?: { canonical?: { currentProps?: Record<string, unknown> } } };
+};
+
+// Any host between the touch target and the viewport can carry upstream's marker, which a plain
+// View keeps in its props without reading it.
+export function markDrawerSwipeIgnoreAncestors(event: GestureResponderEvent) {
+  const viewport = event.currentTarget as unknown;
+  for (let node = event.target as unknown as MarkedNode | null | undefined; node; node = node.parentElement) {
+    const value = node.__internalInstanceHandle?.stateNode?.canonical?.currentProps?.[
+      "data-base-ui-swipe-ignore"
+    ];
+    if (value != null && value !== false) markDrawerSwipeIgnore(event, value as string | true);
+    if (node === viewport) break;
+  }
+}
+
 export function canSwipeFromDrawerTarget(event: GestureResponderEvent, horizontal: boolean) {
   const nativeEvent = event.nativeEvent;
   const axes = swipeIgnoreAxes.get(nativeEvent);
