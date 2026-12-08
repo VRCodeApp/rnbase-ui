@@ -16,6 +16,10 @@ CONTROLS = {
     "ignore-tab-index": ("tab-index",),
 }
 
+WHEEL_CONTROLS = {
+    "no-wheel-host": ("wheel-clamp-ltr", "wheel-clamp-vertical"),
+}
+
 
 def outcome(key, record):
     try:
@@ -26,19 +30,26 @@ def outcome(key, record):
 
 
 def main():
-    scratch, fingerprint, commit = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+    args = sys.argv[1:]
+    wheel = False
+    if args and args[0] == "--wheel":
+        wheel = True
+        args = args[1:]
+    scratch, fingerprint, commit = pathlib.Path(args[0]), args[1], args[2]
+    prefix = "saw" if wheel else "sat"
+    control_map = WHEEL_CONTROLS if wheel else CONTROLS
 
     def read(name):
-        records = json.loads((scratch / f"sat-{name}.json").read_text())
+        records = json.loads((scratch / f"{prefix}-{name}.json").read_text())
         return {key: outcome(key, record) for key, record in records.items()}
 
     def modules(name):
-        return json.loads((scratch / f"modules-sat-{name}.json").read_text())
+        return json.loads((scratch / f"modules-{prefix}-{name}.json").read_text())
 
     cases = read("main")
     assert cases and all(case["passed"] for case in cases.values()), cases
     controls = {}
-    for name, keys in CONTROLS.items():
+    for name, keys in control_map.items():
         broken = read(name)
         for key in keys:
             assert not broken[key]["passed"] and "error" not in broken[key], (name, key)

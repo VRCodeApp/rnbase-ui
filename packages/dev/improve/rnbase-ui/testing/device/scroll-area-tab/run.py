@@ -19,6 +19,11 @@ CASES = {
     "tab-index": ("src/scroll-area/viewport/ScrollAreaViewport.test.tsx", 23),
 }
 
+WHEEL_CASES = {
+    "wheel-clamp-ltr": ("src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx", 789),
+    "wheel-clamp-vertical": ("src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx", 825),
+}
+
 
 def load(name, path):
     spec = importlib.util.spec_from_file_location(name, path)
@@ -52,7 +57,61 @@ def tabs(device, total):
     return stops
 
 
+def wheel_replay(module, device, key):
+    horizontal = key == "wheel-clamp-ltr"
+    start_axis = "HSCROLL,-1" if horizontal else "VSCROLL,1"
+    end_axis = "HSCROLL,1" if horizontal else "VSCROLL,-1"
+    device.launch(key)
+    module.wait_for(device, lambda e: e["type"] == "ready", f"{key} ready")
+    module.wait_for(device, lambda e: e["type"] == "layout", f"{key} layout")
+    time.sleep(0.5)
+
+    def tap(rid):
+        x, y = device.center(rid)
+        module.run(*device.adb, "shell", "input", "touchscreen", "tap", str(round(x * device.scale)), str(round(y * device.scale)))
+        time.sleep(0.5)
+
+    def wheel(axis):
+        x, y = device.center("scrollbar")
+        px, py = round(x * device.scale), round(y * device.scale)
+        module.run(*device.adb, "shell", "input", "mouse", "scroll", str(px), str(py), "--axis", axis)
+        time.sleep(0.6)
+
+    def read_status():
+        node = next(n for n in device.nodes() if n.get("resource-id") == "status")
+        parts = dict(item.split("=") for item in node.get("text", "").split())
+        return {k: int(v) for k, v in parts.items()}
+
+    tap("init-edge")
+    s0 = read_status()
+    wheel(start_axis)
+    s_start = read_status()
+    tap("near-end")
+    s_near = read_status()
+    wheel(end_axis)
+    s_clamp = read_status()
+    wheel(end_axis)
+    s_chain = read_status()
+
+    file, line = WHEEL_CASES[key]
+    return {
+        "file": file,
+        "line": line,
+        "scene": key,
+        "states": {
+            "init": s0,
+            "afterStartEdge": s_start,
+            "nearEnd": s_near,
+            "afterEndEdge": s_clamp,
+            "afterChainEnd": s_chain,
+        },
+        "events": device.events(),
+    }
+
+
 def replay(module, device, key):
+    if key in WHEEL_CASES:
+        return wheel_replay(module, device, key)
     # A key pressed before launch leaves touch mode, so the app starts keyboard driven.
     device.key("TAB")
     time.sleep(0.8)
@@ -80,6 +139,19 @@ def replay(module, device, key):
 
 def check(key, record):
     assert "error" not in record, record["error"]
+    if key in WHEEL_CASES:
+        st = record["states"]
+        # Clamps at start (0) while ancestor scrolls backward from 100.
+        assert st["init"]["child"] == 0 and st["init"]["ancestor"] == 100, st
+        assert st["afterStartEdge"]["child"] == 0 and st["afterStartEdge"]["ancestor"] < 100, st
+        # From 790, clamps child at 800 without chaining to ancestor.
+        assert st["nearEnd"]["child"] == 790, st
+        assert st["afterEndEdge"]["child"] == 800, st
+        assert st["afterEndEdge"]["ancestor"] == st["nearEnd"]["ancestor"], st
+        # At 800, another outward tick stays clamped at 800 and chains to ancestor.
+        assert st["afterChainEnd"]["child"] == 800, st
+        assert st["afterChainEnd"]["ancestor"] > st["afterEndEdge"]["ancestor"], st
+        return
     empty = set(record["empty"])
     axes = [e["axes"] for e in record["events"] if e["type"] == "overflow"]
     if key == "late-content":
@@ -99,6 +171,7 @@ def main():
     parser.add_argument("output")
     parser.add_argument("--serial")
     parser.add_argument("--injector")
+    parser.add_argument("--wheel", action="store_true")
     parser.add_argument("--check", action="store_true")
     options = parser.parse_args()
     output = pathlib.Path(options.output)
@@ -115,7 +188,8 @@ def main():
     module = driver()
     device = module.Android(options.serial, options.injector)
     records = {}
-    for key in CASES:
+    selected = WHEEL_CASES if options.wheel else CASES
+    for key in selected:
         try:
             records[key] = replay(module, device, key)
         except Exception as error:

@@ -13,4 +13,20 @@ const installedScrollAreaTabRows = [
   },
 }));
 
+installedScrollAreaTabRows.push(
+  ...[
+    ["src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx", 789, ["wheel-clamp-ltr"]],
+    ["src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx", 825, ["wheel-clamp-vertical"]],
+  ].map(([file, line, scenes]) => ({
+    file,
+    line,
+    platformEvidence: {
+      platform: "androidFabric",
+      status: "passed",
+      receipt: "../device/scroll-area-tab/scroll-area-wheel.json",
+      scenes,
+    },
+  })),
+);
+
 module.exports = { installedScrollAreaTabRows };

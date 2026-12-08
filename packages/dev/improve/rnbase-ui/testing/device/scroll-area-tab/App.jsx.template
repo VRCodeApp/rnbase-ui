@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Linking, Platform, Pressable, Text, View } from "react-native";
+import { Linking, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { ScrollArea } from "@rnbase-ui/react/scroll-area";
 
 let count = 0;
@@ -58,6 +58,92 @@ function Example({ tabIndex }) {
   );
 }
 
+// ScrollAreaScrollbar.test.tsx:789 (horizontal LTR) & 825 (vertical) clamp wheel at both edges.
+function WheelClamp({ horizontal }) {
+  const ancestorRef = React.useRef(null);
+  const viewportRef = React.useRef(null);
+  const [pos, setPos] = React.useState({ child: 0, ancestor: 0 });
+  const scrollTo = (ref, val) =>
+    ref.current?.scrollTo(horizontal ? { x: val, animated: false } : { y: val, animated: false });
+  return (
+    <View style={{ padding: 24, paddingTop: 48, gap: 8 }}>
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        <Button
+          id="init-edge"
+          onPress={() => {
+            scrollTo(ancestorRef, 100);
+            scrollTo(viewportRef, 0);
+            log("set", { edge: "start" });
+          }}
+        />
+        <Button
+          id="near-end"
+          onPress={() => {
+            scrollTo(viewportRef, 790);
+            log("set", { edge: "near-end" });
+          }}
+        />
+      </View>
+      <Text testID="status">{`child=${Math.round(pos.child)} ancestor=${Math.round(pos.ancestor)}`}</Text>
+      <ScrollView
+        ref={ancestorRef}
+        testID="ancestor"
+        horizontal={horizontal}
+        style={{ width: 300, height: 300, backgroundColor: "#eee" }}
+        onScroll={(event) => {
+          const offset = horizontal ? event.nativeEvent.contentOffset.x : event.nativeEvent.contentOffset.y;
+          setPos((prev) => ({ ...prev, ancestor: offset }));
+          log("ancestor", { offset: Math.round(offset * 100) / 100 });
+        }}
+      >
+        <View
+          style={
+            horizontal
+              ? { width: 1200, height: 300, paddingLeft: 100, paddingTop: 16 }
+              : { width: 300, height: 1200, paddingTop: 100, paddingLeft: 16 }
+          }
+        >
+          <ScrollArea.Root
+            testID="root"
+            style={
+              horizontal
+                ? { width: 200, height: 236 }
+                : { width: 236, height: 200 }
+            }
+          >
+            <View style={{ width: 200, height: 200 }}>
+              <ScrollArea.Viewport
+                ref={viewportRef}
+                testID="viewport"
+                horizontal={horizontal}
+                style={{ width: 200, height: 200, backgroundColor: "#cfe3f5" }}
+                onLayout={({ nativeEvent }) => log("layout", { height: nativeEvent.layout.height })}
+                onScroll={(event) => {
+                  const offset = horizontal ? event.nativeEvent.contentOffset.x : event.nativeEvent.contentOffset.y;
+                  setPos((prev) => ({ ...prev, child: offset }));
+                  log("viewport", { offset: Math.round(offset * 100) / 100 });
+                }}
+              >
+                <ScrollArea.Content>
+                  <View style={horizontal ? { width: 1000, height: 200, backgroundColor: "#acf" } : { width: 200, height: 1000, backgroundColor: "#acf" }} />
+                </ScrollArea.Content>
+              </ScrollArea.Viewport>
+            </View>
+            <ScrollArea.Scrollbar
+              testID="scrollbar"
+              collapsable={false}
+              orientation={horizontal ? "horizontal" : "vertical"}
+              style={horizontal ? { width: 200, height: 36, backgroundColor: "#306c82" } : { width: 36, height: 200, backgroundColor: "#306c82" }}
+            >
+              <ScrollArea.Thumb style={{ backgroundColor: "#204451", flex: 1 }} />
+            </ScrollArea.Scrollbar>
+          </ScrollArea.Root>
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
 export default function App() {
   const [name, setName] = React.useState(null);
   React.useEffect(() => {
@@ -69,5 +155,7 @@ export default function App() {
   }, []);
   if (name === "late-content") return <Example />;
   if (name === "tab-index") return <Example tabIndex={0} />;
+  if (name === "wheel-clamp-ltr") return <WheelClamp horizontal />;
+  if (name === "wheel-clamp-vertical") return <WheelClamp horizontal={false} />;
   return null;
 }

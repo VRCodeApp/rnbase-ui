@@ -1,0 +1,401 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "packageCommit": "60e7a46ffd1c30a49189d2b768b2e1a2ec0a84aa",
+  "environment": {
+    "device": "Android API 36 emulator",
+    "fingerprint": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
+    "reactNative": "0.88.1",
+    "fabric": true
+  },
+  "android": {
+    "modules": {
+      "tarballs": {
+        "react": "82576b10697a7b34bbc1275760e55dca24e9ca2b5c5e9edd34391cad8f4202ee",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedModules": 52,
+      "scroll-areaModules": {
+        "@rnbase-ui/react/dist/native/@exports/scroll-area/index.js": "6c3ab90ef60f0e25d1e08360cf09aecd214fd0e527befe95b0c546c3c48ae601",
+        "@rnbase-ui/react/dist/native/scroll-area/constants.js": "9fc45414ac2ce0857c5ee7100a7a66bfd9955afe56afd8ea5d5851f365f8928c",
+        "@rnbase-ui/react/dist/native/scroll-area/content/ScrollAreaContent.native.js": "3d2cd6a0fea5ddab0d01f20bfcd85dd23286eafb613ae698294c2e71bcd83b73",
+        "@rnbase-ui/react/dist/native/scroll-area/content/ScrollAreaContentDataAttributes.js": "a23e652655c84bf1dbb90e7fa90d3dc258cc5991984d53d49b4be978c07b2835",
+        "@rnbase-ui/react/dist/native/scroll-area/corner/ScrollAreaCorner.native.js": "db8476117a8da7d1c3867836e1aabecade277555baeaff7acb383c7be8100a0b",
+        "@rnbase-ui/react/dist/native/scroll-area/index.js": "344fe6dec22f91003bde55598d251aee94119b02bd7cc8e6c385179210e891c1",
+        "@rnbase-ui/react/dist/native/scroll-area/index.parts.js": "e67c4b50e697d69bc83c4e1932900456ebebccce970c5cbe17c6a2c79ade9373",
+        "@rnbase-ui/react/dist/native/scroll-area/root/ScrollAreaRoot.native.js": "ff5c3fa61a5d89dcf30f952811198c7ed3dc2c2a91b9f889b8fbc83404b159bb",
+        "@rnbase-ui/react/dist/native/scroll-area/root/ScrollAreaRootContext.native.js": "5b47d602acdf510236b1dd3feb26fef9fb3424d5bc78c14cc3e6f949b53432b0",
+        "@rnbase-ui/react/dist/native/scroll-area/root/ScrollAreaRootCssVars.js": "535d285bcd1bb34b7ce25d373ba13c6e8accd3fc6b2e08a0086df7c596beb5d5",
+        "@rnbase-ui/react/dist/native/scroll-area/root/ScrollAreaRootDataAttributes.js": "a23e652655c84bf1dbb90e7fa90d3dc258cc5991984d53d49b4be978c07b2835",
+        "@rnbase-ui/react/dist/native/scroll-area/root/stateAttributes.js": "86ba8c02621698c6fe172979a261f32a314ab91119a354e68daebc1367169177",
+        "@rnbase-ui/react/dist/native/scroll-area/scrollbar/ScrollAreaScrollbar.native.js": "d6392d7b9ff7f0309ca07d55b039e38cb173172d4311acf003516d439771984b",
+        "@rnbase-ui/react/dist/native/scroll-area/scrollbar/ScrollAreaScrollbarContext.native.js": "ef8208cc7564df36340c6771976e0c634cc7bba6194e8f537dadfe13c7881897",
+        "@rnbase-ui/react/dist/native/scroll-area/scrollbar/ScrollAreaScrollbarCssVars.js": "edb143dcc673bdb78ef872153782c8a774abfbccf9b7dc17c969c311dd63b451",
+        "@rnbase-ui/react/dist/native/scroll-area/scrollbar/ScrollAreaScrollbarDataAttributes.js": "d013ba88480f60bc63c6e0ee46bf727865c046e126383e04430d2d2d34d1f910",
+        "@rnbase-ui/react/dist/native/scroll-area/thumb/ScrollAreaThumb.native.js": "902012454f1fd6805289e7f3ff0181fcc725e515197f0568372df40116277b55",
+        "@rnbase-ui/react/dist/native/scroll-area/thumb/ScrollAreaThumbDataAttributes.js": "191379fa3a880f3f68537998cc56fe82ac9922abbfaf3d30b2831e88fc40893a",
+        "@rnbase-ui/react/dist/native/scroll-area/viewport/ScrollAreaViewport.native.js": "aafe02afeeb0efb480a258e7b4b71a793069cbc35f1dff09086300e5b73bca23",
+        "@rnbase-ui/react/dist/native/scroll-area/viewport/ScrollAreaViewportContext.native.js": "dcedcc72529de5c4521ddcfccf2d1af011fa9a7d33110f9efe36bb36648b07f7",
+        "@rnbase-ui/react/dist/native/scroll-area/viewport/ScrollAreaViewportCssVars.js": "0077446eeee60231ffdf1091fa62de9d107741064ea2b3f8cb734f0e8551e7c5",
+        "@rnbase-ui/react/dist/native/scroll-area/viewport/ScrollAreaViewportDataAttributes.js": "a23e652655c84bf1dbb90e7fa90d3dc258cc5991984d53d49b4be978c07b2835"
+      }
+    },
+    "cases": {
+      "wheel-clamp-ltr": {
+        "file": "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
+        "line": 789,
+        "scene": "wheel-clamp-ltr",
+        "states": {
+          "init": {
+            "child": 0,
+            "ancestor": 100
+          },
+          "afterStartEdge": {
+            "child": 0,
+            "ancestor": 36
+          },
+          "nearEnd": {
+            "child": 790,
+            "ancestor": 36
+          },
+          "afterEndEdge": {
+            "child": 800,
+            "ancestor": 36
+          },
+          "afterChainEnd": {
+            "child": 800,
+            "ancestor": 100
+          }
+        },
+        "events": [
+          {
+            "n": 1,
+            "scene": "wheel-clamp-ltr",
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "scene": "wheel-clamp-ltr",
+            "type": "layout",
+            "height": 200
+          },
+          {
+            "n": 3,
+            "scene": "wheel-clamp-ltr",
+            "type": "set",
+            "edge": "start"
+          },
+          {
+            "n": 4,
+            "scene": "wheel-clamp-ltr",
+            "type": "ancestor",
+            "offset": 100.19
+          },
+          {
+            "n": 5,
+            "scene": "wheel-clamp-ltr",
+            "type": "ancestor",
+            "offset": 36.19
+          },
+          {
+            "n": 6,
+            "scene": "wheel-clamp-ltr",
+            "type": "set",
+            "edge": "near-end"
+          },
+          {
+            "n": 7,
+            "scene": "wheel-clamp-ltr",
+            "type": "viewport",
+            "offset": 790.1
+          },
+          {
+            "n": 8,
+            "scene": "wheel-clamp-ltr",
+            "type": "viewport",
+            "offset": 800
+          },
+          {
+            "n": 9,
+            "scene": "wheel-clamp-ltr",
+            "type": "ancestor",
+            "offset": 100.19
+          }
+        ],
+        "passed": true
+      },
+      "wheel-clamp-vertical": {
+        "file": "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
+        "line": 825,
+        "scene": "wheel-clamp-vertical",
+        "states": {
+          "init": {
+            "child": 0,
+            "ancestor": 100
+          },
+          "afterStartEdge": {
+            "child": 0,
+            "ancestor": 36
+          },
+          "nearEnd": {
+            "child": 790,
+            "ancestor": 36
+          },
+          "afterEndEdge": {
+            "child": 800,
+            "ancestor": 36
+          },
+          "afterChainEnd": {
+            "child": 800,
+            "ancestor": 100
+          }
+        },
+        "events": [
+          {
+            "n": 1,
+            "scene": "wheel-clamp-vertical",
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "scene": "wheel-clamp-vertical",
+            "type": "layout",
+            "height": 200
+          },
+          {
+            "n": 3,
+            "scene": "wheel-clamp-vertical",
+            "type": "set",
+            "edge": "start"
+          },
+          {
+            "n": 4,
+            "scene": "wheel-clamp-vertical",
+            "type": "ancestor",
+            "offset": 100.19
+          },
+          {
+            "n": 5,
+            "scene": "wheel-clamp-vertical",
+            "type": "ancestor",
+            "offset": 36.19
+          },
+          {
+            "n": 6,
+            "scene": "wheel-clamp-vertical",
+            "type": "set",
+            "edge": "near-end"
+          },
+          {
+            "n": 7,
+            "scene": "wheel-clamp-vertical",
+            "type": "viewport",
+            "offset": 790.1
+          },
+          {
+            "n": 8,
+            "scene": "wheel-clamp-vertical",
+            "type": "viewport",
+            "offset": 800
+          },
+          {
+            "n": 9,
+            "scene": "wheel-clamp-vertical",
+            "type": "ancestor",
+            "offset": 100.19
+          }
+        ],
+        "passed": true
+      }
+    }
+  },
+  "controls": {
+    "no-wheel-host": {
+      "tarballs": {
+        "react": "4f974483ee30d7ba136704474f682afc4563cf748532d774d6f629bff750620d",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "wheel-clamp-ltr": {
+          "file": "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
+          "line": 789,
+          "scene": "wheel-clamp-ltr",
+          "states": {
+            "init": {
+              "child": 0,
+              "ancestor": 100
+            },
+            "afterStartEdge": {
+              "child": 0,
+              "ancestor": 36
+            },
+            "nearEnd": {
+              "child": 790,
+              "ancestor": 36
+            },
+            "afterEndEdge": {
+              "child": 790,
+              "ancestor": 100
+            },
+            "afterChainEnd": {
+              "child": 790,
+              "ancestor": 164
+            }
+          },
+          "events": [
+            {
+              "n": 1,
+              "scene": "wheel-clamp-ltr",
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "scene": "wheel-clamp-ltr",
+              "type": "layout",
+              "height": 200
+            },
+            {
+              "n": 3,
+              "scene": "wheel-clamp-ltr",
+              "type": "set",
+              "edge": "start"
+            },
+            {
+              "n": 4,
+              "scene": "wheel-clamp-ltr",
+              "type": "ancestor",
+              "offset": 100.19
+            },
+            {
+              "n": 5,
+              "scene": "wheel-clamp-ltr",
+              "type": "ancestor",
+              "offset": 36.19
+            },
+            {
+              "n": 6,
+              "scene": "wheel-clamp-ltr",
+              "type": "set",
+              "edge": "near-end"
+            },
+            {
+              "n": 7,
+              "scene": "wheel-clamp-ltr",
+              "type": "viewport",
+              "offset": 790.1
+            },
+            {
+              "n": 8,
+              "scene": "wheel-clamp-ltr",
+              "type": "ancestor",
+              "offset": 100.19
+            },
+            {
+              "n": 9,
+              "scene": "wheel-clamp-ltr",
+              "type": "ancestor",
+              "offset": 164.19
+            }
+          ],
+          "passed": false,
+          "failure": "{'init': {'child': 0, 'ancestor': 100}, 'afterStartEdge': {'child': 0, 'ancestor': 36}, 'nearEnd': {'child': 790, 'ancestor': 36}, 'afterEndEdge': {'child': 790, 'ancestor': 100}, 'afterChainEnd': {'child': 790, 'ancestor': 164}}"
+        },
+        "wheel-clamp-vertical": {
+          "file": "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
+          "line": 825,
+          "scene": "wheel-clamp-vertical",
+          "states": {
+            "init": {
+              "child": 0,
+              "ancestor": 100
+            },
+            "afterStartEdge": {
+              "child": 0,
+              "ancestor": 36
+            },
+            "nearEnd": {
+              "child": 790,
+              "ancestor": 36
+            },
+            "afterEndEdge": {
+              "child": 790,
+              "ancestor": 100
+            },
+            "afterChainEnd": {
+              "child": 790,
+              "ancestor": 164
+            }
+          },
+          "events": [
+            {
+              "n": 1,
+              "scene": "wheel-clamp-vertical",
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "scene": "wheel-clamp-vertical",
+              "type": "layout",
+              "height": 200
+            },
+            {
+              "n": 3,
+              "scene": "wheel-clamp-vertical",
+              "type": "set",
+              "edge": "start"
+            },
+            {
+              "n": 4,
+              "scene": "wheel-clamp-vertical",
+              "type": "ancestor",
+              "offset": 100.19
+            },
+            {
+              "n": 5,
+              "scene": "wheel-clamp-vertical",
+              "type": "ancestor",
+              "offset": 36.19
+            },
+            {
+              "n": 6,
+              "scene": "wheel-clamp-vertical",
+              "type": "set",
+              "edge": "near-end"
+            },
+            {
+              "n": 7,
+              "scene": "wheel-clamp-vertical",
+              "type": "viewport",
+              "offset": 790.1
+            },
+            {
+              "n": 8,
+              "scene": "wheel-clamp-vertical",
+              "type": "ancestor",
+              "offset": 100.19
+            },
+            {
+              "n": 9,
+              "scene": "wheel-clamp-vertical",
+              "type": "ancestor",
+              "offset": 164.19
+            }
+          ],
+          "passed": false,
+          "failure": "{'init': {'child': 0, 'ancestor': 100}, 'afterStartEdge': {'child': 0, 'ancestor': 36}, 'nearEnd': {'child': 790, 'ancestor': 36}, 'afterEndEdge': {'child': 790, 'ancestor': 100}, 'afterChainEnd': {'child': 790, 'ancestor': 164}}"
+        }
+      }
+    }
+  }
+}
