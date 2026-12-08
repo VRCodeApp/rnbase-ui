@@ -14,6 +14,7 @@ final class RnbasePopoverFocus implements ViewTreeObserver.OnGlobalFocusChangeLi
   private int popupTag;
   private View previousFocus;
   private View hidden;
+  private Runnable pendingInitial;
   private View automaticFocus;
   private View fallback;
   private int fallbackFocusable;
@@ -50,16 +51,41 @@ final class RnbasePopoverFocus implements ViewTreeObserver.OnGlobalFocusChangeLi
   }
 
   void focusInitial(int popupId, int targetId) {
-    if (!scope.isAttachedToWindow() || !scope.hasWindowFocus()) return;
+    cancelInitial();
+    focusInitial(popupId, targetId, 3, false);
+  }
+
+  private void focusInitial(int popupId, int targetId, int remainingFrames, boolean retry) {
+    pendingInitial = null;
+    if (scope.isAttachedToWindow() && scope.hasWindowFocus()
+        && requestInitial(popupId, targetId, retry)) return;
+    if (remainingFrames > 0) {
+      // Fabric can run a view command ahead of the mount items that attach these views, and
+      // Android can give its default focus to another view meanwhile.
+      pendingInitial = () -> focusInitial(popupId, targetId, remainingFrames - 1, true);
+      scope.postOnAnimation(pendingInitial);
+    }
+  }
+
+  /** Returns false while the popup or its target has not finished mounting. */
+  private boolean requestInitial(int popupId, int targetId, boolean retry) {
     View popup = scope.findViewById(popupId);
-    if (popup == null || popup == scope || !popup.isShown() || !popup.isEnabled()) return;
+    if (popup == null || popup == scope || !popup.isShown() || !popup.isEnabled()) return false;
+    if (retry && popup.hasFocus()) return true;
     View target = popup.findViewById(targetId);
     if (target == popup) {
       focusPopup(popup);
-    } else if (target != null && owns(popup, target) && target.isShown() && target.isEnabled()
-        && !(target instanceof ReactEditText)) {
-      RnbaseDialogKeyboard.requestFocus(target, false);
+      return true;
     }
+    if (target == null || !owns(popup, target) || !target.isShown() || !target.isEnabled()) {
+      return false;
+    }
+    return target instanceof ReactEditText || RnbaseDialogKeyboard.requestFocus(target, false);
+  }
+
+  void cancelInitial() {
+    if (pendingInitial != null) scope.removeCallbacks(pendingInitial);
+    pendingInitial = null;
   }
 
   void recoverHiddenPress(int popupId, int targetId) {

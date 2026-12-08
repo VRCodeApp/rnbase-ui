@@ -488,17 +488,22 @@ export function useRestoreNativePopupFocusOnRemoval(
         (event.target !== active && !popup.contains?.(active))) {
       return;
     }
-    frame.request(() => {
+    const restore = (remainingFrames: number) => {
       const current = getNativeFocusTarget(TextInput.State.currentlyFocusedInput() ?? scope?.current.focused);
       const owner = getNativeDismissalStore();
-      if (store.select("open") && active.isConnected === false && !current && (!owner || owner === store)) {
-        const popupTag = isPopover && popoverFocus ? nativeHardwareMenuTag(popup as HTMLElement) : null;
-        const scoped = popupTag != null
-          ? popoverFocus?.focus(popupTag, popupTag)
-          : focusNativeDialogTarget(store, popup as HTMLElement, popup);
-        focusNativeOverlayTarget(popup, scoped);
+      if (!store.select("open") || (current && current !== active) || (owner && owner !== store)) return;
+      if (active.isConnected !== false || current) {
+        // This frame can run before React commits the removal that the press caused.
+        if (remainingFrames > 0) frame.request(() => restore(remainingFrames - 1));
+        return;
       }
-    });
+      const popupTag = isPopover && popoverFocus ? nativeHardwareMenuTag(popup as HTMLElement) : null;
+      const scoped = popupTag != null
+        ? popoverFocus?.focus(popupTag, popupTag)
+        : focusNativeDialogTarget(store, popup as HTMLElement, popup);
+      focusNativeOverlayTarget(popup, scoped);
+    };
+    frame.request(() => restore(3));
   });
   const recoverHiddenPress = useStableCallback((event: NativePopupPressEvent) => {
     const press = mousePress.current;

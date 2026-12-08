@@ -96,7 +96,7 @@ function PopoverArrangement({
   );
 }
 
-async function removalCase(name: Arrangement, kind: "dialog" | "popover") {
+async function removalCase(name: Arrangement, kind: "dialog" | "popover", late = false) {
   const onClose = jest.fn();
   const focusRequests = jest.spyOn(AccessibilityInfo, "sendAccessibilityEvent");
   const Arrangement = kind === "dialog" ? DialogArrangement : PopoverArrangement;
@@ -108,7 +108,15 @@ async function removalCase(name: Arrangement, kind: "dialog" | "popover") {
         <View testID="outside" />
         <Arrangement name={name} field={field} onClose={onClose}>
           {visible && (
-            <TextInput ref={field} testID="remove" onPointerDown={() => setVisible(false)} />
+            <TextInput
+              ref={field}
+              testID="remove"
+              onPointerDown={() => {
+                if (!late) setVisible(false);
+                // An installed app can commit the removal after the next animation frame.
+                else requestAnimationFrame(() => requestAnimationFrame(() => setVisible(false)));
+              }}
+            />
           )}
         </Arrangement>
       </>
@@ -135,7 +143,7 @@ async function removalCase(name: Arrangement, kind: "dialog" | "popover") {
   const popup = screen.getByTestId("popup");
   focusRequests.mockClear();
   await nativeBubble(field, "onPointerDown", { nativeEvent: { pointerType: "mouse", button: 0 } });
-  expect(screen.queryByTestId("remove", hidden)).toBeNull();
+  await waitFor(() => expect(screen.queryByTestId("remove", hidden)).toBeNull());
   await blurInput();
   await flushOverlayCloseFocus();
   expect(focusRequests).toHaveBeenCalledWith(nativePublicHost(popup), "focus");
@@ -163,4 +171,11 @@ describe("<Popover.Root />", () => {
         removalCase(name, "popover"));
     });
   });
+});
+
+describe("native pointerdown removal", () => {
+  it.each(["dialog", "popover"] as const)(
+    "moves focus to the %s popup when the removal commits after the next frame",
+    async (kind) => removalCase("contained triggers", kind, true),
+  );
 });

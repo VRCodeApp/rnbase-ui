@@ -2884,6 +2884,12 @@ nativeContracts["popover-mouse-popup-focus.native.test.tsx"] = {
   "asks a mouse-opened nonmodal popup to take focus without becoming a Tab stop": 1,
   "leaves a popup with an explicit initial focus on the ordinary command": 1,
 };
+nativeContracts["overlay-pointer-focus-removal.native.test.tsx"] = Object.fromEntries(
+  ["dialog", "popover"].map((kind) => [
+    `native pointerdown removal › moves focus to the ${kind} popup when the removal commits after the next frame`,
+    1,
+  ]),
+);
 nativeContracts["popover-positioning-rounding.native.test.tsx"] = {
   "keeps a popup in place when its reported size differs by one physical pixel": 1,
 };

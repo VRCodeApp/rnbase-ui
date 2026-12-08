@@ -111,6 +111,52 @@ public class PopoverHiddenFocusTest {
   }
 
   @Test
+  public void replacesDefaultFocusWhenTheCommandArrivesBeforeTheScopeAttaches() {
+    root.removeView(scope);
+    // Fabric can run a view command ahead of the mount items that attach these views.
+    scope.popoverFocus.focusInitial(popup.getId(), hide.getId());
+    root.addView(scope, 1, new LinearLayout.LayoutParams(300, 120));
+    scope.popoverFocus.setPopupTag(popup.getId());
+    assertTrue(trigger.requestFocusFromTouch());
+    advanceFrame();
+    assertSame(hide, root.findFocus());
+  }
+
+  @Test
+  public void focusesATargetThatMountsAfterTheCommand() {
+    popup.removeView(hide);
+    scope.popoverFocus.focusInitial(popup.getId(), hide.getId());
+    assertTrue(trigger.requestFocusFromTouch());
+    popup.addView(hide);
+    hide.layout(0, 0, 300, 60);
+    advanceFrame();
+    assertSame(hide, root.findFocus());
+  }
+
+  @Test
+  public void givesUpOnAnInitialTargetThatNeverMounts() {
+    popup.removeView(hide);
+    scope.popoverFocus.focusInitial(popup.getId(), hide.getId());
+    assertTrue(trigger.requestFocusFromTouch());
+    for (int frame = 0; frame < 5; frame++) advanceFrame();
+    popup.addView(hide);
+    hide.layout(0, 0, 300, 60);
+    advanceFrame();
+    assertSame(trigger, root.findFocus());
+  }
+
+  @Test
+  public void keepsFocusThatReachedThePopupBeforeTheRetry() {
+    popup.removeView(hide);
+    scope.popoverFocus.focusInitial(popup.getId(), hide.getId());
+    assertTrue(editor.requestFocusFromTouch());
+    popup.addView(hide);
+    hide.layout(0, 0, 300, 60);
+    advanceFrame();
+    assertSame(editor, root.findFocus());
+  }
+
+  @Test
   public void recoversAPressWhoseCommandArrivesBeforeTheButtonIsHidden() {
     // Touch mode leaves nothing focused once a press blurs the button.
     scope.popoverFocus.setPopupTag(popup.getId());

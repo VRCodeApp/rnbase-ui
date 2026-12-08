@@ -779,6 +779,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     if (sliderAccessibility != null) sliderAccessibility.update(0, false);
     if (contextMenuFocus != null) contextMenuFocus.detach();
     if (popupReturnFocus != null) popupReturnFocus.detach();
+    popoverFocus.cancelInitial();
     popoverFocus.detach();
     excludedFromTab.remove(this);
     toastKeyboard.detach();
