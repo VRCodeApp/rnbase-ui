@@ -472,4 +472,19 @@ CASES = [
             ("observe", "after-escape"),
         ],
     },
+    {
+        "key": "toast-swipe-ignore",
+        "file": "src/toast/root/ToastRoot.test.tsx",
+        "line": 1454,
+        "scene": "toast-swipe-ignore",
+        "steps": [
+            ("observe", "initial"),
+            ("drag-up", "ignore-target", 65),
+            ("sleep", 0.5),
+            ("observe", "after-ignore-drag"),
+            ("drag-up-if-present", "plain-target", 65),
+            ("sleep", 0.8),
+            ("observe", "after-plain-drag"),
+        ],
+    },
 ]

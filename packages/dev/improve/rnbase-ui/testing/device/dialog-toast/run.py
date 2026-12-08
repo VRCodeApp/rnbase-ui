@@ -93,6 +93,25 @@ def replay(device, case):
                     [(0, x, y), (60, (x + end_x) / 2, (y + end_y) / 2), (120, end_x, end_y)],
                 )
                 record["inputs"].append(["mouse drag", step[1], [end_x, end_y]])
+            elif kind in ("drag-up", "drag-up-if-present"):
+                if kind == "drag-up-if-present" and not any(
+                    node.get("resource-id") == step[1] for node in device.nodes()
+                ):
+                    record["inputs"].append(["missing", step[1]])
+                    continue
+                x, y = device.center(step[1])
+                dist = step[2]
+                device.contact(
+                    "mouse",
+                    [
+                        (0, x, y),
+                        (50, x, y - dist * 0.35),
+                        (100, x, y - dist * 0.7),
+                        (150, x, y - dist),
+                        (190, x, y - dist),
+                    ],
+                )
+                record["inputs"].append(["mouse drag up", step[1], dist])
             elif kind == "hover-over":
                 x, y = device.center(step[1])
                 pts = [(0, x - 10, y), (40, x + 10, y)]

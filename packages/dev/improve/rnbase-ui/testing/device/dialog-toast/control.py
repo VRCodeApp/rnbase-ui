@@ -170,6 +170,16 @@ CONTROLS = {
             ],
         ),
     ],
+    # data-base-ui-swipe-ignore never suppresses swipe start.
+    "no-toast-swipe-ignore": (
+        TOAST_PARTS,
+        [
+            (
+                "export function isToastSwipeIgnored(event, root) {",
+                "export function isToastSwipeIgnored(event, root) { return false;",
+            ),
+        ],
+    ),
 }
 
 

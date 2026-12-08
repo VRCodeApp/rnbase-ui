@@ -66,4 +66,19 @@ installedDialogToastRows.push({
   },
 });
 
+installedDialogToastRows.push({
+  file: toastRoot,
+  line: 1454,
+  platformEvidence: {
+    platform: "androidFabric",
+    status: "passed",
+    receipt: "../device/dialog-toast/toast-swipe-ignore.json",
+    scenes: ["toast-swipe-ignore"],
+    ios: {
+      status: "passed",
+      receipt: "../device/toast-swipe-ignore-ios/observations.json",
+    },
+  },
+});
+
 module.exports = { installedDialogToastRows };

@@ -1,0 +1,262 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "packageCommit": "196d9761716ad7dda3ac1dd9e668a1dd4e07b51c",
+  "environment": {
+    "android": {
+      "device": "Android API 36 emulator",
+      "fingerprint": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
+      "reactNative": "0.88.1",
+      "fabric": true,
+      "injectorSha256": "64949f262cc502190eb1f809c1b200ba0a8c8f2d5bba17112d60fb0226674de5",
+      "fixtureSha256": "43235361d63d009e0d99f99793369f4eb1bc58c08def6d6d18f6103ca7aca110"
+    }
+  },
+  "android": {
+    "modules": {
+      "tarballs": {
+        "react": "82576b10697a7b34bbc1275760e55dca24e9ca2b5c5e9edd34391cad8f4202ee",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedModules": 510,
+      "toastModules": {
+        "@rnbase-ui/react/dist/native/@exports/toast/index.js": "4f4cc9de2571f7139505e96dfd64add8043b438da0c2158b91306a9bd7fa77fa",
+        "@rnbase-ui/react/dist/native/internals/useNativeAnchoredLayout.native.js": "1250aa9c2efb84204538812c05d03fa97fc08dacb2b35e2b5f2ef0a5760ad89e",
+        "@rnbase-ui/react/dist/native/toast/action/ToastAction.native.js": "d963d773f012a5b2752920c2fb37011cfb7265d7ba2a7a0148647dcd0a5d61aa",
+        "@rnbase-ui/react/dist/native/toast/action/ToastActionDataAttributes.js": "8c75cc187bc716f0e030e291986f1463c69df0a864569e96544fa2d754ccd511",
+        "@rnbase-ui/react/dist/native/toast/arrow/ToastArrow.js": "1069f5723cf60d4a2c1ea2b5dde36771c02d3848acd99400ae14ebcaba9e8a22",
+        "@rnbase-ui/react/dist/native/toast/arrow/ToastArrowDataAttributes.js": "8420a8a469ff85a847f3549070f61f2d07df087ba6cc7952dcc1d1c3a706e30c",
+        "@rnbase-ui/react/dist/native/toast/close/ToastClose.native.js": "ada1ff8fe396580efcb095b2be221205b25580df0d8d96bad57178baf230e5b8",
+        "@rnbase-ui/react/dist/native/toast/close/ToastCloseDataAttributes.js": "8c75cc187bc716f0e030e291986f1463c69df0a864569e96544fa2d754ccd511",
+        "@rnbase-ui/react/dist/native/toast/content/ToastContent.js": "7fc589263d06be30f25622774b63f3b273f73ae4a774b8c0108aae14679d4ecd",
+        "@rnbase-ui/react/dist/native/toast/content/ToastContentDataAttributes.js": "edeb47802f19022f499728946395a4d315259bc284712c3d268c65f049ddf849",
+        "@rnbase-ui/react/dist/native/toast/createToastManager.js": "3b29479ddb119dc9c60bc5501d3b1ba5c2389634eb5870c41a26258fed48b26d",
+        "@rnbase-ui/react/dist/native/toast/description/ToastDescription.js": "4305813fb28a09bf3f07a2b1713337d51a95e1b0a7849f431b6d9651764d0a3f",
+        "@rnbase-ui/react/dist/native/toast/description/ToastDescriptionDataAttributes.js": "8c75cc187bc716f0e030e291986f1463c69df0a864569e96544fa2d754ccd511",
+        "@rnbase-ui/react/dist/native/toast/index.js": "8b373ace978d737658ffb4e1e69c3cd52fca9eb023a8fb1942746c9aa54e0b0a",
+        "@rnbase-ui/react/dist/native/toast/index.parts.js": "d5cab8812db8d82b4cc3b6d9f43acc9a716662d158fae6530c9021f468967479",
+        "@rnbase-ui/react/dist/native/toast/portal/ToastPortal.native.js": "2ef562fc32f77e7391d06dca40274c5a0dbf6d98e9d6bc466560d24c50e80aa2",
+        "@rnbase-ui/react/dist/native/toast/positioner/ToastPositioner.native.js": "bfedf1d8a2d56fe90977541f57e3dfd206bb87df1fdbac15aaf46cdb4d7b4679",
+        "@rnbase-ui/react/dist/native/toast/positioner/ToastPositionerContext.js": "19263a1051f1652003e8941f2eb740962161111d9d3ed3d4af8778e70dd8b74f",
+        "@rnbase-ui/react/dist/native/toast/positioner/ToastPositionerCssVars.js": "1807138e10dd8e26c84dfc099f9fb5c0e485638b9d54f3ae35375cca434e7904",
+        "@rnbase-ui/react/dist/native/toast/positioner/ToastPositionerDataAttributes.js": "538809f05a5473e8b6acbeb7c5a9bf027487b6f050fcbbfc38edab127a0d6c19",
+        "@rnbase-ui/react/dist/native/toast/provider/ToastNativeLifecycle.native.js": "be6428e1ee02381bc029d6cc36e2843f98ab55f2b93050b4eea799fb5e10be32",
+        "@rnbase-ui/react/dist/native/toast/provider/ToastProvider.native.js": "f37f6bde831af6738391da8e34f36ed3157d802b02fe15346603b26db244d50e",
+        "@rnbase-ui/react/dist/native/toast/provider/ToastProviderContext.js": "5cf8bb3c004003191c65fc946d238f5f4344fa58155e01cb616a5d4f2d4e348c",
+        "@rnbase-ui/react/dist/native/toast/root/ToastRoot.native.js": "6d7a537c0863505b984662754684eacfc43b8bb7556efe7ca08059521519e64d",
+        "@rnbase-ui/react/dist/native/toast/root/ToastRootContext.js": "d829723fc224a9bf06c4c3002d9c65017102fdc576dbcf656cc0b14c500e3340",
+        "@rnbase-ui/react/dist/native/toast/root/ToastRootCssVars.js": "14494ea787cb89f506fd86038ea2475fa95ffc1e1ca576828c782efa819dc492",
+        "@rnbase-ui/react/dist/native/toast/root/ToastRootDataAttributes.js": "6c1359f4dc5da8965219f603289d2d7ba45c52d73d4b64a64375e88a1d73d569",
+        "@rnbase-ui/react/dist/native/toast/root/useToastSwipe.native.js": "feb70aaef7d09a71eed36c76399c9dae1bf8715d1b83d4c8bdeb3e1d8b22126f",
+        "@rnbase-ui/react/dist/native/toast/store.native.js": "2f4256d955212e9509a64a1236268429ba842f75af912ba1b23ceb0ecaf4fd7a",
+        "@rnbase-ui/react/dist/native/toast/title/ToastTitle.js": "4c43e3e2bbe9886dfb309f0a99c3b1f7005005eb740abd2ab8f1cfec285c222e",
+        "@rnbase-ui/react/dist/native/toast/title/ToastTitleDataAttributes.js": "8c75cc187bc716f0e030e291986f1463c69df0a864569e96544fa2d754ccd511",
+        "@rnbase-ui/react/dist/native/toast/useToastManager.native.js": "ae1ac584039448ed24d980cc3d2a04a874fd6bd4bdbae1a2597168f88b73b766",
+        "@rnbase-ui/react/dist/native/toast/utils/ToastNativeParts.native.js": "c1c881366d26f09aced29fbfb2f67ff1e2e2cca0738bef94971dfd286558a8bc",
+        "@rnbase-ui/react/dist/native/toast/utils/isRenderableNode.js": "dcce60f3e81834262ea5d32d5b1fce434e8cbbdbc41c835aa3e87840ea68e38a",
+        "@rnbase-ui/react/dist/native/toast/utils/resolvePromiseOptions.js": "1af6c6a3c094df7927880cd5588c57bc020b67da9a59d53a4d95284376dd17c9",
+        "@rnbase-ui/react/dist/native/toast/utils/useToastLabelPart.native.js": "d9403a8b69ed94722a6077ea32f34b6af414a3b154ac943268fc43c0ce889956",
+        "@rnbase-ui/react/dist/native/toast/viewport/ToastViewport.native.js": "b1702432e2e49d15fd4e3c75c793d32fb853aa6eaaa7e7a39d4c898e682db0e8",
+        "@rnbase-ui/react/dist/native/toast/viewport/ToastViewportCssVars.js": "40a8a7e4425f15546740f687404e584025010ec0a9d11b48096c89f1dc44f948",
+        "@rnbase-ui/react/dist/native/toast/viewport/ToastViewportDataAttributes.js": "3f355c1890134ec234e73f943001e769c69dbd1aa211030c737f67a79e964630",
+        "@rnbase-ui/react/dist/native/utils/popups/interactions/useDismiss.native.js": "d71eb813072d8c7643037066d74066f2ed2c2b6708c8447a4ba6ec58fa43cb04",
+        "@rnbase-ui/react/dist/native/utils/popups/portal/NativeOverlayLayer.native.js": "baaad3c1ce5e18874f006b4df05cca0a4023ffc4ed76f96afc7767eb35c669ee"
+      }
+    },
+    "cases": {
+      "toast-swipe-ignore": {
+        "upstream": "src/toast/root/ToastRoot.test.tsx:1454",
+        "scene": "toast-swipe-ignore",
+        "inputs": [
+          ["mouse drag up", "ignore-target", 65],
+          ["mouse drag up", "plain-target", 65]
+        ],
+        "marks": {
+          "initial": {
+            "focused": [],
+            "present": [
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "ignore-target",
+              "plain-target",
+              "root",
+              "viewport"
+            ]
+          },
+          "after-ignore-drag": {
+            "focused": [],
+            "present": [
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "ignore-target",
+              "plain-target",
+              "root",
+              "viewport"
+            ]
+          },
+          "after-plain-drag": {
+            "focused": [],
+            "present": [
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "viewport"
+            ]
+          }
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "toastSwipe",
+            "swiping": false
+          },
+          {
+            "n": 3,
+            "type": "toastSwipe",
+            "swiping": false
+          },
+          {
+            "n": 4,
+            "type": "toastSwipe",
+            "swiping": false
+          },
+          {
+            "n": 5,
+            "type": "toastSwipe",
+            "swiping": false
+          },
+          {
+            "n": 6,
+            "type": "toastSwipe",
+            "swiping": false
+          },
+          {
+            "n": 7,
+            "type": "toastSwipe",
+            "swiping": true
+          },
+          {
+            "n": 8,
+            "type": "toastSwipe",
+            "swiping": true
+          },
+          {
+            "n": 9,
+            "type": "toastSwipe",
+            "swiping": true
+          },
+          {
+            "n": 10,
+            "type": "toastSwipe",
+            "swiping": false
+          }
+        ],
+        "passed": true
+      }
+    }
+  },
+  "controls": {
+    "no-toast-swipe-ignore": {
+      "change": "ToastNativeParts.native.js ignores data-base-ui-swipe-ignore",
+      "tarballs": {
+        "react": "2deb3b3b9cef7d05443dc011c374c25452e0cc064b99a16bbb210404accc1a1f",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "toast-swipe-ignore": {
+          "upstream": "src/toast/root/ToastRoot.test.tsx:1454",
+          "scene": "toast-swipe-ignore",
+          "inputs": [
+            ["mouse drag up", "ignore-target", 65],
+            ["missing", "plain-target"]
+          ],
+          "marks": {
+            "initial": {
+              "focused": [],
+              "present": [
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "ignore-target",
+                "plain-target",
+                "root",
+                "viewport"
+              ]
+            },
+            "after-ignore-drag": {
+              "focused": [],
+              "present": [
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "viewport"
+              ]
+            },
+            "after-plain-drag": {
+              "focused": [],
+              "present": [
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "viewport"
+              ]
+            }
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "toastSwipe",
+              "swiping": false
+            },
+            {
+              "n": 3,
+              "type": "toastSwipe",
+              "swiping": false
+            },
+            {
+              "n": 4,
+              "type": "toastSwipe",
+              "swiping": false
+            },
+            {
+              "n": 5,
+              "type": "toastSwipe",
+              "swiping": false
+            },
+            {
+              "n": 6,
+              "type": "toastSwipe",
+              "swiping": true
+            },
+            {
+              "n": 7,
+              "type": "toastSwipe",
+              "swiping": true
+            },
+            {
+              "n": 8,
+              "type": "toastSwipe",
+              "swiping": true
+            },
+            {
+              "n": 9,
+              "type": "toastSwipe",
+              "swiping": false
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-ignore-drag', 'after': 9, 'focusedInPopup': False, 'focused': [], 'focusedClasses': [], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'viewport']}"
+        }
+      }
+    }
+  }
+}

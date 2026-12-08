@@ -85,6 +85,14 @@ CONTROLS = {
 }
 
 
+TOAST_SWIPE_CONTROLS = {
+    "no-toast-swipe-ignore": (
+        "ToastNativeParts.native.js ignores data-base-ui-swipe-ignore",
+        ("toast-swipe-ignore",),
+    ),
+}
+
+
 def load(path):
     return json.loads(path.read_text())
 
@@ -109,21 +117,23 @@ def observed(key, record):
         "upstream": f"{record['file']}:{record['line']}",
         "scene": record["scene"],
         "inputs": record["inputs"],
-        "marks": {m["name"]: m["focused"] for m in record["marks"]},
+        "marks": {
+            m["name"]: ({"focused": m["focused"], "present": m["present"]} if "present" in m else m["focused"])
+            for m in record["marks"]
+        },
         "events": [{k: v for k, v in e.items() if k not in ("scene", "t")} for e in record["events"]],
         "passed": failed is None,
         **({"failure": failed} if failed else {}),
     }
 
 
-def main():
-    scratch, fingerprint, commit = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]
-    cases = {key: observed(key, r) for key, r in load(scratch / "dt.json").items()}
+def assemble(scratch, fingerprint, commit, main_name, mod_name, rec_prefix, control_map):
+    cases = {key: observed(key, r) for key, r in load(scratch / main_name).items()}
     broken_main = [key for key, case in cases.items() if not case["passed"]]
     assert not broken_main, f"Replays failed: {broken_main}"
     controls = {}
-    for name, (change, prefixes) in CONTROLS.items():
-        broken = {k: observed(k, r) for k, r in load(scratch / f"dt-{name}.json").items()}
+    for name, (change, prefixes) in control_map.items():
+        broken = {k: observed(k, r) for k, r in load(scratch / f"{rec_prefix}-{name}.json").items()}
         for prefix in prefixes:
             matched = [k for k in cases if k.startswith(prefix)]
             assert matched, prefix
@@ -132,12 +142,12 @@ def main():
                 assert not case["passed"] and "error" not in case, f"{name} did not fail {key}: {case}"
         controls[name] = {
             "change": change,
-            "tarballs": load(scratch / f"modules-dt-{name}.json")["tarballs"],
+            "tarballs": load(scratch / f"modules-{rec_prefix}-{name}.json")["tarballs"],
             "cases": broken,
         }
     uncontrolled = [
         key for key in cases
-        if not any(key.startswith(p) for _, prefixes in CONTROLS.values() for p in prefixes)
+        if not any(key.startswith(p) for _, prefixes in control_map.values() for p in prefixes)
     ]
     assert not uncontrolled, f"Cases without a control: {uncontrolled}"
     json.dump({
@@ -153,10 +163,31 @@ def main():
                 "fixtureSha256": digest(scratch / "app/App.jsx"),
             },
         },
-        "android": {"modules": load(scratch / "modules-dt.json"), "cases": cases},
+        "android": {"modules": load(scratch / mod_name), "cases": cases},
         "controls": controls,
     }, sys.stdout, indent=1)
     print()
+
+
+def main():
+    args = sys.argv[1:]
+    toast_swipe = False
+    if args and args[0] == "--toast-swipe":
+        toast_swipe = True
+        args = args[1:]
+    scratch, fingerprint, commit = pathlib.Path(args[0]), args[1], args[2]
+    if toast_swipe:
+        assemble(
+            scratch,
+            fingerprint,
+            commit,
+            "dt-toast-swipe.json",
+            "modules-dt-toast-swipe.json",
+            "dt-ctl",
+            TOAST_SWIPE_CONTROLS,
+        )
+    else:
+        assemble(scratch, fingerprint, commit, "dt.json", "modules-dt.json", "dt", CONTROLS)
 
 
 if __name__ == "__main__":

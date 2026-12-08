@@ -857,6 +857,58 @@ function ToastOnCloseInner() {
   );
 }
 
+/** ToastRoot.test.tsx:1454 (does not start mouse swiping from data-base-ui-swipe-ignore). */
+function ToastSwipeIgnore() {
+  const [manager] = React.useState(() => Toast.createToastManager());
+  React.useEffect(() => {
+    manager.add({ id: "swipe-ignore", title: "Toast", timeout: 0 });
+  }, [manager]);
+  return (
+    <Toast.Provider toastManager={manager} timeout={0}>
+      <ToastSwipeIgnoreInner />
+    </Toast.Provider>
+  );
+}
+function ToastSwipeIgnoreInner() {
+  const { toasts } = Toast.useToastManager();
+  return (
+    <View style={styles.column}>
+      <Toast.Viewport testID="viewport" style={[styles.viewport, { marginTop: 140 }]}>
+        {toasts.map((toastItem) => (
+          <Toast.Root
+            key={toastItem.id}
+            toast={toastItem}
+            testID="root"
+            swipeDirection="up"
+            onClose={() => log("toastClosed", { id: toastItem.id })}
+            style={[styles.toast, { height: "auto", padding: 8, paddingTop: 20, gap: 8 }]}
+            render={(host) => {
+              log("toastSwipe", { swiping: host["data-swiping"] !== undefined });
+              return <View {...host} />;
+            }}
+          >
+            <View
+              testID="ignore-target"
+              data-base-ui-swipe-ignore
+              collapsable={false}
+              style={{ height: 120, justifyContent: "center", paddingHorizontal: 10, backgroundColor: "#dce7f7" }}
+            >
+              <Text>Ignore swipe</Text>
+            </View>
+            <View
+              testID="plain-target"
+              collapsable={false}
+              style={{ height: 48, justifyContent: "center", paddingHorizontal: 10, backgroundColor: "#f7e2dc" }}
+            >
+              <Text>Plain swipe</Text>
+            </View>
+          </Toast.Root>
+        ))}
+      </Toast.Viewport>
+    </View>
+  );
+}
+
 /** popupFocusPropsTests.tsx:283 under DialogPopup.test.tsx:107 & 125 (finalFocus={false}). */
 function DialogFinalFocusFalse({ modal }) {
   return (
@@ -1041,6 +1093,8 @@ function renderScene(name) {
       return <DialogPopoverAfterNested />;
     case "toast-f6-nowhere":
       return <ToastF6Nowhere />;
+    case "toast-swipe-ignore":
+      return <ToastSwipeIgnore />;
     default:
       return <Text>Unknown scene: {name}</Text>;
   }

@@ -246,6 +246,21 @@ def check(key, record):
         assert remaining - 600 <= waited <= remaining + 600, (elapsed, waited)
         return
 
+    if key == "toast-swipe-ignore":
+        after_ignore = mark(record, "after-ignore-drag")
+        assert "root" in after_ignore["present"], after_ignore
+        ignore_swipes = [
+            e["swiping"] for e in record["events"] if e["type"] == "toastSwipe" and e["n"] <= after_ignore["after"]
+        ]
+        assert True not in ignore_swipes, ignore_swipes
+        after_plain = mark(record, "after-plain-drag")
+        assert "root" not in after_plain["present"], after_plain
+        plain_swipes = [
+            e["swiping"] for e in record["events"] if e["type"] == "toastSwipe" and e["n"] > after_ignore["after"]
+        ]
+        assert True in plain_swipes, plain_swipes
+        return
+
     raise AssertionError(f"Unknown case {key}")
 
 
