@@ -344,6 +344,7 @@ final class RnbaseToastKeyboard {
   private void enter(View target, View from) {
     clearCloseHandoff();
     endVisit();
+    if (from == null) leaveTouchModeWithoutFocus();
     entryView = target;
     origin = from;
     enteredWithoutFocus = from == null;
@@ -351,6 +352,20 @@ final class RnbaseToastKeyboard {
     entryFocusableInTouchMode = target.isFocusableInTouchMode();
     target.setFocusableInTouchMode(true);
     if (!requestFocus(target)) endVisit();
+  }
+
+  // Leaving touch mode with nothing focused restores the window's default focus. A visit that
+  // starts from nowhere would end at that control before it reached the viewport.
+  private void leaveTouchModeWithoutFocus() {
+    View root = host.getRootView();
+    if (!(root instanceof ViewGroup group) || root.findFocus() != null || !root.isInTouchMode()) return;
+    int descendantMode = group.getDescendantFocusability();
+    group.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+    try {
+      group.requestFocusFromTouch();
+    } finally {
+      group.setDescendantFocusability(descendantMode);
+    }
   }
 
   private void restore() {

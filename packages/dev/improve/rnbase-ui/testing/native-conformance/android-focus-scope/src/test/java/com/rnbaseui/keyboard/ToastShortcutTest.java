@@ -38,8 +38,12 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.Implementation;
+import org.robolectric.annotation.Implements;
+import org.robolectric.annotation.RealObject;
 import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.util.ReflectionHelpers.ClassParameter;
+import org.robolectric.shadows.ShadowViewRootImpl;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35, manifest = Config.NONE, shadows = {
@@ -251,6 +255,45 @@ public class ToastShortcutTest {
     assertNull(controller.get().getCurrentFocus());
     assertTrue(decor().hasWindowFocus());
     expectScopeFocus(viewport, null, null);
+  }
+
+  /**
+   * Robolectric changes the touch mode without Android's restore step. This runs the platform's
+   * local mode change, which restores default focus when the Window leaves touch mode.
+   */
+  @Implements(className = "android.view.ViewRootImpl", isInAndroidSdk = false)
+  public static class DeviceTouchModeExit extends ShadowViewRootImpl {
+    @RealObject private Object real;
+
+    @Implementation protected boolean ensureTouchMode(boolean inTouchMode) {
+      return ReflectionHelpers.callInstanceMethod(real, "ensureTouchModeLocally",
+          ClassParameter.from(boolean.class, inTouchMode));
+    }
+  }
+
+  @Config(shadows = DeviceTouchModeExit.class)
+  @Test public void noFocusEntryInTouchModeSkipsTheWindowsDefaultControl() {
+    // A current app does not hand focus to a View as soon as it becomes focusable.
+    ReflectionHelpers.setStaticField(viewRoot().getClass(), "sAlwaysAssignFocus", false);
+    startWithNoFocusedControl(false);
+    ReactViewGroup control = new ReactViewGroup(react);
+    control.setId(View.generateViewId());
+    control.setFocusable(true);
+    scope.addView(control, 0);
+    control.layout(0, 0, 200, 60);
+    List<Boolean> controlFocus = new ArrayList<>();
+    control.setOnFocusChangeListener((view, focused) -> controlFocus.add(focused));
+    assertTrue(decor().isInTouchMode());
+    assertNull(decor().findFocus());
+
+    apply(scope, "F6");
+    assertEquals(Arrays.asList(), controlFocus);
+    assertFalse(decor().isInTouchMode());
+    assertSame(viewport, decor().findFocus());
+    expectScopeFocus(null, viewport, viewport);
+
+    apply(viewport, "F6");
+    assertNull(decor().findFocus());
   }
 
   @Test public void noFocusVisitWithTwoProvidersCanBeCanceledAndDoesNotLeakIntoManualFocus() {
