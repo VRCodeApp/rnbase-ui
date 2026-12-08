@@ -703,6 +703,7 @@ const triggerReleaseContracts = {
   "disarms a %s background release before a later direct release": 3,
   "preserves direct trigger cancel and its native event": 1,
   "lets the direct item release select with its original event before portal bubble": 1,
+  "closes a modal popup when the press is released on its backdrop": 1,
   "closes against delayed bounds using the original background release": 1,
   "discards asynchronous bounds after %s": 3,
 };

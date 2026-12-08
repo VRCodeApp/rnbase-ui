@@ -21,7 +21,7 @@ import { nativePopupTriggerPressType } from "../../utils/popups/interactions/use
 import { nativePopupItemMetadata } from "../../utils/popups/interactions/nativePopupItemMetadata.native";
 import { NativeOverlayFocusContext } from "../../utils/popups/focus/NativeOverlayFocusContext.native";
 import { getNativeDismissalStore, nativeOverlayDescendantContains, nativeOverlayOwnsStore } from "../../utils/popups/portal/NativeOverlayLayer.native";
-import { useNativePortalTouchScrollLock, type PortalHostHandle } from "../../utils/popups/portal/NativePortalHost.native";
+import { isNativeBackdropEvent, useNativePortalTouchScrollLock, type PortalHostHandle } from "../../utils/popups/portal/NativePortalHost.native";
 import { SelectItemIndicator } from "../item-indicator/SelectItemIndicator";
 import { getNativeMouseModifiers, responderIdentity, useResponderMousePress } from "../../internals/nativeMouseModifiers.native";
 import { useSelectRootContext, useSelectSelectionContext } from "../root/SelectRootContext";
@@ -263,7 +263,9 @@ export function startNativeSelectMouse(
   gesture.forgetRelease = destination?.watchPointerRelease(native, (release, owner) => {
     const sample = release.nativeEvent as unknown as PointerEvent;
     if (openingMouse.get(store) !== gesture || !finishNativeSelectMouse(store, sample, release.target) ||
-        nativeOverlayOwnsStore(store, owner) ||
+        // A portal marks its whole surface, but a release on its own backdrop is outside the popup.
+        (nativeOverlayOwnsStore(store, owner) &&
+          !(owner === store && isNativeBackdropEvent(release.nativeEvent))) ||
         selectContains(trigger, release.target) || selectPopupContains(store, release.target)) return;
     cancelNativeSelectMouseOutside(store, gesture, trigger, sample);
   }, (release) => {

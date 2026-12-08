@@ -21,6 +21,7 @@ function Fixture({
   onItemClick,
   open,
   controlled = false,
+  modal = false,
   showTrigger = true,
 }: {
   actionsRef: React.RefObject<Select.Root.Actions | null>;
@@ -30,6 +31,7 @@ function Fixture({
   onItemClick?: Select.Item.Props["onClick"];
   open?: boolean;
   controlled?: boolean;
+  modal?: boolean;
   showTrigger?: boolean;
 }) {
   const destination = React.useRef<React.ComponentRef<typeof PortalHost>>(null);
@@ -45,7 +47,7 @@ function Fixture({
         <View testID="background" onPointerUp={onBackgroundUp} />
         <Select.Root<string>
           actionsRef={actionsRef}
-          modal={false}
+          modal={modal}
           open={open ?? (controlled ? requestedOpen : undefined)}
           onOpenChange={handleOpenChange}
           onValueChange={onValueChange}
@@ -56,6 +58,7 @@ function Fixture({
             </Select.Trigger>
           )}
           <Select.Portal container={destination}>
+            {modal && <Select.Backdrop testID="backdrop" />}
             <Select.Positioner alignItemWithTrigger={false} anchor={anchor}>
               <Select.Popup testID="popup">
                 <Select.Item testID="item" value="a" onClick={onItemClick}>
@@ -272,6 +275,14 @@ describe("<Select.Trigger />", () => {
     expect(onValueChange.mock.lastCall?.[0]).toBe("a");
     expect(onValueChange.mock.lastCall?.[1].event).toBe(release);
     expect(onOpenChange.mock.lastCall?.[1].reason).toBe("item-press");
+    expect(onOpenChange.mock.lastCall?.[1].event).toBe(release);
+  });
+
+  it("closes a modal popup when the press is released on its backdrop", async () => {
+    const { onOpenChange } = await openHeld({ modal: true });
+    const release = await pointer("backdrop", "PointerUp", 94, 120);
+    expect(expanded()).toBe(false);
+    expect(onOpenChange.mock.lastCall?.[1].reason).toBe("cancel-open");
     expect(onOpenChange.mock.lastCall?.[1].event).toBe(release);
   });
 
