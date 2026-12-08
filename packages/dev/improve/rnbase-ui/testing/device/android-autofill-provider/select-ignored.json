@@ -1,0 +1,170 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "packageSource": "1c9a5543",
+  "packages": {
+    "react": "2453ee49bc9a308f53b9bbb1f3e06a178ad47b054bacb1220e6d854a12a50791",
+    "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+  },
+  "host": {
+    "device": "API 36 arm64 emulator",
+    "reactNative": "0.88.1 Fabric",
+    "appSha256": "b5610d0bf1f5ab483c6d820cbd4591de26831e62d408aba99f6f5caf2dfb126a",
+    "providerApkSha256": "fb0eb82dde01f6d83c6920ea032fa4412c7c5091485ba4a5c39b7f390524e588"
+  },
+  "served": {
+    "bundle": "http://10.0.2.2:8087/index.bundle?platform=android&dev=true&lazy=true&minify=false&app=com.rnbaseui.hoveraudit&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server",
+    "sourceMap": "http://127.0.0.1:8087/index.map?platform=android&dev=true&lazy=true&minify=false&app=com.rnbaseui.hoveraudit&modulesOnly=false&runModule=true&excludeSource=false&sourcePaths=url-server",
+    "modules": {
+      "select/utils/nativeSelect.native.js": "2444f035f56c15222145ed8254f4efa9011e03ba8a7e63ba39bcc339ca169c49",
+      "combobox/input/ComboboxInput.native.js": "3451e8d2e8df44e4b8e4276ed7580b6a624e81dc1c16f48140b1b5234fd38756",
+      "combobox/root/AriaCombobox.native.js": "0de8da7af7f4c8ec3226ce2f9ec94341e7382e4341d1162f447bf55f24ffc8ae",
+      "autocomplete/root/AutocompleteRoot.native.js": "07b4a0ecd72a87a70e41e503ccccb87d94cbe7df93cb9abad2a0530a22b54288",
+      "number-field/input/NumberFieldInput.native.js": "3c74b6310ba8f4b9f9a364fa1ee752657f300bc68bf3581376c408c4e78c2da5"
+    },
+    "fixtureSha256": "164ad0b8db4bdca3e6eb0b2d5a76e18f31ba43b56de6b40598f83209af8c2c8d"
+  },
+  "upstream": {
+    "multiple": "select/root/SelectRoot.test.tsx:1289",
+    "unmatched": "select/root/SelectRoot.test.tsx:1318"
+  },
+  "scenes": {
+    "select": {
+      "provider": ["offer b type=3 hints=[addressCountry] options=[a, b]"],
+      "picked": "RN fixture fill b",
+      "datasetSelected": true,
+      "callbacks": [
+        {
+          "scene": "select",
+          "event": "value",
+          "value": "b",
+          "reason": "none",
+          "sameOption": true
+        }
+      ],
+      "closedNodes": [
+        {
+          "identifier": "target",
+          "label": "Choice",
+          "text": "",
+          "selected": false,
+          "editable": false,
+          "hintShowing": false
+        },
+        {
+          "label": "b",
+          "selected": false,
+          "editable": false,
+          "hintShowing": false
+        }
+      ],
+      "openedOption": {
+        "identifier": "option-b",
+        "label": "b",
+        "text": "",
+        "selected": true,
+        "editable": false,
+        "hintShowing": false
+      }
+    },
+    "multiple": {
+      "provider": [],
+      "picked": null,
+      "callbacksAfterTab": [],
+      "initialNodes": [
+        {
+          "identifier": "target",
+          "label": "Choice",
+          "text": "",
+          "selected": false,
+          "editable": false,
+          "hintShowing": false
+        },
+        {
+          "label": "Choose",
+          "selected": false,
+          "editable": false,
+          "hintShowing": false
+        }
+      ],
+      "openedByEnter": [
+        {
+          "scene": "multiple",
+          "event": "open",
+          "open": true,
+          "reason": "trigger-press"
+        }
+      ],
+      "openedOption": {
+        "identifier": "option-b",
+        "label": "b",
+        "text": "",
+        "selected": false,
+        "editable": false,
+        "hintShowing": false
+      }
+    },
+    "unmatched": {
+      "provider": ["offer unmatched type=3 hints=[postalCode] options=[a, b]"],
+      "picked": "RN fixture fill unmatched",
+      "datasetSelected": true,
+      "callbacksAfterPick": [],
+      "closedNodes": [
+        {
+          "identifier": "target",
+          "label": "Choice",
+          "text": "",
+          "selected": false,
+          "editable": false,
+          "hintShowing": false
+        },
+        {
+          "label": "a",
+          "selected": false,
+          "editable": false,
+          "hintShowing": false
+        }
+      ],
+      "openedOptions": [
+        {
+          "identifier": "option-a",
+          "label": "a",
+          "text": "",
+          "selected": true,
+          "editable": false,
+          "hintShowing": false
+        },
+        {
+          "identifier": "option-b",
+          "label": "b",
+          "text": "",
+          "selected": false,
+          "editable": false,
+          "hintShowing": false
+        }
+      ]
+    }
+  },
+  "controls": [
+    {
+      "changedReactMember": "dist/native/select/utils/nativeSelect.native.js",
+      "change": "Offer a multiple Select to autofill and accept its value.",
+      "reactArchiveSha256": "1d08ca8789e6c5b15aab41d0245c064ee5d7a93332368f26aa7ee0337b1e6c13",
+      "memberSha256": "60cdad0f36daa8bb821effe085de01ff70ab132778fe995587ed02a697cacf47",
+      "appSha256": "b5610d0bf1f5ab483c6d820cbd4591de26831e62d408aba99f6f5caf2dfb126a",
+      "scene": "multiple",
+      "status": "failed",
+      "failure": "picked=RN fixture fill b offers=['offer b type=3 hints=[addressCountry] options=[a, b]'] callbacks=[{'scene': 'multiple', 'event': 'value', 'value': 'b', 'reason': 'none', 'sameOption': True}]"
+    },
+    {
+      "changedReactMember": "android/src/main/java/com/rnbaseui/keyboard/RnbaseSelectAutofillManager.java",
+      "change": "Clamp an out-of-range autofill index to the last option.",
+      "reactArchiveSha256": "9d83b5c2b1040c2510e6ab6e833718bb0c926b4dcc9199933f6286ea69d20698",
+      "memberSha256": "c201094191122912db389e39e48ff0bb9a113422a6411c0900aad305f3b6802c",
+      "appSha256": "943fe4bc88be73cd989122c71da681ed40438356deb052d006f2f4c926725fe7",
+      "scene": "unmatched",
+      "status": "failed",
+      "failure": "[{'scene': 'unmatched', 'event': 'value', 'value': 'b', 'reason': 'none', 'sameOption': True}]"
+    }
+  ],
+  "note": "A failing run stops before the served-module check, so each control records its installed archive and member."
+}

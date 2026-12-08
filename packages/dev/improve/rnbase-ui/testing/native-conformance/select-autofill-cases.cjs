@@ -67,9 +67,12 @@ const cases = [
 ];
 
 const installedProviderLines = new Set([1256, 1377, 1399, 1447, 1601, 1640]);
-const fieldScenes = new Map([
-  [1601, "field"],
-  [1640, "veto"],
+// Rows whose every native assertion an installed provider replay covers.
+const installedScenes = new Map([
+  [1289, ["select-ignored", "multiple"]],
+  [1318, ["select-ignored", "unmatched"]],
+  [1601, ["select-field", "field"]],
+  [1640, ["select-field", "veto"]],
 ]);
 
 const parameterTitles = {
@@ -98,19 +101,19 @@ module.exports = {
       line,
       title: `${suite} › ${name}`,
       nativeTitle: `${nativeSuite} › ${nativeTitles[line] ?? name}`,
-      ...(fieldScenes.has(line) && {
+      ...(installedScenes.has(line) && {
         platformEvidence: {
           platform: "android-fabric-api-36",
           status: "passed",
-          receipt: "../device/android-autofill-provider/select-field.json",
-          scene: fieldScenes.get(line),
+          receipt: `../device/android-autofill-provider/${installedScenes.get(line)[0]}.json`,
+          scene: installedScenes.get(line)[1],
         },
       }),
       ...(parameterTitles[line] && { parameterTitles: () => parameterTitles[line] }),
     })),
   },
   residuals: cases
-    .filter(([line]) => !fieldScenes.has(line))
+    .filter(([line]) => !installedScenes.has(line))
     .map(([line, name, remaining]) => ({
       file: `src/${file}`,
       title: `${suite} › ${name}`,

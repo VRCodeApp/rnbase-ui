@@ -21,7 +21,7 @@ const numberHints = {
   "number-clear": "Fixture Clear",
   "number-quantity": "Fixture Quantity",
 };
-const scenes = ["select", "country", "combobox", "autocomplete", "field", "veto", "combobox-list", "combobox-selection", ...Object.keys(numberHints)];
+const scenes = ["select", "country", "combobox", "autocomplete", "field", "veto", "combobox-list", "combobox-selection", "multiple", "unmatched", ...Object.keys(numberHints)];
 
 function record(scene, event, fields = {}) {
   console.info("AUTOFILL_SAMPLE " + JSON.stringify({ scene, event, ...fields }));
@@ -37,8 +37,11 @@ function SelectScene({ scene }) {
       : letters;
   const select = (
     <Select.Root
+      multiple={scene === "multiple"}
+      defaultValue={scene === "unmatched" ? "a" : undefined}
       name={withField ? undefined : objectValues ? "country" : "select"}
-      autoComplete="addressCountry"
+      // The fixture provider answers this hint with an index past the last option.
+      autoComplete={scene === "unmatched" ? "postalCode" : "addressCountry"}
       items={options}
       itemToStringLabel={objectValues ? (value) => value.country : undefined}
       itemToStringValue={objectValues ? (value) => value.code : undefined}

@@ -43,7 +43,12 @@ public class FixtureService extends AutofillService {
         AutofillValue value = null;
         if (node.isFocused() && node.getAutofillType() == View.AUTOFILL_TYPE_LIST) {
             CharSequence[] options = node.getAutofillOptions();
-            if (Arrays.equals(options, new String[] {"a", "b"})) {
+            String[] hints = node.getAutofillHints();
+            if (hints != null && Arrays.asList(hints).contains("postalCode")
+                    && Arrays.equals(options, new String[] {"a", "b"})) {
+                label = "unmatched";
+                value = AutofillValue.forList(options.length);
+            } else if (Arrays.equals(options, new String[] {"a", "b"})) {
                 label = "b";
                 value = AutofillValue.forList(1);
             } else if (Arrays.equals(options, new String[] {"United States", "Canada"})) {

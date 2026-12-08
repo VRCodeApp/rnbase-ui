@@ -6,6 +6,8 @@ On the Android 16 emulator, pressing Tab on a stock control displayed a suggesti
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | SelectRoot 1256, 1377      | The service saw the `addressCountry` hint and the choices `a`, `b`. Picking `b` filled the closed trigger. Opening it showed `b` selected.                                   |
 | SelectRoot 1399, 1447      | Picking `Canada` by its advertised index delivered the original country object to the callback. The trigger displayed its label and the option reported selected on opening. |
+| SelectRoot 1289            | A multiple Select was offered nothing: no suggestion appeared and the value stayed empty.                                                                                    |
+| SelectRoot 1318            | Accepting an index past the last option left the value `a` and sent no callback.                                                                                             |
 | SelectRoot 1601            | Accepting `CA` validated once and changed the Field from clean to dirty.                                                                                                     |
 | SelectRoot 1640            | Canceling the same offered value left the Field clean, preserved its server error and kept the option unselected.                                                            |
 | ComboboxRoot 4565          | The editor displayed `b`. The selection and input callbacks both received `b` with reason `none`. Opening the list exposed the selected indicator beside `b`.                |
@@ -18,6 +20,8 @@ On the Android 16 emulator, pressing Tab on a stock control displayed a suggesti
 Android list datasets deliver an index and text datasets deliver a string. This replay used the system picker with keyboard acceptance. Provider save UI, vendor-specific suggestions and touch acceptance across the six arrangements remain unmeasured.
 
 For SelectRoot 1601 and 1640, the original tests check the trigger's dirty state, validation and server error. Both `field` and `veto` in the installed replay received the same Android dataset. The packed tests also checked the dirty prop on the same trigger before and after the fill. Forcing the field to stay clean failed only the accepted case. Ignoring cancellation failed only the vetoed case. [Installed responses and independent controls](select-field.json)
+
+For SelectRoot 1289 and 1318, run `select multiple unmatched`. `unmatched` uses the `postalCode` hint, for which the fixture service returns the index `options.length`. `multiple` presses Enter after the empty Tab to show that the trigger had focus. Two controls failed on the same app: a package that offers a multiple Select to autofill filled `b`, and an APK whose `RnbaseSelectAutofillManager.java` clamps the index to the last option also reported `b`. The latter changes native code, so rebuild the app for it. [Offers, callbacks, package hashes and controls](select-ignored.json)
 
 ## NumberField
 
