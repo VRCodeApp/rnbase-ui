@@ -17,6 +17,7 @@ TOOLTIP = NATIVE + "tooltip/trigger/TooltipTrigger.native.js"
 HOST = NATIVE + "utils/popups/portal/NativePortalHost.native.js"
 LAYER = NATIVE + "utils/popups/portal/NativeOverlayLayer.native.js"
 USE_BUTTON = NATIVE + "internals/use-button/useButton.native.js"
+RELEASE = NATIVE + "utils/popups/portal/nativeReleaseLeave.native.js"
 RECOVERY = "package/android/src/main/java/com/rnbaseui/keyboard/RnbasePopoverFocus.java"
 
 CONTROLS = {
@@ -85,6 +86,8 @@ CONTROLS = {
     "escape-names-parent": (LAYER, [("store ? keyboardEscapeLayer(store) :", "store ? layers.get(store) :")]),
     # An accessibility activation runs the Button without telling the portal host, as before the fix.
     "no-activation-dismiss": (USE_BUTTON, [("finish?.(event.nativeEvent);", "void finish;")]),
+    # The leave React Native sends from a release counts as the pointer leaving, as before the fix.
+    "release-leave-closes": (RELEASE, [("return release != null", "return false && release != null")]),
     # No popup dismisses on Escape.
     "no-escape": (DISMISS, [("if (!escapeKey) {", "if (true) {")]),
 }

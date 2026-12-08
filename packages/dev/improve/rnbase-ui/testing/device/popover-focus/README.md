@@ -66,11 +66,29 @@ refuses a receipt in which any case lacks a control that fails it.
   stays open. The gestures go to the emulator's virtual touchscreen with `adb emu event send`,
   because `adb shell input` events skip TalkBack's touch explorer.
 
-Observed and not fixed:
+## The leave React Native sends from a release
 
-- A mouse that has not moved since before a hover popup mounted ends its next press with a
-  `pointerleave` at release, which closes a hover-opened Popover. A move before the press avoids it,
-  and the injected click sends one. React Native's `JSPointerDispatcher` produces these events.
+An earlier report said a mouse that had not moved since before a hover popup mounted ended its next
+press with a `pointerleave`. The popup was not the cause. React Native's `JSPointerDispatcher`
+counts a pointer as hovering only after `ACTION_HOVER_MOVE` (`hoveringPointerIds`), and forgets it at
+every release. For a pointer it does not count, a press sends `pointerover` and `pointerenter` again
+and the release sends `pointerup`, `pointerout` and `pointerleave`, as for a finger.
+
+- The injector's single hover sample arrives as `ACTION_HOVER_ENTER`, which is not counted. A second
+  sample at the same point is a move, which is why `click_after` never saw the leave.
+- A physical mouse reaches it too. Through a `uinput` mouse on Android 16, which uses the same input
+  reader as hardware, each button release is followed by `ACTION_HOVER_ENTER` and no move. So the
+  second press of a mouse that has not moved ends in a leave while the pointer is still there. A
+  hover-opened PreviewCard closed that way when its popup was pressed twice.
+- The leave carries the same sample as the `pointerup` before it. The portal host records each mouse
+  release, and the hover handlers of popups, submenus, NavigationMenu and the Toast viewport ignore a
+  leave that repeats it (`nativeReleaseLeave.native.ts`). A leave from a later or different sample
+  still counts, and so does a pen's. `release-leave.native.test.tsx` covers it, and
+  [release-leave.json](release-leave.json) records the installed card with a failing control.
+
+The guard cannot restore the repeated `pointerenter` at the press, and it does not cover leave
+handlers an app puts on its own views. Those need a change in React Native: count
+`ACTION_HOVER_ENTER`, and keep a mouse counted after its release.
 
 ## Pixel rounding
 

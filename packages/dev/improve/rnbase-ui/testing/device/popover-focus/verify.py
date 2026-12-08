@@ -164,6 +164,15 @@ def present(mark, *ids, absent=()):
         assert test_id not in mark["present"], (mark["name"], test_id, mark["present"])
 
 
+def release_leave(record):
+    """A hover-opened card survives two presses of a still mouse, and closes when the mouse leaves."""
+    seen = marks(record)
+    present(seen["first"], "popup")
+    present(seen["second"], "popup")
+    present(seen["end"], absent=("popup",))
+    assert changes(record) == [(True, "trigger-hover"), (False, "trigger-hover")], changes(record)
+
+
 def hint_escape(record):
     """1688, 885: one Escape close, reporting the trigger of a popup that was open by default."""
     seen = marks(record)
@@ -319,6 +328,7 @@ def focus_parent(record):
 CHECKS = {
     "trigger-unmount": trigger_unmount,
     "virtual-click": virtual_click,
+    "release-leave": release_leave,
     "dialog-after.button": dialog_button,
     "dialog-after.enter": dialog_enter,
     "focus-parent": focus_parent,

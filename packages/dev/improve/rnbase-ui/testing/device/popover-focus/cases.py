@@ -125,8 +125,8 @@ def hover(*targets):
 def click_after(delay, target):
     """Arrive on the target and click it `delay` ms later, in one injection.
 
-    A second move comes just before the press, as a moving mouse sends one. Without it, a press on a
-    trigger whose popup had already opened ended in a pointerleave at release (see the README).
+    A second move comes just before the press, as a moving mouse sends one. A single sample arrives as
+    a hover enter, which React Native does not count as hovering (see the README).
     """
     return ("hover", ((0, target), (delay - 20, target), (delay, target, "d"), (delay + 60, target, "u")))
 
@@ -194,4 +194,13 @@ CASES += [
     case("focus-parent", ROOT, 3910, "focus-parent",
          (("press", "mouse", "trigger"), PAUSE, mark("parent"), ("press", "mouse", "child-trigger"), ("wait", 3),
           mark("inside"), keyboard("ESCAPE"), PAUSE, mark("first"), keyboard("ESCAPE"), PAUSE, mark("end"))),
+]
+
+# No upstream row. React Native sends a leave from the release of a mouse that has not moved since
+# its last one. The second press here is such a press, and the card must stay open under it.
+CASES += [
+    case("release-leave", "native-conformance/release-leave.native.test.tsx", 0, "card-reopen.contained",
+         (hover("trigger"), PAUSE, ("hover", ((0, "popup"), (40, "popup"), (200, "popup", "d"), (260, "popup", "u"))),
+          PAUSE, mark("first"), ("hover", ((0, "popup", "d"), (60, "popup", "u"))), PAUSE, mark("second"),
+          hover(EMPTY), PAUSE, mark("end"))),
 ]
