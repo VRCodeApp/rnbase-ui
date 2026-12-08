@@ -3435,6 +3435,9 @@ const nativeContracts = {
     "<ContextMenu.Trigger /> › keeps the opening release when the held button also reports a long press": 1,
     "native ContextMenu focus › requests popup focus $focusCalls times after $gesture": 2,
   },
+  "context-menu-underlay.native.test.tsx": {
+    "native ContextMenu focus › keeps the app under the same native view while a modal menu opens": 1,
+  },
   "menu-filter.native.test.tsx": {
     "native Android Menu activation › reports the original default View click when an enabled item closes the menu": 1,
   },

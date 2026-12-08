@@ -10,6 +10,7 @@ import java.util.WeakHashMap;
 
 /** Records the View that owned window focus before a ContextMenu's secondary press. */
 final class RnbaseContextMenuFocus {
+  private static final int MOUNT_FRAMES = 10;
   private final ViewGroup host;
   private final WeakHashMap<View, OpeningFocus> origins = new WeakHashMap<>();
   private final ViewTreeObserver.OnTouchModeChangeListener touchListener = this::onTouchModeChanged;
@@ -22,6 +23,7 @@ final class RnbaseContextMenuFocus {
   private RnbaseMenuKeyboard.TabFocusHandoff tabHandoff;
   private WeakReference<View> returnOrigin;
   private int closingPopupTag;
+  private Runnable pendingFocus;
 
   private record OpeningFocus(long time, WeakReference<View> origin) {}
 
@@ -43,6 +45,7 @@ final class RnbaseContextMenuFocus {
     secondaryPressOrigin = null;
     secondaryPressTime = -1;
     origins.clear();
+    cancelPendingFocus();
     clearTabHandoff();
   }
 
@@ -64,8 +67,22 @@ final class RnbaseContextMenuFocus {
   }
 
   void focusPopup(int popupTag, int targetTag, long eventTime) {
+    cancelPendingFocus();
+    focusPopup(popupTag, targetTag, eventTime, MOUNT_FRAMES);
+  }
+
+  private void focusPopup(int popupTag, int targetTag, long eventTime, int frames) {
     View popup = host.findViewById(popupTag);
     View target = host.findViewById(targetTag);
+    // Fabric can run the focus command before the mount batch that adds the popup.
+    if ((popup == null || target == null) && frames > 0) {
+      pendingFocus = () -> {
+        pendingFocus = null;
+        focusPopup(popupTag, targetTag, eventTime, frames - 1);
+      };
+      host.postOnAnimation(pendingFocus);
+      return;
+    }
     if (popup == null || !host.hasWindowFocus() || !eligible(target) || !contains(popup, target)) return;
     OpeningFocus opening = origins.get(popup);
     if (opening == null || opening.time != eventTime) {
@@ -90,6 +107,11 @@ final class RnbaseContextMenuFocus {
     returnOrigin = opening == null ? null : opening.origin;
     tabHandoff = new RnbaseMenuKeyboard.TabFocusHandoff(host.getRootView(), null, source);
     host.postDelayed(clearHandoff, RnbaseMenuKeyboard.TAB_FOCUS_TIMEOUT_MS);
+  }
+
+  private void cancelPendingFocus() {
+    if (pendingFocus != null) host.removeCallbacks(pendingFocus);
+    pendingFocus = null;
   }
 
   void restoreAfterTab(int popupTag, int explicitTag) {

@@ -107,10 +107,9 @@ class Device:
 
     def key(self, *codes):
         self.inputs.append({"keys": list(codes)})
-        if len(codes) == 1:
-            self.adb("shell", "input", "keyboard", "keyevent", "KEYCODE_" + codes[0])
-        else:
-            self.adb("shell", "input", "keycombination", *["KEYCODE_" + code for code in codes])
+        # Without an explicit source, keycombination injects events no keyboard handler accepts.
+        command = "keyevent" if len(codes) == 1 else "keycombination"
+        self.adb("shell", "input", "keyboard", command, *["KEYCODE_" + code for code in codes])
         time.sleep(0.4)
 
     def position(self):
