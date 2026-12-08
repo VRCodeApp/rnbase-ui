@@ -13,7 +13,7 @@ Two defects found here are fixed in the tested package:
 
 ## Opening threshold
 
-[size-threshold.json](size-threshold.json) replays every case again on the package from `67280e01`: 27 on Android and 10 on iOS. It is the record for `DrawerSwipeArea.test.tsx` lines 946, 1010, 1336, 1466, 1515 and 1608. Before that commit a vertical opening drag mounted no popup, so an unretained 200-point drawer opened on a slow 70-point swipe. The parent archive still does on both platforms, and the record keeps that as the control for line 1336.
+[size-threshold.json](size-threshold.json) replays every case again on the package from `5722e3a4`: 27 on Android and 10 on iOS. It is the record for `DrawerSwipeArea.test.tsx` lines 946, 1010, 1336, 1466, 1515 and 1608. Before that commit a vertical opening drag mounted no popup, so an unretained 200-point drawer opened on a slow 70-point swipe. The parent archive still does on both platforms, and the record keeps that as the control for line 1336.
 
 The port now mounts the popup invisibly under the drag, requires half its height, and otherwise accepts upstream's release speed of 0.1 points per millisecond. A vertical popup does not follow the finger before release, as upstream's does. Line 946 uses upstream's popup sized by its content.
 
