@@ -60,6 +60,11 @@ refuses a receipt in which any case lacks a control that fails it.
   click reaching the portal host, and the Popover stayed open. The Button now hands that activation
   to the host. `popover-accessibility-outside.native.test.tsx` covers it. The replay's `a11y-click`
   sends `ACTION_CLICK` to the node.
+- TalkBack itself makes the same dismissal ([talkback.json](talkback.json), `talkback.py` and
+  `receipt_talkback.py`): swipes move its focus, a double tap opens the Popover, and another on the
+  outside Button runs it and closes with `outside-press`. With the handoff removed the Popover
+  stays open. The gestures go to the emulator's virtual touchscreen with `adb emu event send`,
+  because `adb shell input` events skip TalkBack's touch explorer.
 
 Observed and not fixed:
 
