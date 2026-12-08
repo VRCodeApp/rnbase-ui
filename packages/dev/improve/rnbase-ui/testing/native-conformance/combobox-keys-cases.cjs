@@ -69,12 +69,18 @@ const installedRows = [
   );
 
 // Chip keys, trigger typeahead, mouse vetoes and Clear motion have their own installed replay.
-for (const [file, line, scene] of [
+for (const [file, line, scene, platform = "android-fabric-api-36"] of [
   ["chips/ComboboxChips.test.tsx", 96, "chips-96"],
   ["chips/ComboboxChips.test.tsx", 134, "chips-134"],
   ["chips/ComboboxChips.test.tsx", 306, "chips-306"],
   ["input/ComboboxInput.test.tsx", 611, "input-611"],
   ["input/ComboboxInput.test.tsx", 1114, "input-1114"],
+  ["chip/ComboboxChip.test.tsx", 36, "chip-36", "android-and-ios-fabric"],
+  ["chip/ComboboxChip.test.tsx", 243, "chip-243", "android-and-ios-fabric"],
+  ["chip/ComboboxChip.test.tsx", 276, "chip-276", "android-and-ios-fabric"],
+  ["chip/ComboboxChip.test.tsx", 318, "chip-318", "android-and-ios-fabric"],
+  ["chip/ComboboxChip.test.tsx", 365, "chip-365-down and chip-365-up"],
+  ["chip/ComboboxChip.test.tsx", 450, "chip-450", "android-and-ios-fabric"],
   ["chip/ComboboxChip.test.tsx", 476, "chip-476"],
   ["trigger/ComboboxTrigger.test.tsx", 1058, "trigger-1058-unmounted and trigger-1058-mounted"],
   ["trigger/ComboboxTrigger.test.tsx", 1100, "trigger-1100"],
@@ -85,7 +91,7 @@ for (const [file, line, scene] of [
     file: `src/combobox/${file}`,
     line,
     platformEvidence: {
-      platform: "android-fabric-api-36",
+      platform,
       status: "passed",
       receipt: "../device/combobox-chips/observations.json",
       scene,

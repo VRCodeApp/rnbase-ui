@@ -15,7 +15,9 @@ field = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(field)
 keys = field.keys
 require = keys.require
-keys.ANDROID_KEYS.update({"left": "DPAD_LEFT", "right": "DPAD_RIGHT"})
+keys.ANDROID_KEYS.update({"left": "DPAD_LEFT", "right": "DPAD_RIGHT", "up": "DPAD_UP", "space": "SPACE",
+                          "delete": "FORWARD_DEL"})
+keys.IOS_KEYS.update({"left": 80, "right": 79, "up": 82, "space": 44, "delete": 76})
 keys.MODULES = ["combobox/chip/ComboboxChip.native.js", "combobox/chips/ComboboxChips.native.js",
                 "combobox/input/ComboboxInput.native.js", "combobox/trigger/ComboboxTrigger.native.js",
                 "combobox/clear/ComboboxClear.native.js"]
@@ -114,6 +116,97 @@ class ChipsReplay(field.FieldReplay):
         self.expect_focus("Tab", "input")
         self.key("left")
         self.expect_focus("Left again", "cherry")
+
+    def chip_36(self):
+        self.tap("focus-first-chip")
+        self.expect_focus("disabled apple focused", "apple")
+        self.key("right")
+        self.expect_focus("Right stays on disabled apple", "apple")
+
+    def chip_243(self):
+        self.await_options("initially open", ["a", "b"])
+        self.tap("input")
+        self.expect_focus("input focused", "input")
+        self.await_options("still open", ["a", "b"])
+        deadline = time.monotonic() + 15
+        while not self.records("focusing-chip"):
+            require(time.monotonic() < deadline, "The chip focus script never ran")
+            time.sleep(.25)
+        self.expect_focus("chip focused", "apple")
+        self.await_options("closed by chip focus", [])
+        self.check_calls("focus-out close", "open", [{"open": False, "reason": "focus-out"}])
+
+    def chip_276(self):
+        self.tap("focus-first-chip")
+        self.expect_focus("apple focused", "apple")
+        self.key("right")
+        self.expect_focus("Right to banana", "banana")
+        self.key("right")
+        self.expect_focus("Right to cherry", "cherry")
+        self.key("right")
+        self.expect_focus("Right to input", "input")
+        self.tap("focus-first-chip")
+        self.expect_focus("apple focused again", "apple")
+        self.key("left")
+        self.expect_focus("Left to input", "input")
+
+    def chip_318(self):
+        self.tap("focus-first-chip")
+        self.expect_focus("apple for Enter", "apple")
+        self.key("enter")
+        self.expect_focus("Enter", "input")
+        self.await_options("Enter keeps list closed", [])
+        self.tap("focus-first-chip")
+        self.expect_focus("apple for Space", "apple")
+        self.key("space")
+        self.expect_focus("Space", "input")
+        self.await_options("Space keeps list closed", [])
+        self.tap("focus-first-chip")
+        self.expect_focus("apple for Down", "apple")
+        self.key("down")
+        self.expect_focus("Down", "input")
+        self.await_options("Down opened", ["banana"])
+        self.key("escape")
+        self.await_options("Escape closed", [])
+        self.tap("focus-first-chip")
+        self.expect_focus("apple for Up", "apple")
+        self.key("up")
+        self.expect_focus("Up", "input")
+        self.await_options("Up opened", ["banana"])
+        self.key("escape")
+        self.await_options("Escape closed again", [])
+        self.tap("focus-first-chip")
+        self.expect_focus("apple for a", "apple")
+        self.type("a")
+        self.expect_focus("typed a", "input")
+
+    def chip_365(self, reopen_key):
+        self.await_options("initially open", ["banana"])
+        self.tap("input")
+        self.expect_focus("input focused", "input")
+        self.key("left")
+        self.expect_focus("Left to chip", "apple")
+        deadline = time.monotonic() + 15
+        while self.node("input", self.nodes()) is not None:
+            require(time.monotonic() < deadline, "The conditional input stayed mounted")
+        self.await_options("closed", [])
+        self.key(reopen_key)
+        self.expect_focus(f"{reopen_key} focused mounted input", "input")
+        self.await_options(f"{reopen_key} reopened", ["banana"])
+
+    def chip_365_down(self):
+        self.chip_365("down")
+
+    def chip_365_up(self):
+        self.chip_365("up")
+
+    def chip_450(self):
+        self.tap("focus-first-chip")
+        self.expect_focus("banana focused", "banana")
+        self.key("delete")
+        self.expect_focus("Delete focused cherry", "cherry")
+        require(self.node("chip-banana", self.nodes()) is None, "Banana chip stayed mounted")
+        self.check_calls("removed banana", "value", [{"value": ["apple", "cherry"], "reason": "none"}])
 
     def chip_476(self):
         self.tap("focus-input")
@@ -258,18 +351,25 @@ class ChipsReplay(field.FieldReplay):
         self.steps.append({"step": "exited", "redBefore": before, "redWhileExiting": during, "redAfter": after})
 
 
-SCENES = ["chips-306", "input-611", "input-1114", "chip-476", "trigger-1058-unmounted", "trigger-1058-mounted",
+SCENES = ["chips-306", "input-611", "input-1114", "chip-36", "chip-243", "chip-276", "chip-318",
+          "chip-365-down", "chip-365-up", "chip-450", "chip-476",
+          "trigger-1058-unmounted", "trigger-1058-mounted",
           "trigger-1100", "chips-96", "chips-134", "chips-allowed", "clear-256", "clear-312"]
+IOS_SCENES = ["chip-36", "chip-243", "chip-276", "chip-318", "chip-450"]
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for flag in ("app", "metro", "evidence"):
         parser.add_argument("--" + flag, type=Path, required=True)
-    parser.add_argument("--serial", required=True)
+    parser.add_argument("--platform", choices=("android", "ios"), default="android")
+    parser.add_argument("--serial")
+    parser.add_argument("--udid")
+    parser.add_argument("--bundle-id", default="org.reactjs.native.example.HelloWorld")
+    parser.add_argument("--hid-socket")
+    parser.add_argument("--idb-python")
     parser.add_argument("--session", default="rn-sonnet-combobox-chips")
     parser.add_argument("scenes", nargs="*")
     args = parser.parse_args()
-    args.platform, args.udid = "android", None
     runner = ChipsReplay(args)
-    results = [runner.scene(scene) for scene in args.scenes or SCENES]
+    results = [runner.scene(scene) for scene in args.scenes or (IOS_SCENES if args.platform == "ios" else SCENES)]
     sys.exit(0 if all(results) else 1)

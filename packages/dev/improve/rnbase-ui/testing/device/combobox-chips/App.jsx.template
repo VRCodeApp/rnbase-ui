@@ -71,20 +71,31 @@ const item = (value) => (
   </Combobox.Item>
 );
 
-const chip = (name, props) => (
-  <Combobox.Chip
-    key={name}
-    testID={"chip-" + name}
-    aria-label={name}
-    style={{ padding: 10, borderWidth: 1 }}
-    {...focusProps(name)}
-    {...props}
-  >
-    <Text>{name}</Text>
-  </Combobox.Chip>
-);
+function ChipItem({ name, chipRef, ...props }) {
+  React.useEffect(
+    () => () => record("state", { name: name + "Focused", value: false }),
+    [name],
+  );
+  return (
+    <Combobox.Chip
+      ref={chipRef}
+      testID={"chip-" + name}
+      aria-label={name}
+      style={{ padding: 10, borderWidth: 1 }}
+      {...focusProps(name)}
+      {...props}
+    >
+      <Text>{name}</Text>
+    </Combobox.Chip>
+  );
+}
 
-const editor = (inputRef) => (
+const chip = (name, props) => {
+  const { ref, ...rest } = props ?? {};
+  return <ChipItem key={name} name={name} chipRef={ref} {...rest} />;
+};
+
+const editor = (inputRef, extraProps) => (
   <Combobox.Input
     ref={inputRef}
     testID="input"
@@ -92,6 +103,7 @@ const editor = (inputRef) => (
     autoCorrect={false}
     style={[control, { width: 100 }]}
     {...focusProps("input")}
+    {...extraProps}
   />
 );
 
@@ -106,26 +118,56 @@ function Script({ id, run }) {
   );
 }
 
-// ComboboxChips 306, ComboboxInput 611 and 1114, ComboboxChip 476
-function Chips({ values, popup, rootProps, direction, derived }) {
+// ComboboxChips 306, ComboboxInput 611 and 1114, ComboboxChip 36, 243, 276, 318, 365, 450, 476
+function Chips({
+  values,
+  popup,
+  rootProps,
+  direction,
+  derived,
+  inputOutside,
+  focusChipName,
+  autoFocusChipOnInputFocus,
+}) {
   const inputRef = React.useRef(null);
   const chipRef = React.useRef(null);
+  const autoFocused = React.useRef(false);
+  const targetChip = focusChipName ?? values[0];
+  const input = editor(
+    inputRef,
+    autoFocusChipOnInputFocus
+      ? {
+          onFocus: () => {
+            record("state", { name: "inputFocused", value: true });
+            if (!autoFocused.current) {
+              autoFocused.current = true;
+              // Focus the chip after a pause without an outside press that would close the popup first.
+              setTimeout(() => {
+                record("focusing-chip");
+                chipRef.current?.focus();
+              }, 6000);
+            }
+          },
+        }
+      : undefined,
+  );
   const root = (
     <Combobox.Root multiple defaultValue={values} {...callbacks} {...rootProps}>
+      {inputOutside && input}
       <Combobox.Chips style={chipsStyle}>
         {derived ? (
           <Combobox.Value>
             {(selected) => (
               <React.Fragment>
-                {selected.map((name) => chip(name))}
-                {editor(inputRef)}
+                {selected.map((name) => chip(name, name === targetChip ? { ref: chipRef } : undefined))}
+                {!inputOutside && input}
               </React.Fragment>
             )}
           </Combobox.Value>
         ) : (
           <React.Fragment>
-            {values.map((name, index) => chip(name, index === 0 ? { ref: chipRef } : undefined))}
-            {editor(inputRef)}
+            {values.map((name) => chip(name, name === targetChip ? { ref: chipRef } : undefined))}
+            {!inputOutside && input}
           </React.Fragment>
         )}
       </Combobox.Chips>
@@ -140,6 +182,32 @@ function Chips({ values, popup, rootProps, direction, derived }) {
         {direction ? <DirectionProvider direction={direction}>{root}</DirectionProvider> : root}
       </View>
     </>
+  );
+}
+
+// ComboboxChip 365
+function ConditionalChipInput() {
+  const [open, setOpen] = React.useState(true);
+  const inputRef = React.useRef(null);
+  return (
+    <View style={{ marginTop: 16 }}>
+      <Combobox.Root
+        multiple
+        defaultValue={["apple"]}
+        open={open}
+        onOpenChange={(next, details) => {
+          callbacks.onOpenChange(next, details);
+          setOpen(next);
+        }}
+        onValueChange={callbacks.onValueChange}
+      >
+        <Combobox.Chips style={chipsStyle}>
+          {chip("apple")}
+          {open && editor(inputRef)}
+        </Combobox.Chips>
+        <Popup>{item("banana")}</Popup>
+      </Combobox.Root>
+    </View>
   );
 }
 
@@ -230,6 +298,21 @@ const scenes = {
   "chips-306": () => <Chips values={["apple"]} popup={["banana"]} />,
   "input-611": () => <Chips values={fruit} />,
   "input-1114": () => <Chips derived values={fruit} rootProps={{ open: false }} />,
+  "chip-36": () => <Chips values={["apple", "banana"]} inputOutside rootProps={{ disabled: true }} />,
+  "chip-243": () => (
+    <Chips
+      values={["apple", "banana"]}
+      popup={["a", "b"]}
+      inputOutside
+      rootProps={{ defaultOpen: true }}
+      autoFocusChipOnInputFocus
+    />
+  ),
+  "chip-276": () => <Chips values={fruit} inputOutside />,
+  "chip-318": () => <Chips values={["apple"]} popup={["banana"]} inputOutside />,
+  "chip-365-down": () => <ConditionalChipInput />,
+  "chip-365-up": () => <ConditionalChipInput />,
+  "chip-450": () => <Chips derived values={fruit} focusChipName="banana" />,
   "chip-476": () => <Chips values={["apple", "banana"]} direction="rtl" />,
   "trigger-1058-unmounted": () => <Typeahead keepMounted={false} />,
   "trigger-1058-mounted": () => <Typeahead keepMounted />,
@@ -249,10 +332,10 @@ export default function App() {
   }, [current]);
   return (
     <PortalHost>
-      <View style={{ flex: 1, paddingTop: 80, paddingHorizontal: 44, alignItems: "flex-start" }}>
+      <View style={{ flex: 1, paddingTop: 60, paddingHorizontal: 44, alignItems: "flex-start" }}>
         {current === null
           ? Object.keys(scenes).map((name) => (
-              <Pressable key={name} testID={"scene-" + name} onPress={() => setScene(name)} style={{ padding: 9 }}>
+              <Pressable key={name} testID={"scene-" + name} onPress={() => setScene(name)} style={{ padding: 5 }}>
                 <Text>{name}</Text>
               </Pressable>
             ))
