@@ -91,6 +91,19 @@ public class PopupMouseFocusTest {
     assertFalse(popup.isFocusableInTouchMode());
   }
 
+  /** A popup that stayed mounted while closed is shown later in the batch that requests focus. */
+  @Test
+  public void focusesAMountedViewThatIsShownAfterTheRequest() {
+    popup.setFocusable(true);
+    popup.setVisibility(View.GONE);
+    command(popup.getId());
+    assertSame(trigger, root.findFocus());
+
+    popup.setVisibility(View.VISIBLE);
+    popup.getViewTreeObserver().dispatchOnPreDraw();
+    assertSame(popup, root.findFocus());
+  }
+
   @Test
   public void leavesTheTriggerFocusedForARequestWithoutTheOption() {
     command(popup.getId());

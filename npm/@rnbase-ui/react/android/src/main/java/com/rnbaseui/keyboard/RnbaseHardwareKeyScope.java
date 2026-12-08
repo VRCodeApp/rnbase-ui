@@ -521,11 +521,12 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     cancelPopupFocus();
     if (!popupViewFocus || tag <= 0) return;
     View target = findViewById(tag);
-    if (target != null) {
+    if (target != null && target.isShown()) {
       focusMountedPopup(target, emptyModal, withoutTabStop);
     } else if (isAttachedToWindow() && hasWindowFocus()) {
-      // Fabric dispatches commands before inserting this batch's children. Resolve the
-      // requested tag after layout, while the original window and focus still own the request.
+      // Fabric dispatches commands before inserting this batch's children, and before showing a
+      // popup that stayed mounted while closed. Resolve the requested tag after layout, while the
+      // original window and focus still own the request.
       View previousFocus = getRootView().findFocus();
       pendingPopupFocus = new ViewTreeObserver.OnPreDrawListener() {
         @Override public boolean onPreDraw() {
