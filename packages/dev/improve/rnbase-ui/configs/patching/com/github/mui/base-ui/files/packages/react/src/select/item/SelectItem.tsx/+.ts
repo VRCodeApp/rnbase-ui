@@ -74,9 +74,16 @@ import { activateNativeSelectItem, getNativeSelectItemText, useNativeSelectItemR
       if (!highlighted && native.detail === 0 && native.pointerType === undefined && !native.key && !native.actionName) return;
       commitSelection(event.nativeEvent);
     },
-    onPointerDown() {
+    onPointerDown(event) {
       mouseRelease.current = null;
       resetNativeSelectMouse(store);
+      // A browser focuses what a mouse presses. Android only drops focus as it enters touch mode.
+      const pointer = event.nativeEvent;
+      if (Platform.OS === 'android' && pointer.pointerType === 'mouse' && pointer.button === 0 &&
+          !selectDisabled && !store.context.filterable && !event.defaultPrevented &&
+          !focusPopupView?.(event.currentTarget)) {
+        event.currentTarget.focus();
+      }
     },
     onPointerCancel(event) {
       releaseNativeSelectMouseItem(store, event, selected, true);

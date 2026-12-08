@@ -8,7 +8,7 @@ import * as React from "react";
 import { BackHandler, Platform, TurboModuleRegistry, View, findNodeHandle, type HostComponent, type KeyDownEvent, type TurboModule, type ViewProps } from "react-native";
 import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.native";
 import { createChangeEventDetails } from "../../../internals/createBaseUIEventDetails";
-import { hasNativeHardwareInput, hasNativeUnfocusedEscape, NativeInlineEscapeScope } from "../../../internals/NativeHardwareKeyScope.native";
+import { hasNativeUnfocusedEscape } from "../../../internals/NativeHardwareKeyScope.native";
 import type { REASONS } from "../../../internals/reasons";
 import type { PopupInteractionStore } from "../types";
 
@@ -411,29 +411,6 @@ interface EscapeModule extends TurboModule {
 
 let EscapeScope: HostComponent<ViewProps> | undefined;
 const subscribeToNothing = () => () => {};
-
-export function NativeInlinePopupEscape({
-  store,
-  open,
-  children,
-}: {
-  store: PopupInteractionStore;
-  open: boolean;
-  children: React.ReactNode;
-}) {
-  const active = React.useSyncExternalStore(
-    hasNativeHardwareInput && open ? subscribeToNativeDismissalLayer : subscribeToNothing,
-    () => open && getNativeDismissalStore() === store,
-    () => false,
-  );
-  return React.createElement(NativeInlineEscapeScope, {
-    active,
-    children,
-    onEscape(event) {
-      if (getNativeDismissalStore() === store) dispatchNativeHardwareEscape(store, event);
-    },
-  });
-}
 
 export function isNativePopupEditorEscape(event: object) {
   return "rnbasePopupEditorEscape" in event && event.rnbasePopupEditorEscape === true;

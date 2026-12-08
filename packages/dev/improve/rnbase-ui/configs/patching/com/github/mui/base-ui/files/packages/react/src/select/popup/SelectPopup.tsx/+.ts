@@ -26,12 +26,14 @@ import { useFilterDropdownRootContext } from "../../filter-dropdown/root/FilterD
 
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 
+import { NativePopupArrowRootsContext, NativePopupEscapeRootsContext, nativeHardwareMenuTag } from "../../internals/NativeHardwareKeyScope.native";
+
 import { selectContains, selectItemDisabled, selectPopupContains, useNativeSelectBlurTarget, useNativeSelectTabOptions } from "../utils/nativeSelect.native";
 
 import { COMPOSITE_KEYS } from "../../internals/composite/composite";
 import { CompositeRootContext } from "../../internals/composite/root/CompositeRootContext";
 import { useToolbarRootContext } from "../../toolbar/root/ToolbarRootContext";
-import { NativeInlinePopupEscape, NativeOverlayContext } from "../../utils/popups/portal/NativeOverlayLayer.native";
+import { NativeOverlayContext } from "../../utils/popups/portal/NativeOverlayLayer.native";
 import { createChangeEventDetails } from "../../internals/createBaseUIEventDetails";
 import { REASONS } from "../../internals/reasons";
 
@@ -153,6 +155,23 @@ const popupId = resolveRenderedId(componentProps, id ? id + (listElement ? "-pop
 
 const insideToolbar = useToolbarRootContext(true) != null;
 const ownPortal = React.useContext(NativeOverlayContext).store === store;
+const registerArrowRoot = React.useContext(NativePopupArrowRootsContext);
+const registerEscapeRoot = React.useContext(NativePopupEscapeRootsContext);
+const keyRoot = store.useState("popupElement");
+React.useLayoutEffect(() => {
+  // The stored element reruns this. Only the ref is sure to be a mounted popup.
+  const tag = open && !store.context.filterable
+    ? nativeHardwareMenuTag(store.context.popupRef.current) : null;
+  if (tag == null) return undefined;
+  // Arrow keys the list does not use must not carry Android focus out of it.
+  const releaseArrows = registerArrowRoot?.(tag);
+  // An inline list has no Portal scope to hear Escape from its focused options.
+  const releaseEscape = ownPortal ? undefined : registerEscapeRoot?.(tag);
+  return () => {
+    releaseArrows?.();
+    releaseEscape?.();
+  };
+}, [keyRoot, open, ownPortal, registerArrowRoot, registerEscapeRoot, store]);
 const focusLeftPopup = React.useRef(false);
 useNativeSelectTabOptions(store, finalFocus == null, elementProps.onKeyDown);
 const resolveBlurTarget = useNativeSelectBlurTarget();
@@ -311,13 +330,8 @@ const content = alignItemWithTriggerActive && popupStyle?.maxHeight === 0
     </FloatingFocusManager>
   );
   // Native composite buttons can relay a key directly before it bubbles to the popup.
-  // Inline Select lacks the Escape scope normally mounted by its own Portal.
   return insideToolbar ? (
-    <CompositeRootContext.Provider value={undefined}>
-      {Platform.OS === "android" && !ownPortal && !store.context.filterable ? (
-        <NativeInlinePopupEscape open={open} store={store}>{popup}</NativeInlinePopupEscape>
-      ) : popup}
-    </CompositeRootContext.Provider>
+    <CompositeRootContext.Provider value={undefined}>{popup}</CompositeRootContext.Provider>
   ) : popup;`,
         );
       }

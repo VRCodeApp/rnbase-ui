@@ -140,6 +140,8 @@ export const NativePopoverFocusContext = React.createContext<{
 } | null>(null);
 export const NativeModalTabContext = React.createContext<((tag: number) => () => void) | null>(null);
 export const NativePopupEscapeRootsContext = React.createContext<((tag: number) => () => void) | null>(null);
+/** Open lists that Android's arrow focus search must not leave. */
+export const NativePopupArrowRootsContext = React.createContext<((tag: number) => () => void) | null>(null);
 function usePopupRootBindings(enabled: boolean) {
   const [tags, setTags] = React.useState<number[]>([]);
   const register = React.useCallback((tag: number) => {
@@ -221,6 +223,7 @@ interface ScopeProps extends ViewProps {
   toolbarDialogTriggerTag?: number | undefined;
   popoverFocusTag?: number | undefined;
   popoverTriggerTag?: number | undefined;
+  popupArrowRoots?: readonly number[] | undefined;
   popupEscapeRoots?: readonly number[] | undefined;
   modalTabRoots?: readonly number[] | undefined;
   popupReturnExclusions?: readonly PopupReturnExclusion[] | undefined;
@@ -345,6 +348,7 @@ const popoverFocusCommands = scopeProps?.popoverFocusTag != null
       ) => void;
     }>({ supportedCommands: ["focusPopoverTarget", "recoverHiddenPopoverFocus"] })
   : null;
+const hasNativePopupArrowRoots = scopeProps?.popupArrowRoots != null;
 const hasNativePopupEscapeRoots = scopeProps?.popupEscapeRoots != null;
 const hasNativeModalTabs = scopeProps?.modalTabRoots != null;
 const hasPopupReturnExclusions = scopeProps?.popupReturnExclusions != null;
@@ -740,32 +744,6 @@ const none: readonly NativeHardwareKey[] = [];
 const noTargets: readonly NativeHardwareMenuTarget[] = [];
 const buttonActivationKeys: readonly NativeHardwareKey[] = ["Enter", " "];
 const compositeButtonActivationKeys: readonly NativeHardwareKey[] = [" "];
-
-export function NativeInlineEscapeScope({
-  active,
-  children,
-  onEscape,
-}: {
-  active: boolean;
-  children: React.ReactNode;
-  onEscape: React.KeyboardEventHandler;
-}) {
-  if (!HardwareScope) return children;
-  return (
-    <HardwareScope
-      collapsable={false}
-      style={styles.inline}
-      keyBindings={active ? escape : none}
-      onHardwareKey={(event) => {
-        if (!active) return;
-        scopedEvents.add(event.nativeEvent);
-        onEscape(nativeKeyboardEvent(event as unknown as React.SyntheticEvent, "Escape"));
-      }}
-    >
-      {children}
-    </HardwareScope>
-  );
-}
 
 export function NativeHardwarePopupTrigger({
   active,
@@ -1182,6 +1160,7 @@ export function NativeHardwarePopup({
   const [retainedExitTabAnchor, setRetainedExitTabAnchor] = React.useState<number>();
   useMenuFocusRegistration(scopeRef, open ? menuTargets : noTargets);
   const modalTabs = usePopupRootBindings(hasNativeModalTabs);
+  const popupArrows = usePopupRootBindings(hasNativePopupArrowRoots);
   const popupEscape = usePopupRootBindings(hasNativePopupEscapeRoots);
   const activeDialogMode = dialogCommands && open ? dialogKeyboardMode : undefined;
   React.useLayoutEffect(() => {
@@ -1226,6 +1205,7 @@ export function NativeHardwarePopup({
       } : undefined}
       retainedExitTabAnchor={hasNativeRetainedEscapeTab && !open ? retainedExitTabAnchor : undefined}
       modalTabRoots={modalTabs.tags}
+      popupArrowRoots={popupArrows.tags}
       popupEscapeRoots={popupEscape.tags}
       dialogKeyboardMode={activeDialogMode}
       popoverFocusTag={open ? popoverFocusTag : undefined}
@@ -1244,6 +1224,7 @@ export function NativeHardwarePopup({
       }}
     >
       <NativeModalTabContext.Provider value={modalTabs.register}>
+        <NativePopupArrowRootsContext.Provider value={popupArrows.register}>
         <NativePopupEscapeRootsContext.Provider value={popupEscape.register}>
         <NativePopoverFocusContext.Provider value={popoverFocus}>
           <NativeRetainedEscapeTabContext.Provider value={hasNativeRetainedEscapeTab ? setRetainedExitTabAnchor : null}>
@@ -1251,6 +1232,7 @@ export function NativeHardwarePopup({
           </NativeRetainedEscapeTabContext.Provider>
         </NativePopoverFocusContext.Provider>
         </NativePopupEscapeRootsContext.Provider>
+        </NativePopupArrowRootsContext.Provider>
       </NativeModalTabContext.Provider>
     </HardwareScope>
   );
@@ -1289,6 +1271,7 @@ export function NativeToastKeyboardHost({
     };
   }, []);
   const modalTabs = usePopupRootBindings(hasNativeModalTabs);
+  const popupArrows = usePopupRootBindings(hasNativePopupArrowRoots);
   const popupEscape = usePopupRootBindings(hasNativePopupEscapeRoots);
   const [returnExclusions, setReturnExclusions] = React.useState<PopupReturnExclusion[]>([]);
   const excludePopupReturn = React.useCallback((popupTag: number, referenceTag: number) => {
@@ -1437,6 +1420,7 @@ export function NativeToastKeyboardHost({
   return (
     <NativeContextMenuFocusContext.Provider value={contextMenuFocus}>
     <NativeModalTabContext.Provider value={modalTabs.register}>
+      <NativePopupArrowRootsContext.Provider value={popupArrows.register}>
       <NativePopupEscapeRootsContext.Provider value={popupEscape.register}>
       <NativePopupReturnExclusionContext.Provider value={hasPopupReturnExclusions ? excludePopupReturn : null}>
       <NativePopupViewFocusContext.Provider value={popupViewFocusCommands ? focusPopupView : null}>
@@ -1452,6 +1436,7 @@ export function NativeToastKeyboardHost({
             hoverEscapeId={scopeProps?.hoverEscapeId != null ? hoverEscapeId : undefined}
             unfocusedEscapeId={hasNativeUnfocusedEscape ? unfocusedEscapeId : undefined}
             modalTabRoots={modalTabs.tags}
+            popupArrowRoots={popupArrows.tags}
             popupEscapeRoots={popupEscape.tags}
             popupReturnExclusions={hasPopupReturnExclusions && returnExclusions.length ? returnExclusions : undefined}
             popupViewFocus={popupViewFocusCommands != null || undefined}
@@ -1492,6 +1477,7 @@ export function NativeToastKeyboardHost({
       </NativePopupViewFocusContext.Provider>
       </NativePopupReturnExclusionContext.Provider>
       </NativePopupEscapeRootsContext.Provider>
+      </NativePopupArrowRootsContext.Provider>
     </NativeModalTabContext.Provider>
     </NativeContextMenuFocusContext.Provider>
   );

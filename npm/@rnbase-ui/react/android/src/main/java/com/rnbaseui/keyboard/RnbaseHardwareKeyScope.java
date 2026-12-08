@@ -68,6 +68,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private final Set<String> bindings = new HashSet<>();
   private final Map<Integer, Set<String>> menuBindings = new HashMap<>();
   private int filterListTag = View.NO_ID;
+  private final Set<Integer> popupArrowRoots = new HashSet<>();
   private final Set<Integer> popupEscapeRoots = new HashSet<>();
   private int popupEscapeTarget = View.NO_ID;
   private final Map<Long, Long> popupEscapePresses = new HashMap<>();
@@ -175,6 +176,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   void setComboboxActiveOption(String label) {
     comboboxActiveOption = label;
+  }
+
+  void setPopupArrowRoots(ReadableArray tags) {
+    setTags(popupArrowRoots, tags);
   }
 
   void setPopupEscapeRoots(ReadableArray tags) {
@@ -1176,6 +1181,17 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     return false;
   }
 
+  private boolean insideEscapingList(View focused) {
+    if (focused instanceof EditText) return false;
+    for (View node = focused; node != this && node != null;
+        node = node.getParent() instanceof View parent ? parent : null) {
+      if (popupEscapeRoots.contains(node.getId()) && popupArrowRoots.contains(node.getId())) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   static boolean captureRegisteredKey(KeyEvent event, View focused) {
     if (focused == null || !focused.hasWindowFocus()) return false;
     RnbaseHardwareKeyScope owner = registeredInput(focused);
@@ -1311,7 +1327,32 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
         || popoverKeyboard.consumeContinuation(event) || dispatchToScope(event, false)
         || dialogKeyboard.consumeContinuation(event) || super.dispatchKeyEvent(event)
         || dialogKeyboard.handleTab(event) || handlePortalTab(event)
-        || preventPortalArrowIntoToolbar(event);
+        || preventPortalArrowIntoToolbar(event) || keepArrowInPopupList(event);
+  }
+
+  // Runs after the content has had the key, so only Android's own focus search is bounded.
+  private boolean keepArrowInPopupList(KeyEvent event) {
+    if (popupArrowRoots.isEmpty() || event.getAction() != KeyEvent.ACTION_DOWN || event.isCanceled()
+        || !event.hasNoModifiers()) return false;
+    int direction = switch (event.getKeyCode()) {
+      case KeyEvent.KEYCODE_DPAD_LEFT -> FOCUS_LEFT;
+      case KeyEvent.KEYCODE_DPAD_RIGHT -> FOCUS_RIGHT;
+      case KeyEvent.KEYCODE_DPAD_UP -> FOCUS_UP;
+      case KeyEvent.KEYCODE_DPAD_DOWN -> FOCUS_DOWN;
+      default -> 0;
+    };
+    View focused = direction == 0 ? null : findFocus();
+    if (focused == null || focused instanceof EditText || !focused.hasWindowFocus()) return false;
+    View list = focused;
+    while (list != null && !popupArrowRoots.contains(list.getId())) {
+      list = list.getParent() instanceof View parent ? parent : null;
+    }
+    if (list == null) return false;
+    for (View next = focused.focusSearch(direction); next != null;
+        next = next.getParent() instanceof View parent ? parent : null) {
+      if (next == list) return false;
+    }
+    return true;
   }
 
   private boolean preventPortalArrowIntoToolbar(KeyEvent event) {
@@ -1422,11 +1463,17 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
             return scope.menuKeyboard.handleTab(event, focused, menuItem, scope::emitMenuTab);
           }
         }
+        // A registered popup lies inside this scope, so it hears Escape before the scope's binding.
+        if (stockEscape && scope.handlePopupDescendantEscape(event, focused)) return true;
+        // With View key events an inline list hears Escape itself, so no outer binding may take it.
+        if (!stockEscape && event.getKeyCode() == KeyEvent.KEYCODE_ESCAPE
+            && scope.insideEscapingList(focused)) {
+          return false;
+        }
         if (typeaheadKey ? scope.handleTypeaheadKey(event, focused)
             : scope.handle(event, focused, preIme) || scope.toastKeyboard.handle(event, focused)) {
           return true;
         }
-        if (stockEscape && scope.handlePopupDescendantEscape(event, focused)) return true;
       }
       // Use the mounted ancestry, so a control rendered into a portal keeps Escape.
       // Inner keyboard scopes get the first chance to handle the press.

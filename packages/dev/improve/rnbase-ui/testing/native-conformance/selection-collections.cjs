@@ -3418,6 +3418,11 @@ const nativeContracts = {
     "<Select.Root /> › dynamic items › rewinds a retained viewport when the popup closes without a selection": 1,
     "<Select.Root /> › item-aligned popup interaction › scrolls a grown popup measured fractionally taller than its viewport": 1,
   },
+  "select-list-focus.native.test.tsx": {
+    "keeps Android arrow focus inside an open %s Select list": 2,
+    "routes Escape from the %s Select list to one scope": 2,
+    "asks the option a mouse presses to take focus, and leaves touch alone": 1,
+  },
   "select-popup-lifecycle.native.test.tsx": {
     "commits one value request and one close request from an externally opened controlled Select": 1,
   },
