@@ -1,0 +1,115 @@
+import * as React from "react";
+import { Platform, Pressable, Text, TurboModuleRegistry, View } from "react-native";
+import { OTPField } from "@rnbase-ui/react/otp-field";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const collector = `http://${Platform.OS === "android" ? "10.0.2.2" : "localhost"}:8896`;
+const control = { height: 44, width: 220, borderWidth: 1, paddingHorizontal: 8 };
+const button = { padding: 12, borderWidth: 1, width: 220 };
+const popupStyle = { backgroundColor: "white", width: 220, borderWidth: 1 };
+
+let scene = null;
+let sequence = 0;
+// Names this JavaScript runtime, so the replay never reads records from an earlier launch.
+const runtime = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function record(event, fields = {}) {
+  const body = JSON.stringify({ runtime, seq: ++sequence, scene, event, ...fields });
+  const send = (attempt) =>
+    fetch(collector, { method: "POST", body }).catch(() => attempt < 5 && setTimeout(send, 200, attempt + 1));
+  send(0);
+}
+
+// Records a named piece of component state each time it changes.
+const last = new Map();
+function observe(name, value) {
+  const next = JSON.stringify(value);
+  if (last.get(name) === next) return;
+  last.set(name, next);
+  record("state", { name, value });
+}
+
+const presenceRefs = new Map();
+function presence(name) {
+  if (!presenceRefs.has(name)) {
+    presenceRefs.set(name, (node) => {
+      if (!node) return undefined;
+      record("state", { name, value: true });
+      return () => record("state", { name, value: false });
+    });
+  }
+  return presenceRefs.get(name);
+}
+
+function focusProps(name) {
+  return {
+    onFocus: () => record("state", { name: name + "Focused", value: true }),
+    onBlur: () => record("state", { name: name + "Focused", value: false }),
+  };
+}
+
+const SLOTS = 6;
+
+// The upstream OTPFieldTest: six slots.
+function Otp({ lockAfter, ...props }) {
+  const [lock, setLock] = React.useState({});
+  const locking = React.useRef(false);
+  return (
+    <OTPField.Root
+      length={SLOTS}
+      onValueChange={(value, details) => record("value", { value, reason: details.reason })}
+      onValueInvalid={(value, details) => record("invalid", { value, reason: details.reason })}
+      style={{ flexDirection: "row", gap: 4 }}
+      {...props}
+      {...lock}
+    >
+      {Array.from({ length: SLOTS }, (_, index) => (
+        <OTPField.Input
+          key={index}
+          testID={"slot-" + index}
+          style={{ width: 44, height: 48, borderWidth: 1, textAlign: "center" }}
+          {...focusProps("slot" + index)}
+          onChange={(event) => {
+            record("change", { slot: index, text: event.nativeEvent.text });
+            // The lock arrives while the composition is still open.
+            if (lockAfter && !locking.current && event.nativeEvent.text === "abc") {
+              locking.current = true;
+              setTimeout(() => {
+                setLock({ [lockAfter]: true });
+                record("locked", { prop: lockAfter });
+              }, 1500);
+            }
+          }}
+        />
+      ))}
+    </OTPField.Root>
+  );
+}
+
+const scenes = {
+  "otp-174": () => <Otp validationType="alphanumeric" />,
+  "otp-206": () => <Otp />,
+  "otp-235": () => <Otp validationType="alphanumeric" defaultValue="12" />,
+  "otp-270-disabled": () => <Otp validationType="alphanumeric" lockAfter="disabled" />,
+  "otp-270-readOnly": () => <Otp validationType="alphanumeric" lockAfter="readOnly" />,
+};
+
+export default function App() {
+  const [current, setScene] = React.useState(null);
+  scene = current;
+  React.useEffect(() => {
+    record("ready", { bundle: TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL });
+  }, [current]);
+  return (
+    <PortalHost>
+      <View style={{ flex: 1, paddingTop: 80, paddingHorizontal: 44, alignItems: "flex-start" }}>
+        {current === null
+          ? Object.keys(scenes).map((name) => (
+              <Pressable key={name} testID={"scene-" + name} onPress={() => setScene(name)} style={{ padding: 9 }}>
+                <Text>{name}</Text>
+              </Pressable>
+            ))
+          : scenes[current]()}
+      </View>
+    </PortalHost>
+  );
+}

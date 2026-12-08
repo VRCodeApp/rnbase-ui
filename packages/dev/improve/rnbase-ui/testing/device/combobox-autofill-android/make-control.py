@@ -9,6 +9,12 @@ INPUT = "package/dist/native/combobox/input/ComboboxInput.native.js"
 HOST = "package/dist/native/rn-host.native.js"
 SCOPE = "package/dist/native/internals/NativeHardwareKeyScope.native.js"
 GUARD = "if (disabled || readOnly || multiple)\n            return;"
+NUMBER = "package/dist/native/number-field/input/NumberFieldInput.native.js"
+HOST_UNLOCKED = [("editable: inputEditable,", "editable: true,"),
+                 ("const isDisabled = getDisabled(disabled, ariaDisabled, accessibilityState?.disabled);",
+                  "const isDisabled = false;")]
+SCOPE_UNLOCKED = [('textInputMode = textInput.disabled ? "disabled" : textInput.readOnly ? "readonly" : "editable";',
+                   'textInputMode = "editable";')]
 
 CONTROLS = {
     # Every accepted dataset is discarded by the Combobox root.
@@ -19,6 +25,13 @@ CONTROLS = {
         ("else if (matchingValue != null) {", "else {"),
         ("setSelectedValue(matchingValue, details,", "setSelectedValue(matchingValue ?? nextValue, details,"),
     ]},
+    # A locked NumberField stays editable and registered for autofill.
+    "unlock-number": {
+        HOST: HOST_UNLOCKED,
+        SCOPE: SCOPE_UNLOCKED,
+        NUMBER: [("validateNativeAutofill && !textInput.disabled && !textInput.readOnly && (",
+                  "validateNativeAutofill && (")],
+    },
     # Read-only and disabled editors stay editable and registered.
     "unlock": {
         HOST: [("editable: inputEditable,", "editable: true,"),

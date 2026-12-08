@@ -36,6 +36,9 @@ SCENES = {
 for lock in ("readOnly", "disabled", "unlocked"):
     for name, fill in ((f"combo-{lock}-field", "b"), (f"combo-{lock}-plain", "b"), (f"auto-{lock}", "beta")):
         SCENES[name] = dict(fill=fill, focus="anchor", lock=lock, value=fill if lock == "unlocked" else None)
+    for place in ("field", "plain"):
+        SCENES[f"number-{lock}-{place}"] = dict(fill="42", focus="anchor", lock=lock, number=True,
+                                                value=42 if lock == "unlocked" else None)
 
 
 class AutofillReplay(Replay):
@@ -127,6 +130,23 @@ class AutofillReplay(Replay):
         values = [e for e in after if e["event"] == "value"]
         mounted = any(e["event"] == "list-mounted" for e in events)
         lock = spec.get("lock")
+        if spec.get("number"):
+            require(self.editor(initial) == "1", str(initial))
+            require([e["value"] for e in after if e["event"] == "anchor"] == [spec["fill"]], str(after))
+            invalid = [e["ariaInvalid"] for e in events if e["event"] == "invalid"]
+            result["ariaInvalid"] = invalid[-1]
+            if lock == "unlocked":
+                require([(e["value"], e["reason"]) for e in values] == [(spec["value"], "none")], str(after))
+                require(result["editor"] == spec["fill"], str(result))
+            else:
+                require(not values, str(after))
+                require(result["editor"] == "1", str(result))
+            if scene.endswith("-field"):
+                require("server error" in self.texts(initial), str(initial))
+                if lock != "unlocked":
+                    require("server error" in result["visible"], str(result))
+                    require(invalid[-1] == (True if lock == "readOnly" else None), str(invalid))
+            return result
         if lock:
             require(self.editor(nodes, "anchor") == spec["fill"], f"The dataset never reached the anchor: {nodes}")
             require([e["value"] for e in after if e["event"] == "anchor"] == [spec["fill"]], str(after))
@@ -194,7 +214,8 @@ class AutofillReplay(Replay):
             self.verify_bundle(next(e for e in before if e["event"] == "ready"),
                                ["combobox/input/ComboboxInput.native.js", "combobox/root/AriaCombobox.native.js",
                                 "combobox/input/nativeComboboxInputProps.native.js",
-                                "autocomplete/root/AutocompleteRoot.native.js"],
+                                "autocomplete/root/AutocompleteRoot.native.js",
+                                "number-field/input/NumberFieldInput.native.js"],
                                platform="android", metro_host="10.0.2.2")
         print(scene, entry["status"], entry.get("failure", "")[:600], flush=True)
         return entry["status"] == "passed"

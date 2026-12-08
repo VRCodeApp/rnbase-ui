@@ -15,6 +15,8 @@ On an API 36 emulator, the React Native 0.88.1 Fabric app received each fill fro
 | createItems 1149       | `2` and `Bob` each delivered the derived value `2` and showed `Bob`.                                                                        |
 | ComboboxRoot 4600      | In all four arrangements the locked editor stayed empty with no callback, nothing selected, and the Field's server error unchanged.         |
 | Autocomplete 567/699   | The read-only and disabled editors stayed empty with no value callback.                                                                     |
+| NumberFieldRoot 1953   | Inside a Field, the locked editor kept `1` with no callback, and the server error and `aria-invalid` stayed.                                |
+| NumberFieldRoot 1995   | Outside a Field, the locked editor kept `1` with no callback.                                                                               |
 
 The inputs set `autoComplete`, which is how a native Combobox editor opts into autofill. Upstream's hidden HTML input is only its way of injecting the fill.
 
@@ -32,11 +34,13 @@ Android does not offer suggestions to a locked editor. Each locked scene therefo
 
 Packed files share one fixed timestamp, and Metro then reuses a previous transform even though the source map shows the new bytes. `stage-control.sh` touches the extracted files for that reason.
 
+The NumberField scenes opt in with `validateNativeAutofill`. Android names a disabled NumberField as a fill target and offers a read-only one nothing. `number-unlocked-field` and `number-unlocked-plain` receive `42` once. The `unlock-number` control keeps locked editors editable and registered, and all four locked scenes receive `42`. NumberFieldRoot 1953 and 1995 stay partial, because they also assert that the browser's hidden number input exists.
+
 ComboboxRoot 5084 and 5127 are not part of this replay: upstream fills while the popup editor is unmounted, and Android needs a mounted editor.
 
 ## Native code correction
 
-Until 2026-12-08 the Android app here compiled the library's Java from a different scratch app, because a copied autolinking cache named it. The JavaScript was the recorded package. All matched scenes passed again on a correctly linked app. See `relinkedNative` in `observations.json`.
+Until 2026-12-08 the Android app here compiled the library's Java from a different scratch app, because a copied autolinking cache named it. The JavaScript was the recorded package. All matched scenes passed again on a correctly linked app. See `relinkedNative` in `observations.json`. The Android controls were also rebuilt on that app, and each failed on a behavior check. See `rebuiltControls`.
 
 ## Replay
 

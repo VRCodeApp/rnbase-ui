@@ -713,5 +713,253 @@
       "combobox/input/nativeComboboxInputProps.native.js": "96a14d03a9e709ffbddebfb5d13181777afef2d2bddd926315a4180b3a865bd5",
       "autocomplete/root/AutocompleteRoot.native.js": "07b4a0ecd72a87a70e41e503ccccb87d94cbe7df93cb9abad2a0530a22b54288"
     }
+  },
+  "rebuiltControls": {
+    "appSha256": "005e217dde4f6401c00e0aeb746eabcf864775d187b69a5b5da85fd5305b049b",
+    "note": "Built from the 61918f92 packages on an app whose autolinking points at its own installed library. Each control failed on a behavior check.",
+    "drop-fill": {
+      "reactPackageSha256": "98cbf032a1c6f998c2a682c19788cd449be13faac00541f5e99d1fddcdb15b92",
+      "results": {
+        "open-stays": "[]",
+        "object-value": "[]",
+        "object-label": "[]",
+        "rendered-case": "[]",
+        "serialized-first": "[]",
+        "empty-label": "[]",
+        "items-rendered": "[]",
+        "no-force-mount": "[]",
+        "field-dirty": "[]",
+        "replacement": "{'callbacks': [], 'visible': ['b', 'Selected: b'], 'editor': 'b'}",
+        "derived-value": "[]",
+        "derived-label": "[]"
+      }
+    },
+    "commit-any": {
+      "reactPackageSha256": "5ab190284ea8a3ae9225fcc7b75a32c63de4608c696cfd971fd3f8672fbb9463",
+      "results": {
+        "multiple": "[{'scene': 'multiple', 'event': 'value', 'value': 'apple', 'reason': 'none'}]",
+        "unmatched": "[{'scene': 'unmatched', 'event': 'value', 'value': 'orange', 'reason': 'none'}]"
+      }
+    },
+    "unlock": {
+      "reactPackageSha256": "867b33bfd20ee5887c5bbf3dd6a9149ab135a318f2cf94402f3755cbab6b6efe",
+      "results": {
+        "combo-readOnly-field": "[{'scene': 'combo-readOnly-field', 'event': 'anchor', 'value': 'b'}, {'scene': 'combo-readOnly-field', 'event': 'list-mounted'}, {'scene': 'combo-readOnly-field', 'event': 'value', 'value': 'b', 'reason': 'none'}, {'scen",
+        "combo-readOnly-plain": "[{'scene': 'combo-readOnly-plain', 'event': 'anchor', 'value': 'b'}, {'scene': 'combo-readOnly-plain', 'event': 'list-mounted'}, {'scene': 'combo-readOnly-plain', 'event': 'value', 'value': 'b', 'reason': 'none'}, {'scen",
+        "auto-readOnly": "[{'scene': 'auto-readOnly', 'event': 'anchor', 'value': 'beta'}, {'scene': 'auto-readOnly', 'event': 'value', 'value': 'beta', 'reason': 'none'}]",
+        "combo-disabled-field": "[{'scene': 'combo-disabled-field', 'event': 'anchor', 'value': 'b'}, {'scene': 'combo-disabled-field', 'event': 'list-mounted'}, {'scene': 'combo-disabled-field', 'event': 'value', 'value': 'b', 'reason': 'none'}, {'scen",
+        "combo-disabled-plain": "[{'scene': 'combo-disabled-plain', 'event': 'anchor', 'value': 'b'}, {'scene': 'combo-disabled-plain', 'event': 'list-mounted'}, {'scene': 'combo-disabled-plain', 'event': 'value', 'value': 'b', 'reason': 'none'}, {'scen",
+        "auto-disabled": "[{'scene': 'auto-disabled', 'event': 'anchor', 'value': 'beta'}, {'scene': 'auto-disabled', 'event': 'value', 'value': 'beta', 'reason': 'none'}]"
+      }
+    }
+  },
+  "numberFieldLocks": {
+    "android": {
+      "appSha256": "147977481f3251e15d67ac275c494ea4d916baa63d9c27e4e738acaee4adf427",
+      "packages": {
+        "react": "2b186460d95cb6d7fa5d454050fe5f1148feccdf3d475b1fd728656d93dd9f1b",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedFixtureSha256": "dfbcf13d530c8d1ebfc2054a65c96c674d61406efbaae7671f4ecfaca70a8c34",
+      "servedModules": {
+        "combobox/input/ComboboxInput.native.js": "ea04d9009d6a79bc570c867e1710a2abf1c25111a3dd4e520e7e080889bea666",
+        "combobox/root/AriaCombobox.native.js": "0de8da7af7f4c8ec3226ce2f9ec94341e7382e4341d1162f447bf55f24ffc8ae",
+        "combobox/input/nativeComboboxInputProps.native.js": "96a14d03a9e709ffbddebfb5d13181777afef2d2bddd926315a4180b3a865bd5",
+        "autocomplete/root/AutocompleteRoot.native.js": "07b4a0ecd72a87a70e41e503ccccb87d94cbe7df93cb9abad2a0530a22b54288",
+        "number-field/input/NumberFieldInput.native.js": "3c74b6310ba8f4b9f9a364fa1ee752657f300bc68bf3581376c408c4e78c2da5"
+      },
+      "results": {
+        "number-readOnly-field": "passed",
+        "number-disabled-field": "passed",
+        "number-readOnly-plain": "passed",
+        "number-disabled-plain": "passed",
+        "number-unlocked-field": "passed",
+        "number-unlocked-plain": "passed"
+      },
+      "cases": {
+        "number-readOnly-field": {
+          "provider": ["offer 42 type=1 locked=0"],
+          "initial": ["Fixture anchor 42", "1", "server error", "Clean"],
+          "callbacks": [
+            {
+              "scene": "number-readOnly-field",
+              "event": "invalid",
+              "ariaInvalid": true
+            },
+            {
+              "scene": "number-readOnly-field",
+              "event": "invalid",
+              "ariaInvalid": true
+            },
+            {
+              "scene": "number-readOnly-field",
+              "event": "anchor",
+              "value": "42"
+            }
+          ],
+          "visible": ["42", "1", "server error", "Clean"],
+          "editor": "1",
+          "ariaInvalid": true,
+          "status": "passed"
+        },
+        "number-disabled-field": {
+          "provider": ["locked-target type=1 enabled=false", "offer 42 type=1 locked=1"],
+          "initial": ["Fixture anchor 42", "1", "server error", "Clean"],
+          "callbacks": [
+            {
+              "scene": "number-disabled-field",
+              "event": "invalid",
+              "ariaInvalid": null
+            },
+            {
+              "scene": "number-disabled-field",
+              "event": "invalid",
+              "ariaInvalid": null
+            },
+            {
+              "scene": "number-disabled-field",
+              "event": "anchor",
+              "value": "42"
+            }
+          ],
+          "visible": ["42", "1", "server error", "Clean"],
+          "editor": "1",
+          "ariaInvalid": null,
+          "status": "passed"
+        },
+        "number-readOnly-plain": {
+          "provider": ["offer 42 type=1 locked=0"],
+          "initial": ["Fixture anchor 42", "1"],
+          "callbacks": [
+            {
+              "scene": "number-readOnly-plain",
+              "event": "invalid",
+              "ariaInvalid": null
+            },
+            {
+              "scene": "number-readOnly-plain",
+              "event": "anchor",
+              "value": "42"
+            }
+          ],
+          "visible": ["42", "1"],
+          "editor": "1",
+          "ariaInvalid": null,
+          "status": "passed"
+        },
+        "number-disabled-plain": {
+          "provider": ["locked-target type=1 enabled=false", "offer 42 type=1 locked=1"],
+          "initial": ["Fixture anchor 42", "1"],
+          "callbacks": [
+            {
+              "scene": "number-disabled-plain",
+              "event": "invalid",
+              "ariaInvalid": null
+            },
+            {
+              "scene": "number-disabled-plain",
+              "event": "anchor",
+              "value": "42"
+            }
+          ],
+          "visible": ["42", "1"],
+          "editor": "1",
+          "ariaInvalid": null,
+          "status": "passed"
+        },
+        "number-unlocked-field": {
+          "provider": ["locked-target type=1 enabled=true", "offer 42 type=1 locked=1"],
+          "initial": ["Fixture anchor 42", "1", "server error", "Clean"],
+          "callbacks": [
+            {
+              "scene": "number-unlocked-field",
+              "event": "invalid",
+              "ariaInvalid": true
+            },
+            {
+              "scene": "number-unlocked-field",
+              "event": "invalid",
+              "ariaInvalid": true
+            },
+            {
+              "scene": "number-unlocked-field",
+              "event": "anchor",
+              "value": "42"
+            },
+            {
+              "scene": "number-unlocked-field",
+              "event": "value",
+              "value": 42,
+              "reason": "none"
+            },
+            {
+              "scene": "number-unlocked-field",
+              "event": "invalid",
+              "ariaInvalid": true
+            },
+            {
+              "scene": "number-unlocked-field",
+              "event": "validate",
+              "value": 42
+            },
+            {
+              "scene": "number-unlocked-field",
+              "event": "invalid",
+              "ariaInvalid": null
+            },
+            {
+              "scene": "number-unlocked-field",
+              "event": "invalid",
+              "ariaInvalid": null
+            }
+          ],
+          "visible": ["42", "42", "Dirty"],
+          "editor": "42",
+          "ariaInvalid": null,
+          "status": "passed"
+        },
+        "number-unlocked-plain": {
+          "provider": ["locked-target type=1 enabled=true", "offer 42 type=1 locked=1"],
+          "initial": ["Fixture anchor 42", "1"],
+          "callbacks": [
+            {
+              "scene": "number-unlocked-plain",
+              "event": "invalid",
+              "ariaInvalid": null
+            },
+            {
+              "scene": "number-unlocked-plain",
+              "event": "anchor",
+              "value": "42"
+            },
+            {
+              "scene": "number-unlocked-plain",
+              "event": "value",
+              "value": 42,
+              "reason": "none"
+            },
+            {
+              "scene": "number-unlocked-plain",
+              "event": "invalid",
+              "ariaInvalid": null
+            }
+          ],
+          "visible": ["42", "42"],
+          "editor": "42",
+          "ariaInvalid": null,
+          "status": "passed"
+        }
+      }
+    },
+    "unlock-number": {
+      "appSha256": "147977481f3251e15d67ac275c494ea4d916baa63d9c27e4e738acaee4adf427",
+      "reactPackageSha256": "ec9e63bdcd42cd218c72f157a6ae0690884f4d7ff13c2c7c4dfcf31c0f96e7f7",
+      "results": {
+        "number-readOnly-field": "[{'scene': 'number-readOnly-field', 'event': 'anchor', 'value': '42'}, {'scene': 'number-readOnly-field', 'event': 'value', 'value': 42, 'reason': 'none'}, {'scene': 'number-readOnly-field', 'event': 'invalid', 'ariaInva",
+        "number-disabled-field": "[{'scene': 'number-disabled-field', 'event': 'anchor', 'value': '42'}, {'scene': 'number-disabled-field', 'event': 'value', 'value': 42, 'reason': 'none'}, {'scene': 'number-disabled-field', 'event': 'invalid', 'ariaInva",
+        "number-readOnly-plain": "[{'scene': 'number-readOnly-plain', 'event': 'anchor', 'value': '42'}, {'scene': 'number-readOnly-plain', 'event': 'value', 'value': 42, 'reason': 'none'}, {'scene': 'number-readOnly-plain', 'event': 'invalid', 'ariaInva",
+        "number-disabled-plain": "[{'scene': 'number-disabled-plain', 'event': 'anchor', 'value': '42'}, {'scene': 'number-disabled-plain', 'event': 'value', 'value': 42, 'reason': 'none'}, {'scene': 'number-disabled-plain', 'event': 'invalid', 'ariaInva"
+      }
+    }
   }
 }

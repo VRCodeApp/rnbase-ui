@@ -4,6 +4,7 @@ import { Autocomplete } from "@rnbase-ui/react/autocomplete";
 import { Combobox } from "@rnbase-ui/react/combobox";
 import { Field } from "@rnbase-ui/react/field";
 import { Form } from "@rnbase-ui/react/form";
+import { NumberField } from "@rnbase-ui/react/number-field";
 import { PortalHost } from "@rnbase-ui/react/host";
 
 const control = { height: 48, width: 240, borderWidth: 1 };
@@ -258,6 +259,47 @@ for (const lock of ["readOnly", "disabled", "unlocked"]) {
       </Field.Root>
     </Locked>
   );
+}
+
+// NumberFieldRoot 1953 and 1995
+for (const lock of ["readOnly", "disabled", "unlocked"]) {
+  for (const place of ["field", "plain"]) {
+    const scene = `number-${lock}-${place}`;
+    scenes[scene] = () => {
+      const number = (
+        <NumberField.Root
+          name={place === "field" ? undefined : "quantity"}
+          defaultValue={1}
+          readOnly={lock === "readOnly"}
+          disabled={lock === "disabled"}
+          onValueChange={(value, details) => record(scene, "value", { value, reason: details.reason })}
+        >
+          <NumberField.Input
+            testID="target"
+            placeholder="Fixture locked number"
+            autoComplete="postal-code"
+            validateNativeAutofill
+            style={control}
+            render={(props) => {
+              record(scene, "invalid", { ariaInvalid: props["aria-invalid"] ?? null });
+              return <TextInput {...props} />;
+            }}
+          />
+        </NumberField.Root>
+      );
+      return (
+        <Locked scene={scene} fill="42">
+          {place === "field" ? (
+            <FieldState scene={scene} name="quantity" errors={{ quantity: "server error" }}>
+              {number}
+            </FieldState>
+          ) : (
+            number
+          )}
+        </Locked>
+      );
+    };
+  }
 }
 
 export default function App() {

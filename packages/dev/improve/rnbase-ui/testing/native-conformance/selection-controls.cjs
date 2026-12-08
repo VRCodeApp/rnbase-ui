@@ -101,6 +101,21 @@ const iosTextModulesEvidence = (scene, platform = "ios-fabric-27.2") => ({
   scene,
 });
 
+/** An OTP composition case replayed with an installed composing keyboard and on the iPhone. */
+function otpComposition(line, title, scene) {
+  return {
+    title: "<OTPField.Input /> › " + title,
+    line,
+    platformEvidence: {
+      platform: "android-fabric-api-36",
+      status: "passed",
+      receipt: "../device/otp-composition-android/observations.json",
+      scene,
+      ios: iosTextModulesEvidence(scene),
+    },
+  };
+}
+
 function otpPasteEvidence(part, line) {
   return {
     platform: "android-jvm-api-35",
@@ -1698,10 +1713,22 @@ const dedicatedCases = {
   },
   "otp-field/input/OTPFieldInput.test.tsx": {
     "otp-composition.native.test.tsx": [
-      "<OTPField.Input /> › does not commit a composition that ends after the field becomes $prop",
-      "<OTPField.Input /> › reports characters rejected from a committed IME composition",
-      "<OTPField.Input /> › ignores keyboard commands while a composition is buffered",
-      "<OTPField.Input /> › commits an IME composition once on compositionend instead of per intermediate change",
+      otpComposition(
+        270,
+        "does not commit a composition that ends after the field becomes $prop",
+        "otp-270-disabled",
+      ),
+      otpComposition(
+        206,
+        "reports characters rejected from a committed IME composition",
+        "otp-206",
+      ),
+      otpComposition(235, "ignores keyboard commands while a composition is buffered", "otp-235"),
+      otpComposition(
+        174,
+        "commits an IME composition once on compositionend instead of per intermediate change",
+        "otp-174",
+      ),
     ],
     "otp-slot-names.native.test.tsx": [
       "<OTPField.Input /> › keeps the shared label on the first slot even if an aria-label is provided",
@@ -2411,46 +2438,7 @@ const behaviorResiduals = [
       scene: "child-click",
     },
   },
-  {
-    file: "src/otp-field/input/OTPFieldInput.test.tsx",
-    line: 235,
-    title: "<OTPField.Input /> › ignores keyboard commands while a composition is buffered",
-    remaining:
-      "Stock Android InputConnection erases marked a in same-message and later-message batches. The opt-in editor bridge identifies the deferred Backspace and preserves 12 and focus on slot three. Independent Backspace removes 2 once, including a keyless replacement and fresh edits within the open batch. An ordinarily autolinked iPhone app keeps slot three focused with no callback while a HID Backspace deletes UIKit marked text. Installed Android transport, release builds, OEM keyboards and browser key ordering remain open.",
-    platformEvidence: {
-      platform: "android-jvm-api-35",
-      status: "passed",
-      nativeFile: "otp-editor-window.native.test.tsx",
-      receipt: "android-focus-scope/otp-split-composition.ndjson",
-      scenes: ["input-235-together", "input-235-split"],
-      ios: iosTextModulesEvidence("otp-235"),
-    },
-  },
-  {
-    file: "src/otp-field/input/OTPFieldInput.test.tsx",
-    line: 174,
-    title:
-      "<OTPField.Input /> › commits an IME composition once on compositionend instead of per intermediate change",
-    remaining:
-      "In both mounted Android key profiles the first stock editor holds d, dd and ddd with zero callbacks. Finishing the unchanged mark commits ddd once, fills the first three slots and focuses slot four. An ordinarily autolinked iPhone app matches the whole sequence with UIKit marked text. Camoufox verifies the dispatched non-Android DOM events. Installed Android Fabric and OS keyboard delivery remain open.",
-    platformEvidence: {
-      platform: "android-jvm-api-35",
-      status: "passed",
-      nativeFile: "otp-editor-window.native.test.tsx",
-      receipt: "android-focus-scope/otp-android-marked-policy.ndjson",
-      scene: "input-174",
-      ios: iosTextModulesEvidence("otp-174"),
-    },
-  },
   ...[
-    [
-      "reports characters rejected from a committed IME composition",
-      "The packed Android OTP and an ordinarily autolinked iPhone app buffer 1a without callbacks. Finishing the composition reports 1a as invalid once, commits 1 once and focuses slot two. The iPhone used UIKit marked text. Installed Android Fabric, OS keyboard delivery and Safari composition events remain open.",
-    ],
-    [
-      "does not commit a composition that ends after the field becomes $prop",
-      "The Android renderer and an ordinarily autolinked iPhone app buffer abc in slot one. Finishing after the field becomes disabled or readOnly leaves six empty slots with zero value callbacks. Installed Android Fabric, OS keyboard delivery and browser composition events remain open.",
-    ],
     [
       "selects the slot value on mousedown",
       "A stock API 35 ReactEditText selects the filled digit after a real mouse-down and before release. A second press on an already focused editor selects its collapsed caret again. The fixture measures both native selection endpoints, retains stock release focus timing, and checks selection restoration after release. Installed Fabric transport, iOS pointer delivery and the browser mousedown remain open.",
@@ -2490,12 +2478,6 @@ const behaviorResiduals = [
     title: "<OTPField.Input /> › " + title,
     remaining,
     ...(scene && { platformEvidence: otpLabelEvidence(scene) }),
-    ...(title === "reports characters rejected from a committed IME composition" && {
-      platformEvidence: iosTextModulesEvidence("otp-206"),
-    }),
-    ...(title === "does not commit a composition that ends after the field becomes $prop" && {
-      platformEvidence: iosTextModulesEvidence("otp-270-disabled"),
-    }),
   })),
   {
     file: "src/otp-field/input/OTPFieldInput.android.test.tsx",
@@ -2574,7 +2556,15 @@ const behaviorResiduals = [
     file: "src/number-field/root/NumberFieldRoot.test.tsx",
     title: "<NumberField /> › Form › " + title,
     remaining:
-      "Checks the visible TextInput replacement payload and the field's callback, validation or locked state. OS autofill delivery and the browser hidden-input path remain unverified.",
+      "On installed Android a system autofill dataset aimed at the locked NumberField changes nothing: no value callback, the editor keeps 1, and inside a Field the server error and aria-invalid stay. The same route fills an unlocked editor. The upstream assertion that a hidden type=number input exists is browser-only.",
+    platformEvidence: {
+      platform: "android-fabric-api-36",
+      status: "passed",
+      receipt: "../device/combobox-autofill-android/observations.json",
+      scene: title.endsWith("inside Field")
+        ? "number-readOnly-field and number-disabled-field"
+        : "number-readOnly-plain and number-disabled-plain",
+    },
   })),
   ...[
     [

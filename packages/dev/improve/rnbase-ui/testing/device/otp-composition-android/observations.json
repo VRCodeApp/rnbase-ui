@@ -1,0 +1,267 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamCases": {
+    "otp-174": "otp-field/input/OTPFieldInput.test.tsx:174",
+    "otp-206": "otp-field/input/OTPFieldInput.test.tsx:206",
+    "otp-235": "otp-field/input/OTPFieldInput.test.tsx:235",
+    "otp-270-disabled": "otp-field/input/OTPFieldInput.test.tsx:270",
+    "otp-270-readOnly": "otp-field/input/OTPFieldInput.test.tsx:270"
+  },
+  "android": {
+    "appSha256": "147977481f3251e15d67ac275c494ea4d916baa63d9c27e4e738acaee4adf427",
+    "imeApkSha256": "4943cd74c148a142f733eec071f12e9750749c9b610df5a022dbfc8e98ba0e52",
+    "packages": {
+      "react": "2b186460d95cb6d7fa5d454050fe5f1148feccdf3d475b1fd728656d93dd9f1b",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "servedFixtureSha256": "b940dc8b84e571b589ad9bc14972ed6c4fd340d0ffffe90d268092379096a127",
+    "servedModules": {
+      "otp-field/input/OTPFieldInput.native.js": "bcd86305ca4978d2cb2dca1da29135ed70c796bebb71765b7cd360cc78c38bfc",
+      "otp-field/root/OTPFieldRoot.native.js": "765c10b28edc1645ecec160a541cdcca1253e689cde553d5aab649c5bb4d2068"
+    },
+    "results": {
+      "otp-174": "passed",
+      "otp-206": "passed",
+      "otp-235": "passed",
+      "otp-270-disabled": "passed",
+      "otp-270-readOnly": "passed"
+    },
+    "cases": {
+      "otp-174": {
+        "steps": [
+          {
+            "action": "tap slot-0",
+            "afterRecord": 2
+          },
+          {
+            "action": "ime compose d",
+            "afterRecord": 4
+          },
+          {
+            "ime": "op=compose text=d sent=true editor=com.rnbaseui.hoveraudit"
+          },
+          {
+            "action": "ime compose dd",
+            "afterRecord": 5
+          },
+          {
+            "ime": "op=compose text=dd sent=true editor=com.rnbaseui.hoveraudit"
+          },
+          {
+            "action": "ime compose ddd",
+            "afterRecord": 6
+          },
+          {
+            "ime": "op=compose text=ddd sent=true editor=com.rnbaseui.hoveraudit"
+          },
+          {
+            "step": "composing",
+            "slots": ["ddd", "", "", "", "", ""],
+            "focusedSlot": 0
+          },
+          {
+            "action": "ime finish",
+            "afterRecord": 7
+          },
+          {
+            "ime": "op=finish text= sent=true editor=com.rnbaseui.hoveraudit"
+          },
+          {
+            "step": "finished",
+            "slots": ["d", "d", "d", "", "", ""],
+            "focusedSlot": 3
+          },
+          {
+            "step": "one commit",
+            "valueCalls": [
+              {
+                "value": "ddd",
+                "reason": "input-change"
+              }
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "value",
+            "value": "ddd",
+            "reason": "input-change"
+          }
+        ]
+      },
+      "otp-206": {
+        "steps": [
+          {
+            "action": "tap slot-0",
+            "afterRecord": 2
+          },
+          {
+            "action": "ime compose 1a",
+            "afterRecord": 4
+          },
+          {
+            "ime": "op=compose text=1a sent=true editor=com.rnbaseui.hoveraudit"
+          },
+          {
+            "action": "ime finish",
+            "afterRecord": 6
+          },
+          {
+            "ime": "op=finish text= sent=true editor=com.rnbaseui.hoveraudit"
+          },
+          {
+            "step": "finished",
+            "slots": ["1", "", "", "", "", ""],
+            "focusedSlot": 1
+          },
+          {
+            "step": "reported",
+            "invalidCalls": [
+              {
+                "value": "1a",
+                "reason": "input-change"
+              }
+            ]
+          },
+          {
+            "step": "one commit",
+            "valueCalls": [
+              {
+                "value": "1",
+                "reason": "input-change"
+              }
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "value",
+            "value": "1",
+            "reason": "input-change"
+          }
+        ]
+      },
+      "otp-235": {
+        "steps": [
+          {
+            "action": "tap slot-2",
+            "afterRecord": 2
+          },
+          {
+            "action": "ime compose a",
+            "afterRecord": 4
+          },
+          {
+            "ime": "op=compose text=a sent=true editor=com.rnbaseui.hoveraudit"
+          },
+          {
+            "step": "composing",
+            "slots": ["1", "2", "a", "", "", ""],
+            "focusedSlot": 2
+          },
+          {
+            "action": "key backspace",
+            "afterRecord": 4
+          },
+          {
+            "step": "Backspace while composing",
+            "slots": ["1", "2", "a", "", "", ""],
+            "focusedSlot": 2
+          },
+          {
+            "action": "ime erase",
+            "afterRecord": 5
+          },
+          {
+            "ime": "op=erase text= sent=true editor=com.rnbaseui.hoveraudit"
+          },
+          {
+            "step": "composition ended empty",
+            "slots": ["1", "2", "", "", "", ""],
+            "focusedSlot": 2
+          }
+        ],
+        "callbacks": []
+      },
+      "otp-270-disabled": {
+        "steps": [
+          {
+            "action": "tap slot-0",
+            "afterRecord": 2
+          },
+          {
+            "action": "ime compose abc",
+            "afterRecord": 4
+          },
+          {
+            "ime": "op=compose text=abc sent=true editor=com.rnbaseui.hoveraudit"
+          },
+          {
+            "action": "ime finish",
+            "afterRecord": 6
+          },
+          {
+            "ime": "op=finish text= sent=true editor=com.rnbaseui.hoveraudit"
+          },
+          {
+            "step": "nothing committed",
+            "slots": ["", "", "", "", "", ""],
+            "valueCalls": []
+          }
+        ],
+        "callbacks": []
+      },
+      "otp-270-readOnly": {
+        "steps": [
+          {
+            "action": "tap slot-0",
+            "afterRecord": 2
+          },
+          {
+            "action": "ime compose abc",
+            "afterRecord": 4
+          },
+          {
+            "ime": "op=compose text=abc sent=true editor=com.rnbaseui.hoveraudit"
+          },
+          {
+            "action": "ime finish",
+            "afterRecord": 6
+          },
+          {
+            "ime": "op=finish text= sent=true editor=com.rnbaseui.hoveraudit"
+          },
+          {
+            "step": "nothing committed",
+            "slots": ["", "", "", "", "", ""],
+            "valueCalls": []
+          }
+        ],
+        "callbacks": []
+      }
+    }
+  },
+  "negativeControls": {
+    "ignore-composition": {
+      "reactPackageSha256": "a146390c13a28fcf3b1c5dc52c81ee25eb4f398b5609b2b3fc8f2397f9c79ba5",
+      "results": {
+        "otp-174": "Committed while composing: ['d', 'ddd', 'dddddd']",
+        "otp-206": "Rejected while composing: [{'value': '1a', 'reason': 'input-change'}]",
+        "otp-235": "composing: expected (['1', '2', 'a', '', '', ''], [2]), observed (['1', '2', 'a', '', '', ''], [3])"
+      }
+    },
+    "no-key-guard": {
+      "reactPackageSha256": "6ac3b2fb0d5c9fb107b055f4502c3fe3d5372f6c9a160f0a7a1b273c16e42966",
+      "results": {
+        "otp-235": "composition ended empty: expected (['1', '2', '', '', '', ''], [2]), observed (['1', '', '', '', '', ''], [1])"
+      }
+    },
+    "commit-locked": {
+      "reactPackageSha256": "7aecb7c02f8d285e7523bd60982daaeb5e553739c75717c32e02a082cfd7fd72",
+      "results": {
+        "otp-270-disabled": "Slots: ['a', 'b', 'c', '', '', '']",
+        "otp-270-readOnly": "Slots: ['a', 'b', 'c', '', '', '']"
+      }
+    }
+  }
+}
