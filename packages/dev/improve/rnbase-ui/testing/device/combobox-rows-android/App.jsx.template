@@ -356,7 +356,75 @@ function TriggerList({ inputInPopup, keepMounted }) {
   );
 }
 
+// ComboboxTrigger 515
+function ReaderTrigger() {
+  return (
+    <Combobox.Root items={["Apple", "Banana"]} onOpenChange={(open, details) => record("open", { open, reason: details.reason })}>
+      <Combobox.Input {...editor} {...editorProps("input")} />
+      <Combobox.Trigger testID="trigger" style={button}>
+        <Text>Open</Text>
+      </Combobox.Trigger>
+      <Popup Parts={Combobox}>{(value) => option(value)}</Popup>
+    </Combobox.Root>
+  );
+}
+
+// ComboboxLabel 89
+function ReaderLabel() {
+  return (
+    <Combobox.Root onOpenChange={(open, details) => record("open", { open, reason: details.reason })}>
+      <Combobox.Label render={<Text id="custom" testID="label" />}>Fruit</Combobox.Label>
+      <Combobox.Trigger testID="trigger" style={button}>
+        <Text>Open</Text>
+      </Combobox.Trigger>
+      <Combobox.Portal>
+        <Combobox.Positioner>
+          <Combobox.Popup style={popup}>
+            <Combobox.Input {...editor} {...editorProps("input")} />
+          </Combobox.Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </Combobox.Root>
+  );
+}
+
+// ComboboxRoot 1406 and 1453
+function DismissButtons({ editorOutside }) {
+  const input = <Combobox.Input testID="input" aria-label="Combobox input" {...editor} {...editorProps("input")} />;
+  return (
+    <View>
+      <Button id="outside" onPress={() => record("press", { id: "outside" })}>Outside</Button>
+      <Combobox.Root
+        items={["Apple", "Banana"]}
+        defaultOpen={!editorOutside}
+        modal={!editorOutside}
+        onOpenChange={(open, details) => record("open", { open, reason: details.reason })}
+      >
+        {editorOutside ? (
+          input
+        ) : (
+          <Combobox.Trigger testID="trigger" style={button}>
+            <Text>Open</Text>
+          </Combobox.Trigger>
+        )}
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup testID="popup" aria-label="Demo" style={popup}>
+              {editorOutside ? null : input}
+              <Combobox.List>{(value) => option(value)}</Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    </View>
+  );
+}
+
 const scenes = {
+  "reader-515": () => <ReaderTrigger />,
+  "reader-89": () => <ReaderLabel />,
+  "reader-1406": () => <DismissButtons />,
+  "reader-1453": () => <DismissButtons editorOutside />,
   "blur-1876": () => <BlurThenChange />,
   "blur-1925": () => <ResolveAfterBlur />,
   "hover-2190": () => <LateSelection />,

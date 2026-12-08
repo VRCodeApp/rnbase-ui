@@ -12,9 +12,17 @@ ROOT = NATIVE + "combobox/root/AriaCombobox.native.js"
 ITEM = NATIVE + "combobox/item/ComboboxItem.native.js"
 UTILS = NATIVE + "combobox/utils/nativeCombobox.native.js"
 STORE = NATIVE + "utils/popups/value-popup/ValuePopupStore.js"
+TRIGGER = NATIVE + "combobox/trigger/ComboboxTrigger.native.js"
 DIALOG = "package/android/src/main/java/com/rnbaseui/keyboard/RnbaseDialogKeyboard.java"
 
 CONTROLS = {
+    # The trigger loses its relation to the label.
+    "no-label-relation": {TRIGGER: [("'aria-labelledby': ariaLabelledBy,", "")]},
+    # A press that is not a pointer press no longer focuses the input.
+    "no-reader-focus": {TRIGGER: [(
+        "store.context.forceMount();\n                        if (!inputInsidePopup) {\n"
+        "                            store.context.inputRef.current?.focus();\n                        }",
+        "store.context.forceMount();")]},
     # A resolved or changed selection takes the highlight, focused or not.
     "restore-selected": {ROOT: [(
         "if (open && (!closeQueryReleased || !hasItems)) {",

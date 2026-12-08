@@ -962,5 +962,215 @@
         }
       }
     }
+  },
+  "screenReader": {
+    "screenReader": "TalkBack on the API 36 emulator, driven by its swipe and double-tap gestures on the emulator touchscreen. VoiceOver was not run.",
+    "matched": {
+      "packages": {
+        "react": "be1c8ef5a2826e3897b058d87e698728d8e230959088fd77d54da3574aabd76b",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedFixtureSha256": "5e371aab7c8b35bb7ee3987577b3e43b179e384654ac88fedfd577fb3531bdb6",
+      "servedModules": {
+        "combobox/utils/nativeCombobox.native.js": "454855ca52d46e7744e99c5fec21275526e981e095e8d1e2581674cb27a46651",
+        "combobox/root/AriaCombobox.native.js": "0de8da7af7f4c8ec3226ce2f9ec94341e7382e4341d1162f447bf55f24ffc8ae",
+        "combobox/item/ComboboxItem.native.js": "8ac33e11d3c8ffe29ca50dc9091b18a6a73177b178fe5345797ce70744d54cb5",
+        "autocomplete/root/AutocompleteRoot.native.js": "07b4a0ecd72a87a70e41e503ccccb87d94cbe7df93cb9abad2a0530a22b54288",
+        "combobox/input/ComboboxInput.native.js": "ea04d9009d6a79bc570c867e1710a2abf1c25111a3dd4e520e7e080889bea666",
+        "combobox/popup/ComboboxPopup.native.js": "0bcc0ffb5e7217953256d9ccaa0f749bfa5f8cfa533bf3a5afe881ee7c83dafe",
+        "combobox/chip-remove/ComboboxChipRemove.native.js": "3d00b11cd47fc06617b7f841560c86c957f4dd7e6653897e0d7f5b2e44a46614"
+      },
+      "results": {
+        "reader-515": "passed",
+        "reader-89": "passed",
+        "reader-1406": "passed",
+        "reader-1453": "passed"
+      },
+      "cases": {
+        "reader-515": {
+          "steps": [
+            {
+              "action": "TalkBack explore (352, 332)",
+              "afterRecord": 2
+            },
+            {
+              "action": "TalkBack double tap",
+              "afterRecord": 2
+            },
+            {
+              "step": "the list is shown",
+              "option-ApplePresent": true
+            },
+            {
+              "step": "the input has focus after the screen reader press",
+              "focused": "input"
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "open",
+              "open": true,
+              "reason": "trigger-press"
+            }
+          ]
+        },
+        "reader-89": {
+          "steps": [
+            {
+              "action": "TalkBack explore (352, 268)",
+              "afterRecord": 2
+            },
+            {
+              "step": "TalkBack on the trigger",
+              "utterance": "collapsed. Fruit. Combo Box for Fruit"
+            }
+          ],
+          "callbacks": []
+        },
+        "reader-1406": {
+          "steps": [
+            {
+              "step": "open on mount",
+              "option-ApplePresent": true
+            },
+            {
+              "action": "primary mouse press input held 0ms",
+              "afterRecord": 5
+            },
+            {
+              "step": "editor",
+              "focused": "input"
+            },
+            {
+              "action": "key tab",
+              "afterRecord": 7
+            },
+            {
+              "step": "Tab skips both dismiss buttons",
+              "focused": "input"
+            },
+            {
+              "action": "TalkBack explore (353, 456)",
+              "afterRecord": 7
+            },
+            {
+              "action": "TalkBack explore (352, 217)",
+              "afterRecord": 7
+            },
+            {
+              "action": "TalkBack double tap",
+              "afterRecord": 7
+            },
+            {
+              "step": "TalkBack explore and double tap at the outside button",
+              "outsidePresses": 0
+            },
+            {
+              "step": "the list is shown",
+              "option-ApplePresent": true
+            },
+            {
+              "action": "TalkBack explore (352, 687)",
+              "afterRecord": 7
+            },
+            {
+              "action": "TalkBack swipe next",
+              "afterRecord": 7
+            },
+            {
+              "action": "TalkBack double tap",
+              "afterRecord": 7
+            },
+            {
+              "step": "the list closed",
+              "option-ApplePresent": false
+            },
+            {
+              "step": "next item from option-Banana dismisses",
+              "openChange": [
+                {
+                  "open": false,
+                  "reason": "close-press"
+                }
+              ]
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "open",
+              "open": false,
+              "reason": "close-press"
+            }
+          ]
+        },
+        "reader-1453": {
+          "steps": [
+            {
+              "action": "primary mouse press input held 0ms",
+              "afterRecord": 6
+            },
+            {
+              "step": "editor",
+              "inputFocused": true
+            },
+            {
+              "step": "the list is shown",
+              "option-ApplePresent": true
+            },
+            {
+              "action": "TalkBack explore (352, 335)",
+              "afterRecord": 6
+            },
+            {
+              "action": "TalkBack swipe previous",
+              "afterRecord": 6
+            },
+            {
+              "action": "TalkBack double tap",
+              "afterRecord": 6
+            },
+            {
+              "step": "the list closed",
+              "option-ApplePresent": false
+            },
+            {
+              "step": "previous item from input dismisses",
+              "openChange": [
+                {
+                  "open": false,
+                  "reason": "close-press"
+                }
+              ]
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "open",
+              "open": true,
+              "reason": "input-press"
+            },
+            {
+              "event": "open",
+              "open": false,
+              "reason": "close-press"
+            }
+          ]
+        }
+      }
+    },
+    "negativeControls": {
+      "no-label-relation": {
+        "reactPackageSha256": "1e5e3b5407e163915230bc1c089f761a3459a52d244aae65edf1ec65999b1bd1",
+        "results": {
+          "reader-89": "TalkBack did not name the trigger Fruit: ['collapsed. ']"
+        }
+      },
+      "no-reader-focus": {
+        "reactPackageSha256": "02a168adc59902a8a5f359e094a14fda414357b0d8add1d9618dbbf50552ebcd",
+        "results": {
+          "reader-515": "the input has focus after the screen reader press: expected input focused, observed []"
+        }
+      }
+    }
   }
 }

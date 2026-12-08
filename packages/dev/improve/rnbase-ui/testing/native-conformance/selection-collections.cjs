@@ -2100,9 +2100,9 @@ const comboboxFieldBoundaryCases = {
 const comboboxRootResidualCases = {
   "combobox-dismiss-topology.native.test.tsx": {
     "<Combobox.Root /> › renders internal dismiss buttons before the input and after the popup":
-      "Native host order, default tab exclusion, modal accessibility isolation and the closing press payload are asserted. Browser sibling and inert semantics and physical assistive activation remain unverified.",
+      "Native host order and the closing press payload are asserted in the renderer. On installed Android, both dismiss buttons are exposed, Tab skips them, TalkBack cannot reach the control behind the modal popup, and a TalkBack swipe to the end button and double tap closes with close-press (device/combobox-rows-android). TalkBack orders hosts by position, so it reaches the start button after the popup-hosted input rather than before it. VoiceOver was not run.",
     "<Combobox.Root /> › renders an internal dismiss button for the input-outside-popup pattern":
-      "Native host order, the single end dismiss control and its exact closing press payload are asserted. Browser sibling relationships and physical assistive activation remain unverified.",
+      "Native host order and the closing press payload are asserted in the renderer. On installed Android, a TalkBack swipe back from the editor reaches the start button and a double tap closes with close-press (device/combobox-rows-android). TalkBack orders hosts by position and reaches the end button at the popup top rather than after its items. VoiceOver was not run.",
   },
 };
 
@@ -4233,19 +4233,26 @@ behaviorResiduals.push(
     remaining:
       "The same stock multiline TextInput withholds the combobox role and relationships while closed, then publishes the expanded state and live list ID on open. The HTML textarea tag and physical assistive technology delivery remain unverified.",
   },
+  // ComboboxLabel 89 and ComboboxTrigger 515 are complete with TalkBack; see combobox-rows-android.
   ...[comboboxLiveRegionCases, comboboxNativeLabelCases].flatMap((group) =>
     Object.entries(group).flatMap(([file, cases]) =>
-      Object.entries(cases).map(([title, remaining]) => ({
-        file: `src/${file}`,
-        title,
-        remaining,
-      })),
+      Object.entries(cases)
+        .filter(
+          ([title]) => !title.endsWith("labels the trigger with the id of the render element"),
+        )
+        .map(([title, remaining]) => ({
+          file: `src/${file}`,
+          title,
+          remaining,
+        })),
     ),
   ),
 );
 behaviorResiduals.push(
   ...Object.entries(comboboxTriggerAnchorCases).flatMap(([file, cases]) =>
-    Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
+    Object.entries(cases)
+      .filter(([title]) => !title.endsWith("keeps focus on the input after a screen reader press"))
+      .map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
   ),
   {
     file: "src/combobox/trigger/ComboboxTrigger.test.tsx",

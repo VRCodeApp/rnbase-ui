@@ -25,6 +25,17 @@ These scenes run with `ReactFeatureFlags.dispatchPointerEvents` set to true in t
 
 ComboboxRoot 1876 and 1925 stay partial. `blur-1876` and `blur-1925` pass when Tab moves focus out of the editor, but upstream moves it with a click, and an Android mouse click does not take focus.
 
+## Screen reader rows
+
+TalkBack 16.0.0 was driven by its explore, swipe and double-tap gestures on the emulator touchscreen. VoiceOver was not run. For `reader-89` the speech engine is disabled for the length of the case, so TalkBack logs each utterance, and re-enabled afterwards.
+
+| Upstream line       | Scene        | Result                                                                                                                       |
+| ------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| ComboboxLabel 89    | `reader-89`  | On the trigger TalkBack queues "collapsed. Fruit. Combo Box for Fruit". `no-label-relation` queues no name and fails.        |
+| ComboboxTrigger 515 | `reader-515` | A TalkBack double tap on the trigger opens the list with `trigger-press` and the input takes focus. `no-reader-focus` fails. |
+
+ComboboxRoot 1406 and 1453 stay partial. `reader-1406` and `reader-1453` activate the dismiss button that upstream clicks in each, but TalkBack orders hosts by position: in `reader-1406`'s layout a swipe back from the popup-hosted input reaches the popup, not the start button, and in `reader-1453`'s layout the end button sits at the top of the popup rather than after its items.
+
 ## Fixed
 
 Pressing an item, closing the popup with Escape and then lifting the finger selected the item. `ComboboxItem` now ignores the release of a press that the popup closed under, unless the list is inline. The packed test "ignores the release of an item press that Escape closed under the finger" and the control `commit-after-close` fail without the change.
