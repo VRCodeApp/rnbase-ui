@@ -17,6 +17,8 @@ The `pointer` host is the same app built with `dispatchPointerEvents`. `receipt.
 - `data-highlighted`, `data-side`, `data-instant`, `data-focused`, `data-touched`, `data-valid`, scroll-arrow visibility: the public state passed to the part's `style` function.
 - The ending animation phase: `transitionStatus === "ending"` while the consumer retains the popup (`preventUnmountOnClose` and `actionsRef.unmount`).
 - DOM bounds: `measureInWindow` of the public parts, in points.
+- The positioner's computed `position` and `opacity`: the style its host receives, read in a `render` prop (`root_2109`, `root_2201`).
+- A label click: a tap on `Field.Label` (`root_4676`, `root_4707`).
 - A screen-reader press: TalkBack's swipe and double-tap gestures, sent to the emulator's touchscreen.
 
 ## Controls
@@ -26,13 +28,12 @@ The `pointer` host is the same app built with `dispatchPointerEvents`. `receipt.
 ## What this does not show
 
 - `root_7611` (the highlight stays while the popup animates out): the highlight is retained, and the control that removes the guard fails. Mouse movement over another option during the retained exit never reaches the closing list on the installed app, even with the port's own hit-test barriers removed, so that half of the upstream test is unproven here.
-- `root_2109`: the upstream computed CSS position is not observed; only the positioner's measured bounds are.
-- `root_2201`: the closed-list check still passes when the positioner never hides, so it backs nothing about the hidden state. The `no-side-flip` control backs the side only. The row stays partial.
+- `root_4676`, `root_4707`: the literal HTML `for` and `id` attributes have no native counterpart, so both rows stay partial.
 - `reader_58` and `reader_75`: the filter input's `aria-activedescendant` has no Android accessibility counterpart, so both rows stay partial. `reader_75` is a mouse press, not a screen reader.
 - Emulator input only. No physical device, no iOS.
 
-## Observed difference
+## Viewport margin
 
-An aligned popup taller than the space above its trigger is placed at y=0, under the status bar. The upstream layout keeps a 10px margin. This was not changed.
+An aligned popup taller than the space above its trigger stops 10 points below the status bar (`root_7326`, at upstream's trigger position). Without the margin it lands at y=0 and the case fails. Not ported: upstream's fallback to ordinary positioning when the trigger is close to a screen edge, and a bottom safe-area inset.
 
 `aria-invalid` on the trigger (`root_4247`, `root_4288`) maps to the public Field `valid` state, as in the earlier Field validation rows.

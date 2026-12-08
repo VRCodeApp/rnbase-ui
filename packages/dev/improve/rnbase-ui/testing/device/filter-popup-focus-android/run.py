@@ -36,13 +36,17 @@ class Replay(keys.Replay):
         return self.new()
 
     def root_75(self):
-        """The pointer-entry half only. The popup-focus half has no installed replay."""
         self.launch("pointer-entry", 3)
         before = self.command("go-outside")
         self.expect_focus("outside")
         hovered = self.hover("parent-popup")
         self.expect_focus("parent-editor")
-        return {"outside": before, "hover": hovered, "focus": "parent-editor"}
+        again = self.command("go-outside")
+        self.expect_focus("outside")
+        asked = self.command("focus-popup")
+        self.expect_focus("parent-editor")
+        return {"outside": before, "hover": hovered, "again": again, "popupFocus": asked,
+                "focus": "parent-editor"}
 
     def nested(self, scene):
         self.launch(scene, 3)

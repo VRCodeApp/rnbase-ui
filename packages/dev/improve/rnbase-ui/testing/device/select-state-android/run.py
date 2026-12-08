@@ -2,6 +2,7 @@
 import argparse
 import importlib.util
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -111,7 +112,10 @@ class Replay(keys.Replay):
                    if before[n][1] + before[n][3] > popup[1] + .5 and before[n][1] < popup[1] + popup[3] - .5]
         require(len(visible) >= 3, f"Visible items {visible}")
         require(abs(rect["height"] - popup[3] * scale) < 3, f"The popup is clipped: {rect} {popup}")
-        record = {"before": {"popup": popup, "selected": before["option-Item 15"]}, "visible": visible}
+        # Upstream keeps 10 points from the window edge, here below the 24 point status bar.
+        require(popup[1] >= self.status_bar_pixels() / scale + 10 - .5, f"The popup is under the margin: {popup}")
+        record = {"before": {"popup": popup, "selected": before["option-Item 15"]}, "visible": visible,
+                  "statusBar": self.status_bar_pixels() / scale}
         x = round(rect["x"] + rect["width"] / 2)
         outside = round(rect["x"] + rect["width"] + 150)
         for name in (visible[-1], visible[0]):
@@ -166,6 +170,30 @@ class Replay(keys.Replay):
                 "field": {k: state[k] for k in ("focused", "touched", "valid")}}
 
     # Exit phase.
+
+    def status_bar_pixels(self):
+        found = re.search(r"type=statusBars frame=\[0,0\]\[\d+,(\d+)\]", self.d.adb("shell", "dumpsys", "window"))
+        require(found, "No status bar inset")
+        return int(found.group(1))
+
+    def label(self, scene):
+        self.launch(scene, 2.5)
+        require(self.d.find("popup") is None, "The list started open")
+        self.new()
+        pressed = self.tap("label")
+        self.d.settle(2)
+        pressed += self.new()
+        require(self.d.find("popup") is not None, f"The label press did not open the list: {pressed}")
+        found = [(c["open"], c["reason"]) for c in calls(pressed, "select-open")]
+        require(found == [(True, "trigger-press")], str(pressed))
+        self.expect_focus("popup")
+        return {"press": pressed, "focus": "popup"}
+
+    def root_4676(self):
+        return self.label("field-label")
+
+    def root_4707(self):
+        return self.label("field-label-id")
 
     def root_7611(self):
         self.launch("exit-highlight", 2.5)
@@ -241,12 +269,14 @@ class Replay(keys.Replay):
         self.d.settle(2.5)
         opened = self.new()
         require(self.state("popup")["open"], f"The list did not open: {opened}")
+        require(self.state("positioner-style")["position"] == "absolute", str(self.state("positioner-style")))
         before = self.bounds()
         self.d.tap(trigger)
         self.d.settle(2.5)
         closed = self.new()
         state = self.state("popup")
         require(state["open"] is False and state["transition"] == "ending", f"popup {state}: {closed}")
+        require(self.state("positioner-style")["position"] == "absolute", str(self.state("positioner-style")))
         after = self.bounds()
         require(after["positioner"] == before["positioner"] and after["trigger"] == before["trigger"],
                 f"The positioner moved: {before} -> {after}")
@@ -267,6 +297,9 @@ class Replay(keys.Replay):
         dismissed = self.new()
         require(self.state("trigger")["open"] is False, f"Still open: {dismissed}")
         require(any(c["open"] is False for c in calls(dismissed, "complete")), f"No close completion: {dismissed}")
+        hidden = self.state("positioner-style")
+        # Upstream's opacity gate: the closed positioner drops its old position before it shows again.
+        require(hidden["opacity"] == 0, f"The closed positioner kept its position: {hidden}")
         require(self.d.find("list") is None, "The closed list stayed visible")
         self.d.tap(trigger)
         self.d.settle(2.5)
@@ -274,6 +307,8 @@ class Replay(keys.Replay):
         require(self.d.find("list"), f"The list did not reopen: {reopened}")
         require(self.state("positioner")["side"] == "top", str(self.state("positioner")))
         second = self.bounds()
+        shown = self.state("positioner-style")
+        require(shown["opacity"] != 0, f"The reopened positioner is hidden: {shown}")
         require(second["list"][3] > 200, f"The list is short: {second}")
         require(second["positioner"] == first["positioner"], f"Position changed: {first} -> {second}")
         return {"first": first, "dismissed": dismissed, "reopened": reopened, "second": second}
@@ -429,6 +464,21 @@ class Replay(keys.Replay):
         require(queries and queries[-1] == ("", "popup-close"), f"Queries {queries}")
         return {"typed": typed, "escape": escaped, "duringExit": during, "finished": finished, "queries": queries}
 
+    def filter_1318(self):
+        self.filter_open("filter-reopen")
+        self.expect_focus("input")
+        escaped = self.key("escape", 2)
+        require(self.closed(escaped) == "escape-key", str(escaped))
+        require(self.state("popup")["transition"] == "ending", str(self.state("popup")))
+        self.expect_focus("input")
+        require(not [e for e in escaped if e["event"] == "blur" and e["target"] == "input"], f"Input blurred: {escaped}")
+        typed = self.text("j")
+        values = calls(escaped + typed, "value")
+        require(not values, f"Typing during the exit selected: {values}")
+        require(self.state("popup")["transition"] == "ending", str(self.state("popup")))
+        self.expect_focus("input")
+        return {"escape": escaped, "typed": typed, "focus": "input", "values": []}
+
     # Pointer and screen reader presses.
 
     def reader_75(self):
@@ -523,9 +573,9 @@ class Replay(keys.Replay):
         return {"navigate": navigated, "activate": activated, "values": values, "listOpen": False}
 
 
-STOCK = ["root_4247", "root_4288", "popup_1999", "popup_2011", "popup_2024", "root_2109", "root_2201",
+STOCK = ["root_4247", "root_4288", "root_4676", "root_4707", "popup_1999", "popup_2011", "popup_2024", "root_2109", "root_2201",
          "popup_274", "popup_336", "popup_410", "popup_472", "popup_528", "filter_490", "filter_527",
-         "filter_1517", "reader_58", "reader_98"]
+         "filter_1517", "filter_1318", "reader_58", "reader_98"]
 POINTER = ["root_7019", "root_7326", "root_7611", "root_2450", "reader_75"]
 
 if __name__ == "__main__":

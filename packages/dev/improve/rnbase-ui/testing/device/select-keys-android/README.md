@@ -77,10 +77,19 @@ test in `native-conformance/select-list-focus.native.test.tsx`, and the arrow ru
 ## Rerun on 89e7e3dc
 
 All 30 cases passed again on the package and APKs built from `89e7e3dc`, and every control was
-rebuilt on it, including the `no-late-view-focus` APK. One control check changed: without the
-inline popup's Escape root, `escape_inline_popover` now passes, while `escape_inline` and
-`escape_toolbar` still fail. The inline-in-Popover case is therefore no longer evidence for that
-root; which trunk change routes its Escape was not isolated. It backs no catalog row.
+rebuilt on it, including the `no-late-view-focus` APK.
+
+## The Escape root inside a Popover
+
+Inside a Popover the inline list's own Escape root is redundant. Trunk c4026750 gives a parent
+Popover's hardware Escape to the popup open inside it, so either route closes the list first:
+
+- without the root (`no-inline-escape-root`), `escape_inline_popover` passes, while
+  `escape_inline` and `escape_toolbar` fail;
+- without the nested-popup lookup alone, `escape_inline_popover` also passes;
+- without both (`no-escape-to-nested`), the first Escape closes the Popover and the case fails.
+
+The root is still the only route for an inline list outside a Popover. The case backs no catalog row.
 
 ## Reading the other rows
 

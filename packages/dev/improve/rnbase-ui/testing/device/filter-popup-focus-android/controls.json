@@ -8,5 +8,15 @@
         "}"
       ]
     ]
+  },
+  "no-popup-view-focus": {
+    "cases": ["root_75"],
+    "edits": [
+      [
+        "menu/filter-root/MenuFilterPopup.native.js",
+        "useNativeHostFocusRef(true, true)",
+        "useNativeHostFocusRef(false, true)"
+      ]
+    ]
   }
 }

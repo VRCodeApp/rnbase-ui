@@ -1,7 +1,7 @@
 {
   "platform": "android-fabric-api-36",
   "reactNative": "0.88.1",
-  "packageSource": "89e7e3dc (trunk with this lane's Android Select list fixes and iOS View key delivery)",
+  "packageSource": "b82827fc with this task's label, filter popup focus and alignment margin changes",
   "stock": {
     "root_4247": {
       "status": "passed",
@@ -59,20 +59,20 @@
     },
     "served": {
       "packages": {
-        "react": "b7f1469db744e537d9ea7d263904580c5d58c9b25284e05921af44950670b3f5",
+        "react": "8a0bba1a2b1c064a1c9fc6849e0cc971b07e2b24867afe5732a0e43a06115aed",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
       "apkSha256": "76dd3dfe481eed8b7f5547972588d73b82b7fe469e9032a3d4011c189efac7d3",
-      "fixtureSha256": "903c25aac4826111cb74ea48bdfc104133b7319b8cc65555b52c29496ba9486c",
+      "fixtureSha256": "3abe9262b316c7cc52619fb8fb98dff6af64f7db07aa2a1516a190fac57b9066",
       "modules": {
         "field/root/FieldRoot.native.js": "a8ebed4321cb240c9d02dd27efe9ffc9e97d27c38d37b79aa18ef2416aec7a1f",
         "select/item/SelectItem.native.js": "7f79fd8208d96460bb18f6bec61043e5b34fe3140e2d83df2b51cb210deec5bb",
         "select/popup/SelectPopup.native.js": "86d8be9c471e43d2c209ca54e6f31a8a2dcfd4b4cdf59b83074df8c15354cd42",
         "select/root/SelectRoot.native.js": "3ffeeaf46958edcd70fd7c9e92e7885c295651cff201a1d4fe5132286e882743",
-        "select/trigger/SelectTrigger.native.js": "0f1f7054595b9742e12a458c12fd590aafd6549f8f8fddae478bb7deb636d89e",
+        "select/trigger/SelectTrigger.native.js": "13f24deb080646fd8eec1b7df8abba2ce15d893148299ac4cb2bcf4295e6dc7f",
         "select/input/SelectInput.native.js": "ab1bbd43cd49d5f505888f1061747ccc0a447ec6414762fb37d8f3559aab62e1",
         "select/positioner/SelectPositioner.native.js": "fa786f4f3e1d946fa54e655cd89fe34e1e1b1294d52e70ee5688b574f1db8949",
-        "select/utils/useNativeSelectAlignment.native.js": "1bff4fb747e47aee848b8d4a729b025fbc344a0964644deea8855ef56a759ed9"
+        "select/utils/useNativeSelectAlignment.native.js": "77defa7daf87ea2c713df695611e44e07563e91a9b0eb01d0fca73a99bc75dca"
       }
     },
     "root_4288": {
@@ -194,6 +194,108 @@
         "touched": true,
         "valid": false
       }
+    },
+    "root_4676": {
+      "status": "passed",
+      "press": [
+        {
+          "event": "select-open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": true
+        },
+        {
+          "event": "state",
+          "target": "positioner",
+          "side": "bottom"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": "starting",
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "option-sans",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "state",
+          "target": "option-serif",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": null,
+          "instant": null
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        }
+      ],
+      "focus": "popup"
+    },
+    "root_4707": {
+      "status": "passed",
+      "press": [
+        {
+          "event": "select-open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": true
+        },
+        {
+          "event": "state",
+          "target": "positioner",
+          "side": "bottom"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": "starting",
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "option-sans",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "state",
+          "target": "option-serif",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": null,
+          "instant": null
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        }
+      ],
+      "focus": "popup"
     },
     "popup_1999": {
       "status": "passed",
@@ -571,6 +673,13 @@
         },
         {
           "event": "state",
+          "target": "positioner-style",
+          "position": "absolute",
+          "display": null,
+          "opacity": 0
+        },
+        {
+          "event": "state",
           "target": "popup",
           "open": true,
           "transition": "starting",
@@ -581,6 +690,13 @@
           "target": "option-Item",
           "highlighted": false,
           "selected": false
+        },
+        {
+          "event": "state",
+          "target": "positioner-style",
+          "position": "absolute",
+          "display": null,
+          "opacity": null
         },
         {
           "event": "state",
@@ -668,6 +784,13 @@
         },
         {
           "event": "state",
+          "target": "positioner-style",
+          "position": "absolute",
+          "display": "none",
+          "opacity": 0
+        },
+        {
+          "event": "state",
           "target": "popup",
           "open": false,
           "transition": null,
@@ -700,6 +823,13 @@
         },
         {
           "event": "state",
+          "target": "positioner-style",
+          "position": "absolute",
+          "display": null,
+          "opacity": 0
+        },
+        {
+          "event": "state",
           "target": "popup",
           "open": true,
           "transition": "starting",
@@ -708,6 +838,13 @@
         {
           "event": "complete",
           "open": true
+        },
+        {
+          "event": "state",
+          "target": "positioner-style",
+          "position": "absolute",
+          "display": null,
+          "opacity": null
         },
         {
           "event": "state",
@@ -723,17 +860,17 @@
           "instant": null
         },
         {
-          "event": "state",
-          "target": "positioner",
-          "side": "top"
-        },
-        {
           "event": "focus",
           "target": "option-Item 9"
         },
         {
           "event": "focus",
           "target": "popup"
+        },
+        {
+          "event": "state",
+          "target": "positioner",
+          "side": "top"
         }
       ],
       "second": {
@@ -1049,6 +1186,38 @@
         ["", "popup-close"]
       ]
     },
+    "filter_1318": {
+      "status": "passed",
+      "escape": [
+        {
+          "event": "select-open",
+          "open": false,
+          "reason": "escape-key"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": false
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": null,
+          "instant": "dismiss"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": "ending",
+          "instant": "dismiss"
+        }
+      ],
+      "typed": [],
+      "focus": "input",
+      "values": []
+    },
     "reader_58": {
       "status": "passed",
       "activate": [
@@ -1208,27 +1377,27 @@
     },
     "served": {
       "packages": {
-        "react": "b7f1469db744e537d9ea7d263904580c5d58c9b25284e05921af44950670b3f5",
+        "react": "8a0bba1a2b1c064a1c9fc6849e0cc971b07e2b24867afe5732a0e43a06115aed",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
       "apkSha256": "007822212aba259dcc98922d920d297eff20ca51609a722a4a2fc9578cd4a631",
-      "fixtureSha256": "903c25aac4826111cb74ea48bdfc104133b7319b8cc65555b52c29496ba9486c",
+      "fixtureSha256": "3abe9262b316c7cc52619fb8fb98dff6af64f7db07aa2a1516a190fac57b9066",
       "modules": {
         "field/root/FieldRoot.native.js": "a8ebed4321cb240c9d02dd27efe9ffc9e97d27c38d37b79aa18ef2416aec7a1f",
         "select/item/SelectItem.native.js": "7f79fd8208d96460bb18f6bec61043e5b34fe3140e2d83df2b51cb210deec5bb",
         "select/popup/SelectPopup.native.js": "86d8be9c471e43d2c209ca54e6f31a8a2dcfd4b4cdf59b83074df8c15354cd42",
         "select/root/SelectRoot.native.js": "3ffeeaf46958edcd70fd7c9e92e7885c295651cff201a1d4fe5132286e882743",
-        "select/trigger/SelectTrigger.native.js": "0f1f7054595b9742e12a458c12fd590aafd6549f8f8fddae478bb7deb636d89e",
+        "select/trigger/SelectTrigger.native.js": "13f24deb080646fd8eec1b7df8abba2ce15d893148299ac4cb2bcf4295e6dc7f",
         "select/input/SelectInput.native.js": "ab1bbd43cd49d5f505888f1061747ccc0a447ec6414762fb37d8f3559aab62e1",
         "select/positioner/SelectPositioner.native.js": "fa786f4f3e1d946fa54e655cd89fe34e1e1b1294d52e70ee5688b574f1db8949",
-        "select/utils/useNativeSelectAlignment.native.js": "1bff4fb747e47aee848b8d4a729b025fbc344a0964644deea8855ef56a759ed9"
+        "select/utils/useNativeSelectAlignment.native.js": "77defa7daf87ea2c713df695611e44e07563e91a9b0eb01d0fca73a99bc75dca"
       }
     },
     "root_7326": {
       "status": "passed",
       "before": {
-        "popup": [39.62, 68.95, 220.19, 200],
-        "selected": [40.76, 238.86, 217.9, 30.1]
+        "popup": [39.62, 33.9, 220.19, 200],
+        "selected": [40.76, 203.81, 217.9, 30.1]
       },
       "visible": [
         "option-Item 9",
@@ -1239,17 +1408,18 @@
         "option-Item 14",
         "option-Item 15"
       ],
+      "statusBar": 24.0,
       "option-Item 15": {
         "highlighted": true,
         "partial": true,
-        "popup": [39.62, 68.95, 220.19, 200],
-        "selected": [40.76, 238.86, 217.9, 30.1]
+        "popup": [39.62, 33.9, 220.19, 200],
+        "selected": [40.76, 203.81, 217.9, 30.1]
       },
       "option-Item 9": {
         "highlighted": true,
         "partial": true,
-        "popup": [39.62, 68.95, 220.19, 200],
-        "selected": [40.76, 238.86, 217.9, 30.1]
+        "popup": [39.62, 33.9, 220.19, 200],
+        "selected": [40.76, 203.81, 217.9, 30.1]
       }
     },
     "root_7611": {
@@ -1634,7 +1804,7 @@
     "reason-leave-kept": {
       "host": "pointer",
       "members": ["select/root/SelectRoot.native.js"],
-      "reactSha256": "f37626280d0c43bd05cad4e01f74aa760b6c00c3fca2142c5be1d2d5ee7c7de3",
+      "reactSha256": "5aa1769339a5e5094cb71f84561bf1c870683454c4320366998d5d3bf5b53b20",
       "failures": {
         "root_7019": "c kept its highlight"
       }
@@ -1642,7 +1812,7 @@
     "exit-highlight-cleared": {
       "host": "pointer",
       "members": ["select/root/SelectRoot.native.js"],
-      "reactSha256": "ef5c0941240e91b4b4f222abf58d79754e64380e436ae35e3311e2e0af4713e5",
+      "reactSha256": "9ae5005e94d3b693b418bc059c78c93a985cffba694d8ed100fb148ee57b7280",
       "failures": {
         "root_7611": "b lost its highlight on closing"
       }
@@ -1654,7 +1824,7 @@
         "select/store.native.js",
         "select/utils/useNativeSelectScroll.native.js"
       ],
-      "reactSha256": "59fe8ac5d348d8c2ac500b9358ebe2232accfb1a677b9bd85f5f4afac70e6d63",
+      "reactSha256": "894efa76f9a7333cc777ee52e02c1a247757193362e37f926ac88d17ae1d3710",
       "failures": {
         "root_2450": "The up arrow stayed visible"
       }
@@ -1662,7 +1832,7 @@
     "open-highlights-first": {
       "host": "pointer",
       "members": ["select/store.native.js"],
-      "reactSha256": "b30dc55c27f626c10671a6220341938c489d87a0014c7f31115d96ab3e8cd0ce",
+      "reactSha256": "f0a6b9b8edff399cb5c61ed80aa10d496bbfb399494565738fb1fe908dfb403c",
       "failures": {
         "reader_75": "A press highlighted an option: [{'scene': 'screen-reader', 'event': 'state', 'target': 'option-Australia', 'highlighted': True, 'selected': False}]"
       }
@@ -1670,7 +1840,7 @@
     "popup-blur-validates": {
       "host": "stock",
       "members": ["select/trigger/SelectTrigger.native.js"],
-      "reactSha256": "12988756630b87cc648efead1da3d916e9411346abb067529f0c03919f4b6b0e",
+      "reactSha256": "623454f158c495524f7eee2291d7899a9265711a3fe2678e1b90daff2c6add75",
       "failures": {
         "root_4247": "Focus inside the popup validated"
       }
@@ -1678,7 +1848,7 @@
     "no-leave-validation": {
       "host": "stock",
       "members": ["select/root/SelectRoot.native.js"],
-      "reactSha256": "2093eb62fc43e96c982ffba0ef8438ffe7ce399462b65183faf27f3dcbb71b52",
+      "reactSha256": "444bb58202ac8f1c1ac0d32a322bf542d892e1b99057dc8b0b6b052d36143dbf",
       "failures": {
         "root_4288": "validate ran 0 times: [{'event': 'request-focus', 'target': 'outside'}, {'event': 'blur', 'target': 'option-Option 1'}, {'event': 'blur', 'target': 'popup'}, {'event': 'focus', 'target': 'outside'}, {'event': 'select-open', 'open': False, 'reason': 'focus-out'}, {'event': 'state', 'target': 'field', 'focused': False, 'touched': True, 'valid': None}, {'event': 'state', 'target': 'popup', 'open': Fa"
       }
@@ -1686,7 +1856,7 @@
     "instant-none": {
       "host": "stock",
       "members": ["select/popup/SelectPopup.native.js"],
-      "reactSha256": "da6391b71458bb5932b99a588fa15b17dd855de20a9a59f68e8444ca3fe444e8",
+      "reactSha256": "b714797716fb5aaa95ddb6ced95107495fabb3ce0c07fe256ab0fbdf1e88f519",
       "failures": {
         "popup_1999": "popup {'scene': 'exit-escape', 'event': 'state', 'target': 'popup', 'open': False, 'transition': 'ending', 'instant': None}"
       }
@@ -1694,7 +1864,7 @@
     "instant-click": {
       "host": "stock",
       "members": ["select/popup/SelectPopup.native.js"],
-      "reactSha256": "21ad80d38d29faeb185912781656a6beba0673fd6b9dd8ad3535316d0d7c40b9",
+      "reactSha256": "91c180e1bacd436e393e3f6ad64749e55dd5c67a38b14ece5f58f0e168fffcca",
       "failures": {
         "popup_2011": "Ending [{'event': 'state', 'target': 'popup', 'open': False, 'transition': 'ending', 'instant': 'click'}]",
         "popup_2024": "popup {'scene': 'exit-prop-reopen', 'event': 'state', 'target': 'popup', 'open': True, 'transition': None, 'instant': 'click'}"
@@ -1703,7 +1873,7 @@
     "ending-hidden": {
       "host": "stock",
       "members": ["select/positioner/SelectPositioner.native.js"],
-      "reactSha256": "a67ee26f0a1313dc9c165f006a958421186fdad704c73e3f499f77bef3391fd0",
+      "reactSha256": "9ea047416e44f22883934ff14f78d1f1352d31098db1ff08d4bb2c58085f52f7",
       "failures": {
         "root_2109": "The positioner moved: {'trigger': [40, 140.19, 160, 35.81], 'positioner': [9.9, 176, 220.19, 37.33], 'popup': [9.9, 176, 220.19, 37.33]} -> {'trigger': [40, 140.19, 160, 35.81], 'positioner': [0, 0, 0, 0], 'popup': [0, 0, 0, 0]}"
       }
@@ -1711,15 +1881,15 @@
     "no-side-flip": {
       "host": "stock",
       "members": ["select/positioner/SelectPositioner.native.js"],
-      "reactSha256": "6028e56cc649c1d9cf13768ba9e52cdd2ced8e9295899e533041cc6629b666bd",
+      "reactSha256": "c439761639cd0a1565a6baaf8539d9f1d0dd41d2b0a47f43fc0f6a4d24768024",
       "failures": {
-        "root_2201": "{'scene': 'reopen', 'event': 'state', 'target': 'positioner', 'side': 'bottom'}: [{'event': 'select-open', 'open': True, 'reason': 'trigger-press'}, {'event': 'state', 'target': 'trigger', 'open': True}, {'event': 'state', 'target': 'positioner', 'side': 'bottom'}, {'event': 'state', 'target': 'popup', 'open': True, 'transition': 'starting', 'instant': None}, {'event': 'state', 'target': 'option-I"
+        "root_2201": "{'scene': 'reopen', 'event': 'state', 'target': 'positioner', 'side': 'bottom'}: [{'event': 'select-open', 'open': True, 'reason': 'trigger-press'}, {'event': 'state', 'target': 'trigger', 'open': True}, {'event': 'state', 'target': 'positioner', 'side': 'bottom'}, {'event': 'state', 'target': 'positioner-style', 'position': 'absolute', 'display': None, 'opacity': 0}, {'event': 'state', 'target': "
       }
     },
     "no-text-alignment-x": {
       "host": "stock",
       "members": ["select/utils/useNativeSelectAlignment.native.js"],
-      "reactSha256": "0094a6149cd466af17ee71d4e2d417037d9c6670c6944eec22fb4b3d4cadf375",
+      "reactSha256": "0fe4bf7560b8ad07bf368817dad6b969a9489e0226f2c4f0b6a743a7b824d2b1",
       "failures": {
         "popup_274": "The left edges differ by 11.810000000000002: {'trigger': [116.19, 156.19, 160, 35.81], 'value': [128, 164.19, 104.76, 19.43], 'item-text': [116.19, 164.19, 136.76, 19.43], 'positioner': [116.19, 164.19, 180.19, 38.86]}",
         "popup_336": "The left edges differ by -12.189999999999998: {'trigger': [116.19, 156.19, 160, 35.81], 'value': [128, 164.19, 104.76, 19.43], 'item-text': [140.19, 164.19, 136.76, 19.43], 'positioner': [116.19, 160, 220.19, 46.86]}",
@@ -1729,7 +1899,7 @@
     "no-end-alignment": {
       "host": "stock",
       "members": ["select/utils/useNativeSelectAlignment.native.js"],
-      "reactSha256": "43482352c2b9475b621613e7ef48f17917d209079e2223e3d53442f49b7d83dd",
+      "reactSha256": "fd0ce9c272ef4490fb971ae877832bda283df5b8ddb71d2a89f510f5d30a3c9f",
       "failures": {
         "popup_472": "The right edges differ by -20.189999999999998: {'trigger': [116.19, 156.19, 160, 35.81], 'value': None, 'item-text': None, 'positioner': [116.19, 156.19, 180.19, 38.86]}"
       }
@@ -1737,7 +1907,7 @@
     "no-text-alignment-y": {
       "host": "stock",
       "members": ["select/utils/useNativeSelectAlignment.native.js"],
-      "reactSha256": "af20058e27bf4eca50a9539319087e76b3f06fd0a7d3d11279986fcf1ff36598",
+      "reactSha256": "58c437198d42e7f195b12af587fa405f44468855e8168947165aca5f5daf7323",
       "failures": {
         "popup_528": "first: centers differ by -33.715: {'value': [129.9, 168, 93.71, 16], 'first-item-text': [129.9, 200, 194.29, 19.43], 'selected-item-text': [129.9, 235.43, 194.29, 19.43]}"
       }
@@ -1745,7 +1915,7 @@
     "reopen-keeps-query": {
       "host": "stock",
       "members": ["filter-dropdown/root/useFilterDropdownCloseQuery.js"],
-      "reactSha256": "63d9f38610be628388b4b79a78176ee85e9a4f9bc36c3e46d6bbb3e39152dd8c",
+      "reactSha256": "ae75e409780aac0fcac7c2687f599d4323ce5897105ae528def41c02feb88245",
       "failures": {
         "filter_490": "Options ['option-Japan']"
       }
@@ -1753,7 +1923,7 @@
     "close-highlights-selected": {
       "host": "stock",
       "members": ["select/root/SelectRoot.native.js"],
-      "reactSha256": "71e981e094875297a0a97a4c2e0341fdb6762aae024d3f2be71018e622fd1b03",
+      "reactSha256": "0bc94d14a7e42716c340f7401c419fd99abe5d8ced6bd6c54a4b0a7946e74fe2",
       "failures": {
         "filter_527": "Highlighted during the exit: [{'scene': 'filter-cleared-exit', 'event': 'state', 'target': 'option-Germany', 'highlighted': True, 'selected': True}]"
       }
@@ -1761,7 +1931,7 @@
     "query-clears-on-close": {
       "host": "stock",
       "members": ["filter-dropdown/root/useFilterDropdownCloseQuery.js"],
-      "reactSha256": "af3d7858e7fe7885a8a4a5a64f8c79ecc61a1c33e7153787486b405cd97ec0d7",
+      "reactSha256": "407b8e3ca54115e67fdaaf003351be2424e6c16895d12305079f548f7c67e450",
       "failures": {
         "filter_1517": "Options during the exit ['option-Australia', 'option-France', 'option-Germany', 'option-Japan']"
       }
@@ -1769,7 +1939,7 @@
     "activation-ignored": {
       "host": "stock",
       "members": ["select/item/SelectItem.native.js"],
-      "reactSha256": "b60a72e78ca5ed2f62a582c85c3b4eed4259fb9318162e72f37f32ac32a33822",
+      "reactSha256": "0c10553ea1cb30b4673f8180b4eaef1d9acd8dd0c5afb6760ab4df2c87455efa",
       "failures": {
         "reader_98": "Values []: []"
       }
@@ -1777,17 +1947,58 @@
     "hover-scrolls": {
       "host": "pointer",
       "members": ["select/item/SelectItem.native.js"],
-      "reactSha256": "e206f1d8fcd7388b33ac93e976b5464c43d361823ae2dfbc89702c4c80b11184",
+      "reactSha256": "15979b854eccbd43c806abaebb5e5834576b2e3200924f5b454ab4f6e7837ba8",
       "failures": {
-        "root_7326": "The list moved: [40.76, 238.86, 217.9, 30.1] -> [40.76, 58.67, 217.9, 30.1]"
+        "root_7326": "The list moved: [40.76, 299.81, 217.9, 30.1] -> [40.76, 119.62, 217.9, 30.1]"
       }
     },
     "activation-not-keyboard": {
       "host": "stock",
       "members": ["select/store.native.js"],
-      "reactSha256": "1535338166f701f42072f8ce91fa6800994d4ccb74ca790ee79f9470fce8ffd5",
+      "reactSha256": "4857604248b67aed0db891ff5e35eab754eda7b51f9f3da6e807bca857cec8dd",
       "failures": {
         "reader_58": "Australia is not highlighted"
+      }
+    },
+    "no-retained-editor": {
+      "host": "stock",
+      "members": ["utils/popups/focus/FloatingFocusManager.native.js"],
+      "reactSha256": "ff4a0598c0c47c0f179e885de5c0ded3dd07c3af5d5a8254fbfb8446341e89c0",
+      "failures": {
+        "filter_1318": "Focus is on ['trigger'], not input"
+      }
+    },
+    "no-viewport-margin": {
+      "host": "pointer",
+      "members": ["select/utils/useNativeSelectAlignment.native.js"],
+      "reactSha256": "4d403263de67971f43470beb75e822d1a5647d28c85cdb561b8b811694197bee",
+      "failures": {
+        "root_7326": "The popup is clipped: {'x': 104, 'y': 63, 'width': 578, 'height': 462} [39.62, 0, 220.19, 200]"
+      }
+    },
+    "label-no-open": {
+      "host": "stock",
+      "members": ["select/trigger/SelectTrigger.native.js"],
+      "reactSha256": "d6223b15cda83c697cc838e3fb92136d202b138e06011819a1827f8d134beb71",
+      "failures": {
+        "root_4676": "The label press did not open the list: []",
+        "root_4707": "The label press did not open the list: []"
+      }
+    },
+    "ending-unpositioned": {
+      "host": "stock",
+      "members": ["select/positioner/SelectPositioner.native.js"],
+      "reactSha256": "54aaa29c97d684e62ad3bbc3ce857a80dc9672a8e0c15da455f99557c844c532",
+      "failures": {
+        "root_2109": "{'scene': 'touch-exit', 'event': 'state', 'target': 'positioner-style', 'position': 'relative', 'display': None, 'opacity': None}"
+      }
+    },
+    "closed-position-kept": {
+      "host": "stock",
+      "members": ["internals/useNativeAnchoredLayout.native.js"],
+      "reactSha256": "1edc23ede443c0bec7005955ce48e349774131f6ea14ac1caf09ed28fc208072",
+      "failures": {
+        "root_2201": "The closed positioner kept its position: {'scene': 'reopen', 'event': 'state', 'target': 'positioner-style', 'position': 'absolute', 'display': 'none', 'opacity': None}"
       }
     }
   }

@@ -213,5 +213,61 @@
         "keyboardOpen: false,"
       ]
     ]
+  },
+  "no-retained-editor": {
+    "host": "stock",
+    "cases": ["filter_1318"],
+    "edits": [
+      [
+        "utils/popups/focus/FloatingFocusManager.native.js",
+        "const waitingForEditorExit = manuallyRetained && editor != null && editor === inputAtClose;",
+        "const waitingForEditorExit = false;"
+      ]
+    ]
+  },
+  "no-viewport-margin": {
+    "host": "pointer",
+    "cases": ["root_7326"],
+    "edits": [
+      [
+        "select/utils/useNativeSelectAlignment.native.js",
+        "const minTop = VIEWPORT_MARGIN + topInset;",
+        "const minTop = 0;"
+      ]
+    ]
+  },
+  "label-no-open": {
+    "host": "stock",
+    "cases": ["root_4676", "root_4707"],
+    "edits": [
+      [
+        "select/trigger/SelectTrigger.native.js",
+        "store.setOpen(true, createChangeEventDetails(REASONS.triggerPress, event.nativeEvent",
+        "void (createChangeEventDetails(REASONS.triggerPress, event.nativeEvent"
+      ]
+    ]
+  },
+  "ending-unpositioned": {
+    "host": "stock",
+    "cases": ["root_2109"],
+    "edits": [
+      [
+        "select/positioner/SelectPositioner.native.js",
+        "styles: positionerStyles,",
+        "styles: open ? positionerStyles : { ...positionerStyles, position: 'relative' },"
+      ]
+    ]
+  },
+  "closed-position-kept": {
+    "host": "stock",
+    "cases": ["root_2201"],
+    "edits": [
+      ["internals/useNativeAnchoredLayout.native.js", "setResult(null);", ""],
+      [
+        "internals/useNativeAnchoredLayout.native.js",
+        "if (active && reference && result) {",
+        "if (result) {"
+      ]
+    ]
   }
 }

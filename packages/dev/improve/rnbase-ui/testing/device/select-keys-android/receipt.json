@@ -1,6 +1,6 @@
 {
   "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
-  "packageSource": "89e7e3dc (trunk with this lane's Android Select list fixes and iOS View key delivery)",
+  "packageSource": "b82827fc with this task's label, filter popup focus and alignment margin changes",
   "reactNative": "0.88.1",
   "device": "Android API 36 emulator",
   "stock": {
@@ -116,20 +116,20 @@
     },
     "served": {
       "packages": {
-        "react": "b7f1469db744e537d9ea7d263904580c5d58c9b25284e05921af44950670b3f5",
+        "react": "8a0bba1a2b1c064a1c9fc6849e0cc971b07e2b24867afe5732a0e43a06115aed",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
       "apkSha256": "76dd3dfe481eed8b7f5547972588d73b82b7fe469e9032a3d4011c189efac7d3",
       "fixtureSha256": "582de72b17764461c76c4f6d3165dadd6431721993f17a99e3637d892889dbd6",
       "modules": {
-        "internals/NativeHardwareKeyScope.native.js": "d777430879799e30eef3f6f7e2db0675d7ff133fefdcc5a04b6d1e2455f06abe",
+        "internals/NativeHardwareKeyScope.native.js": "2c134ced6f19b35885a36409d0b9abd5dd848db5bb5e9693fea5e9f7c8f4e083",
         "internals/itemEquality.js": "54dfeee41b3f874d3abd07ef286b5ff67289a546c1b0fde5515552b1f314b0a0",
         "select/utils/nativeSelect.native.js": "2444f035f56c15222145ed8254f4efa9011e03ba8a7e63ba39bcc339ca169c49",
         "select/item/SelectItem.native.js": "7f79fd8208d96460bb18f6bec61043e5b34fe3140e2d83df2b51cb210deec5bb",
         "select/popup/SelectPopup.native.js": "86d8be9c471e43d2c209ca54e6f31a8a2dcfd4b4cdf59b83074df8c15354cd42",
         "select/root/SelectRoot.native.js": "3ffeeaf46958edcd70fd7c9e92e7885c295651cff201a1d4fe5132286e882743",
-        "select/trigger/SelectTrigger.native.js": "0f1f7054595b9742e12a458c12fd590aafd6549f8f8fddae478bb7deb636d89e",
-        "select/utils/useNativeSelectAlignment.native.js": "1bff4fb747e47aee848b8d4a729b025fbc344a0964644deea8855ef56a759ed9",
+        "select/trigger/SelectTrigger.native.js": "13f24deb080646fd8eec1b7df8abba2ce15d893148299ac4cb2bcf4295e6dc7f",
+        "select/utils/useNativeSelectAlignment.native.js": "77defa7daf87ea2c713df695611e44e07563e91a9b0eb01d0fca73a99bc75dca",
         "utils/popups/interactions/nativePopupItemMetadata.native.js": "38ddd18850dec17fdaf49b22e4ec5b0b0a1db0bb4f2d302df6c4a8ceeb9cab5a",
         "utils/popups/portal/NativeOverlayLayer.native.js": "faf621d4aa3d523c42e83e03395fca6dad41ebb7c5c436856b6101569c3b715e",
         "utils/popups/portal/NativePortalHost.native.js": "584db122e944af9c64e3905716a1862e807234b0119dd1da8e0e07ae3b23a26a"
@@ -813,13 +813,13 @@
           "selected": true
         },
         {
+          "event": "blur",
+          "target": "trigger"
+        },
+        {
           "event": "state",
           "target": "positioner",
           "side": "none"
-        },
-        {
-          "event": "blur",
-          "target": "trigger"
         },
         {
           "event": "focus",
@@ -1021,27 +1021,27 @@
       "status": "passed",
       "initial": {
         "trigger": [36.19, 724.57, 160, 30.1],
-        "positioner": [35.81, 692.95, 220.19, 221.33],
-        "popup": [35.81, 692.95, 220.19, 221.33],
+        "positioner": [35.81, 692.95, 220.19, 211.43],
+        "popup": [35.81, 692.95, 220.19, 211.43],
         "option-Item 0": [36.95, 694.1, 217.9, 29.71],
         "option-Item 9": [36.95, 964.19, 217.9, 30.1],
         "option-Item 25": [36.95, 1444.19, 217.9, 30.1]
       },
       "item9": {
         "trigger": [36.19, 724.57, 160, 30.1],
-        "positioner": [35.81, 612.95, 220.19, 301.33],
-        "popup": [35.81, 612.95, 220.19, 301.33],
-        "option-Item 0": [36.95, 614.1, 217.9, 29.71],
-        "option-Item 9": [36.95, 884.19, 217.9, 30.1],
-        "option-Item 25": [36.95, 1364.19, 217.9, 30.1]
+        "positioner": [35.81, 603.05, 220.19, 301.33],
+        "popup": [35.81, 603.05, 220.19, 301.33],
+        "option-Item 0": [36.95, 604.19, 217.9, 29.71],
+        "option-Item 9": [36.95, 874.29, 217.9, 30.1],
+        "option-Item 25": [36.95, 1354.29, 217.9, 30.1]
       },
       "item25": {
         "trigger": [36.19, 724.57, 160, 30.1],
-        "positioner": [35.81, 514.29, 220.19, 400],
-        "popup": [35.81, 514.29, 220.19, 400],
-        "option-Item 0": [36.95, 134.1, 217.9, 29.71],
-        "option-Item 9": [36.95, 404.19, 217.9, 30.1],
-        "option-Item 25": [36.95, 884.19, 217.9, 30.1]
+        "positioner": [35.81, 504.38, 220.19, 400],
+        "popup": [35.81, 504.38, 220.19, 400],
+        "option-Item 0": [36.95, 124.19, 217.9, 29.71],
+        "option-Item 9": [36.95, 394.29, 217.9, 30.1],
+        "option-Item 25": [36.95, 874.29, 217.9, 30.1]
       }
     },
     "root_7419": {
@@ -1873,20 +1873,20 @@
     },
     "served": {
       "packages": {
-        "react": "b7f1469db744e537d9ea7d263904580c5d58c9b25284e05921af44950670b3f5",
+        "react": "8a0bba1a2b1c064a1c9fc6849e0cc971b07e2b24867afe5732a0e43a06115aed",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
       "apkSha256": "007822212aba259dcc98922d920d297eff20ca51609a722a4a2fc9578cd4a631",
       "fixtureSha256": "582de72b17764461c76c4f6d3165dadd6431721993f17a99e3637d892889dbd6",
       "modules": {
-        "internals/NativeHardwareKeyScope.native.js": "d777430879799e30eef3f6f7e2db0675d7ff133fefdcc5a04b6d1e2455f06abe",
+        "internals/NativeHardwareKeyScope.native.js": "2c134ced6f19b35885a36409d0b9abd5dd848db5bb5e9693fea5e9f7c8f4e083",
         "internals/itemEquality.js": "54dfeee41b3f874d3abd07ef286b5ff67289a546c1b0fde5515552b1f314b0a0",
         "select/utils/nativeSelect.native.js": "2444f035f56c15222145ed8254f4efa9011e03ba8a7e63ba39bcc339ca169c49",
         "select/item/SelectItem.native.js": "7f79fd8208d96460bb18f6bec61043e5b34fe3140e2d83df2b51cb210deec5bb",
         "select/popup/SelectPopup.native.js": "86d8be9c471e43d2c209ca54e6f31a8a2dcfd4b4cdf59b83074df8c15354cd42",
         "select/root/SelectRoot.native.js": "3ffeeaf46958edcd70fd7c9e92e7885c295651cff201a1d4fe5132286e882743",
-        "select/trigger/SelectTrigger.native.js": "0f1f7054595b9742e12a458c12fd590aafd6549f8f8fddae478bb7deb636d89e",
-        "select/utils/useNativeSelectAlignment.native.js": "1bff4fb747e47aee848b8d4a729b025fbc344a0964644deea8855ef56a759ed9",
+        "select/trigger/SelectTrigger.native.js": "13f24deb080646fd8eec1b7df8abba2ce15d893148299ac4cb2bcf4295e6dc7f",
+        "select/utils/useNativeSelectAlignment.native.js": "77defa7daf87ea2c713df695611e44e07563e91a9b0eb01d0fca73a99bc75dca",
         "utils/popups/interactions/nativePopupItemMetadata.native.js": "38ddd18850dec17fdaf49b22e4ec5b0b0a1db0bb4f2d302df6c4a8ceeb9cab5a",
         "utils/popups/portal/NativeOverlayLayer.native.js": "faf621d4aa3d523c42e83e03395fca6dad41ebb7c5c436856b6101569c3b715e",
         "utils/popups/portal/NativePortalHost.native.js": "584db122e944af9c64e3905716a1862e807234b0119dd1da8e0e07ae3b23a26a"
@@ -2347,10 +2347,6 @@
       ],
       "press": [
         {
-          "event": "pointer-leave",
-          "target": "option-a"
-        },
-        {
           "event": "state",
           "target": "option-b",
           "highlighted": true,
@@ -2509,7 +2505,7 @@
       "member": "select/popup/SelectPopup.native.js",
       "from": "const instant = store.useState(\"instantType\");",
       "to": "const instant = undefined;",
-      "reactSha256": "90c7a701f7bf1b77ee0f9ba62d897b8db003094f0bf8010f321ed05f98d4ab28",
+      "reactSha256": "8b0bbaaf77e1a271427d4d4a093511bb74072936f52b0f5856377483573d0279",
       "servedSha256": "2726bef9734285e96333f175dd2882e91bc2cb1d7de130ecb9c0b7bc6b2cc78e",
       "failures": {
         "popup_1824": "instant=None",
@@ -2521,7 +2517,7 @@
       "member": "select/popup/SelectPopup.native.js",
       "from": "const instant = store.useState(\"instantType\");",
       "to": "const instant = \"click\";",
-      "reactSha256": "31145955a921cd67112423f66f99f170a6caa9fd779125e7a2f94296e92c8899",
+      "reactSha256": "024ae6fc779398f82604bb02691eb25d66575bf0a7a8a79deda0727133c44f74",
       "servedSha256": "86d118f5a40b1a9bd8bf18a12536a5137c529eef7417fbb3e57778ba62e91432",
       "failures": {
         "popup_1824": "instant=click",
@@ -2534,7 +2530,7 @@
       "member": "select/utils/nativeSelect.native.js",
       "from": "const move = () => focusNativeMenuTabTarget(anchor, tag, destination);",
       "to": "const move = () => {};",
-      "reactSha256": "0b2439d732bfed9e4db6cdbe283d091c45bc28f4e074a990f5a0543e22a94df9",
+      "reactSha256": "8c52110a928baae7a1201826e20000d8c4ba8b9db86a6f4e091d787d8a536a07",
       "servedSha256": "f6f81da12a2ce0bbb8422c23e0488026f281bfc814bb9a249e272daeb8ef0c0a",
       "failures": {
         "root_2525": "Focus is on ['option-1'], not after"
@@ -2545,7 +2541,7 @@
       "member": "select/root/SelectRoot.native.js",
       "from": "const dismiss = useDismiss(store);",
       "to": "const dismiss = useDismiss(store, { bubbles: true });",
-      "reactSha256": "16d7b1e0b7ac81285985f22bf7c79761e2b000a2c11b5f6dc71b760c9ec04a93",
+      "reactSha256": "1ce3a3fe76cf3f0a3e429e1c428b988d616acaeaf559ad62f87a817683c5e1ab",
       "servedSha256": "28e0de11948cce4f6400fc36006e6b315f05c9e0b0ff175cc723816b1ca5360e",
       "failures": {
         "root_2906": "The Popover changed: [{'event': 'select-open', 'open': False, 'reason': 'escape-key'}, {'event': 'popover-open', 'open': False, 'reason': 'escape-key'}, {'event': 'state', 'target': 'trigger', 'open': False, 'disabled': False}, {'event': 'closing', 'instant': 'dismiss'}, {'event': 'state', 'target': 'popup', 'open': False, 'instant': 'dismiss'}, {'event': 'state', 'target': 'option-One', 'highligh"
@@ -2556,8 +2552,8 @@
       "member": "select/trigger/SelectTrigger.native.js",
       "from": "const disabled = fieldDisabled || selectDisabled || disabledProp;",
       "to": "const disabled = false;",
-      "reactSha256": "a1ed0d415a942ecfe526c8c2346dc5197699c138460fca0581a08990e37da7ce",
-      "servedSha256": "c5354b59c966927edc1b7e792b55df97dd836a676f805138fcc5f4e95812c87f",
+      "reactSha256": "36c2e5bf323ea2d36c1a2caa0c4d6490bce6d4b8a9901c959764586017308aa6",
+      "servedSha256": "82eaa14f254d5f05bcc9c2f906bee8cb22e0761ef5ef89b0bb32d85e229f83d8",
       "failures": {
         "root_3120": "Trigger {'identifier': 'trigger', 'label': 'b', 'text': '', 'rect': {'x': 105, 'y': 473, 'width': 420, 'height': 94}, 'selected': False, 'enabled': True, 'editable': False}",
         "root_3150": "Trigger {'identifier': 'trigger', 'label': 'b', 'text': '', 'rect': {'x': 105, 'y': 568, 'width': 420, 'height': 95}, 'selected': False, 'enabled': True, 'editable': False}"
@@ -2568,7 +2564,7 @@
       "member": "internals/itemEquality.js",
       "from": "itemValues.findIndex(createSelectionMatcher(selectedValue, comparer))",
       "to": "itemValues.findLastIndex(createSelectionMatcher(selectedValue, comparer))",
-      "reactSha256": "a7cb8d87c5a3636143ba30108d32ebc12c02587cd11f8062d335c92d2f2ebb8a",
+      "reactSha256": "3aefac982b9d7b4788d3bf69d3519b812e37b4ffa9b74e7a82a00eac34e61a71",
       "servedSha256": "9be7989e6d784d6acf8e5f61d530ffb6103956ff6c0d80593cb063bcb05632f0",
       "failures": {
         "root_6459": "b is not highlighted"
@@ -2579,8 +2575,8 @@
       "member": "select/trigger/SelectTrigger.native.js",
       "from": "if (open && store.context.alignItemWithTriggerActiveRef.current && !isNativeSelectOpeningMouse(store)) {",
       "to": "if (false) {",
-      "reactSha256": "5e2380c4287f093db749556cbd588d9621aea667c969ff5b82680f39a15e1582",
-      "servedSha256": "ff25613c02773a8dd930b104089845b0bc07b54f843e6d6fbb50d0135bf6b60a",
+      "reactSha256": "7eaa715daa9f73e01c9bd758fce2d937d962a7c642948ab86df560fcb9d78ef7",
+      "servedSha256": "6ad145c59ba7311800a33eef85278632485d60acd80b23b18e72ab60712b3025",
       "failures": {
         "trigger_29": "The list did not close: [{'event': 'state', 'target': 'trigger', 'open': True, 'disabled': False}, {'event': 'state', 'target': 'positioner', 'side': 'bottom'}, {'event': 'state', 'target': 'popup', 'open': True, 'instant': None}, {'event': 'state', 'target': 'option-a', 'highlighted': False, 'selected': True}, {'event': 'state', 'target': 'option-b', 'highlighted': False, 'selected': False}, {'ev"
       }
@@ -2590,8 +2586,8 @@
       "member": "select/trigger/SelectTrigger.native.js",
       "from": "if (open && store.context.alignItemWithTriggerActiveRef.current && !isNativeSelectOpeningMouse(store)) {",
       "to": "if (open) {",
-      "reactSha256": "9a2e65a6090486017997d66a27c9beeafe585786b5e55a5bbb2d7d490f50714b",
-      "servedSha256": "c8fca3567371a332e5c8d0e58c0ac9bbf4add2646f1cb340b4ae1f4af820ccb6",
+      "reactSha256": "769a0049311182319f084ee9b7406ee9bea8d7a4fde1e17834c59cf26efcf8ca",
+      "servedSha256": "39a49f800e35376899aa459b7771941e73eb622fa87e1b36a8054de5a86eb567",
       "failures": {
         "trigger_72": "[{'event': 'state', 'target': 'trigger', 'open': True, 'disabled': False}, {'event': 'state', 'target': 'positioner', 'side': 'bottom'}, {'event': 'state', 'target': 'popup', 'open': True, 'instant': None}, {'event': 'state', 'target': 'option-a', 'highlighted': False, 'selected': False}, {'event': 'focus', 'target': 'popup'}, {'event': 'request-focus', 'target': 'trigger'}, {'event': 'blur', 'tar"
       }
@@ -2601,7 +2597,7 @@
       "member": "utils/popups/interactions/nativePopupItemMetadata.native.js",
       "from": "const type = keyboard ? \"keyboard\" :",
       "to": "const type = keyboard ? \"mouse\" :",
-      "reactSha256": "9d01a5331ee6cdb02c0d70d06c3181e5c55538a45eefcd8f4a44e5e3fbd03323",
+      "reactSha256": "d09cd85deb2a95c16e6026f6633131e16b641920cc92b5539664c4715c94d405",
       "servedSha256": "b57a5b17565dcf42ede740caeeb72152e0d491ff1162daa61a2e0931e8ef16f7",
       "failures": {
         "popup_1734": "finalFocus got ['mouse']"
@@ -2612,8 +2608,8 @@
       "member": "select/utils/useNativeSelectAlignment.native.js",
       "from": "store.set(\"activeIndex\", 0);",
       "to": "",
-      "reactSha256": "b6f481551bcd148a9c4ae1f360d83397b056c869c60c9a042445b416fb15860b",
-      "servedSha256": "61b39bda8eb34ee5e0f0cb41a6cbeeb96a27db704f2cbba8e6a59e3048edf55f",
+      "reactSha256": "a26e5d957f58af779e52e501abc83eb904c64d409933ee0353f8aaf4c3425657",
+      "servedSha256": "9cc882009801843af8b78bb015708d9dc0e72d4f3f0361d21013a8fed6265b88",
       "failures": {
         "root_7135": "a is not highlighted"
       }
@@ -2623,7 +2619,7 @@
       "member": "select/item/SelectItem.native.js",
       "from": "if (!store.context.filterable && (!multiple || !focusPopupView?.(event.currentTarget))) {",
       "to": "if (false) {",
-      "reactSha256": "3988bdcb2f6cc34b4719d6e25d8c368c7a42cd83fcd7ceb225089325c3b502b9",
+      "reactSha256": "d51436f8be2cdc6f1f3dbc2644a777d675a47795ddc6978d84deaeaebe7375bb",
       "servedSha256": "a15e14a5ce950d821c13ca9bef2e1806b6fd6db3d853392aab3d2569c1a51af8",
       "failures": {
         "item_956": "No item focus: [('select-open', None), ('state', 'trigger'), ('state', 'positioner'), ('state', 'popup'), ('state', 'option-one'), ('state', 'option-two'), ('state', 'option-three'), ('focus', 'popup'), ('state', 'positioner'), ('pointer-leave', 'option-one'), ('value', None), ('pointer-leave', 'option-two'), ('state', 'option-two')]"
@@ -2634,7 +2630,7 @@
       "member": "select/item/SelectItem.native.js",
       "from": "store.context.setValue(nextValue,",
       "to": "if (store.context.filterable) setTimeout(() => store.state.triggerElement?.focus?.(), 50);\n            store.context.setValue(nextValue,",
-      "reactSha256": "02b7df0b7583b127e1d981120872f61b420e13ac9c04f1b2688c232c172ec92d",
+      "reactSha256": "884e69fe9414f7ee3b1d1aed3da33fbf3e183bdfabf836feeeb4625e549aa509",
       "servedSha256": "35c2abd50a7f46a315268b8da85a0b0d9ccd6f8baa96972f7ed247d906ec3c99",
       "failures": {
         "filter_1259": "Focus is on ['trigger'], not input"
@@ -2645,8 +2641,8 @@
       "member": "select/utils/useNativeSelectAlignment.native.js",
       "from": "nextHeight - measuredHeight <= SCROLL_EDGE_TOLERANCE_PX",
       "to": "nextHeight <= measuredHeight",
-      "reactSha256": "a193e506b890c52a6e3d8efea3eb58473a6f36d9999b4d1c69df2abf54a82750",
-      "servedSha256": "8e1f7e02c613c30dc7b15e03fe6743467041395c22868c1004bf8e5e9b59ffe4",
+      "reactSha256": "38da4f975b2ec0c73e3ddaba76ed7dfcf6a6be9cbeca78fe91a7726a20e04359",
+      "servedSha256": "11683f0803d0754ef694cc6e870a7e7561c2a72cdabf0ff70ef032607a2bf221",
       "failures": {
         "root_7358": "Focus is on [], not option-Item 25"
       }
@@ -2656,7 +2652,7 @@
       "member": "utils/popups/portal/NativePortalHost.native.js",
       "from": "collapsable: false, ref: registerUnderlay",
       "to": "ref: registerUnderlay",
-      "reactSha256": "562e996348ed5e66c99a84009bccc76f7fbed7cf794ef445175553543dc531d4",
+      "reactSha256": "1424ba82d5915db058a5fea7b2bcf6736ff2d583b81c27643afb3e6c1971d5d3",
       "servedSha256": "9fbcd4cf93850b062f7421385f8b9e43c6f104e9a84d505a8a2d519462e79e8c",
       "failures": {
         "escape_return": "Focus is on ['open-externally'], not trigger"
@@ -2667,7 +2663,7 @@
       "member": "select/root/SelectRoot.native.js",
       "from": ": keyboardOpen || undefined,",
       "to": ": true,",
-      "reactSha256": "0e10f96ad226e730813a8bcb0baac313b7616ebf1c1b0a7be85fe2860614a992",
+      "reactSha256": "fe06a293b6b5330bff6d9b93daf7a3ffa9c81fa3a3ab94751b008dc500eeb956",
       "servedSha256": "4f9add07e255beb1927f3c23b63595710867201ef0a5d95a95a759443958aa36",
       "failures": {
         "root_7419": "Focus is on ['option-a'], not popup"
@@ -2678,7 +2674,7 @@
       "member": "select/item/SelectItem.native.js",
       "from": "role: 'option',",
       "to": "role: 'option',\n        onBlur() { if (store.state.open) store.set('activeIndex', null); },",
-      "reactSha256": "97db46e4c96088b3e276bc49f055d37d76d7eeb986161dfcc886cf21c49b63d6",
+      "reactSha256": "9001aeed3e931ae892ba1c8e99a2c329ed18e78e0a7d41e8e6cee4553835e039",
       "servedSha256": "2f52b671eaaeff9de49ffbfdbc3d86c91423a70783544250914ed89d5345e454",
       "failures": {
         "popup_96": "a lost its highlight"
@@ -2689,7 +2685,7 @@
       "member": "select/item/SelectItem.native.js",
       "from": "store.context.setValue(nextValue,",
       "to": "setTimeout(() => store.set('activeIndex', null), 50);\n            store.context.setValue(nextValue,",
-      "reactSha256": "897862f0ac25071b609bb10af4dd7a746adadb4c12554560a7d5f47651a26bd9",
+      "reactSha256": "7d40706477614d77081ae74d48cf01ee76ec711dc619aa540d8ef55078714ab5",
       "servedSha256": "5c1b4e7e0677d7ed186bd8cae7f43e1369b11ae7f3961400547b2b12d2ae2dc1",
       "failures": {
         "root_6198": "b lost its highlight"
@@ -2700,7 +2696,7 @@
       "member": "select/popup/SelectPopup.native.js",
       "from": "registerArrowRoot?.(tag)",
       "to": "undefined",
-      "reactSha256": "0aaf2f57ce5c3490a417ad0b74d9b81f6c42569dfa8d6fde8f89cece1f884299",
+      "reactSha256": "52ec25692caafa21f4cf048591087f15f93fddb7d428512b0ba59a72694e4734",
       "servedSha256": "ff61723fac261473755a465a33ac76600ab1decc86c96bc75c8ad6e3476af692",
       "failures": {
         "arrows_portal": "right changed the open state: [{'event': 'blur', 'target': 'option-a'}, {'event': 'blur', 'target': 'popup'}, {'event': 'focus', 'target': 'right'}, {'event': 'select-open', 'open': False, 'reason': 'focus-out'}, {'event': 'state', 'target': 'trigger', 'open': False, 'disabled': False}, {'event': 'closing', 'instant': None}, {'event': 'state', 'target': 'popup', 'open': False, 'instant': None}, {'",
@@ -2712,20 +2708,19 @@
       "member": "select/popup/SelectPopup.native.js",
       "from": "registerEscapeRoot?.(tag)",
       "to": "undefined",
-      "reactSha256": "8354694000524db734133beb9c79496d2e0f9585559ecf4dace96020bfb7e3fc",
+      "reactSha256": "47dd6e70bef85e30906d5a416d791237d08e2bf18eb9457f715c99fdca87883e",
       "servedSha256": "8715b0fb68547507445b3af9e303ec0fb59af4fb7e25b6d73e67233e3c1c96b2",
       "failures": {
         "escape_inline": "The list did not close: []",
         "escape_toolbar": "The list did not close: []"
-      },
-      "stillPasses": ["escape_inline_popover"]
+      }
     },
     "no-press-focus": {
       "host": "pointer",
       "member": "select/item/SelectItem.native.js",
       "from": "Platform.OS === 'android' && pointer.pointerType === 'mouse' && pointer.button === 0 &&",
       "to": "false &&",
-      "reactSha256": "1378bd47a67c47416f85f84f4d7bf98c9e747660d924982133645c0e088fd487",
+      "reactSha256": "a5a2af3d7378688939f8cec1a0a3ad0d35f4c2c9e71036af94764e566efdcc2a",
       "servedSha256": "30fbd3380158e001bc0cb5610f889b69cd1e44e824ca622b8c841d96116c9d54",
       "failures": {
         "press_focus_portal": "Focus is on [], not option-b",
@@ -2737,7 +2732,7 @@
       "member": "select/item/SelectItem.native.js",
       "from": "itemProps.onPointerLeave?.(event);",
       "to": "itemProps.onPointerLeave?.(event);\n            store.set(\"activeIndex\", null);",
-      "reactSha256": "51fb13a22f28472e2dad8796bd0fdc84e5cf470ff8a13ad4fd0c04516bf056ac",
+      "reactSha256": "ea8ef6efd30a872a011be57468f8092cf25cec7c0451891b78059fa8b5ad487c",
       "servedSha256": "a11ac5e865cc079d1f162057f41f7166a784dcd2fa7256eb19933f2426dc0817",
       "failures": {
         "root_7195": "a lost its highlight"
@@ -2747,10 +2742,26 @@
       "host": "stock",
       "member": "android RnbaseHardwareKeyScope.java without this change",
       "apkSha256": "0e29198f9c142b9a282e4b5d32422ea320d0a55ddb17ff2787aae25ad730676e",
-      "reactSha256": "b7f1469db744e537d9ea7d263904580c5d58c9b25284e05921af44950670b3f5",
+      "reactSha256": "8a0bba1a2b1c064a1c9fc6849e0cc971b07e2b24867afe5732a0e43a06115aed",
       "failures": {
         "popup_49": "Focus is on ['trigger'], not option-a"
       }
+    },
+    "no-escape-to-nested": {
+      "host": "stock",
+      "member": "select/popup/SelectPopup.native.js",
+      "from": "registerEscapeRoot?.(tag)",
+      "to": "undefined",
+      "also": {
+        "member": "utils/popups/portal/NativeOverlayLayer.native.js",
+        "from": "return (nested && getTopLayer(nested)) || layers.get(store);",
+        "to": "return layers.get(store);"
+      },
+      "failures": {
+        "escape_inline_popover": "The list did not close: [{'event': 'popover-open', 'open': False, 'reason': 'escape-key'}]"
+      },
+      "reactSha256": "a495c1ba477d174a912fd762935a7325ea21c1200497ae2942f17fb7b21aacf6",
+      "servedSha256": "8715b0fb68547507445b3af9e303ec0fb59af4fb7e25b6d73e67233e3c1c96b2"
     }
   }
 }

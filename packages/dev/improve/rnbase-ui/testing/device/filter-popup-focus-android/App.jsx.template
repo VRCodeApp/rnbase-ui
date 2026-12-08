@@ -43,6 +43,7 @@ function FilterPopup({ name, portal, children }) {
       style={portal ? { width: child ? 140 : 240 } : { position: "relative", left: 0, top: 0, width: 140 }}
     >
       <Menu.Popup
+        ref={track(name + "-popup")}
         testID={name + "-popup"}
         tabIndex={-1}
         style={{ width: child ? 140 : 240, height: child ? 108 : 300, borderWidth: 1, backgroundColor: "white" }}
@@ -82,6 +83,7 @@ function Scene({ nested = null }) {
       </Button>
       <Command name="go-outside" target="outside" />
       <Command name="go-parent" target="parent-editor" />
+      <Command name="focus-popup" target="parent-popup" />
       <FilterPopup name="parent" portal>
         {nested && <FilterPopup name="child" portal={nested === "portal"} />}
       </FilterPopup>

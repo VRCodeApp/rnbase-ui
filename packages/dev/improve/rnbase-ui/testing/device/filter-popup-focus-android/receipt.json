@@ -2,7 +2,7 @@
   "platform": "android-fabric-api-36",
   "reactNative": "0.88.1",
   "host": "dispatchPointerEvents",
-  "packageSource": "89e7e3dc (trunk with this lane's Android Select list fixes and iOS View key delivery)",
+  "packageSource": "b82827fc with this task's label, filter popup focus and alignment margin changes",
   "pointer": {
     "root_75": {
       "status": "passed",
@@ -22,15 +22,35 @@
           "target": "parent-editor"
         }
       ],
+      "again": [
+        {
+          "event": "command",
+          "name": "go-outside"
+        },
+        {
+          "event": "focus",
+          "target": "outside"
+        }
+      ],
+      "popupFocus": [
+        {
+          "event": "command",
+          "name": "focus-popup"
+        },
+        {
+          "event": "focus",
+          "target": "parent-editor"
+        }
+      ],
       "focus": "parent-editor"
     },
     "served": {
       "packages": {
-        "react": "b7f1469db744e537d9ea7d263904580c5d58c9b25284e05921af44950670b3f5",
+        "react": "8a0bba1a2b1c064a1c9fc6849e0cc971b07e2b24867afe5732a0e43a06115aed",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
       "apkSha256": "007822212aba259dcc98922d920d297eff20ca51609a722a4a2fc9578cd4a631",
-      "fixtureSha256": "4637d3b1d659a73376934e112a5b9d5d9aea288632e43e68b3b16ce8dff75ba9",
+      "fixtureSha256": "4ca20d32a487a5d5c98d63e8d91e24d36d275a88a5b4fc40efb3f0f716e3547a",
       "modules": {
         "filter-dropdown/popup/useFilterDropdownPopup.native.js": "7630f962baceb9138a158a09a14a3c3817ce3363c6a8fd4f546795449d8719cf",
         "filter-dropdown/input/FilterDropdownInput.native.js": "b5b8eaefb707198ad840ee506b56d09fbaea24910fbd5de4b396f3236615f5a7"
@@ -76,11 +96,18 @@
   "controls": {
     "no-pointer-focus": {
       "members": ["filter-dropdown/popup/useFilterDropdownPopup.native.js"],
-      "reactSha256": "8fafbef503aae9e89486d8149209e8a6b1f06882ed6e0a936eab6134a03e01f8",
+      "reactSha256": "530d71c6aad455fab395ade2b26a24dd7891128d65eb28a126247a460cb31376",
       "failures": {
         "root_75": "Focus is on ['outside'], not parent-editor",
         "root_105": "Focus is on ['parent-editor'], not child-editor",
         "root_133": "Focus is on ['parent-editor'], not child-editor"
+      }
+    },
+    "no-popup-view-focus": {
+      "members": ["menu/filter-root/MenuFilterPopup.native.js"],
+      "reactSha256": "30406643b1e3c4439e1b169a02f4fb08674840436ac30dc4c0732571b9980c49",
+      "failures": {
+        "root_75": "Focus is on [], not parent-editor"
       }
     }
   }

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Animated, Dimensions, PixelRatio, Pressable, Text, TurboModuleRegistry, View } from "react-native";
+import { Animated, Dimensions, PixelRatio, Pressable, Text, StyleSheet, TurboModuleRegistry, View } from "react-native";
 import { Button } from "@rnbase-ui/react/button";
 import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
 import { Field } from "@rnbase-ui/react/field";
@@ -149,6 +149,13 @@ function Positioner({ children, ...props }) {
   );
 }
 
+// The style the positioner's host receives: the native equivalent of its computed style.
+function styled(props) {
+  const { position, display, opacity } = StyleSheet.flatten(props.style) ?? {};
+  note("positioner-style", { position: position ?? null, display: display ?? null, opacity: opacity ?? null });
+  return <View {...props} />;
+}
+
 const handlers = {
   onOpenChange: (open, details) => record("select-open", { open, reason: details.reason }),
   onValueChange: (value, details) => record("value", { value, reason: details.reason }),
@@ -187,8 +194,8 @@ const edgeProbe = ["popup", ...numbered.map((value) => "option-" + value)];
 
 function Edges() {
   return (
-    // Lower than upstream's 240, so the aligned popup's top edge stays below the status bar.
-    <View style={{ paddingTop: 460, paddingLeft: 24 }}>
+    // Upstream's 240: the aligned popup is taller than the space above, so the margin applies.
+    <View style={{ paddingTop: 240, paddingLeft: 24 }}>
       <Probe names={edgeProbe} />
       <Select.Root defaultValue="Item 15" {...handlers}>
         <Trigger style={[control, { height: 30 }]} />
@@ -265,6 +272,29 @@ function FocusLater({ when, then }) {
   return null;
 }
 
+function FieldLabel({ id }) {
+  return (
+    <View style={{ paddingTop: 120, paddingLeft: 24 }}>
+      <Field.Root>
+        <Field.Label testID="label" style={control}>
+          <Text>Font</Text>
+        </Field.Label>
+        <Select.Root {...handlers}>
+          <Trigger id={id} />
+          <Select.Portal>
+            <Positioner alignItemWithTrigger={false}>
+              <Popup>
+                <Item value="sans" />
+                <Item value="serif" />
+              </Popup>
+            </Positioner>
+          </Select.Portal>
+        </Select.Root>
+      </Field.Root>
+    </View>
+  );
+}
+
 function ExitHighlight() {
   useRequestFocus("trigger", true);
   return (
@@ -332,7 +362,7 @@ function TouchExit() {
           <Text>Open</Text>
         </Trigger>
         <Select.Portal>
-          <Positioner>
+          <Positioner render={styled}>
             <Popup>
               <Item value="Item" />
             </Popup>
@@ -365,7 +395,7 @@ function Reopen() {
           <Text>Open</Text>
         </Trigger>
         <Select.Portal>
-          <Positioner sideOffset={8}>
+          <Positioner sideOffset={8} render={styled}>
             <Popup style={[surface, { width: 120 }]}>
               <Select.ScrollUpArrow />
               <Select.Arrow />
@@ -666,6 +696,8 @@ const scenes = {
   edges: () => <Edges />,
   field: () => <FieldScene />,
   "field-leave": () => <FieldScene moveOut />,
+  "field-label": () => <FieldLabel />,
+  "field-label-id": () => <FieldLabel id="x-id" />,
   "exit-highlight": () => <ExitHighlight />,
   "exit-escape": () => <ControlledExit />,
   "exit-prop-close": () => <ControlledExit command={false} />,
