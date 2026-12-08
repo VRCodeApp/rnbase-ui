@@ -35,6 +35,7 @@ export function nativeComboboxInputProps(
   requestSubmit: (event: React.SyntheticEvent) => void,
   disabled: boolean,
   readOnly: boolean,
+  leaveByTab: (event: React.SyntheticEvent) => void,
 ): InputProps {
   const { onClick, onKeyDown, ...rest } = props;
   const mouse = !disabled && Platform.OS === "android" ? getNativeMouseModifiers() : null;
@@ -60,9 +61,14 @@ export function nativeComboboxInputProps(
     },
     onKeyPress(event) {
       rest.onKeyPress?.(event);
-      const { key } = event.nativeEvent;
+      const { key, rnbasePopupEditorTab } = event.nativeEvent as typeof event.nativeEvent & {
+        rnbasePopupEditorTab?: boolean;
+      };
       if (key.length > 1 && key !== "Enter" && !isNativeEventPrevented(event)) {
-        onKeyDown?.(nativeComboboxKeyEvent(event, key));
+        const keyEvent = nativeComboboxKeyEvent(event, key);
+        onKeyDown?.(keyEvent);
+        // The iPhone binding replaces UIKit's Tab, so its default action happens here.
+        if (rnbasePopupEditorTab && !isNativeEventPrevented(keyEvent)) leaveByTab(event);
       }
     },
     onSubmitEditing(event) {

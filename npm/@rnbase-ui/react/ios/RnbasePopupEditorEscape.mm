@@ -90,7 +90,8 @@ void sendEditorKey(RCTTextInputComponentView *host, NSString *token, UIKeyComman
   if (!host || command.modifierFlags != 0) return;
   const bool down = [command.input isEqualToString:UIKeyInputDownArrow];
   const bool up = [command.input isEqualToString:UIKeyInputUpArrow];
-  if (!up && !down && ![command.input isEqualToString:UIKeyInputEscape]) return;
+  const bool tab = [command.input isEqualToString:@"\t"];
+  if (!up && !down && !tab && ![command.input isEqualToString:UIKeyInputEscape]) return;
   RCTSurfacePresenter *presenter;
   @synchronized (presenters()) { presenter = [presenters() objectForKey:token]; }
   RCTScheduler *scheduler = presenter.scheduler;
@@ -99,10 +100,11 @@ void sendEditorKey(RCTTextInputComponentView *host, NSString *token, UIKeyComman
   const auto node = scheduler.uiManager->findShadowNodeByTag_DEPRECATED((Tag)host.tag);
   if (!node || !node->getEventEmitter()) return;
 
-  if (up || down) {
-    // The stock editor's keyPress path runs caller cancellation before list navigation.
+  if (up || down || tab) {
+    // The stock editor's keyPress path runs caller cancellation before navigation.
     node->getEventEmitter()->dispatchEvent("keyPress", folly::dynamic::object
-        ("target", host.tag)("key", up ? "ArrowUp" : "ArrowDown"), RawEvent::Category::Discrete);
+        ("target", host.tag)("key", tab ? "Tab" : up ? "ArrowUp" : "ArrowDown")
+        ("rnbasePopupEditorTab", tab), RawEvent::Category::Discrete);
     return;
   }
 
@@ -238,8 +240,9 @@ void releaseEditor(RCTTextInputComponentView *view)
   NSArray<UIKeyCommand *> *commands = editorCommands([super keyCommands]);
   if (![self listEditor]) return commands;
   NSMutableArray<UIKeyCommand *> *result = [commands mutableCopy];
-  for (NSString *input in @[UIKeyInputUpArrow, UIKeyInputDownArrow]) {
-    UIKeyCommand *command = [UIKeyCommand keyCommandWithInput:input modifierFlags:0 action:@selector(handleListArrow:)];
+  // UIKit would otherwise insert a tab character into the editor.
+  for (NSString *input in @[UIKeyInputUpArrow, UIKeyInputDownArrow, @"\t"]) {
+    UIKeyCommand *command = [UIKeyCommand keyCommandWithInput:input modifierFlags:0 action:@selector(handleListKey:)];
     command.wantsPriorityOverSystemBehavior = YES;
     [result addObject:command];
   }
@@ -248,7 +251,7 @@ void releaseEditor(RCTTextInputComponentView *view)
 
 - (BOOL)canPerformAction:(SEL)action withSender:(id)sender
 {
-  if (action == @selector(handleListArrow:)) return [self listEditor] != nil;
+  if (action == @selector(handleListKey:)) return [self listEditor] != nil;
   if (action == @selector(handleEditorEscape:)) return hasUnmarkedEditor(self);
   return [super canPerformAction:action withSender:sender];
 }
@@ -260,7 +263,7 @@ void releaseEditor(RCTTextInputComponentView *view)
   }
 }
 
-- (void)handleListArrow:(UIKeyCommand *)command
+- (void)handleListKey:(UIKeyCommand *)command
 {
   if ([self listEditor]) {
     sendEditorKey(self, objc_getAssociatedObject(self, &inputPresenterKey), command);

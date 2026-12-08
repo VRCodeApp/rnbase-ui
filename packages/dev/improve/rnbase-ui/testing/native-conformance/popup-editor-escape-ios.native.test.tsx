@@ -255,6 +255,44 @@ it("binds list arrows to a Combobox editor inside its popup and closes once per 
   expect(changes).toEqual(["escape-key"]);
 });
 
+it("closes an external editor's popup on its Tab binding unless the caller cancels", async () => {
+  const changes: string[] = [];
+  let veto = true;
+  await mount(
+    <View testID="root">
+      <Combobox.Root
+        open
+        items={["Apple", "Banana"]}
+        onOpenChange={(_, details) => changes.push(details.reason)}
+      >
+        <Combobox.Input
+          testID="combo"
+          onKeyPress={(event) => {
+            if (veto) event.preventDefault();
+          }}
+        />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup>
+              <Combobox.List>{() => null}</Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    </View>,
+  );
+  const editor = fabric.find(surface, "combo")!;
+  const press = (payload: object) => fabric.dispatchNode(editor, "topKeyPress", payload);
+  await press({ key: "Tab", rnbasePopupEditorTab: true });
+  expect(changes).toEqual([]);
+  veto = false;
+  // Only the binding's key replaces UIKit's default action.
+  await press({ key: "Tab" });
+  expect(changes).toEqual([]);
+  await press({ key: "Tab", rnbasePopupEditorTab: true });
+  expect(changes).toEqual(["focus-out"]);
+});
+
 it("arms only the innermost open popup and rearms the parent after a separate close", async () => {
   const changes: string[] = [];
   function Nested() {

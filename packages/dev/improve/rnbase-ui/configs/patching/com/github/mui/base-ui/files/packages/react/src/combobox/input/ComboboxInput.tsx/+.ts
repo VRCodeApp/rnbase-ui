@@ -221,7 +221,14 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
     );
     after(
       validationProps,
-      ",\n      (props) => nativeComboboxInputProps(props, selectionStartRef, store.context.requestSubmit, disabled, readOnly)",
+      `,
+      (props) => nativeComboboxInputProps(props, selectionStartRef, store.context.requestSubmit, disabled, readOnly, (event) => {
+        // The iPhone has no View keyboard focus for Tab to move to, and a popup editor has no
+        // known next stop. Only an external editor leaves its popup.
+        if (hasPositionerParent) return;
+        store.context.inputRef.current?.blur();
+        store.setOpen(false, createChangeEventDetails(REASONS.focusOut, event.nativeEvent as Event));
+      })`,
     );
     after(
       find("const mounted = store.useState('mounted');"),
