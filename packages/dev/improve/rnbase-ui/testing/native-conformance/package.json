@@ -28,6 +28,7 @@
     "#context-menu-release-observations": "./android-focus-scope/context-menu-release-observations.json",
     "#context-menu-tab-observations": "./android-focus-scope/context-menu-tab-observations.json",
     "#combobox-autofill-cases": "./combobox-autofill-cases.cjs",
+    "#combobox-reopen-cases": "./combobox-reopen-cases.cjs",
     "#combobox-autofill-events": "./android-number-field-autofill/combobox-autofill-events.json",
     "#combobox-composing-edits": "./android-number-field-autofill/combobox-composing-edits.json",
     "#combobox-dialog-async-fixture": "./combobox-dialog-async-fixture.tsx",

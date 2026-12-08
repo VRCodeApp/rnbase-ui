@@ -1,0 +1,1283 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "packageSource": "e8b7c5f10ab4a6bbf609eef8f8dd037ad6e3ba1f",
+  "host": {
+    "buildFingerprint": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
+    "reactNative": "0.88.1 Fabric",
+    "appSha256": "31513a5c156d2dc65d5d6611e6c8121d2261f6ff289fba7f13bbb0a0c3545020"
+  },
+  "upstreamCases": {
+    "typed-query": "combobox/root/ComboboxRoot.test.tsx:1033",
+    "mirrored-clear": "combobox/root/ComboboxRoot.test.tsx:6293",
+    "refetch": "combobox/root/ComboboxRoot.test.tsx:6363",
+    "typing-reopens": "combobox/root/ComboboxRoot.test.tsx:6428",
+    "multiple-reclose": "combobox/root/ComboboxRoot.test.tsx:6481",
+    "sync-refresh": "combobox/root/ComboboxRoot.test.tsx:6541",
+    "controlled-reopen": "combobox/root/ComboboxRoot.test.tsx:6604",
+    "mirrored-blank": "combobox/root/ComboboxRoot.test.tsx:6703",
+    "preset": "combobox/root/ComboboxRoot.test.tsx:6772",
+    "selection-reopens": "combobox/root/ComboboxRoot.test.tsx:6855",
+    "pending-clear": "combobox/root/ComboboxRoot.test.tsx:7832",
+    "outside-release": "combobox/root/ComboboxRoot.test.tsx:7917",
+    "stable-content": "combobox/root/ComboboxRoot.test.tsx:8153",
+    "deferred-clear": "combobox/root/ComboboxRoot.test.tsx:8214",
+    "controlled-empty": "combobox/root/ComboboxRoot.test.tsx:8296"
+  },
+  "matched": {
+    "packages": {
+      "react": "6f7335c2dcb37e19b96288ff9303bde06142465bb02e141da15b5c7b8b37592c",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "servedFixtureSha256": "daf2c1f514ef9e93fa6500145e736355bfcf7686c579e2c9a89d7674e9894b97",
+    "servedModules": {
+      "combobox/root/AriaCombobox.native.js": "0de8da7af7f4c8ec3226ce2f9ec94341e7382e4341d1162f447bf55f24ffc8ae",
+      "combobox/input/ComboboxInput.native.js": "3451e8d2e8df44e4b8e4276ed7580b6a624e81dc1c16f48140b1b5234fd38756",
+      "combobox/popup/ComboboxPopup.native.js": "c9c370987edc450213f43ea97cb75f4e107da6933728b88450ad027450f61f1b"
+    },
+    "scenes": {
+      "typed-query": {
+        "steps": [
+          {
+            "step": "open",
+            "phase": "open",
+            "focused": true,
+            "editor": ""
+          },
+          {
+            "step": "typed",
+            "editor": "ap",
+            "options": ["Apple"]
+          },
+          {
+            "step": "Escape",
+            "phase": "ending"
+          },
+          {
+            "step": "focused while ending",
+            "phase": "ending",
+            "focused": true
+          },
+          {
+            "step": "typing reopened",
+            "phase": "open",
+            "editor": "apb",
+            "options": [],
+            "empty": "No matches"
+          }
+        ],
+        "callbacks": [
+          {
+            "scene": "typed-query",
+            "event": "open",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "scene": "typed-query",
+            "event": "input",
+            "value": "",
+            "reason": "none",
+            "isItemPress": null,
+            "type": "base-ui",
+            "canceled": false
+          },
+          {
+            "scene": "typed-query",
+            "event": "input",
+            "value": "a",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "typed-query",
+            "event": "input",
+            "value": "ap",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "typed-query",
+            "event": "open",
+            "open": false,
+            "reason": "escape-key"
+          },
+          {
+            "scene": "typed-query",
+            "event": "input",
+            "value": "apb",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "typed-query",
+            "event": "open",
+            "open": true,
+            "reason": "input-change"
+          }
+        ]
+      },
+      "mirrored-clear": {
+        "steps": [
+          {
+            "step": "opened",
+            "phase": "open",
+            "editor": ""
+          },
+          {
+            "step": "selected",
+            "phase": "ending"
+          },
+          {
+            "step": "controlled reopen",
+            "phase": "open",
+            "editor": "apple",
+            "options": ["apple", "apricot", "banana"]
+          }
+        ],
+        "callbacks": [
+          {
+            "scene": "mirrored-clear",
+            "event": "input",
+            "value": "a",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "mirrored-clear",
+            "event": "input",
+            "value": "ap",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "mirrored-clear",
+            "event": "value",
+            "value": "apple",
+            "reason": "item-press"
+          },
+          {
+            "scene": "mirrored-clear",
+            "event": "open",
+            "open": false,
+            "reason": "item-press"
+          },
+          {
+            "scene": "mirrored-clear",
+            "event": "input",
+            "value": "",
+            "reason": "input-clear",
+            "isItemPress": null,
+            "type": "base-ui",
+            "canceled": true
+          }
+        ]
+      },
+      "refetch": {
+        "steps": [
+          {
+            "step": "typed",
+            "editor": "app",
+            "options": ["apple"]
+          },
+          {
+            "step": "Escape",
+            "phase": "ending"
+          },
+          {
+            "step": "reopened",
+            "phase": "open",
+            "editor": "app"
+          },
+          {
+            "step": "items replaced",
+            "editor": "app"
+          }
+        ],
+        "callbacks": [
+          {
+            "scene": "refetch",
+            "event": "open",
+            "open": true,
+            "reason": "input-press"
+          },
+          {
+            "scene": "refetch",
+            "event": "input",
+            "value": "a",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "refetch",
+            "event": "input",
+            "value": "ap",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "refetch",
+            "event": "input",
+            "value": "app",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "refetch",
+            "event": "open",
+            "open": false,
+            "reason": "escape-key"
+          },
+          {
+            "scene": "refetch",
+            "event": "open",
+            "open": true,
+            "reason": "trigger-press"
+          }
+        ]
+      },
+      "typing-reopens": {
+        "steps": [
+          {
+            "step": "initial",
+            "editor": "apple"
+          },
+          {
+            "step": "deleted",
+            "editor": "appl",
+            "options": ["apple"]
+          },
+          {
+            "step": "Escape",
+            "phase": "ending"
+          },
+          {
+            "step": "typing reopened",
+            "phase": "open",
+            "editor": "apple",
+            "options": ["apple"]
+          }
+        ],
+        "callbacks": [
+          {
+            "scene": "typing-reopens",
+            "event": "open",
+            "open": true,
+            "reason": "input-press"
+          },
+          {
+            "scene": "typing-reopens",
+            "event": "input",
+            "value": "appl",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "typing-reopens",
+            "event": "open",
+            "open": false,
+            "reason": "escape-key"
+          },
+          {
+            "scene": "typing-reopens",
+            "event": "input",
+            "value": "apple",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "typing-reopens",
+            "event": "open",
+            "open": true,
+            "reason": "input-change"
+          }
+        ]
+      },
+      "multiple-reclose": {
+        "steps": [
+          {
+            "step": "Escape",
+            "phase": "ending"
+          },
+          {
+            "step": "reopened",
+            "phase": "open",
+            "editor": ""
+          },
+          {
+            "step": "Escape",
+            "phase": "ending"
+          },
+          {
+            "step": "second close",
+            "inputCalls": []
+          }
+        ],
+        "callbacks": [
+          {
+            "scene": "multiple-reclose",
+            "event": "open",
+            "open": true,
+            "reason": "input-press"
+          },
+          {
+            "scene": "multiple-reclose",
+            "event": "input",
+            "value": "a",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "multiple-reclose",
+            "event": "input",
+            "value": "ap",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "multiple-reclose",
+            "event": "input",
+            "value": "app",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "multiple-reclose",
+            "event": "open",
+            "open": false,
+            "reason": "escape-key"
+          },
+          {
+            "scene": "multiple-reclose",
+            "event": "input",
+            "value": "",
+            "reason": "input-clear",
+            "isItemPress": false,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "multiple-reclose",
+            "event": "open",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "scene": "multiple-reclose",
+            "event": "open",
+            "open": false,
+            "reason": "escape-key"
+          }
+        ]
+      },
+      "sync-refresh": {
+        "steps": [
+          {
+            "step": "initial",
+            "editor": "apple"
+          },
+          {
+            "step": "emptied",
+            "editor": ""
+          },
+          {
+            "step": "Escape",
+            "phase": "ending"
+          },
+          {
+            "step": "typing reopened",
+            "phase": "open",
+            "editor": "a"
+          }
+        ],
+        "callbacks": [
+          {
+            "scene": "sync-refresh",
+            "event": "open",
+            "open": true,
+            "reason": "input-press"
+          },
+          {
+            "scene": "sync-refresh",
+            "event": "input",
+            "value": "appl",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "sync-refresh",
+            "event": "input",
+            "value": "app",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "sync-refresh",
+            "event": "input",
+            "value": "ap",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "sync-refresh",
+            "event": "input",
+            "value": "a",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "sync-refresh",
+            "event": "input",
+            "value": "",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "sync-refresh",
+            "event": "value",
+            "value": null,
+            "reason": "input-clear"
+          },
+          {
+            "scene": "sync-refresh",
+            "event": "input",
+            "value": "",
+            "reason": "input-clear",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "sync-refresh",
+            "event": "open",
+            "open": false,
+            "reason": "escape-key"
+          },
+          {
+            "scene": "sync-refresh",
+            "event": "input",
+            "value": "a",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "sync-refresh",
+            "event": "open",
+            "open": true,
+            "reason": "input-change"
+          }
+        ]
+      },
+      "controlled-reopen": {
+        "steps": [
+          {
+            "step": "Escape",
+            "phase": "ending"
+          },
+          {
+            "step": "controlled reopen",
+            "phase": "open",
+            "editor": "",
+            "options": ["apple", "apricot", "banana"]
+          },
+          {
+            "step": "Escape",
+            "phase": "ending"
+          },
+          {
+            "step": "second close",
+            "inputCalls": []
+          }
+        ],
+        "callbacks": [
+          {
+            "scene": "controlled-reopen",
+            "event": "open",
+            "open": true,
+            "reason": "input-press"
+          },
+          {
+            "scene": "controlled-reopen",
+            "event": "input",
+            "value": "a",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "controlled-reopen",
+            "event": "input",
+            "value": "ap",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "controlled-reopen",
+            "event": "input",
+            "value": "app",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "controlled-reopen",
+            "event": "open",
+            "open": false,
+            "reason": "escape-key"
+          },
+          {
+            "scene": "controlled-reopen",
+            "event": "input",
+            "value": "",
+            "reason": "input-clear",
+            "isItemPress": false,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "controlled-reopen",
+            "event": "open",
+            "open": false,
+            "reason": "escape-key"
+          }
+        ]
+      },
+      "mirrored-blank": {
+        "steps": [
+          {
+            "step": "open",
+            "phase": "open",
+            "focused": true,
+            "editor": ""
+          },
+          {
+            "step": "typed",
+            "options": ["apple", "apricot"]
+          },
+          {
+            "step": "selected",
+            "phase": "ending"
+          },
+          {
+            "step": "reopened",
+            "phase": "open",
+            "editor": "",
+            "options": ["apple", "apricot", "banana"]
+          }
+        ],
+        "callbacks": [
+          {
+            "scene": "mirrored-blank",
+            "event": "open",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "scene": "mirrored-blank",
+            "event": "value",
+            "value": "apple"
+          },
+          {
+            "scene": "mirrored-blank",
+            "event": "open",
+            "open": false,
+            "reason": "item-press"
+          },
+          {
+            "scene": "mirrored-blank",
+            "event": "open",
+            "open": true,
+            "reason": "trigger-press"
+          }
+        ]
+      },
+      "preset": {
+        "steps": [
+          {
+            "step": "open",
+            "phase": "open",
+            "focused": true,
+            "editor": ""
+          },
+          {
+            "step": "typed",
+            "options": ["apple", "apricot"]
+          },
+          {
+            "step": "Escape",
+            "phase": "ending"
+          },
+          {
+            "step": "preset reopen",
+            "phase": "open",
+            "editor": "banana"
+          },
+          {
+            "step": "preset calls",
+            "inputCalls": []
+          }
+        ],
+        "callbacks": [
+          {
+            "scene": "preset",
+            "event": "open",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "scene": "preset",
+            "event": "input",
+            "value": "a",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "preset",
+            "event": "input",
+            "value": "ap",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "preset",
+            "event": "open",
+            "open": false,
+            "reason": "escape-key"
+          }
+        ]
+      },
+      "selection-reopens": {
+        "steps": [
+          {
+            "step": "selected",
+            "phase": "ending"
+          },
+          {
+            "step": "reopened",
+            "phase": "open",
+            "editor": "apple",
+            "options": ["apple", "apricot", "banana"]
+          }
+        ],
+        "callbacks": [
+          {
+            "scene": "selection-reopens",
+            "event": "open",
+            "open": true,
+            "reason": "input-press"
+          },
+          {
+            "scene": "selection-reopens",
+            "event": "input",
+            "value": "a",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "selection-reopens",
+            "event": "input",
+            "value": "ap",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "selection-reopens",
+            "event": "value",
+            "value": "apple",
+            "reason": "item-press"
+          },
+          {
+            "scene": "selection-reopens",
+            "event": "input",
+            "value": "apple",
+            "reason": "item-press",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "selection-reopens",
+            "event": "open",
+            "open": false,
+            "reason": "item-press"
+          },
+          {
+            "scene": "selection-reopens",
+            "event": "open",
+            "open": true,
+            "reason": "trigger-press"
+          }
+        ]
+      },
+      "pending-clear": {
+        "steps": [
+          {
+            "step": "open",
+            "phase": "open",
+            "focused": true,
+            "editor": ""
+          },
+          {
+            "step": "Escape",
+            "phase": "ending"
+          },
+          {
+            "step": "reopened",
+            "phase": "open",
+            "editor": ""
+          },
+          {
+            "step": "cleanup call",
+            "inputCalls": [
+              {
+                "scene": "pending-clear",
+                "event": "input",
+                "value": "",
+                "reason": "input-clear",
+                "isItemPress": null,
+                "type": "base-ui",
+                "canceled": false
+              }
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "scene": "pending-clear",
+            "event": "open",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "scene": "pending-clear",
+            "event": "input",
+            "value": "",
+            "reason": "none",
+            "isItemPress": null,
+            "type": "base-ui",
+            "canceled": false
+          },
+          {
+            "scene": "pending-clear",
+            "event": "input",
+            "value": "a",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "pending-clear",
+            "event": "input",
+            "value": "ap",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "pending-clear",
+            "event": "input",
+            "value": "app",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "pending-clear",
+            "event": "open",
+            "open": false,
+            "reason": "escape-key"
+          },
+          {
+            "scene": "pending-clear",
+            "event": "open",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "scene": "pending-clear",
+            "event": "input",
+            "value": "",
+            "reason": "input-clear",
+            "isItemPress": null,
+            "type": "base-ui",
+            "canceled": false
+          }
+        ]
+      },
+      "outside-release": {
+        "steps": [
+          {
+            "step": "Escape",
+            "phase": "ending"
+          },
+          {
+            "step": "reopened",
+            "phase": "open",
+            "editor": "",
+            "options": ["apple", "apricot", "banana"]
+          }
+        ],
+        "callbacks": [
+          {
+            "scene": "outside-release",
+            "event": "open",
+            "open": true,
+            "reason": "input-press"
+          },
+          {
+            "scene": "outside-release",
+            "event": "input",
+            "value": "a",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "outside-release",
+            "event": "input",
+            "value": "ap",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "outside-release",
+            "event": "input",
+            "value": "app",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "outside-release",
+            "event": "open",
+            "open": false,
+            "reason": "escape-key"
+          },
+          {
+            "scene": "outside-release",
+            "event": "input",
+            "value": "",
+            "reason": "input-clear",
+            "isItemPress": false,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "outside-release",
+            "event": "open",
+            "open": true,
+            "reason": "trigger-press"
+          }
+        ]
+      },
+      "stable-content": {
+        "steps": [
+          {
+            "step": "open",
+            "phase": "open",
+            "focused": true,
+            "editor": ""
+          },
+          {
+            "step": "typed",
+            "options": ["apple", "apricot"]
+          },
+          {
+            "step": "Escape",
+            "phase": "ending"
+          },
+          {
+            "step": "focused while ending",
+            "focused": true
+          },
+          {
+            "step": "cleared while ending",
+            "phase": "ending",
+            "editor": "",
+            "options": ["apple", "apricot"]
+          }
+        ],
+        "callbacks": [
+          {
+            "scene": "stable-content",
+            "event": "open",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "scene": "stable-content",
+            "event": "input",
+            "value": "",
+            "reason": "none",
+            "isItemPress": null,
+            "type": "base-ui",
+            "canceled": false
+          },
+          {
+            "scene": "stable-content",
+            "event": "input",
+            "value": "a",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "stable-content",
+            "event": "input",
+            "value": "ap",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "stable-content",
+            "event": "open",
+            "open": false,
+            "reason": "escape-key"
+          },
+          {
+            "scene": "stable-content",
+            "event": "input",
+            "value": "",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          }
+        ]
+      },
+      "deferred-clear": {
+        "steps": [
+          {
+            "step": "open",
+            "phase": "open",
+            "focused": true,
+            "editor": ""
+          },
+          {
+            "step": "typed",
+            "empty": "No matches"
+          },
+          {
+            "step": "Escape",
+            "phase": "ending"
+          },
+          {
+            "step": "reopened",
+            "phase": "open",
+            "editor": "",
+            "options": ["apple", "apricot", "banana"]
+          }
+        ],
+        "callbacks": [
+          {
+            "scene": "deferred-clear",
+            "event": "open",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "scene": "deferred-clear",
+            "event": "input",
+            "value": "",
+            "reason": "none",
+            "isItemPress": null,
+            "type": "base-ui",
+            "canceled": false
+          },
+          {
+            "scene": "deferred-clear",
+            "event": "input",
+            "value": "z",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "deferred-clear",
+            "event": "input",
+            "value": "zz",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "deferred-clear",
+            "event": "open",
+            "open": false,
+            "reason": "escape-key"
+          },
+          {
+            "scene": "deferred-clear",
+            "event": "open",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "scene": "deferred-clear",
+            "event": "input",
+            "value": "",
+            "reason": "input-clear",
+            "isItemPress": null,
+            "type": "base-ui",
+            "canceled": false
+          }
+        ]
+      },
+      "controlled-empty": {
+        "steps": [
+          {
+            "step": "open",
+            "phase": "open",
+            "focused": true,
+            "editor": ""
+          },
+          {
+            "step": "Escape",
+            "phase": "ending"
+          },
+          {
+            "step": "closed",
+            "editor": ""
+          },
+          {
+            "step": "reopened",
+            "phase": "open",
+            "editor": ""
+          },
+          {
+            "step": "reopen calls",
+            "inputCalls": []
+          }
+        ],
+        "callbacks": [
+          {
+            "scene": "controlled-empty",
+            "event": "open",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "scene": "controlled-empty",
+            "event": "input",
+            "value": "z",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "controlled-empty",
+            "event": "input",
+            "value": "zz",
+            "reason": "input-change",
+            "isItemPress": null,
+            "type": null,
+            "canceled": false
+          },
+          {
+            "scene": "controlled-empty",
+            "event": "open",
+            "open": false,
+            "reason": "escape-key"
+          },
+          {
+            "scene": "controlled-empty",
+            "event": "open",
+            "open": true,
+            "reason": "trigger-press"
+          }
+        ]
+      }
+    }
+  },
+  "controls": {
+    "no-release": {
+      "packages": {
+        "react": "15dce4ff1b4029515471961c4f4394e01a2d77d8f45f54b27081995c342f567f",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedModules": {
+        "combobox/root/AriaCombobox.native.js": "5dbd01eacaea98f400f65d788b37481ca72571c0f414abde2d8444f91f53af38",
+        "combobox/input/ComboboxInput.native.js": "3451e8d2e8df44e4b8e4276ed7580b6a624e81dc1c16f48140b1b5234fd38756",
+        "combobox/popup/ComboboxPopup.native.js": "c9c370987edc450213f43ea97cb75f4e107da6933728b88450ad027450f61f1b"
+      },
+      "ran": [
+        "typed-query",
+        "mirrored-clear",
+        "refetch",
+        "typing-reopens",
+        "multiple-reclose",
+        "sync-refresh",
+        "controlled-reopen",
+        "mirrored-blank",
+        "preset",
+        "selection-reopens",
+        "pending-clear",
+        "outside-release",
+        "stable-content",
+        "deferred-clear",
+        "controlled-empty"
+      ],
+      "failed": {
+        "mirrored-clear": "controlled reopen: expected {'phase': 'open', 'editor': 'apple', 'options': ['apple', 'apricot', 'banana']}, observed {'options': ['apple']}",
+        "multiple-reclose": "Second close emitted [{'scene': 'multiple-reclose', 'event': 'input', 'value': '', 'reason': 'input-clear', 'isItemPress': False, 'type': None, 'canceled': False}]",
+        "controlled-reopen": "Second close emitted [{'scene': 'controlled-reopen', 'event': 'input', 'value': '', 'reason': 'input-clear', 'isItemPress': False, 'type': None, 'canceled': False}]",
+        "mirrored-blank": "reopened: expected {'phase': 'open', 'editor': '', 'options': ['apple', 'apricot', 'banana']}, observed {'editor': 'apple', 'options': ['apple']}",
+        "selection-reopens": "reopened: expected {'phase': 'open', 'editor': 'apple', 'options': ['apple', 'apricot', 'banana']}, observed {'options': ['apple']}",
+        "pending-clear": "reopened: expected {'phase': 'open', 'editor': ''}, observed {'editor': 'app'}",
+        "deferred-clear": "reopened: expected {'phase': 'open', 'editor': '', 'options': ['apple', 'apricot', 'banana']}, observed {'editor': 'zz', 'options': []}"
+      }
+    },
+    "no-freeze": {
+      "packages": {
+        "react": "01267da20aa8ac4777f7f63f10f071d33061af4020595f9600f34746c86a3a27",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedModules": {
+        "combobox/root/AriaCombobox.native.js": "71d61cf61778798a0f54da201f277190bf05dbfabd803820d3e97fa272928725",
+        "combobox/input/ComboboxInput.native.js": "3451e8d2e8df44e4b8e4276ed7580b6a624e81dc1c16f48140b1b5234fd38756",
+        "combobox/popup/ComboboxPopup.native.js": "c9c370987edc450213f43ea97cb75f4e107da6933728b88450ad027450f61f1b"
+      },
+      "ran": [
+        "typed-query",
+        "mirrored-clear",
+        "refetch",
+        "typing-reopens",
+        "multiple-reclose",
+        "sync-refresh",
+        "controlled-reopen",
+        "mirrored-blank",
+        "preset",
+        "selection-reopens",
+        "pending-clear",
+        "outside-release",
+        "stable-content",
+        "deferred-clear",
+        "controlled-empty"
+      ],
+      "failed": {
+        "mirrored-clear": "controlled reopen: expected {'phase': 'open', 'editor': 'apple', 'options': ['apple', 'apricot', 'banana']}, observed {'options': ['apple']}",
+        "multiple-reclose": "Second close emitted [{'scene': 'multiple-reclose', 'event': 'input', 'value': '', 'reason': 'input-clear', 'isItemPress': False, 'type': None, 'canceled': False}]",
+        "controlled-reopen": "Second close emitted [{'scene': 'controlled-reopen', 'event': 'input', 'value': '', 'reason': 'input-clear', 'isItemPress': False, 'type': None, 'canceled': False}]",
+        "mirrored-blank": "reopened: expected {'phase': 'open', 'editor': '', 'options': ['apple', 'apricot', 'banana']}, observed {'editor': 'apple', 'options': ['apple']}",
+        "selection-reopens": "reopened: expected {'phase': 'open', 'editor': 'apple', 'options': ['apple', 'apricot', 'banana']}, observed {'options': ['apple']}",
+        "pending-clear": "reopened: expected {'phase': 'open', 'editor': ''}, observed {'editor': 'app'}",
+        "stable-content": "cleared while ending: expected {'phase': 'ending', 'editor': '', 'options': ['apple', 'apricot']}, observed {'options': ['apple', 'apricot', 'banana']}",
+        "deferred-clear": "reopened: expected {'phase': 'open', 'editor': '', 'options': ['apple', 'apricot', 'banana']}, observed {'editor': 'zz', 'options': []}"
+      }
+    },
+    "clear-always": {
+      "packages": {
+        "react": "3ddad157b450a3a72449ae38dc4751cb144b222875ed7491fc2643d6da2d07f1",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedModules": {
+        "combobox/root/AriaCombobox.native.js": "b81357a7777189160c6c784811d915ed0f26d548a681e12304af6064b2d464db",
+        "combobox/input/ComboboxInput.native.js": "3451e8d2e8df44e4b8e4276ed7580b6a624e81dc1c16f48140b1b5234fd38756",
+        "combobox/popup/ComboboxPopup.native.js": "c9c370987edc450213f43ea97cb75f4e107da6933728b88450ad027450f61f1b"
+      },
+      "ran": [
+        "typed-query",
+        "mirrored-clear",
+        "refetch",
+        "typing-reopens",
+        "multiple-reclose",
+        "sync-refresh",
+        "controlled-reopen",
+        "mirrored-blank",
+        "preset",
+        "selection-reopens",
+        "pending-clear",
+        "outside-release",
+        "stable-content",
+        "deferred-clear",
+        "controlled-empty"
+      ],
+      "failed": {
+        "typed-query": "typing reopened: expected {'phase': 'open', 'editor': 'apb', 'options': [], 'empty': 'No matches'}, observed {'editor': '', 'options': ['Apple', 'Banana'], 'empty': None}",
+        "refetch": "reopened: expected {'phase': 'open', 'editor': 'app'}, observed {'editor': ''}",
+        "typing-reopens": "typing reopened: expected {'phase': 'open', 'editor': 'apple', 'options': ['apple']}, observed {'editor': '', 'options': ['apple', 'apricot', 'banana']}",
+        "sync-refresh": "typing reopened: expected {'phase': 'open', 'editor': 'a'}, observed {'editor': ''}",
+        "preset": "preset reopen: expected {'phase': 'open', 'editor': 'banana'}, observed {'editor': ''}",
+        "selection-reopens": "reopened: expected {'phase': 'open', 'editor': 'apple', 'options': ['apple', 'apricot', 'banana']}, observed {'editor': ''}",
+        "controlled-empty": "Reopen emitted [{'scene': 'controlled-empty', 'event': 'input', 'value': '', 'reason': 'input-clear', 'isItemPress': None, 'type': 'base-ui', 'canceled': False}]"
+      }
+    },
+    "keep-closed-input": {
+      "packages": {
+        "react": "2ad268d3ad799aca052dbeedbe835ce352fe956d7971635553f93bbc88be31ae",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedModules": {
+        "combobox/root/AriaCombobox.native.js": "2dd78f74babf68e2abdd8e39baba121ace80094a1a6cf87042aa69276efe94a1",
+        "combobox/input/ComboboxInput.native.js": "3451e8d2e8df44e4b8e4276ed7580b6a624e81dc1c16f48140b1b5234fd38756",
+        "combobox/popup/ComboboxPopup.native.js": "c9c370987edc450213f43ea97cb75f4e107da6933728b88450ad027450f61f1b"
+      },
+      "ran": ["outside-release"],
+      "failed": {
+        "outside-release": "reopened: expected {'phase': 'open', 'editor': '', 'options': ['apple', 'apricot', 'banana']}, observed {'editor': 'app', 'options': ['apple']}"
+      }
+    }
+  }
+}

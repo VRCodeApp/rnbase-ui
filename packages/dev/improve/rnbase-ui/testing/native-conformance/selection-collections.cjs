@@ -12,6 +12,7 @@ const menuTabRows = require("#menu-tab-cases");
 const menuDialogWindowCases = require("#menu-dialog-window-cases");
 const { comboboxPortableSource } = require("#combobox-portable-source");
 const comboboxAutofill = require("#combobox-autofill-cases");
+const comboboxReopen = require("#combobox-reopen-cases");
 const comboboxDialogPattern = require("#combobox-dialog-pattern-observations");
 const contextMenuPointer = require("#context-menu-pointer-observations");
 const contextMenuRelease = require("#context-menu-release-observations");
@@ -2776,7 +2777,9 @@ const dedicatedCases = {
       ...Object.keys(comboboxEditorBoundaryCases["combobox/root/ComboboxRoot.test.tsx"]),
       ...comboboxEscapeCases,
     ],
-    "combobox-interrupted-selection.native.test.tsx": comboboxInterruptedSelectionCases,
+    "combobox-interrupted-selection.native.test.tsx": comboboxInterruptedSelectionCases.map(
+      comboboxReopen.dedicated,
+    ),
     "combobox-trigger-anchor.native.test.tsx": Object.keys(
       comboboxTriggerAnchorCases["combobox/root/ComboboxRoot.test.tsx"],
     ),
@@ -2792,7 +2795,9 @@ const dedicatedCases = {
         ),
       },
     ],
-    "combobox-retained-filter.native.test.tsx": comboboxRetainedFilterCases,
+    "combobox-retained-filter.native.test.tsx": comboboxRetainedFilterCases.map(
+      comboboxReopen.dedicated,
+    ),
     "combobox-touch-scroll-lock.native.test.tsx": touchScrollLockTitles.Combobox,
     "combobox-filtered-exit.native.test.tsx": [
       {
@@ -2808,7 +2813,7 @@ const dedicatedCases = {
       "<Combobox.Root /> › reopening during the close animation › keeps the typed filter when items change afterwards (input outside popup)",
       "<Combobox.Root /> › reopening during the close animation › keeps a keystroke typed into an empty input when items refresh synchronously",
       "<Combobox.Root /> › reopening during the close animation › releases the frozen query when controlled open reopens the popup",
-    ],
+    ].map(comboboxReopen.dedicated),
     "collection-viewport.native.test.tsx": [
       inlineFocusExitTitle,
       ...comboboxInlineRegistrationCases,
@@ -3521,18 +3526,7 @@ const behaviorGaps = [
   ),
 ];
 
-const behaviorResiduals = [
-  "keeps filtering when typing reopens the popup (input outside popup)",
-  "does not re-emit a clear when closing again without typing (multiple, input outside popup)",
-  "keeps the typed filter when items change afterwards (input outside popup)",
-  "keeps a keystroke typed into an empty input when items refresh synchronously",
-  "releases the frozen query when controlled open reopens the popup",
-].map((title) => ({
-  file: "src/combobox/root/ComboboxRoot.test.tsx",
-  title: `<Combobox.Root /> › reopening during the close animation › ${title}`,
-  remaining:
-    "The browser holds the closing phase with CSS keyframes. Native holds it with the public preventUnmountOnClose event detail and asserts the ending state before reopening.",
-}));
+const behaviorResiduals = [];
 behaviorResiduals.push(
   ...menuAccessibilityResiduals,
   ...menuFilterSelectionResiduals,
@@ -4088,19 +4082,19 @@ behaviorResiduals.push(
   ),
 );
 behaviorResiduals.push(
-  ...comboboxInterruptedSelectionCases.map((title) => ({
-    file: "src/combobox/root/ComboboxRoot.test.tsx",
-    title,
-    ...(title.includes("restores the selection") && {
-      line: 963,
-      platformEvidence: comboboxRestorationIndexEvidence(963),
-    }),
-    remaining: title.includes("restores focus")
-      ? "The mounted Android window delivers typed ban, ArrowDown and Enter, restores focus to the trigger labeled Banana, and reopens with the focused blank editor and Banana selected and highlighted. Both key settings pass. Installed Fabric, physical keyboard and IME delivery, and iOS remain unverified."
-      : title.includes("restores the selection")
-        ? "Stock Android text, Escape and a trigger click reopen the same retained popup and editor. The live selectedIndex returns to 1 and the editor points to Banana's mounted ID. The native fixture requests retention through preventUnmountOnClose; the original CSS animation duration and physical delivery remain outside the exchange."
-        : "The public preventUnmountOnClose event detail retains the native ending phase. Browser animation timing and physical gesture delivery remain unverified.",
-  })),
+  ...comboboxInterruptedSelectionCases
+    .filter((title) => !comboboxReopen.scenes[title])
+    .map((title) => ({
+      file: "src/combobox/root/ComboboxRoot.test.tsx",
+      title,
+      ...(title.includes("restores the selection") && {
+        line: 963,
+        platformEvidence: comboboxRestorationIndexEvidence(963),
+      }),
+      remaining: title.includes("restores focus")
+        ? "The mounted Android window delivers typed ban, ArrowDown and Enter, restores focus to the trigger labeled Banana, and reopens with the focused blank editor and Banana selected and highlighted. Both key settings pass. Installed Fabric, physical keyboard and IME delivery, and iOS remain unverified."
+        : "Stock Android text, Escape and a trigger click reopen the same retained popup and editor. The live selectedIndex returns to 1 and the editor points to Banana's mounted ID. The native fixture requests retention through preventUnmountOnClose; the original CSS animation duration and physical delivery remain outside the exchange.",
+    })),
 );
 behaviorResiduals.push(
   {
@@ -4290,15 +4284,7 @@ behaviorResiduals.push(
       "With Android pointer dispatch enabled, a Window mouse move reaches apple. The editor tracks the highlighted row by its mounted native ID. Resolving banana preserves the prior hover or leave state, issues no scroll command and keeps the measured offset at 12. With pointer dispatch disabled the Window hit reaches apple but no idle move reaches Fabric.",
   })),
 );
-behaviorResiduals.push(
-  ...comboboxRetainedFilterCases.map((title) => ({
-    file: "src/combobox/root/ComboboxRoot.test.tsx",
-    title,
-    remaining:
-      "The public preventUnmountOnClose detail holds the native ending phase. CSS animation timing and physical focus and keyboard delivery remain unverified.",
-  })),
-  comboboxFilteredExitResidual,
-);
+behaviorResiduals.push(comboboxFilteredExitResidual);
 const comboboxPopupInstantObservations = {
   231: "Stock editor mouse input opens the popup; Escape unmounts it after a first closed state of dismiss.",
   245: "The same native hosts stay shown with dismiss during a caller-owned Animated exit, then detach on completion.",

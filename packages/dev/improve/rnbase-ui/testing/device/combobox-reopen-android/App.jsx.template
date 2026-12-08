@@ -1,0 +1,327 @@
+import * as React from "react";
+import { Pressable, Text, TurboModuleRegistry, View } from "react-native";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const fruits = ["apple", "apricot", "banana"];
+const control = { height: 44, width: 220, borderWidth: 1 };
+const button = { padding: 12, borderWidth: 1, marginRight: 8 };
+
+let scene = null;
+function record(event, fields = {}) {
+  console.info("REOPEN_SAMPLE " + JSON.stringify({ scene, event, ...fields }));
+}
+
+const mounted = new Set();
+let reportPending = false;
+function reportOptions() {
+  if (reportPending) return;
+  reportPending = true;
+  setTimeout(() => {
+    reportPending = false;
+    record("options", { values: [...mounted].sort() });
+  }, 0);
+}
+
+function Option({ value }) {
+  const ref = React.useCallback(
+    (node) => {
+      if (!node) return undefined;
+      mounted.add(value);
+      reportOptions();
+      return () => {
+        mounted.delete(value);
+        reportOptions();
+      };
+    },
+    [value],
+  );
+  return (
+    <Combobox.Item ref={ref} value={value} testID={"option-" + value} style={{ padding: 10 }}>
+      <Text>{value}</Text>
+    </Combobox.Item>
+  );
+}
+
+const renderOption = (value) => <Option key={value} value={value} />;
+
+let lastStatus;
+function Popup({ children }) {
+  return (
+    <Combobox.Popup
+      testID="popup"
+      style={{ backgroundColor: "white", width: 220, borderWidth: 1 }}
+      render={(props, state) => {
+        const status = `${state.open}:${state.transitionStatus ?? "idle"}`;
+        if (status !== lastStatus) {
+          lastStatus = status;
+          record("popup", { open: state.open, status: state.transitionStatus ?? "idle" });
+        }
+        return <View {...props} />;
+      }}
+    >
+      {children}
+    </Combobox.Popup>
+  );
+}
+
+const inputRef = React.createRef();
+const editor = (
+  <Combobox.Input
+    ref={inputRef}
+    testID="input"
+    autoCapitalize="none"
+    autoCorrect={false}
+    onFocus={() => record("focus")}
+    onChangeText={(value) => record("text", { value })}
+    style={control}
+  />
+);
+
+// Upstream holds the closing phase with a ten second CSS animation. These scenes hold it with
+// the public preventUnmountOnClose detail.
+function Fixture({ inside, trigger = false, empty = false, anchor, onOpenChange, onValueChange, onInputValueChange, ...root }) {
+  return (
+    <Combobox.Root
+      {...root}
+      onValueChange={(next, details) => {
+        record("value", { value: next, reason: details.reason });
+        onValueChange?.(next, details);
+      }}
+      onInputValueChange={(next, details) => {
+        onInputValueChange?.(next, details);
+        record("input", {
+          value: next,
+          reason: details.reason,
+          isItemPress: details.isItemPress ?? null,
+          type: details.event?.type ?? null,
+          canceled: details.isCanceled,
+        });
+      }}
+      onOpenChange={(open, details) => {
+        record("open", { open, reason: details.reason });
+        if (!open) details.preventUnmountOnClose();
+        onOpenChange?.(open, details);
+      }}
+    >
+      {/* The trigger stays above the editor so the closing popup does not cover it. */}
+      {trigger && (
+        <Combobox.Trigger testID="trigger" style={button}>
+          <Text>Open</Text>
+        </Combobox.Trigger>
+      )}
+      {!inside && editor}
+      <Combobox.Portal>
+        <Combobox.Positioner anchor={anchor}>
+          <Popup>
+            {inside && editor}
+            {empty && <Combobox.Empty testID="empty">No matches</Combobox.Empty>}
+            <Combobox.List>{renderOption}</Combobox.List>
+          </Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </Combobox.Root>
+  );
+}
+
+function Button({ id, onPress, buttonRef }) {
+  return (
+    <Pressable ref={buttonRef} testID={id} onPress={onPress} style={button}>
+      <Text>{id}</Text>
+    </Pressable>
+  );
+}
+
+function TypedQuery() {
+  return <Fixture items={["Apple", "Banana"]} inside trigger empty />;
+}
+
+function MirroredClear() {
+  // Upstream's popup has no trigger or outside input. Android needs an anchor to show it.
+  const buttonRef = React.useRef(null);
+  const [open, setOpen] = React.useState(false);
+  const [inputValue, setInputValue] = React.useState("");
+  return (
+    <>
+      <Button id="open" buttonRef={buttonRef} onPress={() => setOpen(true)} />
+      <Fixture
+        items={fruits}
+        anchor={buttonRef}
+        inside
+        open={open}
+        onOpenChange={setOpen}
+        onValueChange={(next) => setInputValue(next ?? "")}
+        inputValue={inputValue}
+        onInputValueChange={(next, details) => {
+          if (details.reason === "input-clear") details.cancel();
+          else setInputValue(next);
+        }}
+      />
+    </>
+  );
+}
+
+function Refetch() {
+  const [items, setItems] = React.useState(fruits);
+  return (
+    <>
+      <Button
+        id="refetch"
+        onPress={() => {
+          record("refetch");
+          setItems((previous) => [...previous]);
+        }}
+      />
+      <Fixture items={items} trigger />
+    </>
+  );
+}
+
+function SyncRefresh() {
+  const [items, setItems] = React.useState(fruits);
+  return (
+    <Fixture items={items} defaultValue="apple" onInputValueChange={() => setItems((p) => [...p])} />
+  );
+}
+
+function ControlledReopen() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <>
+      <Button id="reopen" onPress={() => setOpen(true)} />
+      <Fixture items={fruits} multiple open={open} onOpenChange={setOpen} />
+    </>
+  );
+}
+
+function Mirrored() {
+  const [value, setValue] = React.useState(null);
+  const [inputValue, setInputValue] = React.useState("");
+  return (
+    <Combobox.Root
+      items={fruits}
+      value={value}
+      onValueChange={(next) => {
+        record("value", { value: next });
+        setValue(next);
+        setInputValue(next ?? "");
+      }}
+      inputValue={inputValue}
+      onInputValueChange={setInputValue}
+      onOpenChange={(open, details) => {
+        record("open", { open, reason: details.reason });
+        if (!open) details.preventUnmountOnClose();
+      }}
+    >
+      <Combobox.Trigger testID="trigger" style={button}>
+        <Text>Open</Text>
+      </Combobox.Trigger>
+      <Combobox.Portal>
+        <Combobox.Positioner>
+          <Popup>
+            {editor}
+            <Combobox.List>{renderOption}</Combobox.List>
+          </Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </Combobox.Root>
+  );
+}
+
+function Preset() {
+  const [open, setOpen] = React.useState(false);
+  const [inputValue, setInputValue] = React.useState("");
+  return (
+    <>
+      <Button
+        id="preset"
+        onPress={() => {
+          record("preset");
+          setInputValue("banana");
+          setOpen(true);
+        }}
+      />
+      <Fixture
+        items={fruits}
+        inside
+        trigger
+        open={open}
+        onOpenChange={setOpen}
+        inputValue={inputValue}
+        onInputValueChange={(next) => setInputValue(next)}
+      />
+    </>
+  );
+}
+
+function ControlledEmpty() {
+  const [inputValue, setInputValue] = React.useState("");
+  return (
+    <Fixture
+      items={["apple", "banana"]}
+      multiple
+      inside
+      trigger
+      inputValue={inputValue}
+      onInputValueChange={(next) => setInputValue(next)}
+      onOpenChange={(open) => {
+        if (!open) setInputValue("");
+      }}
+    />
+  );
+}
+
+const scenes = {
+  "typed-query": () => <TypedQuery />,
+  "mirrored-clear": () => <MirroredClear />,
+  refetch: () => <Refetch />,
+  "typing-reopens": () => <Fixture items={fruits} defaultValue="apple" />,
+  "multiple-reclose": () => <Fixture items={fruits} multiple trigger />,
+  "sync-refresh": () => <SyncRefresh />,
+  "controlled-reopen": () => <ControlledReopen />,
+  "mirrored-blank": () => <Mirrored />,
+  preset: () => <Preset />,
+  "selection-reopens": () => <Fixture items={fruits} trigger />,
+  "pending-clear": () => (
+    <Fixture
+      items={fruits}
+      multiple
+      inside
+      trigger
+      onInputValueChange={(_, details) => {
+        if (details.isItemPress) details.cancel();
+      }}
+    />
+  ),
+  "outside-release": () => <Fixture items={fruits} multiple trigger />,
+  "stable-content": () => <Fixture items={fruits} multiple inside trigger />,
+  "deferred-clear": () => <Fixture items={fruits} multiple inside trigger empty />,
+  "controlled-empty": () => <ControlledEmpty />,
+};
+
+export default function App() {
+  const [current, setScene] = React.useState(null);
+  scene = current;
+  React.useEffect(() => {
+    record("ready", { bundle: TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL });
+  }, [current]);
+  return (
+    <PortalHost>
+      <View style={{ flex: 1, padding: 44, alignItems: "flex-start" }}>
+        {current === null ? (
+          Object.keys(scenes).map((name) => (
+            <Pressable key={name} testID={"scene-" + name} onPress={() => setScene(name)} style={{ padding: 9 }}>
+              <Text>{name}</Text>
+            </Pressable>
+          ))
+        ) : (
+          <View key={current} style={{ alignItems: "flex-start" }}>
+            {/* Programmatic focus on the retained editor, as upstream's input.focus(). */}
+            <Button id="focus" onPress={() => inputRef.current?.focus()} />
+            {scenes[current]()}
+          </View>
+        )}
+      </View>
+    </PortalHost>
+  );
+}
