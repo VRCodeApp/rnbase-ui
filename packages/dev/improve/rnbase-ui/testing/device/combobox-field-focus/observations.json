@@ -814,5 +814,496 @@
       "combobox/popup/ComboboxPopup.native.js": "e59e04f560b4acc83a0d91c41cafbe97a9d891934538095106a85258b9070c2b",
       "utils/popups/focus/FloatingFocusManager.native.js": "a9c9793d9c005633ad40e2b50d6518ef84b37f4d1866f8d233a49baf7ba994a9"
     }
+  },
+  "rebuiltControls": {
+    "appSha256": "005e217dde4f6401c00e0aeb746eabcf864775d187b69a5b5da85fd5305b049b",
+    "note": "Built from the 61918f92 packages on an app whose autolinking points at its own installed library. Each control failed on a behavior check.",
+    "no-popup-exit": {
+      "reactPackageSha256": "0c497e2051e60a31ce20475afb512d3178afd2281568a1069d44862e09715458",
+      "results": {
+        "popup-boundary": "left: expected {'triggerAttributes': {'focused': None, 'touched': '', 'invalid': '', 'ariaInvalid': True}}, observed {'triggerAttributes': {'focused': '', 'touched': None, 'invalid': None, 'ariaInvalid': None}}",
+        "exit-validation": "validated: expected validate calls [{'value': 'query'}], observed []"
+      }
+    },
+    "no-trigger-registration": {
+      "reactPackageSha256": "dcda7231ab50383efe5cc22930242a42864832a6c0bd0690fb3ef501a2ab2e89",
+      "results": {
+        "form-trigger": "trigger focused: expected {'triggerFocused': True}, observed {'triggerFocused': None}"
+      }
+    },
+    "no-trigger-defer": {
+      "reactPackageSha256": "335badba9d9d59432fea5f86969b321687cae1176ffffc2c123c3c3c17ed6616",
+      "results": {
+        "popup-boundary": "no validation on entry: expected validate calls [], observed [{'value': None}]"
+      }
+    }
+  },
+  "popupPress": {
+    "android": {
+      "appSha256": "005e217dde4f6401c00e0aeb746eabcf864775d187b69a5b5da85fd5305b049b",
+      "packages": {
+        "react": "2b186460d95cb6d7fa5d454050fe5f1148feccdf3d475b1fd728656d93dd9f1b",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedFixtureSha256": "f3a9a81168c63cf156391658e1b83bf63e113238c535ccd30494f084fee23409",
+      "servedModules": {
+        "combobox/trigger/ComboboxTrigger.native.js": "1ed568c3d4d569a6cff87ec12dbef7d497eb3e54b7e65a02b2130af2a70af39b",
+        "combobox/popup/ComboboxPopup.native.js": "0bcc0ffb5e7217953256d9ccaa0f749bfa5f8cfa533bf3a5afe881ee7c83dafe",
+        "utils/popups/focus/FloatingFocusManager.native.js": "a9c9793d9c005633ad40e2b50d6518ef84b37f4d1866f8d233a49baf7ba994a9"
+      },
+      "results": {
+        "popup-boundary": "passed",
+        "keyboard-entry": "passed",
+        "item-press": "passed",
+        "popup-press": "passed",
+        "form-trigger": "passed",
+        "exit-validation": "passed"
+      },
+      "cases": {
+        "popup-boundary": {
+          "steps": [
+            {
+              "action": "key tab",
+              "afterRecord": 7
+            },
+            {
+              "step": "trigger focused",
+              "triggerFocused": true,
+              "triggerAttributes": {
+                "focused": "",
+                "touched": null,
+                "invalid": null,
+                "ariaInvalid": null
+              }
+            },
+            {
+              "action": "primary mouse press trigger held 0ms",
+              "afterRecord": 12
+            },
+            {
+              "step": "focus entered the popup",
+              "popupFocused": true
+            },
+            {
+              "step": "no validation on entry",
+              "validateCalls": []
+            },
+            {
+              "step": "entry",
+              "triggerAttributes": {
+                "focused": "",
+                "touched": null,
+                "invalid": null,
+                "ariaInvalid": null
+              }
+            },
+            {
+              "screenshot": "android-popup-entry.png"
+            },
+            {
+              "action": "key down",
+              "afterRecord": 19
+            },
+            {
+              "step": "focus left the popup",
+              "outsideFocused": true,
+              "popupFocused": false
+            },
+            {
+              "step": "left",
+              "triggerAttributes": {
+                "focused": null,
+                "touched": "",
+                "invalid": "",
+                "ariaInvalid": true
+              }
+            },
+            {
+              "step": "one validation",
+              "validateCalls": [
+                {
+                  "value": null
+                }
+              ]
+            },
+            {
+              "step": "closed by focus",
+              "openCalls": [
+                {
+                  "open": true,
+                  "reason": "trigger-press"
+                },
+                {
+                  "open": false,
+                  "reason": "focus-out"
+                }
+              ]
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "open",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "event": "open",
+              "open": false,
+              "reason": "focus-out"
+            }
+          ]
+        },
+        "keyboard-entry": {
+          "steps": [
+            {
+              "action": "key tab",
+              "afterRecord": 6
+            },
+            {
+              "step": "trigger focused",
+              "triggerFocused": true,
+              "triggerAttributes": {
+                "focused": "",
+                "touched": null,
+                "invalid": null,
+                "ariaInvalid": null
+              }
+            },
+            {
+              "action": "key enter",
+              "afterRecord": 11
+            },
+            {
+              "step": "focus entered the popup",
+              "popupFocused": true,
+              "triggerFocused": false
+            },
+            {
+              "step": "no validation on entry",
+              "validateCalls": []
+            },
+            {
+              "step": "entry",
+              "triggerAttributes": {
+                "focused": "",
+                "touched": null,
+                "invalid": null,
+                "ariaInvalid": null
+              }
+            },
+            {
+              "action": "key down",
+              "afterRecord": 18
+            },
+            {
+              "step": "focus left the popup",
+              "outsideFocused": true,
+              "popupFocused": false,
+              "triggerAttributes": {
+                "focused": null,
+                "touched": "",
+                "invalid": "",
+                "ariaInvalid": true
+              }
+            },
+            {
+              "step": "one validation",
+              "validateCalls": [
+                {
+                  "value": null
+                }
+              ]
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "open",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "event": "open",
+              "open": false,
+              "reason": "focus-out"
+            }
+          ]
+        },
+        "item-press": {
+          "steps": [
+            {
+              "action": "key tab",
+              "afterRecord": 6
+            },
+            {
+              "step": "trigger focused",
+              "triggerFocused": true
+            },
+            {
+              "action": "primary mouse press trigger held 0ms",
+              "afterRecord": 11
+            },
+            {
+              "step": "focus entered the popup",
+              "popupFocused": true
+            },
+            {
+              "action": "primary mouse press option-1 held 150ms",
+              "afterRecord": 17
+            },
+            {
+              "step": "after the item press",
+              "triggerFocused": true,
+              "popupFocused": false,
+              "triggerAttributes": {
+                "focused": "",
+                "touched": null,
+                "invalid": null,
+                "ariaInvalid": null
+              },
+              "validateCalls": []
+            },
+            {
+              "step": "selected",
+              "valueCalls": [
+                {
+                  "value": "1",
+                  "reason": "item-press"
+                }
+              ]
+            },
+            {
+              "step": "open requests",
+              "openCalls": [
+                {
+                  "open": true,
+                  "reason": "trigger-press"
+                },
+                {
+                  "open": false,
+                  "reason": "item-press"
+                }
+              ]
+            },
+            {
+              "step": "validation",
+              "validateCalls": []
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "open",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "event": "value",
+              "value": "1",
+              "reason": "item-press"
+            },
+            {
+              "event": "open",
+              "open": false,
+              "reason": "item-press"
+            }
+          ]
+        },
+        "popup-press": {
+          "steps": [
+            {
+              "action": "key tab",
+              "afterRecord": 6
+            },
+            {
+              "step": "trigger focused",
+              "triggerFocused": true
+            },
+            {
+              "action": "primary mouse press trigger held 0ms",
+              "afterRecord": 11
+            },
+            {
+              "step": "focus entered the popup",
+              "popupFocused": true
+            },
+            {
+              "action": "primary mouse press heading held 150ms",
+              "afterRecord": 13
+            },
+            {
+              "step": "popup focused after the press",
+              "popupFocused": true,
+              "triggerAttributes": {
+                "focused": "",
+                "touched": null,
+                "invalid": null,
+                "ariaInvalid": null
+              }
+            },
+            {
+              "step": "open requests",
+              "openCalls": [
+                {
+                  "open": true,
+                  "reason": "trigger-press"
+                }
+              ]
+            },
+            {
+              "step": "validation",
+              "validateCalls": []
+            },
+            {
+              "action": "key escape",
+              "afterRecord": 18
+            },
+            {
+              "step": "Escape",
+              "triggerFocused": true,
+              "popupFocused": false
+            },
+            {
+              "step": "closed",
+              "openCalls": [
+                {
+                  "open": true,
+                  "reason": "trigger-press"
+                },
+                {
+                  "open": false,
+                  "reason": "escape-key"
+                }
+              ]
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "open",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "event": "open",
+              "open": false,
+              "reason": "escape-key"
+            }
+          ]
+        },
+        "form-trigger": {
+          "steps": [
+            {
+              "action": "primary mouse press submit held 0ms",
+              "afterRecord": 8
+            },
+            {
+              "step": "trigger focused",
+              "triggerFocused": true
+            },
+            {
+              "step": "error",
+              "text": "required"
+            },
+            {
+              "step": "invalid trigger",
+              "triggerAttributes": {
+                "focused": "",
+                "touched": null,
+                "invalid": "",
+                "ariaInvalid": true
+              }
+            },
+            {
+              "step": "blocked",
+              "submitCalls": []
+            },
+            {
+              "screenshot": "android-form-invalid.png"
+            },
+            {
+              "action": "primary mouse press trigger held 0ms",
+              "afterRecord": 13
+            },
+            {
+              "step": "reopened",
+              "popupHost": true
+            },
+            {
+              "step": "editor focused",
+              "inputFocused": true
+            },
+            {
+              "step": "editor validity clear",
+              "inputAttributes": {
+                "focused": "",
+                "touched": null,
+                "invalid": null,
+                "ariaInvalid": null
+              }
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "open",
+              "open": true,
+              "reason": "trigger-press"
+            }
+          ]
+        },
+        "exit-validation": {
+          "steps": [
+            {
+              "step": "open",
+              "popupHost": true
+            },
+            {
+              "step": "committed query",
+              "editor": "query"
+            },
+            {
+              "step": "idle",
+              "validateCalls": []
+            },
+            {
+              "action": "primary mouse press outside held 0ms",
+              "afterRecord": 9
+            },
+            {
+              "step": "closed",
+              "editor": null
+            },
+            {
+              "step": "validated",
+              "validateCalls": [
+                {
+                  "value": "query"
+                }
+              ]
+            },
+            {
+              "step": "open calls",
+              "openCalls": [
+                {
+                  "open": false,
+                  "reason": "outside-press"
+                }
+              ]
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "open",
+              "open": false,
+              "reason": "outside-press"
+            }
+          ]
+        }
+      }
+    },
+    "parent": {
+      "appSha256": "005e217dde4f6401c00e0aeb746eabcf864775d187b69a5b5da85fd5305b049b",
+      "reactPackageSha256": "fc3be14d8aae90390549e16b872b7d8ff5a14be270c4ab740239433da91fbb7d",
+      "results": {
+        "popup-press": "popup focused after the press: expected {'popupFocused': True, 'triggerAttributes': {'focused': '', 'touched': None, 'invalid': None, 'ariaInvalid': None}}, observed {'popupFocused': False, 'triggerAttributes': {'focused"
+      }
+    }
   }
 }

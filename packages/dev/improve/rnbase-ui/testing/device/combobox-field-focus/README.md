@@ -1,6 +1,6 @@
 # Combobox Field and Form focus on installed Android and iPhone
 
-React Native 0.88.1 Fabric apps replay four upstream cases, plus two Android regression scenes, on an API 36 emulator and an iPhone 17e simulator running iOS 27.2. The app records each `data-focused`, `data-touched`, `data-invalid` and `aria-invalid` value handed to the native host, along with focus events and callbacks. [Steps, package hashes and controls](observations.json)
+React Native 0.88.1 Fabric apps replay four upstream cases, plus three Android regression scenes, on an API 36 emulator and an iPhone 17e simulator running iOS 27.2. The app records each `data-focused`, `data-touched`, `data-invalid` and `aria-invalid` value handed to the native host, along with focus events and callbacks. [Steps, package hashes and controls](observations.json)
 
 | Upstream line      | Scene           | Android                                                                                                                 | iPhone                                                     |
 | ------------------ | --------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
@@ -33,7 +33,9 @@ The `item-press` scene holds the button for 150ms. An instant release can hide t
 
 After the item press the trigger has native focus again and `data-focused` agrees with it, so the earlier suspicion of a stale `data-focused` was not borne out.
 
-A press on a non-item part of the popup now leaves it open, and the popup View stays without keyboard focus afterward. That path has no installed check.
+## Press on the rest of the popup
+
+A browser keeps a popup focused after a press on a part of it that is not an item. On Android the same touch mode change blurred the popup View, which stayed open without keyboard focus. The popup now focuses itself again when such a press ends. The `popup-press` scene presses a heading, then closes with Escape. The package without the refocus fails it.
 
 ## Native code correction
 
@@ -43,11 +45,13 @@ Until 2026-12-08 the Android app here compiled the library's Java from a differe
 
 | Control                   | Change                                               | Failed scenes                   |
 | ------------------------- | ---------------------------------------------------- | ------------------------------- |
-| `parent`                  | The package without the trigger fix                  | popup-boundary                  |
+| `no-trigger-defer`        | The trigger marks and validates as focus enters      | popup-boundary                  |
 | `no-popup-exit`           | Leaving the popup no longer marks or validates       | popup-boundary, exit-validation |
 | `no-trigger-registration` | The Form is handed the editor instead of the trigger | form-trigger                    |
 
-Five further Android runs of all three scenes passed. On the rebased package, three more Android runs and one iPhone run passed. The controls were built before that rebase.
+All three were rebuilt from the `61918f92` packages on the correctly linked app, and each failed on a behavior check. The earlier `parent` control is the package before the trigger fix.
+
+Five further Android runs of the three original scenes passed. On the rebased package, three more Android runs and one iPhone run passed.
 
 ## Replay
 

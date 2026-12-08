@@ -117,7 +117,7 @@ function Outside() {
 }
 
 // ComboboxRoot 13091 and 13134
-function PopupBoundary() {
+function PopupBoundary({ heading = false }) {
   return (
     <>
       <Field.Root
@@ -129,6 +129,11 @@ function PopupBoundary() {
             <Text>Open</Text>
           </Combobox.Trigger>
           <Popup Parts={Combobox}>
+            {heading && (
+              <Text testID="heading" style={{ padding: 16 }}>
+                Options
+              </Text>
+            )}
             <Combobox.List>{item("1", "Option 1")}</Combobox.List>
           </Popup>
         </Combobox.Root>
@@ -207,6 +212,7 @@ const scenes = {
   "popup-boundary": () => <PopupBoundary />,
   "keyboard-entry": () => <PopupBoundary />,
   "item-press": () => <PopupBoundary />,
+  "popup-press": () => <PopupBoundary heading />,
   "form-trigger": () => <FormTrigger />,
   "exit-validation": () => <ExitValidation />,
 };

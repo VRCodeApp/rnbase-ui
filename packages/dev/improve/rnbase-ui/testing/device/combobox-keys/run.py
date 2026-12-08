@@ -107,6 +107,15 @@ class KeysReplay(Replay):
         self.note("type " + text)
         time.sleep(.5)
 
+    def shift_tab(self):
+        if self.ios:
+            self.run(self.args.idb_python, HERE.parent / "dialog-ios-trap-tab" / "hid.py",
+                     self.args.hid_socket, self.args.udid, IOS_KEYS["tab"], "--shift")
+        else:
+            self.adb("shell", "input", "keyboard", "keycombination", "KEYCODE_SHIFT_LEFT", "KEYCODE_TAB")
+        self.note("key shift+tab")
+        time.sleep(.85)
+
     def key(self, *names):
         for name in names:
             if self.ios:
@@ -331,6 +340,42 @@ class KeysReplay(Replay):
         self.expect("removed", popup="open", list=True, inputFocused=True)
         self.check_calls("removal", "value", [{"value": [], "reason": "chip-remove-press"}])
 
+    # Upstream Tab from an editor moves focus out and the popup closes. No upstream row.
+    def leave_by_tab(self, shift):
+        self.type("al")
+        self.expect("typed", editor="al")
+        self.shift_tab() if shift else self.key("tab")
+        # The popup-editor portal stays mounted, so its closed state is what shows the close.
+        closed = {"popup": "closed"} if self.state().get("popup") else {"list": False}
+        self.expect("left", inputFocused=False, **closed)
+        values = [call["value"] for call in self.calls("value")]
+        require("\t" not in "".join(values), f"A tab character arrived: {values}")
+        require(self.calls("open")[-1] == {"open": False, "reason": "focus-out"},
+                f"Close calls: {self.calls('open')}")
+        self.steps.append({"step": "open requests", "openCalls": self.calls("open")})
+
+    def popup_tab(self):
+        self.open_popup_editor()
+        self.leave_by_tab(False)
+        if not self.ios:
+            # A browser moves on to the control after the trigger.
+            deadline = time.monotonic() + 15
+            while not self.state().get("afterFocused"):
+                require(time.monotonic() < deadline, "Focus never reached the control after the trigger")
+                time.sleep(.25)
+            self.steps.append({"step": "next control focused", "afterFocused": True})
+
+    def popup_shift_tab(self):
+        self.open_popup_editor()
+        self.leave_by_tab(True)
+
+    def external_shift_tab(self):
+        self.tap("input")
+        self.leave_by_tab(True)
+        if not self.ios:
+            require(self.state().get("beforeFocused"), "Focus never reached the control before the editor")
+            self.steps.append({"step": "previous control focused", "beforeFocused": True})
+
     def exit_ends(self, since):
         return [e for e in self.calls("exit", since) if e["phase"] == "end"]
 
@@ -469,8 +514,10 @@ class KeysReplay(Replay):
 
 SCENES = ["tab-after-enter", "popup-enter", "popup-escape", "select-restore", "reopen-during-close",
           "filtered-exit", "async-interrupted", "read-only-browse", "read-only-enter",
-          "escape-query", "remove-focus", "remove-open"]
-IOS_SCENES = ["stock-tab", *SCENES]
+          "escape-query", "remove-focus", "remove-open",
+          "popup-tab", "external-shift-tab"]
+# Android Shift+Tab from a popup editor stops at the trigger with the popup open. See the README.
+IOS_SCENES = ["stock-tab", *SCENES, "popup-shift-tab"]
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)

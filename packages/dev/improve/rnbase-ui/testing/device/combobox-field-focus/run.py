@@ -131,6 +131,23 @@ class FieldReplay(keys.KeysReplay):
         focused = observed["triggerAttributes"]["focused"] == ""
         require(focused == observed["triggerFocused"], f"data-focused disagrees with focus: {observed}")
 
+    def popup_press(self):
+        # A browser keeps the popup focused after a press on a part of it that is not an item.
+        self.key("tab")
+        self.await_state("trigger focused", triggerFocused=True)
+        self.tap("trigger")
+        self.await_state("focus entered the popup", popupFocused=True)
+        self.tap("heading", hold_ms=150)
+        time.sleep(2)
+        self.await_state("popup focused after the press", popupFocused=True,
+                         triggerAttributes=self.attributes(focused=""))
+        self.check_calls("open requests", "open", [{"open": True, "reason": "trigger-press"}])
+        self.check_calls("validation", "validate", [])
+        self.key("escape")
+        self.await_state("Escape", triggerFocused=True, popupFocused=False)
+        self.check_calls("closed", "open", [{"open": True, "reason": "trigger-press"},
+                                            {"open": False, "reason": "escape-key"}])
+
     def form_trigger(self):
         require(self.node("error", self.nodes()) is None, "The error rendered before submission")
         self.tap("submit")
@@ -173,7 +190,7 @@ class FieldReplay(keys.KeysReplay):
         self.steps.append({"step": "open calls", "openCalls": self.calls("open")})
 
 
-SCENES = ["popup-boundary", "keyboard-entry", "item-press", "form-trigger", "exit-validation"]
+SCENES = ["popup-boundary", "keyboard-entry", "item-press", "popup-press", "form-trigger", "exit-validation"]
 # The other two scenes send Android keys and mouse presses.
 IOS_SCENES = ["popup-boundary", "form-trigger", "exit-validation"]
 

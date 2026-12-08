@@ -7,9 +7,14 @@ from pathlib import Path
 ROOT = "package/dist/native/combobox/root/AriaCombobox.native.js"
 INPUT = "package/dist/native/combobox/input/ComboboxInput.native.js"
 PROPS = "package/dist/native/combobox/input/nativeComboboxInputProps.native.js"
+MANAGER = "package/dist/native/utils/popups/focus/FloatingFocusManager.native.js"
 REOPEN = "const handleInterruptedReopen = useStableCallback((isInputChange) => {\n"
 
 CONTROLS = {
+    # A closing popup no longer returns focus.
+    "no-return": {MANAGER: [(
+        "const option = hardwareReturnFocus ? hardwareReturnFocus.value : returnFocus;",
+        "const option = false;")]},
     # The editor's Enter no longer reaches list selection.
     "no-enter": {PROPS: [("if (disabled || readOnly || isNativeEventPrevented(event)) {", "if (true) {")]},
     # A read-only editor no longer registers for native focus and keys.

@@ -158,6 +158,16 @@ function List({ Parts }) {
 const words = ["alpha", "alpine", "beta"];
 
 // AutocompleteRoot 348
+// Android hands focus to the first focusable View when a focused one leaves the window.
+// With this one ahead of the trigger, only a return of focus reaches the trigger.
+function Decoy() {
+  return (
+    <Pressable testID="before" style={button} {...focusProps("before")}>
+      <Text>Before</Text>
+    </Pressable>
+  );
+}
+
 function TabAfterEnter() {
   return (
     <Autocomplete.Root items={words} autoHighlight {...callbacks()}>
@@ -175,23 +185,27 @@ function TabAfterEnter() {
 }
 
 // AutocompleteRoot 441 and 488. Upstream keeps the portal mounted in its browser run.
-function PopupInput({ autoHighlight }) {
+function PopupInput({ autoHighlight, after }) {
   return (
-    <Autocomplete.Root items={words} autoHighlight={autoHighlight} {...callbacks()}>
-      <Autocomplete.Trigger testID="trigger" style={button} {...focusProps("trigger")}>
-        <Text testID="trigger-value">
-          <Autocomplete.Value>{(value) => (observe("triggerText", value ?? ""), value || "Open")}</Autocomplete.Value>
-        </Text>
-      </Autocomplete.Trigger>
-      <Autocomplete.Portal keepMounted>
-        <Autocomplete.Positioner>
-          <Autocomplete.Popup aria-label="Commands" testID="popup" style={popupStyle} render={popupRender()}>
-            <Autocomplete.Input {...inputProps} />
-            <List Parts={Autocomplete} />
-          </Autocomplete.Popup>
-        </Autocomplete.Positioner>
-      </Autocomplete.Portal>
-    </Autocomplete.Root>
+    <>
+      <Decoy />
+      <Autocomplete.Root items={words} autoHighlight={autoHighlight} {...callbacks()}>
+        <Autocomplete.Trigger testID="trigger" style={button} {...focusProps("trigger")}>
+          <Text testID="trigger-value">
+            <Autocomplete.Value>{(value) => (observe("triggerText", value ?? ""), value || "Open")}</Autocomplete.Value>
+          </Text>
+        </Autocomplete.Trigger>
+        <Autocomplete.Portal keepMounted>
+          <Autocomplete.Positioner>
+            <Autocomplete.Popup aria-label="Commands" testID="popup" style={popupStyle} render={popupRender()}>
+              <Autocomplete.Input {...inputProps} />
+              <List Parts={Autocomplete} />
+            </Autocomplete.Popup>
+          </Autocomplete.Positioner>
+        </Autocomplete.Portal>
+      </Autocomplete.Root>
+      {after && <Anchor id="after" label="after" />}
+    </>
   );
 }
 
@@ -200,23 +214,26 @@ const fruit = ["Apple", "Banana", "Cherry"];
 // ComboboxRoot 823
 function SelectRestore() {
   return (
-    <Combobox.Root items={fruit} {...callbacks()}>
-      <Combobox.Trigger testID="trigger" style={button} {...focusProps("trigger")}>
-        <Text testID="trigger-value">
-          <Combobox.Value placeholder="Select a fruit">
-            {(value) => (observe("triggerText", value ?? ""), value ?? "Select a fruit")}
-          </Combobox.Value>
-        </Text>
-      </Combobox.Trigger>
-      <Combobox.Portal>
-        <Combobox.Positioner>
-          <Combobox.Popup aria-label="Fruits" testID="popup" style={popupStyle} render={popupRender()}>
-            <Combobox.Input {...inputProps} />
-            <List Parts={Combobox} />
-          </Combobox.Popup>
-        </Combobox.Positioner>
-      </Combobox.Portal>
-    </Combobox.Root>
+    <>
+      <Decoy />
+      <Combobox.Root items={fruit} {...callbacks()}>
+        <Combobox.Trigger testID="trigger" style={button} {...focusProps("trigger")}>
+          <Text testID="trigger-value">
+            <Combobox.Value placeholder="Select a fruit">
+              {(value) => (observe("triggerText", value ?? ""), value ?? "Select a fruit")}
+            </Combobox.Value>
+          </Text>
+        </Combobox.Trigger>
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup aria-label="Fruits" testID="popup" style={popupStyle} render={popupRender()}>
+              <Combobox.Input {...inputProps} />
+              <List Parts={Combobox} />
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    </>
   );
 }
 
@@ -361,21 +378,24 @@ function ReadOnly() {
 // ComboboxRoot 870
 function EscapeQuery() {
   return (
-    <Combobox.Root items={fruit} defaultValue="Apple" {...callbacks()}>
-      <Combobox.Trigger testID="trigger" style={button} {...focusProps("trigger")}>
-        <Text testID="trigger-value">
-          <Combobox.Value>{(value) => (observe("triggerText", value ?? ""), value)}</Combobox.Value>
-        </Text>
-      </Combobox.Trigger>
-      <Combobox.Portal>
-        <Combobox.Positioner>
-          <Combobox.Popup aria-label="Fruits" testID="popup" style={popupStyle} render={popupRender()}>
-            <Combobox.Input {...inputProps} />
-            <List Parts={Combobox} />
-          </Combobox.Popup>
-        </Combobox.Positioner>
-      </Combobox.Portal>
-    </Combobox.Root>
+    <>
+      <Decoy />
+      <Combobox.Root items={fruit} defaultValue="Apple" {...callbacks()}>
+        <Combobox.Trigger testID="trigger" style={button} {...focusProps("trigger")}>
+          <Text testID="trigger-value">
+            <Combobox.Value>{(value) => (observe("triggerText", value ?? ""), value)}</Combobox.Value>
+          </Text>
+        </Combobox.Trigger>
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup aria-label="Fruits" testID="popup" style={popupStyle} render={popupRender()}>
+              <Combobox.Input {...inputProps} />
+              <List Parts={Combobox} />
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    </>
   );
 }
 
@@ -441,6 +461,14 @@ const scenes = {
   "escape-query": () => <EscapeQuery />,
   "remove-focus": () => <RemoveFocus />,
   "remove-open": () => <RemoveOpen />,
+  "popup-tab": () => <PopupInput after />,
+  "popup-shift-tab": () => <PopupInput after />,
+  "external-shift-tab": () => (
+    <>
+      <Decoy />
+      <TabAfterEnter />
+    </>
+  ),
 };
 
 export default function App() {

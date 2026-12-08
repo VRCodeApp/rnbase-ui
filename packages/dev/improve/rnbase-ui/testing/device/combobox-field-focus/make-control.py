@@ -5,8 +5,12 @@ import tarfile
 from pathlib import Path
 
 ROOT = "package/dist/native/combobox/root/AriaCombobox.native.js"
+TRIGGER = "package/dist/native/combobox/trigger/ComboboxTrigger.native.js"
 
 CONTROLS = {
+    # The trigger marks and validates the field while focus is still moving into its popup.
+    "no-trigger-defer": {TRIGGER: [(
+        'if (!target && inputInsidePopup && store.select("open"))', "if (false)")]},
     # Closing a popup by focus-out or outside press no longer marks or validates the field.
     "no-popup-exit": {ROOT: [(
         "(eventDetails.reason === REASONS.focusOut || eventDetails.reason === REASONS.outsidePress)) {",

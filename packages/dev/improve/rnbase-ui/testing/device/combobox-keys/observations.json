@@ -3150,5 +3150,1717 @@
         }
       }
     }
+  },
+  "rebuiltControls": {
+    "appSha256": "005e217dde4f6401c00e0aeb746eabcf864775d187b69a5b5da85fd5305b049b",
+    "note": "Built from the 61918f92 packages on an app whose autolinking points at its own installed library. Each control failed on a behavior check.",
+    "no-enter": {
+      "reactPackageSha256": "44703fbad08381af5cd8c6f05dd454b2c41a399c0f0338628a1ae7f6752cbc30",
+      "results": {
+        "popup-enter": "Enter: expected {'popup': 'closed', 'options': [], 'triggerText': 'alpha'}, observed {'popup': 'open', 'options': ['alpha', 'alpine'], 'triggerText': 'al'}",
+        "select-restore": "Enter: expected {'popup': 'closed', 'options': [], 'triggerText': 'Banana'}, observed {'popup': 'open', 'options': ['Banana'], 'triggerText': ''}",
+        "tab-after-enter": "Enter: expected {'editor': 'alpha', 'list': False}, observed {'editor': 'al', 'list': True}"
+      }
+    },
+    "no-read-only-keys": {
+      "reactPackageSha256": "aaea9e19ec6adcc004ccdca440b3b758fcfaf973c44e2789d1a98bbe26443f4e",
+      "results": {
+        "read-only-browse": "first Down: expected {'highlighted': ['a']}, observed {'highlighted': []}",
+        "read-only-enter": "Down: expected {'highlighted': ['a']}, observed {'highlighted': []}"
+      }
+    },
+    "no-release": {
+      "reactPackageSha256": "2e838e354a81d9a24ceb64f681ccedd975eff9e23373146bc0735dc32077fe53",
+      "results": {
+        "reopen-during-close": "reopened: expected {'popup': 'open', 'editor': '', 'options': ['Apple', 'Banana'], 'highlighted': ['Banana'], 'selectedIndex': 1}, observed {'popup': 'open', 'editor': 'banana', 'options': ['Banana'], 'highlighted': [], "
+      }
+    },
+    "unfiltered-exit": {
+      "reactPackageSha256": "fbcde4d6f3c87872b6fcddf3de018fa44b88cb505a73b91851e556ff7c3a0ecc",
+      "results": {
+        "filtered-exit": "held while ending: expected {'popup': 'ending', 'editor': 'zz', 'empty': 'No matches', 'options': []}, observed {'popup': 'ending', 'editor': 'zz', 'empty': None, 'options': ['apple', 'apricot', 'banana']}"
+      }
+    },
+    "keep-highlight-request": {
+      "reactPackageSha256": "ca2e9e40f11f71dded9331fdb4048729b3ba66a403c079d372395177c939c6b8",
+      "results": {
+        "async-interrupted": "reopened: expected {'popup': 'open', 'editor': '32', 'options': ['32'], 'highlighted': []}, observed {'popup': 'open', 'editor': '32', 'options': ['32'], 'highlighted': ['32']}"
+      }
+    }
+  },
+  "returnFocusFixture": {
+    "appSha256": "005e217dde4f6401c00e0aeb746eabcf864775d187b69a5b5da85fd5305b049b",
+    "reason": "With nothing focusable before the trigger, Android's own focus fallback chose the trigger, so no-return passed popup-enter and select-restore. A control now precedes the trigger.",
+    "no-return": {
+      "reactPackageSha256": "bf8c68e5fdf2b36ca5106692006ccc0959624f70a3bfa941d24d94b94babd1a2",
+      "results": {
+        "popup-enter": "trigger focused: expected {'triggerFocused': True}, observed {'triggerFocused': False}",
+        "popup-escape": "trigger focused: expected {'triggerFocused': True}, observed {'triggerFocused': False}",
+        "select-restore": "trigger focused: expected {'triggerFocused': True}, observed {'triggerFocused': False}",
+        "escape-query": "trigger focused: expected {'triggerFocused': True}, observed {'triggerFocused': False}"
+      }
+    }
+  },
+  "popupTab": {
+    "android": {
+      "appSha256": "147977481f3251e15d67ac275c494ea4d916baa63d9c27e4e738acaee4adf427",
+      "packages": {
+        "react": "2b186460d95cb6d7fa5d454050fe5f1148feccdf3d475b1fd728656d93dd9f1b",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedFixtureSha256": "55965bce08fcc4aa555fa218726698d5581d71a98c4dbd754ef164f62d580dc2",
+      "servedModules": {
+        "combobox/root/AriaCombobox.native.js": "0de8da7af7f4c8ec3226ce2f9ec94341e7382e4341d1162f447bf55f24ffc8ae",
+        "combobox/input/ComboboxInput.native.js": "ea04d9009d6a79bc570c867e1710a2abf1c25111a3dd4e520e7e080889bea666",
+        "combobox/popup/ComboboxPopup.native.js": "0bcc0ffb5e7217953256d9ccaa0f749bfa5f8cfa533bf3a5afe881ee7c83dafe",
+        "utils/popups/focus/FloatingFocusManager.native.js": "a9c9793d9c005633ad40e2b50d6518ef84b37f4d1866f8d233a49baf7ba994a9"
+      },
+      "results": {
+        "tab-after-enter": "passed",
+        "popup-enter": "passed",
+        "popup-escape": "passed",
+        "select-restore": "passed",
+        "reopen-during-close": "passed",
+        "filtered-exit": "passed",
+        "async-interrupted": "passed",
+        "read-only-browse": "passed",
+        "read-only-enter": "passed",
+        "escape-query": "passed",
+        "remove-focus": "passed",
+        "remove-open": "passed",
+        "popup-tab": "passed",
+        "external-shift-tab": "passed"
+      },
+      "cases": {
+        "tab-after-enter": {
+          "steps": [
+            {
+              "action": "tap input",
+              "afterRecord": 2
+            },
+            {
+              "action": "type al",
+              "afterRecord": 3
+            },
+            {
+              "step": "typed",
+              "list": true,
+              "highlighted": ["alpha"]
+            },
+            {
+              "action": "key enter",
+              "afterRecord": 32
+            },
+            {
+              "step": "Enter",
+              "editor": "alpha",
+              "list": false
+            },
+            {
+              "action": "key backspace backspace backspace backspace backspace",
+              "afterRecord": 63
+            },
+            {
+              "step": "cleared",
+              "editor": ""
+            },
+            {
+              "action": "type a",
+              "afterRecord": 63
+            },
+            {
+              "step": "typed again",
+              "editor": "a",
+              "list": true
+            },
+            {
+              "action": "key tab",
+              "afterRecord": 88
+            },
+            {
+              "step": "Tab",
+              "list": false
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "value",
+              "value": "a",
+              "reason": "input-change"
+            },
+            {
+              "event": "open",
+              "open": true,
+              "reason": "input-change"
+            },
+            {
+              "event": "complete",
+              "open": true
+            },
+            {
+              "event": "value",
+              "value": "al",
+              "reason": "input-change"
+            },
+            {
+              "event": "submit"
+            },
+            {
+              "event": "value",
+              "value": "alpha",
+              "reason": "item-press"
+            },
+            {
+              "event": "open",
+              "open": false,
+              "reason": "item-press"
+            },
+            {
+              "event": "complete",
+              "open": false
+            },
+            {
+              "event": "value",
+              "value": "alph",
+              "reason": "input-change"
+            },
+            {
+              "event": "open",
+              "open": true,
+              "reason": "input-change"
+            },
+            {
+              "event": "complete",
+              "open": true
+            },
+            {
+              "event": "value",
+              "value": "alp",
+              "reason": "input-change"
+            },
+            {
+              "event": "value",
+              "value": "al",
+              "reason": "input-change"
+            },
+            {
+              "event": "value",
+              "value": "a",
+              "reason": "input-change"
+            },
+            {
+              "event": "value",
+              "value": "",
+              "reason": "input-change"
+            },
+            {
+              "event": "open",
+              "open": false,
+              "reason": "input-clear"
+            },
+            {
+              "event": "complete",
+              "open": false
+            },
+            {
+              "event": "value",
+              "value": "a",
+              "reason": "input-change"
+            },
+            {
+              "event": "open",
+              "open": true,
+              "reason": "input-change"
+            },
+            {
+              "event": "complete",
+              "open": true
+            },
+            {
+              "event": "open",
+              "open": false,
+              "reason": "focus-out"
+            },
+            {
+              "event": "complete",
+              "open": false
+            }
+          ]
+        },
+        "popup-enter": {
+          "steps": [
+            {
+              "action": "tap trigger",
+              "afterRecord": 11
+            },
+            {
+              "step": "opened",
+              "popup": "open"
+            },
+            {
+              "step": "editor focused",
+              "inputFocused": true
+            },
+            {
+              "action": "type al",
+              "afterRecord": 16
+            },
+            {
+              "step": "typed",
+              "highlighted": ["alpha"]
+            },
+            {
+              "action": "key enter",
+              "afterRecord": 37
+            },
+            {
+              "step": "Enter",
+              "popup": "closed",
+              "options": [],
+              "triggerText": "alpha"
+            },
+            {
+              "step": "trigger focused",
+              "triggerFocused": true
+            },
+            {
+              "action": "tap trigger",
+              "afterRecord": 37
+            },
+            {
+              "step": "opened",
+              "popup": "open",
+              "editor": "alpha"
+            },
+            {
+              "step": "editor focused",
+              "inputFocused": true
+            },
+            {
+              "step": "reopened",
+              "editor": "alpha",
+              "options": ["alpha"]
+            },
+            {
+              "action": "key escape",
+              "afterRecord": 50
+            },
+            {
+              "step": "Escape",
+              "popup": "closed",
+              "options": []
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "open",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "event": "complete",
+              "open": true
+            },
+            {
+              "event": "value",
+              "value": "a",
+              "reason": "input-change"
+            },
+            {
+              "event": "value",
+              "value": "al",
+              "reason": "input-change"
+            },
+            {
+              "event": "submit"
+            },
+            {
+              "event": "value",
+              "value": "alpha",
+              "reason": "item-press"
+            },
+            {
+              "event": "open",
+              "open": false,
+              "reason": "item-press"
+            },
+            {
+              "event": "complete",
+              "open": false
+            },
+            {
+              "event": "open",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "event": "complete",
+              "open": true
+            },
+            {
+              "event": "open",
+              "open": false,
+              "reason": "escape-key"
+            },
+            {
+              "event": "complete",
+              "open": false
+            }
+          ]
+        },
+        "popup-escape": {
+          "steps": [
+            {
+              "action": "tap trigger",
+              "afterRecord": 11
+            },
+            {
+              "step": "opened",
+              "popup": "open"
+            },
+            {
+              "step": "editor focused",
+              "inputFocused": true
+            },
+            {
+              "action": "type al",
+              "afterRecord": 16
+            },
+            {
+              "step": "typed",
+              "editor": "al",
+              "options": ["alpha", "alpine"]
+            },
+            {
+              "action": "key escape",
+              "afterRecord": 30
+            },
+            {
+              "step": "Escape",
+              "popup": "closed",
+              "options": [],
+              "triggerText": "al"
+            },
+            {
+              "step": "value calls",
+              "valueCalls": [
+                {
+                  "value": "a",
+                  "reason": "input-change"
+                },
+                {
+                  "value": "al",
+                  "reason": "input-change"
+                }
+              ]
+            },
+            {
+              "step": "trigger focused",
+              "triggerFocused": true
+            },
+            {
+              "action": "tap trigger",
+              "afterRecord": 30
+            },
+            {
+              "step": "opened",
+              "popup": "open",
+              "editor": "al"
+            },
+            {
+              "step": "editor focused",
+              "inputFocused": true
+            },
+            {
+              "step": "reopened",
+              "editor": "al",
+              "options": ["alpha", "alpine"]
+            },
+            {
+              "action": "key escape",
+              "afterRecord": 43
+            },
+            {
+              "step": "second Escape",
+              "popup": "closed",
+              "options": []
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "open",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "event": "complete",
+              "open": true
+            },
+            {
+              "event": "value",
+              "value": "a",
+              "reason": "input-change"
+            },
+            {
+              "event": "value",
+              "value": "al",
+              "reason": "input-change"
+            },
+            {
+              "event": "open",
+              "open": false,
+              "reason": "escape-key"
+            },
+            {
+              "event": "complete",
+              "open": false
+            },
+            {
+              "event": "open",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "event": "complete",
+              "open": true
+            },
+            {
+              "event": "open",
+              "open": false,
+              "reason": "escape-key"
+            },
+            {
+              "event": "complete",
+              "open": false
+            }
+          ]
+        },
+        "select-restore": {
+          "steps": [
+            {
+              "action": "tap trigger",
+              "afterRecord": 3
+            },
+            {
+              "step": "opened",
+              "popup": "open"
+            },
+            {
+              "step": "editor focused",
+              "inputFocused": true
+            },
+            {
+              "action": "type ban",
+              "afterRecord": 17
+            },
+            {
+              "step": "typed",
+              "options": ["Banana"]
+            },
+            {
+              "action": "key down enter",
+              "afterRecord": 52
+            },
+            {
+              "step": "Enter",
+              "popup": "closed",
+              "options": [],
+              "triggerText": "Banana"
+            },
+            {
+              "step": "trigger focused",
+              "triggerFocused": true
+            },
+            {
+              "action": "tap trigger",
+              "afterRecord": 52
+            },
+            {
+              "step": "reopened",
+              "popup": "open",
+              "editor": "",
+              "highlighted": ["Banana"]
+            },
+            {
+              "step": "selected",
+              "item": "Banana",
+              "selected": true
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "open",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "event": "input",
+              "value": "",
+              "reason": "none"
+            },
+            {
+              "event": "complete",
+              "open": true
+            },
+            {
+              "event": "input",
+              "value": "b",
+              "reason": "input-change"
+            },
+            {
+              "event": "input",
+              "value": "ba",
+              "reason": "input-change"
+            },
+            {
+              "event": "input",
+              "value": "ban",
+              "reason": "input-change"
+            },
+            {
+              "event": "submit"
+            },
+            {
+              "event": "value",
+              "value": "Banana",
+              "reason": "item-press"
+            },
+            {
+              "event": "open",
+              "open": false,
+              "reason": "item-press"
+            },
+            {
+              "event": "input",
+              "value": "",
+              "reason": "input-clear"
+            },
+            {
+              "event": "complete",
+              "open": false
+            },
+            {
+              "event": "open",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "event": "input",
+              "value": "",
+              "reason": "none"
+            },
+            {
+              "event": "complete",
+              "open": true
+            }
+          ]
+        },
+        "reopen-during-close": {
+          "steps": [
+            {
+              "action": "tap trigger",
+              "afterRecord": 4
+            },
+            {
+              "step": "opened",
+              "popup": "open",
+              "editor": ""
+            },
+            {
+              "step": "editor focused",
+              "inputFocused": true
+            },
+            {
+              "action": "type banana",
+              "afterRecord": 19
+            },
+            {
+              "step": "typed",
+              "editor": "banana"
+            },
+            {
+              "action": "key escape",
+              "afterRecord": 46
+            },
+            {
+              "step": "Escape",
+              "popup": "ending"
+            },
+            {
+              "action": "tap trigger",
+              "afterRecord": 46
+            },
+            {
+              "step": "reopened",
+              "popup": "open",
+              "editor": "",
+              "options": ["Apple", "Banana"],
+              "highlighted": ["Banana"],
+              "selectedIndex": 1
+            },
+            {
+              "step": "active descendant",
+              "activeDescendant": "base-ui-_r_0_-1"
+            },
+            {
+              "step": "interrupted exit",
+              "exit": {
+                "phase": "end",
+                "finished": false,
+                "elapsed": 1147
+              }
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "open",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "event": "input",
+              "value": "",
+              "reason": "none"
+            },
+            {
+              "event": "complete",
+              "open": true
+            },
+            {
+              "event": "input",
+              "value": "b",
+              "reason": "input-change"
+            },
+            {
+              "event": "input",
+              "value": "ba",
+              "reason": "input-change"
+            },
+            {
+              "event": "input",
+              "value": "ban",
+              "reason": "input-change"
+            },
+            {
+              "event": "input",
+              "value": "bana",
+              "reason": "input-change"
+            },
+            {
+              "event": "input",
+              "value": "banan",
+              "reason": "input-change"
+            },
+            {
+              "event": "input",
+              "value": "banana",
+              "reason": "input-change"
+            },
+            {
+              "event": "open",
+              "open": false,
+              "reason": "escape-key"
+            },
+            {
+              "event": "exit",
+              "phase": "start"
+            },
+            {
+              "event": "open",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "event": "input",
+              "value": "",
+              "reason": "input-clear"
+            },
+            {
+              "event": "complete",
+              "open": true
+            },
+            {
+              "event": "exit",
+              "phase": "end",
+              "finished": false,
+              "elapsed": 1147
+            }
+          ]
+        },
+        "filtered-exit": {
+          "steps": [
+            {
+              "action": "tap trigger",
+              "afterRecord": 2
+            },
+            {
+              "step": "opened",
+              "popup": "open"
+            },
+            {
+              "step": "editor focused",
+              "inputFocused": true
+            },
+            {
+              "action": "type zz",
+              "afterRecord": 18
+            },
+            {
+              "step": "typed",
+              "empty": "No matches",
+              "options": []
+            },
+            {
+              "action": "key escape",
+              "afterRecord": 31
+            },
+            {
+              "step": "Escape",
+              "popup": "ending"
+            },
+            {
+              "screenshot": "android-filtered-exit-ending.png"
+            },
+            {
+              "step": "held while ending",
+              "popup": "ending",
+              "editor": "zz",
+              "empty": "No matches",
+              "options": []
+            },
+            {
+              "step": "exit finished",
+              "exit": {
+                "phase": "end",
+                "finished": true,
+                "elapsed": 60029
+              }
+            },
+            {
+              "step": "unmounted",
+              "popupHost": false
+            },
+            {
+              "action": "tap trigger",
+              "afterRecord": 43
+            },
+            {
+              "step": "reopened",
+              "popup": "open",
+              "editor": "",
+              "options": ["apple", "apricot", "banana"]
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "open",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "event": "input",
+              "value": "",
+              "reason": "none"
+            },
+            {
+              "event": "complete",
+              "open": true
+            },
+            {
+              "event": "input",
+              "value": "z",
+              "reason": "input-change"
+            },
+            {
+              "event": "input",
+              "value": "zz",
+              "reason": "input-change"
+            },
+            {
+              "event": "open",
+              "open": false,
+              "reason": "escape-key"
+            },
+            {
+              "event": "exit",
+              "phase": "start"
+            },
+            {
+              "event": "exit",
+              "phase": "end",
+              "finished": true,
+              "elapsed": 60029
+            },
+            {
+              "event": "input",
+              "value": "",
+              "reason": "input-clear"
+            },
+            {
+              "event": "complete",
+              "open": false
+            },
+            {
+              "event": "open",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "event": "input",
+              "value": "",
+              "reason": "none"
+            },
+            {
+              "event": "complete",
+              "open": true
+            }
+          ]
+        },
+        "async-interrupted": {
+          "steps": [
+            {
+              "action": "tap input",
+              "afterRecord": 5
+            },
+            {
+              "action": "type 32",
+              "afterRecord": 7
+            },
+            {
+              "step": "typed",
+              "editor": "32",
+              "empty": "No matches",
+              "options": []
+            },
+            {
+              "action": "key escape",
+              "afterRecord": 15
+            },
+            {
+              "step": "closing with 32",
+              "popup": "ending",
+              "options": ["32"],
+              "highlighted": []
+            },
+            {
+              "action": "tap reopen",
+              "afterRecord": 15
+            },
+            {
+              "step": "reopened",
+              "popup": "open",
+              "editor": "32",
+              "options": ["32"],
+              "highlighted": []
+            },
+            {
+              "step": "still unhighlighted",
+              "editor": "32",
+              "highlighted": []
+            },
+            {
+              "step": "highlight calls",
+              "highlightCalls": []
+            },
+            {
+              "step": "interrupted exit",
+              "exit": {
+                "phase": "end",
+                "finished": false,
+                "elapsed": 1394
+              }
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "complete",
+              "open": true
+            },
+            {
+              "event": "input",
+              "value": "3",
+              "reason": "input-change"
+            },
+            {
+              "event": "input",
+              "value": "32",
+              "reason": "input-change"
+            },
+            {
+              "event": "open",
+              "open": false,
+              "reason": "escape-key"
+            },
+            {
+              "event": "exit",
+              "phase": "start"
+            },
+            {
+              "event": "complete",
+              "open": true
+            },
+            {
+              "event": "exit",
+              "phase": "end",
+              "finished": false,
+              "elapsed": 1394
+            }
+          ]
+        },
+        "read-only-browse": {
+          "steps": [
+            {
+              "action": "tap input",
+              "afterRecord": 2
+            },
+            {
+              "step": "opened",
+              "list": true,
+              "highlighted": []
+            },
+            {
+              "action": "key down",
+              "afterRecord": 14
+            },
+            {
+              "step": "first Down",
+              "highlighted": ["a"]
+            },
+            {
+              "step": "keyboard reason",
+              "highlightCalls": [
+                {
+                  "value": "a",
+                  "reason": "keyboard"
+                }
+              ]
+            },
+            {
+              "action": "key down",
+              "afterRecord": 17
+            },
+            {
+              "step": "second Down",
+              "highlighted": ["b"],
+              "editor": ""
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "open",
+              "open": true,
+              "reason": "input-press"
+            },
+            {
+              "event": "complete",
+              "open": true
+            }
+          ]
+        },
+        "read-only-enter": {
+          "steps": [
+            {
+              "action": "tap input",
+              "afterRecord": 2
+            },
+            {
+              "step": "opened",
+              "list": true,
+              "highlighted": []
+            },
+            {
+              "action": "key down",
+              "afterRecord": 14
+            },
+            {
+              "step": "Down",
+              "highlighted": ["a"]
+            },
+            {
+              "action": "key enter",
+              "afterRecord": 14
+            },
+            {
+              "step": "Enter",
+              "editor": "",
+              "highlighted": ["a"]
+            },
+            {
+              "step": "no commit",
+              "valueCalls": []
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "open",
+              "open": true,
+              "reason": "input-press"
+            },
+            {
+              "event": "complete",
+              "open": true
+            }
+          ]
+        },
+        "escape-query": {
+          "steps": [
+            {
+              "action": "tap trigger",
+              "afterRecord": 3
+            },
+            {
+              "step": "opened",
+              "popup": "open"
+            },
+            {
+              "step": "editor focused",
+              "inputFocused": true
+            },
+            {
+              "action": "type ban",
+              "afterRecord": 18
+            },
+            {
+              "step": "typed",
+              "options": ["Banana"]
+            },
+            {
+              "action": "key escape",
+              "afterRecord": 48
+            },
+            {
+              "step": "Escape",
+              "popup": "closed",
+              "options": [],
+              "triggerText": "Apple"
+            },
+            {
+              "step": "trigger focused",
+              "triggerFocused": true
+            },
+            {
+              "step": "no change",
+              "valueCalls": []
+            },
+            {
+              "action": "tap trigger",
+              "afterRecord": 48
+            },
+            {
+              "step": "reopened",
+              "popup": "open",
+              "editor": "",
+              "options": ["Apple", "Banana", "Cherry"]
+            },
+            {
+              "step": "selected",
+              "item": "Apple",
+              "selected": true
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "open",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "event": "input",
+              "value": "",
+              "reason": "none"
+            },
+            {
+              "event": "complete",
+              "open": true
+            },
+            {
+              "event": "input",
+              "value": "b",
+              "reason": "input-change"
+            },
+            {
+              "event": "input",
+              "value": "ba",
+              "reason": "input-change"
+            },
+            {
+              "event": "input",
+              "value": "ban",
+              "reason": "input-change"
+            },
+            {
+              "event": "open",
+              "open": false,
+              "reason": "escape-key"
+            },
+            {
+              "event": "input",
+              "value": "",
+              "reason": "input-clear"
+            },
+            {
+              "event": "complete",
+              "open": false
+            },
+            {
+              "event": "open",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "event": "input",
+              "value": "",
+              "reason": "none"
+            },
+            {
+              "event": "complete",
+              "open": true
+            }
+          ]
+        },
+        "remove-focus": {
+          "steps": [
+            {
+              "step": "before removal",
+              "inputFocused": false
+            },
+            {
+              "action": "touch remove",
+              "afterRecord": 2
+            },
+            {
+              "step": "removed",
+              "inputFocused": true,
+              "list": false
+            },
+            {
+              "step": "removal",
+              "valueCalls": [
+                {
+                  "value": [],
+                  "reason": "chip-remove-press"
+                }
+              ]
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "value",
+              "value": [],
+              "reason": "chip-remove-press"
+            }
+          ]
+        },
+        "remove-open": {
+          "steps": [
+            {
+              "action": "touch trigger",
+              "afterRecord": 2
+            },
+            {
+              "step": "opened",
+              "popup": "open",
+              "list": true
+            },
+            {
+              "action": "touch remove",
+              "afterRecord": 14
+            },
+            {
+              "step": "removed",
+              "popup": "open",
+              "list": true,
+              "inputFocused": true
+            },
+            {
+              "step": "removal",
+              "valueCalls": [
+                {
+                  "value": [],
+                  "reason": "chip-remove-press"
+                }
+              ]
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "open",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "event": "complete",
+              "open": true
+            },
+            {
+              "event": "value",
+              "value": [],
+              "reason": "chip-remove-press"
+            }
+          ]
+        },
+        "popup-tab": {
+          "steps": [
+            {
+              "action": "tap trigger",
+              "afterRecord": 11
+            },
+            {
+              "step": "opened",
+              "popup": "open"
+            },
+            {
+              "step": "editor focused",
+              "inputFocused": true
+            },
+            {
+              "action": "type al",
+              "afterRecord": 17
+            },
+            {
+              "step": "typed",
+              "editor": "al"
+            },
+            {
+              "action": "key tab",
+              "afterRecord": 30
+            },
+            {
+              "step": "left",
+              "inputFocused": false,
+              "popup": "closed"
+            },
+            {
+              "step": "open requests",
+              "openCalls": [
+                {
+                  "open": true,
+                  "reason": "trigger-press"
+                },
+                {
+                  "open": false,
+                  "reason": "focus-out"
+                }
+              ]
+            },
+            {
+              "step": "next control focused",
+              "afterFocused": true
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "open",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "event": "complete",
+              "open": true
+            },
+            {
+              "event": "value",
+              "value": "a",
+              "reason": "input-change"
+            },
+            {
+              "event": "value",
+              "value": "al",
+              "reason": "input-change"
+            },
+            {
+              "event": "open",
+              "open": false,
+              "reason": "focus-out"
+            },
+            {
+              "event": "complete",
+              "open": false
+            }
+          ]
+        },
+        "external-shift-tab": {
+          "steps": [
+            {
+              "action": "tap input",
+              "afterRecord": 2
+            },
+            {
+              "action": "type al",
+              "afterRecord": 3
+            },
+            {
+              "step": "typed",
+              "editor": "al"
+            },
+            {
+              "action": "key shift+tab",
+              "afterRecord": 20
+            },
+            {
+              "step": "left",
+              "inputFocused": false,
+              "popup": "closed"
+            },
+            {
+              "step": "open requests",
+              "openCalls": [
+                {
+                  "open": true,
+                  "reason": "input-change"
+                },
+                {
+                  "open": false,
+                  "reason": "focus-out"
+                }
+              ]
+            },
+            {
+              "step": "previous control focused",
+              "beforeFocused": true
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "value",
+              "value": "a",
+              "reason": "input-change"
+            },
+            {
+              "event": "open",
+              "open": true,
+              "reason": "input-change"
+            },
+            {
+              "event": "complete",
+              "open": true
+            },
+            {
+              "event": "value",
+              "value": "al",
+              "reason": "input-change"
+            },
+            {
+              "event": "open",
+              "open": false,
+              "reason": "focus-out"
+            },
+            {
+              "event": "complete",
+              "open": false
+            }
+          ]
+        }
+      }
+    },
+    "androidParent": {
+      "appSha256": "005e217dde4f6401c00e0aeb746eabcf864775d187b69a5b5da85fd5305b049b",
+      "reactPackageSha256": "254a082593375aabfab47f8e2714020d41c3a2b1787c4049510bf512e031d026",
+      "results": {
+        "popup-tab": "left: expected {'inputFocused': False, 'popup': 'closed'}, observed {'inputFocused': True, 'popup': 'open'}"
+      }
+    },
+    "androidShiftTabDifference": {
+      "appSha256": "005e217dde4f6401c00e0aeb746eabcf864775d187b69a5b5da85fd5305b049b",
+      "observed": "left: expected {'inputFocused': False, 'popup': 'closed'}, observed {'inputFocused': False, 'popup': 'open'}",
+      "upstream": "Shift+Tab from a popup input moves before the trigger and closes. Android stops at the trigger with the popup open."
+    },
+    "iphone": {
+      "packages": {
+        "react": "2b186460d95cb6d7fa5d454050fe5f1148feccdf3d475b1fd728656d93dd9f1b",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedFixtureSha256": "a001f54cfd4a88c0e24f4784b53313a988a5e7859073cedb570466257160044d",
+      "servedModules": {
+        "combobox/root/AriaCombobox.native.js": "0de8da7af7f4c8ec3226ce2f9ec94341e7382e4341d1162f447bf55f24ffc8ae",
+        "combobox/input/ComboboxInput.native.js": "ea04d9009d6a79bc570c867e1710a2abf1c25111a3dd4e520e7e080889bea666",
+        "combobox/popup/ComboboxPopup.native.js": "0bcc0ffb5e7217953256d9ccaa0f749bfa5f8cfa533bf3a5afe881ee7c83dafe",
+        "utils/popups/focus/FloatingFocusManager.native.js": "a9c9793d9c005633ad40e2b50d6518ef84b37f4d1866f8d233a49baf7ba994a9"
+      },
+      "results": {
+        "stock-tab": "passed",
+        "tab-after-enter": "passed",
+        "popup-enter": "passed",
+        "popup-escape": "passed",
+        "select-restore": "passed",
+        "reopen-during-close": "passed",
+        "filtered-exit": "passed",
+        "async-interrupted": "passed",
+        "read-only-browse": "first Down: expected {'highlighted': ['a']}, observed {'highlighted': []}",
+        "read-only-enter": "Down: expected {'highlighted': ['a']}, observed {'highlighted': []}",
+        "escape-query": "passed",
+        "remove-focus": "passed",
+        "remove-open": "passed",
+        "popup-tab": "passed",
+        "external-shift-tab": "passed",
+        "popup-shift-tab": "passed"
+      },
+      "readOnly": "The iPhone cannot focus a read-only editor. See the iPhone limits in the README.",
+      "cases": {
+        "popup-tab": [
+          {
+            "action": "tap trigger",
+            "afterRecord": 15
+          },
+          {
+            "step": "opened",
+            "popup": "open"
+          },
+          {
+            "action": "tap input",
+            "afterRecord": 15
+          },
+          {
+            "step": "editor focused",
+            "inputFocused": true
+          },
+          {
+            "action": "type al",
+            "afterRecord": 23
+          },
+          {
+            "step": "typed",
+            "editor": "al"
+          },
+          {
+            "action": "key tab",
+            "afterRecord": 29
+          },
+          {
+            "step": "left",
+            "inputFocused": false,
+            "popup": "closed"
+          },
+          {
+            "step": "open requests",
+            "openCalls": [
+              {
+                "open": true,
+                "reason": "trigger-press"
+              },
+              {
+                "open": false,
+                "reason": "focus-out"
+              }
+            ]
+          }
+        ],
+        "popup-shift-tab": [
+          {
+            "action": "tap trigger",
+            "afterRecord": 15
+          },
+          {
+            "step": "opened",
+            "popup": "open"
+          },
+          {
+            "action": "tap input",
+            "afterRecord": 15
+          },
+          {
+            "step": "editor focused",
+            "inputFocused": true
+          },
+          {
+            "action": "type al",
+            "afterRecord": 23
+          },
+          {
+            "step": "typed",
+            "editor": "al"
+          },
+          {
+            "action": "key shift+tab",
+            "afterRecord": 23
+          },
+          {
+            "step": "left",
+            "inputFocused": false,
+            "popup": "closed"
+          },
+          {
+            "step": "open requests",
+            "openCalls": [
+              {
+                "open": true,
+                "reason": "trigger-press"
+              },
+              {
+                "open": false,
+                "reason": "focus-out"
+              }
+            ]
+          }
+        ],
+        "external-shift-tab": [
+          {
+            "action": "tap input",
+            "afterRecord": 2
+          },
+          {
+            "action": "type al",
+            "afterRecord": 20
+          },
+          {
+            "step": "typed",
+            "editor": "al"
+          },
+          {
+            "action": "key shift+tab",
+            "afterRecord": 22
+          },
+          {
+            "step": "left",
+            "inputFocused": false,
+            "popup": "closed"
+          },
+          {
+            "step": "open requests",
+            "openCalls": [
+              {
+                "open": true,
+                "reason": "input-change"
+              },
+              {
+                "open": false,
+                "reason": "focus-out"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "iphoneParent": {
+      "reactPackageSha256": "ee5da621f3369beeca45f7d5b23e87b5e2aebae584e6d4fa0e584fe21ad6bb32",
+      "results": {
+        "popup-tab": "left: expected {'inputFocused': False, 'popup': 'closed'}, observed {'inputFocused': True, 'popup': 'open'}",
+        "popup-shift-tab": "left: expected {'inputFocused': False, 'popup': 'closed'}, observed {'inputFocused': True, 'popup': 'open'}",
+        "external-shift-tab": "left: expected {'inputFocused': False, 'popup': 'closed'}, observed {'inputFocused': True, 'popup': 'open'}"
+      }
+    }
+  },
+  "doubledLetters": {
+    "popupEditorRounds": 80,
+    "textsObserved": ["al"],
+    "log": "Timeout waiting for IME to handle input event after 2500 ms",
+    "stalledKeyboard": {
+      "popup-escape": [
+        {
+          "imeStalledSeconds": 7,
+          "text": "a",
+          "changes": ["a"],
+          "editor": "a",
+          "activityKeys": [
+            "code=29 action=0 repeat=0",
+            "code=29 action=1 repeat=0",
+            "code=40 action=1 repeat=0"
+          ]
+        },
+        {
+          "imeStalledSeconds": 7,
+          "text": "a",
+          "changes": ["a"],
+          "editor": "a",
+          "activityKeys": [
+            "code=29 action=0 repeat=0",
+            "code=29 action=1 repeat=0",
+            "code=40 action=1 repeat=0"
+          ]
+        }
+      ],
+      "stock-tab": [
+        {
+          "imeStalledSeconds": 7,
+          "text": "aal",
+          "activityKeys": [
+            "code=29 action=0 repeat=0",
+            "code=29 action=1 repeat=0",
+            "code=40 action=1 repeat=0"
+          ]
+        },
+        {
+          "imeStalledSeconds": 7,
+          "text": "aal",
+          "activityKeys": [
+            "code=29 action=0 repeat=0",
+            "code=29 action=1 repeat=0",
+            "code=40 action=1 repeat=0"
+          ]
+        }
+      ],
+      "stock-controlled": [
+        {
+          "imeStalledSeconds": 7,
+          "text": "aal",
+          "changes": ["a", "aa", "aal"],
+          "editor": "aal",
+          "activityKeys": [
+            "code=29 action=0 repeat=0",
+            "code=29 action=1 repeat=0",
+            "code=40 action=1 repeat=0"
+          ]
+        },
+        {
+          "imeStalledSeconds": 7,
+          "text": "aal",
+          "changes": ["a", "aa", "aal"],
+          "editor": "aal",
+          "activityKeys": [
+            "code=29 action=0 repeat=0",
+            "code=29 action=1 repeat=0",
+            "code=40 action=1 repeat=0"
+          ]
+        }
+      ],
+      "controlled-keep": [
+        {
+          "imeStalledSeconds": 7,
+          "text": "aal",
+          "changes": ["a", "aa", "aal"],
+          "editor": "aal",
+          "activityKeys": [
+            "code=29 action=0 repeat=0",
+            "code=29 action=1 repeat=0",
+            "code=40 action=1 repeat=0"
+          ]
+        },
+        {
+          "imeStalledSeconds": 7,
+          "text": "aal",
+          "changes": ["a", "aa", "aal"],
+          "editor": "aal",
+          "activityKeys": [
+            "code=29 action=0 repeat=0",
+            "code=29 action=1 repeat=0",
+            "code=40 action=1 repeat=0"
+          ]
+        }
+      ],
+      "no-library": [
+        {
+          "imeStalledSeconds": 7,
+          "text": "aal",
+          "changes": ["a", "aa", "aal"],
+          "editor": "aal",
+          "activityKeys": [
+            "code=29 action=0 repeat=0",
+            "code=29 action=1 repeat=0",
+            "code=40 action=1 repeat=0"
+          ]
+        },
+        {
+          "imeStalledSeconds": 7,
+          "text": "aal",
+          "changes": ["a", "aa", "aal"],
+          "editor": "aal",
+          "activityKeys": [
+            "code=29 action=0 repeat=0",
+            "code=29 action=1 repeat=0",
+            "code=40 action=1 repeat=0"
+          ]
+        }
+      ]
+    }
   }
 }
