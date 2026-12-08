@@ -562,7 +562,7 @@ const behaviorResiduals = [
   ...residual(
     rootPath,
     [touchPositioning],
-    "Checks the absolute positioning, resolved side and transform through a retained native ending phase with a touch payload. Physical touch dispatch and browser CSS animation timing remain unverified.",
+    "A finger tap on the installed Android app opens and closes the popup, and the positioner keeps its measured bounds through a retained ending phase; see testing/device/select-state-android. The source reads the computed CSS position 'absolute', which has no installed native observation.",
   ),
   ...residual(
     rootPath,
@@ -572,7 +572,7 @@ const behaviorResiduals = [
   ...residual(
     rootPath,
     [touchReposition],
-    "Replays touch dismissal and the zero-size layout observed on iOS when hidden. Reopening waits for the new anchor measurement before revealing the popup at the expected top offset. The physical reopen, actual viewport height and CSS animation remain unverified.",
+    "On the installed Android app a finger dismissal and reopen returns the popup to the top side, the same bounds and a list over 200 points; see testing/device/select-state-android. The source also reads the closed positioner's CSS opacity 0 and its removal before reveal: the installed check that the closed list is hidden still passes when the positioner never hides, so that gate is checked only by the renderer.",
   ),
   ...residual(
     filterPath,
@@ -622,17 +622,17 @@ const behaviorResiduals = [
   ...residual(
     screenReaderPath,
     [screenReaderOpen],
-    "Activation of the native accessibility host opens the popup, moves focus to the filter and exposes the first option's ID. Delivery from platform assistive technology remains unverified.",
+    "A TalkBack double tap on the installed Android app opens the popup, focuses the filter and highlights the first option; see testing/device/select-state-android. The input's aria-activedescendant relation to that option is not exposed to Android accessibility, and VoiceOver delivery remains unverified.",
   ),
   ...residual(
     rootPath,
     [rootHighlight[4]],
-    "Checks the highlighted host during a retained native ending phase and replayed mouse movement. Browser CSS timing and physical pointer delivery remain unverified.",
+    "The installed Android app keeps the highlight through a retained ending phase; see testing/device/select-state-android. Mouse movement over another option never reaches the closing list there, so that movement cannot move the highlight is checked only by the renderer.",
   ),
   ...residual(
     screenReaderPath,
     [screenReader[0]],
-    "Checks the original nonzero-pressure pointer payload, input focus request and absent highlight. Physical mouse dispatch and focus remain unverified.",
+    "A mouse press on the installed Android app focuses the filter and highlights no option; see testing/device/select-state-android. The absent aria-activedescendant attribute has no native counterpart to observe.",
   ),
   ...residual(
     screenReaderPath,
@@ -721,9 +721,47 @@ const nativeContracts = {
   ),
 };
 
+// Highlight, Field, exit, alignment, filter and screen-reader rows replayed in
+// testing/device/select-state-android, each with a failing control.
+const installedState = new Map(
+  [
+    [popupAlignment[0], 274, "popup_274"],
+    [popupAlignment[1], 336, "popup_336"],
+    [popupAlignment[2], 410, "popup_410"],
+    [popupAlignment[3], 472, "popup_472"],
+    [popupAlignment[4], 528, "popup_528"],
+    [rootViewport[2], 2450, "root_2450"],
+    [fieldFocus[0], 4247, "root_4247"],
+    [fieldFocus[1], 4288, "root_4288"],
+    [rootHighlight[1], 7019, "root_7019"],
+    [alignedHover, 7326, "root_7326"],
+    [interruptedExit, 490, "filter_490"],
+    [clearedQueryExit, 527, "filter_527"],
+    [exits, 1517, "filter_1517"],
+    [screenReader[1], 98, "reader_98"],
+  ].map(([title, line, scene]) => [
+    title,
+    {
+      line,
+      title,
+      platformEvidence: {
+        platform: "android-fabric-api-36",
+        status: "passed",
+        receipt: "../device/select-state-android/receipt.json",
+        scene,
+      },
+    },
+  ]),
+);
+for (const fixtures of Object.values(dedicatedCases)) {
+  for (const [fixture, rows] of Object.entries(fixtures)) {
+    fixtures[fixture] = rows.map((row) => installedState.get(row.title ?? row) ?? row);
+  }
+}
+
 module.exports = {
   dedicatedCases,
-  behaviorResiduals,
+  behaviorResiduals: behaviorResiduals.filter(({ title }) => !installedState.has(title)),
   storeBehavior,
   nativeContracts,
 };

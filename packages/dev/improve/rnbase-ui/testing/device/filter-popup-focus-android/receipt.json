@@ -1,0 +1,87 @@
+{
+  "platform": "android-fabric-api-36",
+  "reactNative": "0.88.1",
+  "host": "dispatchPointerEvents",
+  "packageSource": "89e7e3dc (trunk with this lane's Android Select list fixes and iOS View key delivery)",
+  "pointer": {
+    "root_75": {
+      "status": "passed",
+      "outside": [
+        {
+          "event": "command",
+          "name": "go-outside"
+        },
+        {
+          "event": "focus",
+          "target": "outside"
+        }
+      ],
+      "hover": [
+        {
+          "event": "focus",
+          "target": "parent-editor"
+        }
+      ],
+      "focus": "parent-editor"
+    },
+    "served": {
+      "packages": {
+        "react": "b7f1469db744e537d9ea7d263904580c5d58c9b25284e05921af44950670b3f5",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "apkSha256": "007822212aba259dcc98922d920d297eff20ca51609a722a4a2fc9578cd4a631",
+      "fixtureSha256": "4637d3b1d659a73376934e112a5b9d5d9aea288632e43e68b3b16ce8dff75ba9",
+      "modules": {
+        "filter-dropdown/popup/useFilterDropdownPopup.native.js": "7630f962baceb9138a158a09a14a3c3817ce3363c6a8fd4f546795449d8719cf",
+        "filter-dropdown/input/FilterDropdownInput.native.js": "b5b8eaefb707198ad840ee506b56d09fbaea24910fbd5de4b396f3236615f5a7"
+      }
+    },
+    "root_105": {
+      "status": "passed",
+      "parent": [
+        {
+          "event": "command",
+          "name": "go-parent"
+        },
+        {
+          "event": "focus",
+          "target": "parent-editor"
+        }
+      ],
+      "hover": [
+        {
+          "event": "focus",
+          "target": "child-editor"
+        }
+      ],
+      "focus": "child-editor"
+    },
+    "root_133": {
+      "status": "passed",
+      "parent": [
+        {
+          "event": "command",
+          "name": "go-parent"
+        }
+      ],
+      "hover": [
+        {
+          "event": "focus",
+          "target": "child-editor"
+        }
+      ],
+      "focus": "child-editor"
+    }
+  },
+  "controls": {
+    "no-pointer-focus": {
+      "members": ["filter-dropdown/popup/useFilterDropdownPopup.native.js"],
+      "reactSha256": "8fafbef503aae9e89486d8149209e8a6b1f06882ed6e0a936eab6134a03e01f8",
+      "failures": {
+        "root_75": "Focus is on ['outside'], not parent-editor",
+        "root_105": "Focus is on ['parent-editor'], not child-editor",
+        "root_133": "Focus is on ['parent-editor'], not child-editor"
+      }
+    }
+  }
+}

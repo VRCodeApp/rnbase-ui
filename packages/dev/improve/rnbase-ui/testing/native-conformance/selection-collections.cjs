@@ -1475,27 +1475,41 @@ const selectPopupInstantCases = [
     observation:
       'An accepted Escape close hides the popup and reports "dismiss". An external primary mouse click reopens it with focus and clears the instant type on the first open render.',
   },
-  'controlled `open` prop › stays "dismiss" when the parent accepts an Escape close',
-  "controlled `open` prop › is removed when the prop closes a popup that a keyboard press opened",
-  "controlled `open` prop › is removed when the prop reopens the popup during a dismissal",
+  {
+    name: 'controlled `open` prop › stays "dismiss" when the parent accepts an Escape close',
+    line: 1999,
+    harness: "state",
+  },
+  {
+    name: "controlled `open` prop › is removed when the prop closes a popup that a keyboard press opened",
+    line: 2011,
+    harness: "state",
+  },
+  {
+    name: "controlled `open` prop › is removed when the prop reopens the popup during a dismissal",
+    line: 2024,
+    harness: "state",
+  },
 ].map((test) => {
   const { name, ...evidence } = typeof test === "string" ? { name: test } : test;
   return { title: `<Select.Popup /> › data-instant › ${name}`, ...evidence };
 });
-// The lined rows are replayed on the installed app in testing/device/select-keys-android.
-const selectPopupInstantDedicated = selectPopupInstantCases.map(({ title, line }) =>
-  line
-    ? {
-        line,
-        title,
-        platformEvidence: {
-          platform: "android-fabric-api-36",
-          status: "passed",
-          receipt: "../device/select-keys-android/receipt.json",
-          scene: `popup_${line}`,
-        },
-      }
-    : title,
+// The lined rows are replayed on the installed app in testing/device/select-keys-android, or in
+// testing/device/select-state-android where `harness` says so.
+const selectPopupInstantDedicated = selectPopupInstantCases.map(
+  ({ title, line, harness = "keys" }) =>
+    line
+      ? {
+          line,
+          title,
+          platformEvidence: {
+            platform: "android-fabric-api-36",
+            status: "passed",
+            receipt: `../device/select-${harness}-android/receipt.json`,
+            scene: `popup_${line}`,
+          },
+        }
+      : title,
 );
 
 const comboboxPopupInstantCases = [

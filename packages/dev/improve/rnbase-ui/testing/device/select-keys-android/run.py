@@ -46,6 +46,9 @@ def calls(events, name):
 
 
 class Replay:
+    template = Path(__file__).with_name("App.jsx.template")
+    modules = MODULES
+
     def __init__(self, args):
         self.args = args
         self.d = Device("android", args.target, args.port, "/dev/null", args.agent_state, args.session)
@@ -545,12 +548,12 @@ class Replay:
         app = self.args.app
         modules = {}
         with tarfile.open(app / "rnbase-ui-react-0.1.0.tgz") as archive:
-            for module in MODULES:
+            for module in self.modules:
                 body = bundled("node_modules/@rnbase-ui/react/dist/native/" + module)
                 require(body == archive.extractfile("package/dist/native/" + module).read(), f"Stale {module}")
                 modules[module] = sha256(body)
         fixture = bundled("App.jsx")
-        require(fixture == Path(__file__).with_name("App.jsx.template").read_bytes(), "Served fixture is not the template")
+        require(fixture == self.template.read_bytes(), "Served fixture is not the template")
         apk = self.d.adb("shell", "pm", "path", ANDROID_APP).split(":", 1)[1].strip()
         return {"packages": {n: sha256((app / f"rnbase-ui-{n}-0.1.0.tgz").read_bytes()) for n in ("react", "utils")},
                 "apkSha256": self.d.adb("shell", "sha256sum", apk).split()[0],

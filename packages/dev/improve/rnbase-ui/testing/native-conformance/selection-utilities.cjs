@@ -1178,14 +1178,23 @@ const filterRootFocusCases = [
 ].map(({ line, title }) => ({
   line,
   title: `<FilterDropdown.Root /> › ${title}`,
-  platformEvidence: {
-    platform: "android-jvm-api-35",
-    status: "passed",
-    nativeFile: "filter-popup-focus-window.native.test.tsx",
-    pointerDispatch: line === 53 ? "both" : "enabled for hover",
-    scene: String(line),
-    receipt: "android-focus-scope/filter-popup-focus.md",
-  },
+  // The nested rows also run on the installed app, in its dispatchPointerEvents host.
+  platformEvidence:
+    line === 105 || line === 133
+      ? {
+          platform: "android-fabric-api-36",
+          status: "passed",
+          receipt: "../device/filter-popup-focus-android/receipt.json",
+          scene: `root_${line}`,
+        }
+      : {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "filter-popup-focus-window.native.test.tsx",
+          pointerDispatch: line === 53 ? "both" : "enabled for hover",
+          scene: String(line),
+          receipt: "android-focus-scope/filter-popup-focus.md",
+        },
 }));
 
 const behaviorCases = {
@@ -2242,15 +2251,13 @@ behaviorResiduals.push(
       "Both packed public inputs request editor focus, highlight the first item on ArrowDown and clear its active-descendant ID on ArrowUp. The same registered native editor accepts the next edit. Safari’s popup-to-input focusin sequence and the VoiceOver cursor require browser and assistive-technology observations.",
   },
   ...filterRootFocusCases
-    .filter(({ line }) => line !== 53)
+    .filter(({ line }) => line === 75)
     .map(({ line, title }) => ({
       file: `src/${filterRoot}`,
       line,
       title,
       remaining:
-        line === 75
-          ? "The mounted Android Window focuses the editor when the popup itself receives focus in both pointer configurations. Mouse entry also transfers focus with React Native pointer dispatch enabled. With it disabled the Window receives the hover but Fabric delivers no pointer event and focus stays outside."
-          : "The mounted Android Window hits the nested popup and focuses only its editor with React Native pointer dispatch enabled. With it disabled the same physical coordinates produce no Fabric pointer event and the parent editor retains focus.",
+        "The mounted Android Window focuses the editor when the popup itself receives focus, and the installed app focuses it on mouse entry with React Native pointer dispatch enabled; see testing/device/filter-popup-focus-android. The popup-focus half is unproven on an installed app, where no focus call moved focus to the popup View. Without pointer dispatch, mouse entry delivers no event.",
     })),
 );
 

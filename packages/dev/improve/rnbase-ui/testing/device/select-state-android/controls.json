@@ -1,0 +1,217 @@
+{
+  "reason-leave-kept": {
+    "host": "pointer",
+    "cases": ["root_7019"],
+    "edits": [
+      [
+        "select/root/SelectRoot.native.js",
+        "(index === null && resetOnPointerLeave === false)",
+        "index === null"
+      ],
+      [
+        "select/root/SelectRoot.native.js",
+        "allowEscape,\n        resetOnPointerLeave,",
+        "allowEscape,\n        resetOnPointerLeave: false,"
+      ]
+    ]
+  },
+  "exit-highlight-cleared": {
+    "host": "pointer",
+    "cases": ["root_7611"],
+    "edits": [
+      [
+        "select/root/SelectRoot.native.js",
+        "            if (!store.select('open')) {\n                return;\n            }\n            if (nextActiveIndex !== store.state.activeIndex) {",
+        "            if (nextActiveIndex !== store.state.activeIndex) {"
+      ]
+    ]
+  },
+  "arrows-never-reset": {
+    "host": "pointer",
+    "cases": ["root_2450"],
+    "edits": [
+      [
+        "select/scroll-arrow/SelectScrollArrow.native.js",
+        "const visible = open && atScrollableEdge",
+        "const visible = atScrollableEdge"
+      ],
+      [
+        "select/utils/useNativeSelectScroll.native.js",
+        "scrollUpArrowVisible: false,\n                    scrollDownArrowVisible: false,",
+        ""
+      ],
+      [
+        "select/store.native.js",
+        "openMethod: null,\n            scrollUpArrowVisible: false,\n            scrollDownArrowVisible: false,",
+        "openMethod: null,"
+      ]
+    ]
+  },
+  "open-highlights-first": {
+    "host": "pointer",
+    "cases": ["reader_75"],
+    "edits": [
+      [
+        "select/store.native.js",
+        "const accessibilityActivation = eventDetails.reason === REASONS.triggerPress &&\n            eventDetails.event?.actionName === 'activate';",
+        "const accessibilityActivation = eventDetails.reason === REASONS.triggerPress;"
+      ]
+    ]
+  },
+  "popup-blur-validates": {
+    "host": "stock",
+    "cases": ["root_4247"],
+    "edits": [
+      [
+        "select/trigger/SelectTrigger.native.js",
+        "if ((target != null && target === triggerRef.current) || selectPopupContains(store, target))",
+        "if (target != null && target === triggerRef.current)"
+      ]
+    ]
+  },
+  "no-leave-validation": {
+    "host": "stock",
+    "cases": ["root_4288"],
+    "edits": [["select/root/SelectRoot.native.js", "validation.commit(value);", ""]]
+  },
+  "instant-none": {
+    "host": "stock",
+    "cases": ["popup_1999"],
+    "edits": [
+      [
+        "select/popup/SelectPopup.native.js",
+        "const instant = store.useState(\"instantType\");",
+        "const instant = undefined;"
+      ]
+    ]
+  },
+  "instant-click": {
+    "host": "stock",
+    "cases": ["popup_2011", "popup_2024"],
+    "edits": [
+      [
+        "select/popup/SelectPopup.native.js",
+        "const instant = store.useState(\"instantType\");",
+        "const instant = \"click\";"
+      ]
+    ]
+  },
+  "ending-hidden": {
+    "host": "stock",
+    "cases": ["root_2109"],
+    "edits": [
+      ["select/positioner/SelectPositioner.native.js", "hidden: !mounted,", "hidden: !open,"]
+    ]
+  },
+  "no-side-flip": {
+    "host": "stock",
+    "cases": ["root_2201"],
+    "edits": [
+      [
+        "select/positioner/SelectPositioner.native.js",
+        "collisionAvoidance = DROPDOWN_COLLISION_AVOIDANCE,",
+        "collisionAvoidance = { side: 'none', align: 'none', fallbackAxisSide: 'none' },"
+      ]
+    ]
+  },
+  "no-text-alignment-x": {
+    "host": "stock",
+    "cases": ["popup_274", "popup_336", "popup_410"],
+    "edits": [
+      [
+        "select/utils/useNativeSelectAlignment.native.js",
+        "const x = value && target",
+        "const x = false"
+      ]
+    ]
+  },
+  "no-end-alignment": {
+    "host": "stock",
+    "cases": ["popup_472"],
+    "edits": [
+      ["select/utils/useNativeSelectAlignment.native.js", "anchor.width - popup.width", "0"]
+    ]
+  },
+  "no-text-alignment-y": {
+    "host": "stock",
+    "cases": ["popup_528"],
+    "edits": [
+      [
+        "select/utils/useNativeSelectAlignment.native.js",
+        "const y = value && target",
+        "const y = false"
+      ]
+    ]
+  },
+  "reopen-keeps-query": {
+    "host": "stock",
+    "cases": ["filter_490"],
+    "edits": [
+      [
+        "filter-dropdown/root/useFilterDropdownCloseQuery.js",
+        "setCloseQuery(null);\n            settlePendingReset();",
+        "setCloseQuery(null);"
+      ]
+    ]
+  },
+  "close-highlights-selected": {
+    "host": "stock",
+    "cases": ["filter_527"],
+    "edits": [
+      [
+        "select/root/SelectRoot.native.js",
+        "if (eventDetails.isCanceled) {\n            return;\n        }\n        if (!nextOpen &&",
+        "if (eventDetails.isCanceled) {\n            return;\n        }\n        if (!nextOpen) setTimeout(() => store.set('activeIndex', store.state.selectedIndex), 50);\n        if (!nextOpen &&"
+      ]
+    ]
+  },
+  "query-clears-on-close": {
+    "host": "stock",
+    "cases": ["filter_1517"],
+    "edits": [
+      [
+        "filter-dropdown/root/useFilterDropdownCloseQuery.js",
+        "setCloseQuery(value);",
+        "onValueChange('', createChangeEventDetails(REASONS.popupClose));"
+      ]
+    ]
+  },
+  "activation-ignored": {
+    "host": "stock",
+    "cases": ["reader_98"],
+    "edits": [
+      [
+        "select/item/SelectItem.native.js",
+        "if (!highlighted && native.detail === 0 && native.pointerType === undefined && !native.key && !native.actionName)",
+        "if (!highlighted)"
+      ]
+    ]
+  },
+  "hover-scrolls": {
+    "host": "pointer",
+    "cases": ["root_7326"],
+    "edits": [
+      [
+        "select/item/SelectItem.native.js",
+        "suppressNativeSelectOpeningPress } from '../utils/nativeSelect.native';",
+        "suppressNativeSelectOpeningPress } from '../utils/nativeSelect.native';\nimport { scrollNativeSelect } from '../utils/useNativeSelectScroll.native';"
+      ],
+      [
+        "select/item/SelectItem.native.js",
+        "moveNativeSelectMouse(store, event, true);",
+        "moveNativeSelectMouse(store, event, true);\n            scrollNativeSelect(store, 'down', () => true);"
+      ]
+    ]
+  },
+  "activation-not-keyboard": {
+    "host": "stock",
+    "cases": ["reader_58"],
+    "edits": [
+      [
+        "select/store.native.js",
+        "keyboardOpen: nextOpen && (isKeyboardOpen(eventDetails.reason, eventDetails.event) || keyboardActivation || accessibilityActivation),",
+        "keyboardOpen: false,"
+      ]
+    ]
+  }
+}

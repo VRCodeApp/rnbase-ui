@@ -1,0 +1,130 @@
+import * as React from "react";
+import { Dimensions, PixelRatio, Pressable, Text, TurboModuleRegistry, View } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Menu } from "@rnbase-ui/react/menu";
+
+const control = { width: 160, height: 32, borderWidth: 1, justifyContent: "center" };
+
+let scene = null;
+function record(event, fields = {}) {
+  console.info("SELECT_SAMPLE " + JSON.stringify({ scene, event, ...fields }));
+}
+
+const refs = new Map();
+const track = (name) => (element) => {
+  if (element) refs.set(name, element);
+};
+const focused = (name) => () => record("focus", { target: name });
+
+// A touch on these does not take focus, so each command is the only thing that moves it.
+function Command({ name, target }) {
+  return (
+    <Pressable
+      testID={name}
+      focusable={false}
+      style={control}
+      onPress={() => {
+        record("command", { name });
+        refs.get(target).focus();
+      }}
+    >
+      <Text>{name}</Text>
+    </Pressable>
+  );
+}
+
+function FilterPopup({ name, portal, children }) {
+  const child = name === "child";
+  const popup = (
+    <Menu.Positioner
+      side="bottom"
+      align="start"
+      style={portal ? { width: child ? 140 : 240 } : { position: "relative", left: 0, top: 0, width: 140 }}
+    >
+      <Menu.Popup
+        testID={name + "-popup"}
+        tabIndex={-1}
+        style={{ width: child ? 140 : 240, height: child ? 108 : 300, borderWidth: 1, backgroundColor: "white" }}
+      >
+        <Menu.Input
+          testID={name + "-editor"}
+          ref={track(name + "-editor")}
+          aria-label={name + " filter"}
+          onFocus={focused(name + "-editor")}
+          style={{ width: 120, height: 42 }}
+          showSoftInputOnFocus={false}
+        />
+        <Menu.List style={{ width: 120, height: 36 }}>
+          <Menu.Item>Canada</Menu.Item>
+        </Menu.List>
+        {children}
+      </Menu.Popup>
+    </Menu.Positioner>
+  );
+  return (
+    <Menu.FilterProvider>
+      <Menu.Root open modal={false}>
+        <Menu.Trigger style={control}>
+          <Text>{name}</Text>
+        </Menu.Trigger>
+        {portal ? <Menu.Portal>{popup}</Menu.Portal> : popup}
+      </Menu.Root>
+    </Menu.FilterProvider>
+  );
+}
+
+function Scene({ nested = null }) {
+  return (
+    <View>
+      <Button testID="outside" ref={track("outside")} onFocus={focused("outside")} style={control}>
+        <Text>outside</Text>
+      </Button>
+      <Command name="go-outside" target="outside" />
+      <Command name="go-parent" target="parent-editor" />
+      <FilterPopup name="parent" portal>
+        {nested && <FilterPopup name="child" portal={nested === "portal"} />}
+      </FilterPopup>
+    </View>
+  );
+}
+
+const scenes = {
+  "pointer-entry": () => <Scene />,
+  "nested-portal": () => <Scene nested="portal" />,
+  "nested-inline": () => <Scene nested="inline" />,
+};
+
+export default function App() {
+  const [current, setCurrent] = React.useState(null);
+  React.useEffect(() => {
+    record("ready", {
+      bundle: TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL,
+      window: Dimensions.get("window"),
+      density: PixelRatio.get(),
+    });
+  }, [current]);
+  return (
+    <PortalHost style={{ flex: 1 }}>
+      <View style={{ flex: 1, paddingTop: 60, paddingHorizontal: 16 }}>
+        {current === null ? (
+          Object.keys(scenes).map((name) => (
+            <Pressable
+              key={name}
+              testID={"scene-" + name}
+              style={{ paddingVertical: 4 }}
+              onPress={() => {
+                scene = name;
+                setCurrent(name);
+              }}
+            >
+              <Text>{name}</Text>
+            </Pressable>
+          ))
+        ) : (
+          <View style={{ flex: 1 }}>{scenes[current]()}</View>
+        )}
+      </View>
+    </PortalHost>
+  );
+}

@@ -1,0 +1,12 @@
+{
+  "no-pointer-focus": {
+    "cases": ["root_75", "root_105", "root_133"],
+    "edits": [
+      [
+        "filter-dropdown/popup/useFilterDropdownPopup.native.js",
+        "restoreInputFocus(event, entering);\n    }",
+        "}"
+      ]
+    ]
+  }
+}

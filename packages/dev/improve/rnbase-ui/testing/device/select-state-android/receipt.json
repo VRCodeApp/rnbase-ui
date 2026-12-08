@@ -1,0 +1,1794 @@
+{
+  "platform": "android-fabric-api-36",
+  "reactNative": "0.88.1",
+  "packageSource": "89e7e3dc (trunk with this lane's Android Select list fixes and iOS View key delivery)",
+  "stock": {
+    "root_4247": {
+      "status": "passed",
+      "enter": [
+        {
+          "event": "select-open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": "starting",
+          "instant": "click"
+        },
+        {
+          "event": "state",
+          "target": "option-Option 1",
+          "highlighted": true,
+          "selected": false
+        },
+        {
+          "event": "highlight",
+          "value": "1",
+          "reason": "none",
+          "index": 0
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": null,
+          "instant": "click"
+        },
+        {
+          "event": "blur",
+          "target": "trigger"
+        },
+        {
+          "event": "focus",
+          "target": "option-Option 1"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        }
+      ],
+      "validate": 0,
+      "field": {
+        "focused": true,
+        "touched": false,
+        "valid": null
+      }
+    },
+    "served": {
+      "packages": {
+        "react": "b7f1469db744e537d9ea7d263904580c5d58c9b25284e05921af44950670b3f5",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "apkSha256": "76dd3dfe481eed8b7f5547972588d73b82b7fe469e9032a3d4011c189efac7d3",
+      "fixtureSha256": "903c25aac4826111cb74ea48bdfc104133b7319b8cc65555b52c29496ba9486c",
+      "modules": {
+        "field/root/FieldRoot.native.js": "a8ebed4321cb240c9d02dd27efe9ffc9e97d27c38d37b79aa18ef2416aec7a1f",
+        "select/item/SelectItem.native.js": "7f79fd8208d96460bb18f6bec61043e5b34fe3140e2d83df2b51cb210deec5bb",
+        "select/popup/SelectPopup.native.js": "86d8be9c471e43d2c209ca54e6f31a8a2dcfd4b4cdf59b83074df8c15354cd42",
+        "select/root/SelectRoot.native.js": "3ffeeaf46958edcd70fd7c9e92e7885c295651cff201a1d4fe5132286e882743",
+        "select/trigger/SelectTrigger.native.js": "0f1f7054595b9742e12a458c12fd590aafd6549f8f8fddae478bb7deb636d89e",
+        "select/input/SelectInput.native.js": "ab1bbd43cd49d5f505888f1061747ccc0a447ec6414762fb37d8f3559aab62e1",
+        "select/positioner/SelectPositioner.native.js": "fa786f4f3e1d946fa54e655cd89fe34e1e1b1294d52e70ee5688b574f1db8949",
+        "select/utils/useNativeSelectAlignment.native.js": "1bff4fb747e47aee848b8d4a729b025fbc344a0964644deea8855ef56a759ed9"
+      }
+    },
+    "root_4288": {
+      "status": "passed",
+      "enter": [
+        {
+          "event": "select-open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": "starting",
+          "instant": "click"
+        },
+        {
+          "event": "state",
+          "target": "option-Option 1",
+          "highlighted": true,
+          "selected": false
+        },
+        {
+          "event": "highlight",
+          "value": "1",
+          "reason": "none",
+          "index": 0
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": null,
+          "instant": "click"
+        },
+        {
+          "event": "blur",
+          "target": "trigger"
+        },
+        {
+          "event": "focus",
+          "target": "option-Option 1"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        }
+      ],
+      "leave": [
+        {
+          "event": "request-focus",
+          "target": "outside"
+        },
+        {
+          "event": "blur",
+          "target": "option-Option 1"
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "focus",
+          "target": "outside"
+        },
+        {
+          "event": "select-open",
+          "open": false,
+          "reason": "focus-out"
+        },
+        {
+          "event": "validate"
+        },
+        {
+          "event": "state",
+          "target": "field",
+          "focused": false,
+          "touched": true,
+          "valid": false
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": null,
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": "ending",
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "option-Option 1",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "highlight",
+          "value": null,
+          "reason": "none",
+          "index": -1
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": null,
+          "instant": null
+        }
+      ],
+      "validate": 1,
+      "field": {
+        "focused": false,
+        "touched": true,
+        "valid": false
+      }
+    },
+    "popup_1999": {
+      "status": "passed",
+      "enter": [
+        {
+          "event": "select-open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": null,
+          "instant": "click"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": true
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": "starting",
+          "instant": "click"
+        },
+        {
+          "event": "state",
+          "target": "option-a",
+          "highlighted": true,
+          "selected": false
+        },
+        {
+          "event": "highlight",
+          "value": "a",
+          "reason": "none",
+          "index": 0
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": null,
+          "instant": "click"
+        },
+        {
+          "event": "blur",
+          "target": "trigger"
+        },
+        {
+          "event": "focus",
+          "target": "option-a"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        }
+      ],
+      "escape": [
+        {
+          "event": "select-open",
+          "open": false,
+          "reason": "escape-key"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": null,
+          "instant": "dismiss"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": false
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": "ending",
+          "instant": "dismiss"
+        },
+        {
+          "event": "blur",
+          "target": "option-a"
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "focus",
+          "target": "trigger"
+        }
+      ],
+      "popup": {
+        "open": false,
+        "transition": "ending",
+        "instant": "dismiss"
+      }
+    },
+    "popup_2011": {
+      "status": "passed",
+      "enter": [
+        {
+          "event": "select-open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": null,
+          "instant": "click"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": true
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": "starting",
+          "instant": "click"
+        },
+        {
+          "event": "state",
+          "target": "option-a",
+          "highlighted": true,
+          "selected": false
+        },
+        {
+          "event": "highlight",
+          "value": "a",
+          "reason": "none",
+          "index": 0
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": null,
+          "instant": "click"
+        },
+        {
+          "event": "blur",
+          "target": "trigger"
+        },
+        {
+          "event": "focus",
+          "target": "option-a"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        }
+      ],
+      "propClose": [
+        {
+          "event": "command",
+          "open": false
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": false
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": "ending",
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "option-a",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "highlight",
+          "value": null,
+          "reason": "none",
+          "index": -1
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": null,
+          "instant": null
+        },
+        {
+          "event": "blur",
+          "target": "option-a"
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "focus",
+          "target": "trigger"
+        }
+      ],
+      "ending": {
+        "open": false,
+        "transition": "ending",
+        "instant": null
+      }
+    },
+    "popup_2024": {
+      "status": "passed",
+      "enter": [
+        {
+          "event": "select-open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": null,
+          "instant": "click"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": true
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": "starting",
+          "instant": "click"
+        },
+        {
+          "event": "state",
+          "target": "option-a",
+          "highlighted": true,
+          "selected": false
+        },
+        {
+          "event": "highlight",
+          "value": "a",
+          "reason": "none",
+          "index": 0
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": null,
+          "instant": "click"
+        },
+        {
+          "event": "blur",
+          "target": "trigger"
+        },
+        {
+          "event": "focus",
+          "target": "option-a"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        }
+      ],
+      "escape": [
+        {
+          "event": "select-open",
+          "open": false,
+          "reason": "escape-key"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": null,
+          "instant": "dismiss"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": false
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": "ending",
+          "instant": "dismiss"
+        },
+        {
+          "event": "blur",
+          "target": "option-a"
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "focus",
+          "target": "trigger"
+        }
+      ],
+      "propReopen": [
+        {
+          "event": "command",
+          "open": true
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": true
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": "ending",
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": null,
+          "instant": null
+        },
+        {
+          "event": "blur",
+          "target": "trigger"
+        },
+        {
+          "event": "focus",
+          "target": "option-a"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        }
+      ],
+      "popup": {
+        "open": true,
+        "instant": null
+      }
+    },
+    "root_2109": {
+      "status": "passed",
+      "opened": [
+        {
+          "event": "select-open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": true
+        },
+        {
+          "event": "state",
+          "target": "positioner",
+          "side": "bottom"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": "starting",
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "option-Item",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": null,
+          "instant": null
+        }
+      ],
+      "closed": [
+        {
+          "event": "select-open",
+          "open": false,
+          "reason": "trigger-press"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": false
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": null,
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": "ending",
+          "instant": null
+        },
+        {
+          "event": "focus",
+          "target": "trigger"
+        }
+      ],
+      "before": {
+        "trigger": [40, 140.19, 160, 35.81],
+        "positioner": [9.9, 176, 220.19, 37.33],
+        "popup": [9.9, 176, 220.19, 37.33]
+      },
+      "ending": {
+        "trigger": [40, 140.19, 160, 35.81],
+        "positioner": [9.9, 176, 220.19, 37.33],
+        "popup": [9.9, 176, 220.19, 37.33]
+      }
+    },
+    "root_2201": {
+      "status": "passed",
+      "first": {
+        "trigger": [40, 778.67, 160, 36.19],
+        "positioner": [60.19, 368.76, 120, 401.9],
+        "list": [61.33, 369.9, 118.1, 400]
+      },
+      "dismissed": [
+        {
+          "event": "select-open",
+          "open": false,
+          "reason": "item-press"
+        },
+        {
+          "event": "complete",
+          "open": false
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": false
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": "ending",
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "option-Item 9",
+          "highlighted": false,
+          "selected": true
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": null,
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "positioner",
+          "side": "bottom"
+        },
+        {
+          "event": "focus",
+          "target": "trigger"
+        }
+      ],
+      "reopened": [
+        {
+          "event": "blur",
+          "target": "trigger"
+        },
+        {
+          "event": "select-open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": true
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": "starting",
+          "instant": null
+        },
+        {
+          "event": "complete",
+          "open": true
+        },
+        {
+          "event": "state",
+          "target": "option-Item 9",
+          "highlighted": true,
+          "selected": true
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": null,
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "positioner",
+          "side": "top"
+        },
+        {
+          "event": "focus",
+          "target": "option-Item 9"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        }
+      ],
+      "second": {
+        "trigger": [40, 778.67, 160, 36.19],
+        "positioner": [60.19, 368.76, 120, 401.9],
+        "list": [61.33, 369.9, 118.1, 400]
+      }
+    },
+    "popup_274": {
+      "status": "passed",
+      "side": "none",
+      "edge": "left",
+      "difference": 0,
+      "bounds": {
+        "trigger": [116.19, 156.19, 160, 35.81],
+        "value": [128, 164.19, 104.76, 19.43],
+        "item-text": [128, 164.19, 136.76, 19.43],
+        "positioner": [128, 164.19, 180.19, 38.86]
+      }
+    },
+    "popup_336": {
+      "status": "passed",
+      "side": "none",
+      "edge": "left",
+      "difference": 0,
+      "bounds": {
+        "trigger": [116.19, 156.19, 160, 35.81],
+        "value": [128, 164.19, 104.76, 19.43],
+        "item-text": [128, 164.19, 136.76, 19.43],
+        "positioner": [104, 160, 220.19, 46.86]
+      }
+    },
+    "popup_410": {
+      "status": "passed",
+      "side": "none",
+      "edge": "right",
+      "difference": 0.0,
+      "bounds": {
+        "trigger": [116.19, 156.19, 160, 35.81],
+        "value": [143.24, 164.19, 104.76, 19.43],
+        "item-text": [111.24, 164.19, 136.76, 19.43],
+        "positioner": [67.81, 164.19, 180.19, 38.86]
+      }
+    },
+    "popup_472": {
+      "status": "passed",
+      "side": "none",
+      "edge": "right",
+      "difference": -0.38,
+      "bounds": {
+        "trigger": [116.19, 156.19, 160, 35.81],
+        "value": null,
+        "item-text": null,
+        "positioner": [96.38, 156.19, 180.19, 38.86]
+      }
+    },
+    "popup_528": {
+      "status": "passed",
+      "first": {
+        "item": "first-item-text",
+        "difference": -0.195,
+        "bounds": {
+          "value": [129.9, 168, 93.71, 16],
+          "first-item-text": [129.9, 166.48, 194.29, 19.43],
+          "selected-item-text": [129.9, 201.9, 194.29, 19.43]
+        }
+      },
+      "reopened": {
+        "item": "first-item-text",
+        "difference": -0.195,
+        "bounds": {
+          "value": [129.9, 168, 93.71, 16],
+          "first-item-text": [129.9, 166.48, 194.29, 19.43],
+          "selected-item-text": [129.9, 201.9, 194.29, 19.43]
+        }
+      },
+      "selected": {
+        "item": "selected-item-text",
+        "difference": -0.195,
+        "bounds": {
+          "value": [129.9, 168, 46.1, 16],
+          "first-item-text": [129.9, 131.05, 194.29, 19.43],
+          "selected-item-text": [129.9, 166.48, 194.29, 19.43]
+        }
+      }
+    },
+    "filter_490": {
+      "status": "passed",
+      "typed": [
+        {
+          "event": "input-text",
+          "text": "j"
+        },
+        {
+          "event": "state",
+          "target": "option-Germany",
+          "highlighted": false,
+          "selected": true
+        },
+        {
+          "event": "highlight",
+          "value": null,
+          "reason": "none",
+          "index": -1
+        },
+        {
+          "event": "input-text",
+          "text": "ja"
+        }
+      ],
+      "escape": [
+        {
+          "event": "select-open",
+          "open": false,
+          "reason": "escape-key"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": false
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": null,
+          "instant": "dismiss"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": "ending",
+          "instant": "dismiss"
+        }
+      ],
+      "reopened": [
+        {
+          "event": "select-open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": true
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": "ending",
+          "instant": null
+        },
+        {
+          "event": "highlight",
+          "value": "de",
+          "reason": "none",
+          "index": 2
+        },
+        {
+          "event": "state",
+          "target": "option-Germany",
+          "highlighted": true,
+          "selected": true
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": null,
+          "instant": null
+        }
+      ],
+      "inputText": "",
+      "options": ["option-Australia", "option-France", "option-Germany", "option-Japan"]
+    },
+    "filter_527": {
+      "status": "passed",
+      "typed": [
+        {
+          "event": "input-text",
+          "text": "a"
+        },
+        {
+          "event": "state",
+          "target": "option-Germany",
+          "highlighted": false,
+          "selected": true
+        },
+        {
+          "event": "highlight",
+          "value": null,
+          "reason": "none",
+          "index": -1
+        },
+        {
+          "event": "input-text",
+          "text": ""
+        }
+      ],
+      "escape": [
+        {
+          "event": "select-open",
+          "open": false,
+          "reason": "escape-key"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": false
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": null,
+          "instant": "dismiss"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": "ending",
+          "instant": "dismiss"
+        },
+        {
+          "event": "unmount"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": null,
+          "instant": "dismiss"
+        },
+        {
+          "event": "focus",
+          "target": "trigger"
+        }
+      ],
+      "highlightedWhileClosing": []
+    },
+    "filter_1517": {
+      "status": "passed",
+      "typed": [
+        {
+          "event": "query",
+          "value": "j",
+          "reason": "input-change"
+        },
+        {
+          "event": "input-text",
+          "text": "j"
+        },
+        {
+          "event": "query",
+          "value": "jp",
+          "reason": "input-change"
+        },
+        {
+          "event": "input-text",
+          "text": "jp"
+        }
+      ],
+      "escape": [
+        {
+          "event": "select-open",
+          "open": false,
+          "reason": "escape-key"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": false
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": null,
+          "instant": "dismiss"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": "ending",
+          "instant": "dismiss"
+        }
+      ],
+      "duringExit": ["option-Japan"],
+      "finished": [
+        {
+          "event": "unmount"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": null,
+          "instant": "dismiss"
+        },
+        {
+          "event": "query",
+          "value": "",
+          "reason": "popup-close"
+        }
+      ],
+      "queries": [
+        ["j", "input-change"],
+        ["jp", "input-change"],
+        ["", "popup-close"]
+      ]
+    },
+    "reader_58": {
+      "status": "passed",
+      "activate": [
+        {
+          "event": "select-open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": true
+        },
+        {
+          "event": "state",
+          "target": "positioner",
+          "side": "bottom"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": "starting",
+          "instant": "click"
+        },
+        {
+          "event": "state",
+          "target": "option-Australia",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "state",
+          "target": "option-France",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "state",
+          "target": "option-Australia",
+          "highlighted": true,
+          "selected": false
+        },
+        {
+          "event": "highlight",
+          "value": "au",
+          "reason": "none",
+          "index": 0
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": null,
+          "instant": "click"
+        },
+        {
+          "event": "focus",
+          "target": "input"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        }
+      ],
+      "focus": "input",
+      "highlighted": "option-Australia"
+    },
+    "reader_98": {
+      "status": "passed",
+      "navigate": [],
+      "activate": [
+        {
+          "event": "value",
+          "value": "fr",
+          "reason": "item-press"
+        },
+        {
+          "event": "select-open",
+          "open": false,
+          "reason": "item-press"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": false
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": null,
+          "instant": "click"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": "ending",
+          "instant": "click"
+        },
+        {
+          "event": "state",
+          "target": "option-France",
+          "highlighted": false,
+          "selected": true
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": null,
+          "instant": "click"
+        },
+        {
+          "event": "blur",
+          "target": "input"
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "focus",
+          "target": "trigger"
+        }
+      ],
+      "values": ["fr"],
+      "listOpen": false
+    }
+  },
+  "pointer": {
+    "root_7019": {
+      "status": "passed",
+      "reports": [
+        ["a", "none", 0],
+        ["b", "keyboard", 1],
+        ["c", "pointer", 2],
+        [null, "pointer", -1],
+        ["c", "keyboard", 2],
+        [null, "none", -1]
+      ],
+      "moves": [
+        {
+          "mouseMove": [
+            [800, 916],
+            [361, 916]
+          ]
+        },
+        {
+          "mouseMove": [
+            [361, 916],
+            [800, 916]
+          ]
+        }
+      ]
+    },
+    "served": {
+      "packages": {
+        "react": "b7f1469db744e537d9ea7d263904580c5d58c9b25284e05921af44950670b3f5",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "apkSha256": "007822212aba259dcc98922d920d297eff20ca51609a722a4a2fc9578cd4a631",
+      "fixtureSha256": "903c25aac4826111cb74ea48bdfc104133b7319b8cc65555b52c29496ba9486c",
+      "modules": {
+        "field/root/FieldRoot.native.js": "a8ebed4321cb240c9d02dd27efe9ffc9e97d27c38d37b79aa18ef2416aec7a1f",
+        "select/item/SelectItem.native.js": "7f79fd8208d96460bb18f6bec61043e5b34fe3140e2d83df2b51cb210deec5bb",
+        "select/popup/SelectPopup.native.js": "86d8be9c471e43d2c209ca54e6f31a8a2dcfd4b4cdf59b83074df8c15354cd42",
+        "select/root/SelectRoot.native.js": "3ffeeaf46958edcd70fd7c9e92e7885c295651cff201a1d4fe5132286e882743",
+        "select/trigger/SelectTrigger.native.js": "0f1f7054595b9742e12a458c12fd590aafd6549f8f8fddae478bb7deb636d89e",
+        "select/input/SelectInput.native.js": "ab1bbd43cd49d5f505888f1061747ccc0a447ec6414762fb37d8f3559aab62e1",
+        "select/positioner/SelectPositioner.native.js": "fa786f4f3e1d946fa54e655cd89fe34e1e1b1294d52e70ee5688b574f1db8949",
+        "select/utils/useNativeSelectAlignment.native.js": "1bff4fb747e47aee848b8d4a729b025fbc344a0964644deea8855ef56a759ed9"
+      }
+    },
+    "root_7326": {
+      "status": "passed",
+      "before": {
+        "popup": [39.62, 68.95, 220.19, 200],
+        "selected": [40.76, 238.86, 217.9, 30.1]
+      },
+      "visible": [
+        "option-Item 9",
+        "option-Item 10",
+        "option-Item 11",
+        "option-Item 12",
+        "option-Item 13",
+        "option-Item 14",
+        "option-Item 15"
+      ],
+      "option-Item 15": {
+        "highlighted": true,
+        "partial": true,
+        "popup": [39.62, 68.95, 220.19, 200],
+        "selected": [40.76, 238.86, 217.9, 30.1]
+      },
+      "option-Item 9": {
+        "highlighted": true,
+        "partial": true,
+        "popup": [39.62, 68.95, 220.19, 200],
+        "selected": [40.76, 238.86, 217.9, 30.1]
+      }
+    },
+    "root_7611": {
+      "status": "passed",
+      "escape": [
+        {
+          "event": "select-open",
+          "open": false,
+          "reason": "escape-key"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": false
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": null,
+          "instant": "dismiss"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": false,
+          "transition": "ending",
+          "instant": "dismiss"
+        },
+        {
+          "event": "blur",
+          "target": "option-b"
+        },
+        {
+          "event": "blur",
+          "target": "popup"
+        },
+        {
+          "event": "focus",
+          "target": "trigger"
+        }
+      ],
+      "moveOverA": [],
+      "highlighted": "option-b",
+      "transition": "ending"
+    },
+    "root_2450": {
+      "status": "passed",
+      "plain": {
+        "opened": [
+          {
+            "event": "select-open",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "event": "state",
+            "target": "trigger",
+            "open": true
+          },
+          {
+            "event": "state",
+            "target": "positioner",
+            "side": "bottom"
+          },
+          {
+            "event": "state",
+            "target": "popup",
+            "open": true,
+            "transition": "starting",
+            "instant": null
+          },
+          {
+            "event": "state",
+            "target": "up-arrow",
+            "visible": false
+          },
+          {
+            "event": "state",
+            "target": "option-One",
+            "highlighted": false,
+            "selected": false
+          },
+          {
+            "event": "state",
+            "target": "option-Two",
+            "highlighted": false,
+            "selected": false
+          },
+          {
+            "event": "state",
+            "target": "down-arrow",
+            "visible": false
+          },
+          {
+            "event": "state",
+            "target": "down-arrow",
+            "visible": true
+          },
+          {
+            "event": "state",
+            "target": "popup",
+            "open": true,
+            "transition": null,
+            "instant": null
+          },
+          {
+            "event": "focus",
+            "target": "popup"
+          },
+          {
+            "event": "scroll-request",
+            "y": 20
+          },
+          {
+            "event": "scroll",
+            "y": 20
+          },
+          {
+            "event": "state",
+            "target": "up-arrow",
+            "visible": true
+          }
+        ],
+        "closed": [
+          {
+            "event": "blur",
+            "target": "popup"
+          },
+          {
+            "event": "select-open",
+            "open": false,
+            "reason": "trigger-press"
+          },
+          {
+            "event": "state",
+            "target": "trigger",
+            "open": false
+          },
+          {
+            "event": "state",
+            "target": "popup",
+            "open": false,
+            "transition": null,
+            "instant": null
+          },
+          {
+            "event": "state",
+            "target": "up-arrow",
+            "visible": false
+          },
+          {
+            "event": "state",
+            "target": "down-arrow",
+            "visible": false
+          },
+          {
+            "event": "state",
+            "target": "popup",
+            "open": false,
+            "transition": "ending",
+            "instant": null
+          },
+          {
+            "event": "focus",
+            "target": "trigger"
+          }
+        ],
+        "unmounted": [
+          {
+            "event": "blur",
+            "target": "trigger"
+          },
+          {
+            "event": "unmount"
+          },
+          {
+            "event": "state",
+            "target": "popup",
+            "open": false,
+            "transition": null,
+            "instant": null
+          }
+        ]
+      },
+      "strict": {
+        "opened": [
+          {
+            "event": "select-open",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "event": "state",
+            "target": "trigger",
+            "open": true
+          },
+          {
+            "event": "state",
+            "target": "positioner",
+            "side": "bottom"
+          },
+          {
+            "event": "state",
+            "target": "popup",
+            "open": true,
+            "transition": "starting",
+            "instant": null
+          },
+          {
+            "event": "state",
+            "target": "up-arrow",
+            "visible": false
+          },
+          {
+            "event": "state",
+            "target": "option-One",
+            "highlighted": false,
+            "selected": false
+          },
+          {
+            "event": "state",
+            "target": "option-Two",
+            "highlighted": false,
+            "selected": false
+          },
+          {
+            "event": "state",
+            "target": "down-arrow",
+            "visible": false
+          },
+          {
+            "event": "state",
+            "target": "down-arrow",
+            "visible": true
+          },
+          {
+            "event": "state",
+            "target": "popup",
+            "open": true,
+            "transition": null,
+            "instant": null
+          },
+          {
+            "event": "focus",
+            "target": "popup"
+          },
+          {
+            "event": "scroll-request",
+            "y": 20
+          },
+          {
+            "event": "scroll",
+            "y": 20
+          },
+          {
+            "event": "state",
+            "target": "up-arrow",
+            "visible": true
+          }
+        ],
+        "closed": [
+          {
+            "event": "blur",
+            "target": "popup"
+          },
+          {
+            "event": "select-open",
+            "open": false,
+            "reason": "trigger-press"
+          },
+          {
+            "event": "state",
+            "target": "trigger",
+            "open": false
+          },
+          {
+            "event": "state",
+            "target": "popup",
+            "open": false,
+            "transition": null,
+            "instant": null
+          },
+          {
+            "event": "state",
+            "target": "up-arrow",
+            "visible": false
+          },
+          {
+            "event": "state",
+            "target": "down-arrow",
+            "visible": false
+          },
+          {
+            "event": "state",
+            "target": "popup",
+            "open": false,
+            "transition": "ending",
+            "instant": null
+          },
+          {
+            "event": "focus",
+            "target": "trigger"
+          }
+        ],
+        "unmounted": [
+          {
+            "event": "blur",
+            "target": "trigger"
+          },
+          {
+            "event": "unmount"
+          },
+          {
+            "event": "state",
+            "target": "popup",
+            "open": false,
+            "transition": null,
+            "instant": null
+          }
+        ]
+      }
+    },
+    "reader_75": {
+      "status": "passed",
+      "press": [
+        {
+          "event": "select-open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "event": "state",
+          "target": "trigger",
+          "open": true
+        },
+        {
+          "event": "state",
+          "target": "positioner",
+          "side": "bottom"
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": "starting",
+          "instant": null
+        },
+        {
+          "event": "state",
+          "target": "option-Australia",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "state",
+          "target": "option-France",
+          "highlighted": false,
+          "selected": false
+        },
+        {
+          "event": "state",
+          "target": "popup",
+          "open": true,
+          "transition": null,
+          "instant": null
+        },
+        {
+          "event": "focus",
+          "target": "input"
+        },
+        {
+          "event": "focus",
+          "target": "popup"
+        }
+      ],
+      "focus": "input",
+      "highlighted": []
+    }
+  },
+  "controls": {
+    "reason-leave-kept": {
+      "host": "pointer",
+      "members": ["select/root/SelectRoot.native.js"],
+      "reactSha256": "f37626280d0c43bd05cad4e01f74aa760b6c00c3fca2142c5be1d2d5ee7c7de3",
+      "failures": {
+        "root_7019": "c kept its highlight"
+      }
+    },
+    "exit-highlight-cleared": {
+      "host": "pointer",
+      "members": ["select/root/SelectRoot.native.js"],
+      "reactSha256": "ef5c0941240e91b4b4f222abf58d79754e64380e436ae35e3311e2e0af4713e5",
+      "failures": {
+        "root_7611": "b lost its highlight on closing"
+      }
+    },
+    "arrows-never-reset": {
+      "host": "pointer",
+      "members": [
+        "select/scroll-arrow/SelectScrollArrow.native.js",
+        "select/store.native.js",
+        "select/utils/useNativeSelectScroll.native.js"
+      ],
+      "reactSha256": "59fe8ac5d348d8c2ac500b9358ebe2232accfb1a677b9bd85f5f4afac70e6d63",
+      "failures": {
+        "root_2450": "The up arrow stayed visible"
+      }
+    },
+    "open-highlights-first": {
+      "host": "pointer",
+      "members": ["select/store.native.js"],
+      "reactSha256": "b30dc55c27f626c10671a6220341938c489d87a0014c7f31115d96ab3e8cd0ce",
+      "failures": {
+        "reader_75": "A press highlighted an option: [{'scene': 'screen-reader', 'event': 'state', 'target': 'option-Australia', 'highlighted': True, 'selected': False}]"
+      }
+    },
+    "popup-blur-validates": {
+      "host": "stock",
+      "members": ["select/trigger/SelectTrigger.native.js"],
+      "reactSha256": "12988756630b87cc648efead1da3d916e9411346abb067529f0c03919f4b6b0e",
+      "failures": {
+        "root_4247": "Focus inside the popup validated"
+      }
+    },
+    "no-leave-validation": {
+      "host": "stock",
+      "members": ["select/root/SelectRoot.native.js"],
+      "reactSha256": "2093eb62fc43e96c982ffba0ef8438ffe7ce399462b65183faf27f3dcbb71b52",
+      "failures": {
+        "root_4288": "validate ran 0 times: [{'event': 'request-focus', 'target': 'outside'}, {'event': 'blur', 'target': 'option-Option 1'}, {'event': 'blur', 'target': 'popup'}, {'event': 'focus', 'target': 'outside'}, {'event': 'select-open', 'open': False, 'reason': 'focus-out'}, {'event': 'state', 'target': 'field', 'focused': False, 'touched': True, 'valid': None}, {'event': 'state', 'target': 'popup', 'open': Fa"
+      }
+    },
+    "instant-none": {
+      "host": "stock",
+      "members": ["select/popup/SelectPopup.native.js"],
+      "reactSha256": "da6391b71458bb5932b99a588fa15b17dd855de20a9a59f68e8444ca3fe444e8",
+      "failures": {
+        "popup_1999": "popup {'scene': 'exit-escape', 'event': 'state', 'target': 'popup', 'open': False, 'transition': 'ending', 'instant': None}"
+      }
+    },
+    "instant-click": {
+      "host": "stock",
+      "members": ["select/popup/SelectPopup.native.js"],
+      "reactSha256": "21ad80d38d29faeb185912781656a6beba0673fd6b9dd8ad3535316d0d7c40b9",
+      "failures": {
+        "popup_2011": "Ending [{'event': 'state', 'target': 'popup', 'open': False, 'transition': 'ending', 'instant': 'click'}]",
+        "popup_2024": "popup {'scene': 'exit-prop-reopen', 'event': 'state', 'target': 'popup', 'open': True, 'transition': None, 'instant': 'click'}"
+      }
+    },
+    "ending-hidden": {
+      "host": "stock",
+      "members": ["select/positioner/SelectPositioner.native.js"],
+      "reactSha256": "a67ee26f0a1313dc9c165f006a958421186fdad704c73e3f499f77bef3391fd0",
+      "failures": {
+        "root_2109": "The positioner moved: {'trigger': [40, 140.19, 160, 35.81], 'positioner': [9.9, 176, 220.19, 37.33], 'popup': [9.9, 176, 220.19, 37.33]} -> {'trigger': [40, 140.19, 160, 35.81], 'positioner': [0, 0, 0, 0], 'popup': [0, 0, 0, 0]}"
+      }
+    },
+    "no-side-flip": {
+      "host": "stock",
+      "members": ["select/positioner/SelectPositioner.native.js"],
+      "reactSha256": "6028e56cc649c1d9cf13768ba9e52cdd2ced8e9295899e533041cc6629b666bd",
+      "failures": {
+        "root_2201": "{'scene': 'reopen', 'event': 'state', 'target': 'positioner', 'side': 'bottom'}: [{'event': 'select-open', 'open': True, 'reason': 'trigger-press'}, {'event': 'state', 'target': 'trigger', 'open': True}, {'event': 'state', 'target': 'positioner', 'side': 'bottom'}, {'event': 'state', 'target': 'popup', 'open': True, 'transition': 'starting', 'instant': None}, {'event': 'state', 'target': 'option-I"
+      }
+    },
+    "no-text-alignment-x": {
+      "host": "stock",
+      "members": ["select/utils/useNativeSelectAlignment.native.js"],
+      "reactSha256": "0094a6149cd466af17ee71d4e2d417037d9c6670c6944eec22fb4b3d4cadf375",
+      "failures": {
+        "popup_274": "The left edges differ by 11.810000000000002: {'trigger': [116.19, 156.19, 160, 35.81], 'value': [128, 164.19, 104.76, 19.43], 'item-text': [116.19, 164.19, 136.76, 19.43], 'positioner': [116.19, 164.19, 180.19, 38.86]}",
+        "popup_336": "The left edges differ by -12.189999999999998: {'trigger': [116.19, 156.19, 160, 35.81], 'value': [128, 164.19, 104.76, 19.43], 'item-text': [140.19, 164.19, 136.76, 19.43], 'positioner': [116.19, 160, 220.19, 46.86]}",
+        "popup_410": "The right edges differ by -28.569999999999993: {'trigger': [116.19, 156.19, 160, 35.81], 'value': [143.24, 164.19, 104.76, 19.43], 'item-text': [139.81, 164.19, 136.76, 19.43], 'positioner': [96.38, 164.19, 180.19, 38.86]}"
+      }
+    },
+    "no-end-alignment": {
+      "host": "stock",
+      "members": ["select/utils/useNativeSelectAlignment.native.js"],
+      "reactSha256": "43482352c2b9475b621613e7ef48f17917d209079e2223e3d53442f49b7d83dd",
+      "failures": {
+        "popup_472": "The right edges differ by -20.189999999999998: {'trigger': [116.19, 156.19, 160, 35.81], 'value': None, 'item-text': None, 'positioner': [116.19, 156.19, 180.19, 38.86]}"
+      }
+    },
+    "no-text-alignment-y": {
+      "host": "stock",
+      "members": ["select/utils/useNativeSelectAlignment.native.js"],
+      "reactSha256": "af20058e27bf4eca50a9539319087e76b3f06fd0a7d3d11279986fcf1ff36598",
+      "failures": {
+        "popup_528": "first: centers differ by -33.715: {'value': [129.9, 168, 93.71, 16], 'first-item-text': [129.9, 200, 194.29, 19.43], 'selected-item-text': [129.9, 235.43, 194.29, 19.43]}"
+      }
+    },
+    "reopen-keeps-query": {
+      "host": "stock",
+      "members": ["filter-dropdown/root/useFilterDropdownCloseQuery.js"],
+      "reactSha256": "63d9f38610be628388b4b79a78176ee85e9a4f9bc36c3e46d6bbb3e39152dd8c",
+      "failures": {
+        "filter_490": "Options ['option-Japan']"
+      }
+    },
+    "close-highlights-selected": {
+      "host": "stock",
+      "members": ["select/root/SelectRoot.native.js"],
+      "reactSha256": "71e981e094875297a0a97a4c2e0341fdb6762aae024d3f2be71018e622fd1b03",
+      "failures": {
+        "filter_527": "Highlighted during the exit: [{'scene': 'filter-cleared-exit', 'event': 'state', 'target': 'option-Germany', 'highlighted': True, 'selected': True}]"
+      }
+    },
+    "query-clears-on-close": {
+      "host": "stock",
+      "members": ["filter-dropdown/root/useFilterDropdownCloseQuery.js"],
+      "reactSha256": "af3d7858e7fe7885a8a4a5a64f8c79ecc61a1c33e7153787486b405cd97ec0d7",
+      "failures": {
+        "filter_1517": "Options during the exit ['option-Australia', 'option-France', 'option-Germany', 'option-Japan']"
+      }
+    },
+    "activation-ignored": {
+      "host": "stock",
+      "members": ["select/item/SelectItem.native.js"],
+      "reactSha256": "b60a72e78ca5ed2f62a582c85c3b4eed4259fb9318162e72f37f32ac32a33822",
+      "failures": {
+        "reader_98": "Values []: []"
+      }
+    },
+    "hover-scrolls": {
+      "host": "pointer",
+      "members": ["select/item/SelectItem.native.js"],
+      "reactSha256": "e206f1d8fcd7388b33ac93e976b5464c43d361823ae2dfbc89702c4c80b11184",
+      "failures": {
+        "root_7326": "The list moved: [40.76, 238.86, 217.9, 30.1] -> [40.76, 58.67, 217.9, 30.1]"
+      }
+    },
+    "activation-not-keyboard": {
+      "host": "stock",
+      "members": ["select/store.native.js"],
+      "reactSha256": "1535338166f701f42072f8ce91fa6800994d4ccb74ca790ee79f9470fce8ffd5",
+      "failures": {
+        "reader_58": "Australia is not highlighted"
+      }
+    }
+  }
+}

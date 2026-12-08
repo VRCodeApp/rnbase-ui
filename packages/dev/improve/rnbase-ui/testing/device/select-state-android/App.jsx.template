@@ -1,0 +1,720 @@
+import * as React from "react";
+import { Animated, Dimensions, PixelRatio, Pressable, Text, TurboModuleRegistry, View } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
+import { Field } from "@rnbase-ui/react/field";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Select } from "@rnbase-ui/react/select";
+
+const row = { paddingHorizontal: 12, paddingVertical: 8 };
+const control = { width: 160, height: 36, borderWidth: 1, justifyContent: "center" };
+const surface = { backgroundColor: "white", borderWidth: 1, width: 220 };
+
+let scene = null;
+function record(event, fields = {}) {
+  console.info("SELECT_SAMPLE " + JSON.stringify({ scene, event, ...fields }));
+}
+
+// Record public component state when it changes.
+const last = new Map();
+function note(name, value, style) {
+  const next = JSON.stringify(value);
+  if (last.get(name) !== next) {
+    last.set(name, next);
+    record("state", { target: name, ...value });
+  }
+  return style;
+}
+
+const refs = new Map();
+const callbacks = new Map();
+function track(name) {
+  let callback = callbacks.get(name);
+  if (!callback) {
+    callback = (element) => {
+      if (element) refs.set(name, element);
+      else refs.delete(name);
+    };
+    callbacks.set(name, callback);
+  }
+  return callback;
+}
+
+function measure(name) {
+  const element = refs.get(name);
+  const target = element?.getNativeScrollRef?.() ?? element;
+  return new Promise((resolve) => {
+    if (!target?.measureInWindow) return resolve(null);
+    target.measureInWindow((x, y, width, height) =>
+      resolve([x, y, width, height].map((value) => Math.round(value * 100) / 100)),
+    );
+  });
+}
+
+// Report the listed refs whenever their window bounds change.
+function Probe({ names }) {
+  React.useEffect(() => {
+    let previous = "";
+    const timer = setInterval(async () => {
+      const bounds = {};
+      for (const name of names) bounds[name] = await measure(name);
+      const next = JSON.stringify(bounds);
+      if (next === previous) return;
+      previous = next;
+      record("measure", { bounds });
+    }, 200);
+    return () => clearInterval(timer);
+  }, [names]);
+  return null;
+}
+
+const focusEvents = (target) => ({
+  onFocus: () => record("focus", { target }),
+  onBlur: () => record("blur", { target }),
+});
+
+function useRequestFocus(name, when, delay = 1500) {
+  React.useEffect(() => {
+    if (!when) return undefined;
+    const timer = setTimeout(() => {
+      record("request-focus", { target: name });
+      refs.get(name)?.focus?.();
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [name, when, delay]);
+}
+
+function Item({ value, label = value, style, ...props }) {
+  const name = "option-" + label;
+  return (
+    <Select.Item
+      value={value}
+      testID={name}
+      accessibilityLabel={label}
+      ref={track(name)}
+      {...focusEvents(name)}
+      onPointerEnter={() => record("pointer-enter", { target: name })}
+      style={(state) => note(name, { highlighted: state.highlighted, selected: state.selected }, style ?? row)}
+      {...props}
+    >
+      <Select.ItemText>{label}</Select.ItemText>
+    </Select.Item>
+  );
+}
+
+function Trigger({ style = control, children, ...props }) {
+  return (
+    <Select.Trigger
+      testID="trigger"
+      ref={track("trigger")}
+      {...focusEvents("trigger")}
+      style={(state) => note("trigger", { open: state.open }, style)}
+      {...props}
+    >
+      {children ?? <Select.Value placeholder="Pick one" />}
+    </Select.Trigger>
+  );
+}
+
+function Popup({ style = surface, children, ...props }) {
+  return (
+    <Select.Popup
+      testID="popup"
+      ref={track("popup")}
+      {...focusEvents("popup")}
+      style={(state) =>
+        note(
+          "popup",
+          { open: state.open, transition: state.transitionStatus ?? null, instant: state.instant ?? null },
+          style,
+        )
+      }
+      {...props}
+    >
+      {children}
+    </Select.Popup>
+  );
+}
+
+function Positioner({ children, ...props }) {
+  return (
+    <Select.Positioner
+      testID="positioner"
+      ref={track("positioner")}
+      style={(state) => note("positioner", { side: state.side }, undefined)}
+      {...props}
+    >
+      {children}
+    </Select.Positioner>
+  );
+}
+
+const handlers = {
+  onOpenChange: (open, details) => record("select-open", { open, reason: details.reason }),
+  onValueChange: (value, details) => record("value", { value, reason: details.reason }),
+  onItemHighlighted: (value, details) =>
+    record("highlight", { value: value ?? null, reason: details.reason, index: details.index }),
+};
+
+// Hold a closing popup mounted, as an exit animation does, until the owner releases it.
+const retain = (next, details) => {
+  if (!next) details.preventUnmountOnClose();
+  handlers.onOpenChange(next, details);
+};
+
+function Reasons() {
+  useRequestFocus("trigger", true);
+  return (
+    <View style={{ paddingTop: 200, paddingLeft: 24 }}>
+      <Select.Root {...handlers}>
+        <Trigger />
+        <Select.Portal>
+          <Positioner>
+            <Popup>
+              <Item value="a" />
+              <Item value="b" />
+              <Item value="c" />
+            </Popup>
+          </Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </View>
+  );
+}
+
+const numbered = Array.from({ length: 30 }, (_, index) => `Item ${index}`);
+const edgeProbe = ["popup", ...numbered.map((value) => "option-" + value)];
+
+function Edges() {
+  return (
+    // Lower than upstream's 240, so the aligned popup's top edge stays below the status bar.
+    <View style={{ paddingTop: 460, paddingLeft: 24 }}>
+      <Probe names={edgeProbe} />
+      <Select.Root defaultValue="Item 15" {...handlers}>
+        <Trigger style={[control, { height: 30 }]} />
+        <Select.Portal>
+          <Positioner>
+            <Popup style={[surface, { maxHeight: 200 }]}>
+              {numbered.map((value) => (
+                <Item key={value} value={value} style={{ height: 30, justifyContent: "center" }} />
+              ))}
+            </Popup>
+          </Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </View>
+  );
+}
+
+// Field state reaches the trigger's public state.
+function FieldScene({ moveOut = false }) {
+  const [open, setOpen] = React.useState(false);
+  const [leave, setLeave] = React.useState(false);
+  useRequestFocus("trigger", true);
+  useRequestFocus("outside", leave, 100);
+  return (
+    <View style={{ paddingTop: 120, paddingLeft: 24 }}>
+      <Field.Root
+        validationMode="onBlur"
+        validate={() => {
+          record("validate", {});
+          return "error";
+        }}
+      >
+        <Select.Root
+          {...handlers}
+          onOpenChange={(next, details) => {
+            handlers.onOpenChange(next, details);
+            setOpen(next);
+          }}
+        >
+          <Select.Trigger
+            testID="trigger"
+            ref={track("trigger")}
+            {...focusEvents("trigger")}
+            style={(state) =>
+              note("field", { focused: state.focused, touched: state.touched, valid: state.valid }, control)
+            }
+          >
+            <Select.Value placeholder="Pick one" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Positioner alignItemWithTrigger={false}>
+              <Popup>
+                <Item value="1" label="Option 1" />
+              </Popup>
+            </Positioner>
+          </Select.Portal>
+        </Select.Root>
+      </Field.Root>
+      <Button testID="outside" ref={track("outside")} {...focusEvents("outside")} style={[control, { marginTop: 220 }]}>
+        <Text>Outside</Text>
+      </Button>
+      {/* Ask the outside button for focus once, while the list owns it. */}
+      <FocusLater when={moveOut && open && !leave} then={setLeave} />
+    </View>
+  );
+}
+
+function FocusLater({ when, then }) {
+  React.useEffect(() => {
+    if (!when) return undefined;
+    const timer = setTimeout(() => then(true), 7000);
+    return () => clearTimeout(timer);
+  }, [when, then]);
+  return null;
+}
+
+function ExitHighlight() {
+  useRequestFocus("trigger", true);
+  return (
+    <View style={{ paddingTop: 200, paddingLeft: 24 }}>
+      <Select.Root {...handlers} onOpenChange={retain}>
+        <Trigger />
+        <Select.Portal>
+          <Positioner alignItemWithTrigger={false}>
+            <Popup>
+              <Item value="a" />
+              <Item value="b" />
+            </Popup>
+          </Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </View>
+  );
+}
+
+// A parent that owns `open`. The command arrives on a timer, with no press anywhere.
+function ControlledExit({ command }) {
+  const [open, setOpen] = React.useState(false);
+  const [armed, setArmed] = React.useState(false);
+  useRequestFocus("trigger", true);
+  React.useEffect(() => {
+    if (!armed) return undefined;
+    const timer = setTimeout(() => {
+      record("command", { open: command });
+      setOpen(command);
+    }, 6000);
+    return () => clearTimeout(timer);
+  }, [armed, command]);
+  return (
+    <View style={{ paddingTop: 200, paddingLeft: 24 }}>
+      <Select.Root
+        {...handlers}
+        open={open}
+        onOpenChange={(next, details) => {
+          retain(next, details);
+          setOpen(next);
+          // Close: arm on the keyboard opening. Reopen: arm on the Escape close.
+          if (command !== undefined && next === command) return;
+          setArmed(true);
+        }}
+      >
+        <Trigger />
+        <Select.Portal>
+          <Positioner alignItemWithTrigger={false}>
+            <Popup>
+              <Item value="a" />
+            </Popup>
+          </Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </View>
+  );
+}
+
+function TouchExit() {
+  return (
+    <View style={{ paddingTop: 80, paddingLeft: 24 }}>
+      <Probe names={["trigger", "positioner", "popup"]} />
+      <Select.Root {...handlers} modal={false} onOpenChange={retain}>
+        <Trigger>
+          <Text>Open</Text>
+        </Trigger>
+        <Select.Portal>
+          <Positioner>
+            <Popup>
+              <Item value="Item" />
+            </Popup>
+          </Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </View>
+  );
+}
+
+const long = Array.from({ length: 80 }, (_, index) => `Item ${index + 1}`);
+
+function Reopen() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <View style={{ flex: 1, justifyContent: "flex-end", paddingBottom: 100, paddingLeft: 24 }}>
+      <Probe names={["trigger", "positioner", "list"]} />
+      <Button testID="outside" style={control}>
+        <Text>Outside</Text>
+      </Button>
+      <Select.Root
+        open={open}
+        onOpenChange={(next, details) => {
+          handlers.onOpenChange(next, details);
+          setOpen(next);
+        }}
+        onOpenChangeComplete={(next) => record("complete", { open: next })}
+      >
+        <Trigger>
+          <Text>Open</Text>
+        </Trigger>
+        <Select.Portal>
+          <Positioner sideOffset={8}>
+            <Popup style={[surface, { width: 120 }]}>
+              <Select.ScrollUpArrow />
+              <Select.Arrow />
+              <Select.List ref={track("list")} testID="list" style={{ maxHeight: 400 }}>
+                <View style={{ height: 75 }}>
+                  <Text>Start</Text>
+                </View>
+                {long.map((value) => (
+                  <Item key={value} value={value} />
+                ))}
+                <View style={{ height: 75 }}>
+                  <Text>End</Text>
+                </View>
+              </Select.List>
+              <Select.ScrollDownArrow />
+            </Popup>
+          </Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </View>
+  );
+}
+
+function Arrows({ strict }) {
+  const actions = React.useRef(null);
+  const [open, setOpen] = React.useState(false);
+  React.useEffect(() => {
+    // Scroll the real list to the offset the upstream fixture reports.
+    if (!open) return undefined;
+    const timer = setTimeout(() => {
+      record("scroll-request", { y: 20 });
+      refs.get("list")?.scrollTo?.({ y: 20, animated: false });
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [open]);
+  const arrow = (Arrow, name, glyph) => (
+    <Arrow
+      keepMounted
+      testID={name}
+      style={(state) => note(name, { visible: state.visible }, { height: 20 })}
+    >
+      <Text>{glyph}</Text>
+    </Arrow>
+  );
+  const content = (
+    <View style={{ paddingTop: 200, paddingLeft: 24 }}>
+      <Button
+        testID="unmount"
+        style={control}
+        onPress={() => {
+          record("unmount", {});
+          actions.current.unmount();
+        }}
+      >
+        <Text>Unmount</Text>
+      </Button>
+      <Select.Root
+        actionsRef={actions}
+        modal={false}
+        {...handlers}
+        onOpenChange={(next, details) => {
+          details.preventUnmountOnClose();
+          handlers.onOpenChange(next, details);
+          setOpen(next);
+        }}
+      >
+        <Trigger>
+          <Text>Open</Text>
+        </Trigger>
+        <Select.Portal>
+          <Positioner alignItemWithTrigger={false}>
+            <Popup>
+              {arrow(Select.ScrollUpArrow, "up-arrow", "▲")}
+              <Select.List ref={track("list")} testID="list" style={{ height: 50 }} onScroll={(event) => record("scroll", { y: Math.round(event.nativeEvent.contentOffset.y) })}>
+                {["One", "Two"].map((value) => (
+                  <Item key={value} value={value} style={{ height: 50 }} />
+                ))}
+              </Select.List>
+              {arrow(Select.ScrollDownArrow, "down-arrow", "▼")}
+            </Popup>
+          </Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </View>
+  );
+  return strict ? <React.StrictMode>{content}</React.StrictMode> : content;
+}
+
+// The upstream alignment fixtures. CSS logical padding is written as the physical padding it resolves
+// to, which is the same in both directions: 12 or 28 on the left of the trigger.
+function Aligned({ rtl = false, popupInset = false, empty = false }) {
+  const trigger = {
+    width: 160,
+    height: 36,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: rtl ? "flex-end" : "flex-start",
+    paddingLeft: 12,
+    paddingRight: 28,
+  };
+  const popup = popupInset
+    ? { width: 220, borderWidth: 4, borderColor: "transparent", paddingLeft: 20, paddingRight: 12 }
+    : { width: 180 };
+  return (
+    <View style={{ paddingTop: 96, minHeight: 600, alignItems: "flex-start" }}>
+      <Probe names={["trigger", "value", "item-text", "positioner"]} />
+      <DirectionProvider direction={rtl ? "rtl" : "ltr"}>
+        <View style={{ marginLeft: 100 }}>
+          <Select.Root open defaultValue={empty ? undefined : "with-longer-label"}>
+            <Select.Trigger testID="trigger" ref={track("trigger")} style={trigger}>
+              {empty ? (
+                <Select.Value placeholder="اختر لهجة" />
+              ) : (
+                <Select.Value ref={track("value")} testID="value">
+                  With longer label
+                </Select.Value>
+              )}
+            </Select.Trigger>
+            <Select.Portal>
+              <Positioner>
+                <Popup style={[{ backgroundColor: "white" }, popup]}>
+                  {empty ? (
+                    <>
+                      <Select.Item value="with-longer-label">With longer label</Select.Item>
+                      <Select.Item value="other">Other option</Select.Item>
+                    </>
+                  ) : (
+                    <>
+                      <Select.Item value="with-longer-label" style={{ alignItems: rtl ? "flex-end" : "flex-start" }}>
+                        <Select.ItemText
+                          ref={track("item-text")}
+                          testID="item-text"
+                          style={{ paddingLeft: 24, paddingRight: 8 }}
+                        >
+                          With longer label
+                        </Select.ItemText>
+                      </Select.Item>
+                      <Select.Item value="other">
+                        <Select.ItemText>Other option</Select.ItemText>
+                      </Select.Item>
+                    </>
+                  )}
+                </Popup>
+              </Positioner>
+            </Select.Portal>
+          </Select.Root>
+        </View>
+      </DirectionProvider>
+    </View>
+  );
+}
+
+const itemStyle = { paddingTop: 8, paddingRight: 16, paddingBottom: 8, paddingLeft: 10 };
+const itemFont = { fontSize: 14, lineHeight: 16 };
+
+function Realign() {
+  return (
+    <View style={{ marginLeft: 100, minHeight: 600, paddingTop: 96 }}>
+      <Probe names={["value", "first-item-text", "selected-item-text"]} />
+      <Select.Root {...handlers}>
+        <Select.Trigger
+          testID="trigger"
+          ref={track("trigger")}
+          style={(state) =>
+            note("trigger", { open: state.open }, { width: 176, height: 40, flexDirection: "row", alignItems: "center", paddingLeft: 14 })
+          }
+        >
+          <Select.Value ref={track("value")} testID="value" placeholder="Select produce" style={itemFont} />
+        </Select.Trigger>
+        <Select.Portal>
+          <Positioner>
+            <Popup style={{ width: 220, backgroundColor: "white" }}>
+              <Select.List style={{ paddingVertical: 4 }}>
+                <Select.Group>
+                  <Select.GroupLabel
+                    style={{ paddingTop: 8, paddingRight: 16, paddingBottom: 4, paddingLeft: 30, fontSize: 11, lineHeight: 16 }}
+                  >
+                    Fruits
+                  </Select.GroupLabel>
+                  {["apple", "banana"].map((value, index) => {
+                    const name = index === 0 ? "first-item-text" : "selected-item-text";
+                    return (
+                      <Select.Item key={value} value={value} testID={"option-" + value} style={itemStyle}>
+                        <Select.ItemText ref={track(name)} testID={name} style={itemFont}>
+                          {index === 0 ? "Apple" : "Banana"}
+                        </Select.ItemText>
+                      </Select.Item>
+                    );
+                  })}
+                </Select.Group>
+              </Select.List>
+            </Popup>
+          </Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </View>
+  );
+}
+
+const countries = [
+  { value: "au", label: "Australia" },
+  { value: "fr", label: "France" },
+  { value: "de", label: "Germany" },
+  { value: "jp", label: "Japan" },
+];
+
+function Filter({ items = countries, provider, root, popup }) {
+  return (
+    <View style={{ paddingTop: 120, paddingLeft: 24 }}>
+      <Select.FilterProvider {...provider}>
+        <Select.Root items={items} {...handlers} {...root}>
+          <Trigger />
+          <Select.Portal>
+            <Positioner>
+              <Popup {...popup}>
+                <Select.Input
+                  testID="input"
+                  ref={track("input")}
+                  aria-label="Filter countries"
+                  {...focusEvents("input")}
+                  onChangeText={(text) => record("input-text", { text })}
+                  style={{ height: 40 }}
+                />
+                <Select.List>
+                  {items.map((country) => (
+                    <Item key={country.value} value={country.value} label={country.label} />
+                  ))}
+                </Select.List>
+              </Popup>
+            </Positioner>
+          </Select.Portal>
+        </Select.Root>
+      </Select.FilterProvider>
+    </View>
+  );
+}
+
+function FilterReopen() {
+  return <Filter root={{ defaultValue: "de", onOpenChange: retain }} />;
+}
+
+// The exit lasts 200ms, as the upstream transition does.
+function FilterClearedExit() {
+  const actions = React.useRef(null);
+  return (
+    <Filter
+      root={{
+        defaultValue: "de",
+        actionsRef: actions,
+        onOpenChange(next, details) {
+          retain(next, details);
+          if (!next) {
+            setTimeout(() => {
+              record("unmount", {});
+              actions.current?.unmount();
+            }, 200);
+          }
+        },
+      }}
+    />
+  );
+}
+
+function ExternalFilter() {
+  const actions = React.useRef(null);
+  const [query, setQuery] = React.useState("");
+  const results = countries.filter((country) => country.value.includes(query));
+  return (
+    <View style={{ flex: 1 }}>
+      <Filter
+        items={results}
+        provider={{
+          filter: null,
+          value: query,
+          onValueChange(next, details) {
+            record("query", { value: next, reason: details.reason });
+            setQuery(next);
+          },
+        }}
+        root={{ actionsRef: actions, onOpenChange: retain }}
+      />
+      <Button
+        testID="finish"
+        style={[control, { position: "absolute", bottom: 40, left: 24 }]}
+        onPress={() => {
+          record("unmount", {});
+          actions.current?.unmount();
+        }}
+      >
+        <Text>Finish exit</Text>
+      </Button>
+    </View>
+  );
+}
+
+const scenes = {
+  reasons: () => <Reasons />,
+  edges: () => <Edges />,
+  field: () => <FieldScene />,
+  "field-leave": () => <FieldScene moveOut />,
+  "exit-highlight": () => <ExitHighlight />,
+  "exit-escape": () => <ControlledExit />,
+  "exit-prop-close": () => <ControlledExit command={false} />,
+  "exit-prop-reopen": () => <ControlledExit command />,
+  "touch-exit": () => <TouchExit />,
+  reopen: () => <Reopen />,
+  arrows: () => <Arrows />,
+  "arrows-strict": () => <Arrows strict />,
+  "align-ltr": () => <Aligned />,
+  "align-inset": () => <Aligned popupInset />,
+  "align-rtl": () => <Aligned rtl />,
+  "align-rtl-empty": () => <Aligned rtl empty />,
+  realign: () => <Realign />,
+  "filter-reopen": () => <FilterReopen />,
+  "filter-cleared-exit": () => <FilterClearedExit />,
+  "filter-external-exit": () => <ExternalFilter />,
+  "screen-reader": () => <Filter root={{ onOpenChange: handlers.onOpenChange }} items={countries.slice(0, 2)} />,
+};
+
+export default function App() {
+  const [current, setCurrent] = React.useState(null);
+  React.useEffect(() => {
+    record("ready", {
+      bundle: TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL,
+      window: Dimensions.get("window"),
+      density: PixelRatio.get(),
+    });
+  }, [current]);
+  return (
+    <PortalHost style={{ flex: 1 }}>
+      <View style={{ flex: 1, paddingTop: 60, paddingHorizontal: 16 }}>
+        {current === null ? (
+          Object.keys(scenes).map((name) => (
+            <Pressable
+              key={name}
+              testID={"scene-" + name}
+              style={{ paddingVertical: 4 }}
+              onPress={() => {
+                scene = name;
+                setCurrent(name);
+              }}
+            >
+              <Text>{name}</Text>
+            </Pressable>
+          ))
+        ) : (
+          <View style={{ flex: 1 }}>{scenes[current]()}</View>
+        )}
+      </View>
+    </PortalHost>
+  );
+}
