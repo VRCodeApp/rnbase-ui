@@ -2829,6 +2829,10 @@ dedicatedCases["popover/popup/PopoverPopup.test.tsx"] = {
     "<Popover.Popup /> › openOnHover: delay + click › returns focus to the trigger if opened by click before the hover delay completes",
   ],
 };
+nativeContracts["drawer-portal-key-bubbling.native.test.tsx"] = {
+  "Drawer.Portal key bubbling under PortalHost › bubbles unstopped keys to logical ancestors once and stops composite navigation keys": 1,
+  "Drawer.Portal key bubbling under PortalHost › forwards unstopped keys through nested portals without duplicating shared ancestors": 1,
+};
 nativeContracts["release-leave.native.test.tsx"] = Object.fromEntries(
   ["popover", "preview card"].flatMap((family) =>
     [

@@ -162,7 +162,9 @@ const destination = container === undefined || fallbackToDefault ? nearest : (ta
 const waitingForContainer = container === null || (targetRef !== null && !destination && !fallbackToDefault);
 
 const source = React.useRef<React.ComponentRef<typeof View>>(null);
-const needsSource = !store && !!destination && !waitingForContainer;
+const contentRef = React.useRef<HTMLDivElement>(null);
+const hasSource = Boolean(destination && !waitingForContainer);
+const needsSource = !store && hasSource;
 const sourceStore = React.useSyncExternalStore(
     needsSource ? subscribeToNativeDismissalLayer : subscribeToNothing,
     () => needsSource ? getNativePortalSourceStore(source.current) : undefined,
@@ -243,7 +245,7 @@ const registerAccessibilityRoot = React.useCallback(
 const ownsAccessibilityRoot = destination && !render && !contextBridge && !bridge;
 
 const content = useRenderElement("div", componentProps, {
-    ref: [forwardedRef, ownsAccessibilityRoot ? registerAccessibilityRoot : null],
+    ref: [forwardedRef, ownsAccessibilityRoot ? registerAccessibilityRoot : null, destination ? contentRef : null],
     props: [
       {
         children,
@@ -252,6 +254,12 @@ const content = useRenderElement("div", componentProps, {
         onAccessibilityEscape: () => {
           dismissNativeBack();
         },
+        onKeyDown: destination
+          ? (event: React.KeyboardEvent) => forwardPortalKeyEvent(source.current, contentRef.current, "onKeyDown", event)
+          : undefined,
+        onKeyUp: destination
+          ? (event: React.KeyboardEvent) => forwardPortalKeyEvent(source.current, contentRef.current, "onKeyUp", event)
+          : undefined,
         onFocus: store
           ? (event: { target: unknown; nativeEvent: object }) => recordNativeOverlayFocus(store, event, modal || trapFocus)
           : undefined,
@@ -329,7 +337,7 @@ React.useLayoutEffect(() => {
 
 if (destination || waitingForContainer) {
     // Keep the declaration's native ancestry available after the portal moves its children.
-    return needsSource ? <View ref={source} collapsable={false} accessible={false}
+    return hasSource ? <View ref={source} collapsable={false} accessible={false}
       accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
       pointerEvents="none" style={{ display: "none" }} /> : null;
   }`,
@@ -369,6 +377,63 @@ if (destination || waitingForContainer) {
       module.before(
         "export interface FloatingPortalState",
         `const subscribeToNothing = () => () => {};
+
+type LogicalKeyNode = {
+  parentElement?: LogicalKeyNode | null;
+  __internalInstanceHandle?: {
+    stateNode?: { canonical?: { currentProps?: Record<string, unknown> } };
+    memoizedProps?: Record<string, unknown>;
+  };
+};
+
+function isEventPropagationStopped(event: React.KeyboardEvent) {
+  const candidate = event as unknown as {
+    isPropagationStopped?: () => boolean;
+    cancelBubble?: boolean;
+  };
+  return Boolean(candidate.isPropagationStopped?.() || candidate.cancelBubble);
+}
+
+/** Forward unstopped portal key events through logical ancestors up to the host boundary. */
+function forwardPortalKeyEvent(
+  source: React.ComponentRef<typeof View> | null,
+  content: HTMLDivElement | null,
+  propName: "onKeyDown" | "onKeyUp",
+  event: React.KeyboardEvent,
+) {
+  if (!source || !content || isEventPropagationStopped(event)) return;
+  const overlayAncestors = new Set<object>();
+  for (
+    let node = (content as unknown as LogicalKeyNode).parentElement;
+    node;
+    node = node.parentElement
+  ) {
+    overlayAncestors.add(node);
+  }
+  for (
+    let node = (source as unknown as LogicalKeyNode).parentElement;
+    node && !overlayAncestors.has(node);
+    node = node.parentElement
+  ) {
+    const handle = node.__internalInstanceHandle;
+    const props = handle?.stateNode?.canonical?.currentProps ?? handle?.memoizedProps;
+    const listener = props?.[propName];
+    if (typeof listener === "function") {
+      const proxy = new Proxy(event, {
+        get(target, prop) {
+          if (prop === "currentTarget") return node;
+          const value = Reflect.get(target, prop, target);
+          return typeof value === "function" ? value.bind(target) : value;
+        },
+        set(target, prop, value) {
+          return Reflect.set(target, prop, value, target);
+        },
+      });
+      (listener as (e: React.KeyboardEvent) => void).call(node, proxy);
+      if (isEventPropagationStopped(event)) return;
+    }
+  }
+}
 
 function HardwarePortalBoundary({
   store,
