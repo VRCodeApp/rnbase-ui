@@ -49,7 +49,7 @@ import { useNativeScriptedPopupFocus } from "../../internals/NativeHardwareKeySc
         "import from ../../utils/popups/popupStoreUtils",
         `import { NativeDrawerLayoutContext } from "../viewport/DrawerViewport.native";
 
-import { drawerTransform, markDrawerSwipeIgnore, oppositeDrawerDirection } from "../viewport/useNativeDrawerPan.native";
+import { drawerTransform, isHorizontalDrawer, markDrawerSwipeIgnore, oppositeDrawerDirection } from "../viewport/useNativeDrawerPan.native";
 
 import { getNativeDrawerOpeningState, useNativeDrawerOpening } from "../viewport/nativeDrawerBackdropState.native";
 
@@ -337,7 +337,8 @@ const fallbackSnap =
       ? drawerTransform(swipeDirection, activeSnapPointOffset ?? 0)
       : undefined;
 
-const openingSize = layout?.popupWidth ?? 0;
+// A vertical opening has no preview motion. Its popup stays invisible while it is measured.
+const openingSize = opening && !isHorizontalDrawer(opening.direction) ? 0 : (layout?.popupWidth ?? 0);
 const openingStyle = opening
     ? StyleSheet.flatten((typeof style === "function" ? style(state) : style) as ViewStyle)
     : undefined;

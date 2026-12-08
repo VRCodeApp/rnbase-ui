@@ -242,7 +242,7 @@ const swiping = open && popupElement != null && drag !== null;
 
 const openingOffset = opening?.closedOffset ?? popupWidth;
 
-const openingProgress = opening && openingOffset > 0 && popupHeight > 0
+const openingProgress = opening && isHorizontalDrawer(opening.direction) && openingOffset > 0 && popupHeight > 0
     ? clamp(opening.distance / openingOffset, 0, 1)
     : 0;
 

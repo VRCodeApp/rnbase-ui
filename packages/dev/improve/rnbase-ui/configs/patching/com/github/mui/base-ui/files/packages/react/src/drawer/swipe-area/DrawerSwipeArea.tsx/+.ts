@@ -132,16 +132,18 @@ const pan = useNativeDrawerPan({
     enabled: !disabled && !open,
     onMove(distance) {
       setSwiping(true);
-      if (isHorizontalDrawer(direction) && store.select("transitionStatus") !== "ending") {
+      // Mounts the popup under the drag, so an unretained popup can be measured for the release.
+      if (store.select("transitionStatus") !== "ending") {
         opening.move(owner, direction, Math.max(0, distance));
       }
     },
-    onRelease({ distance, velocity, event }) {
+    onRelease({ distance, releaseVelocity, event }) {
       const size = isHorizontalDrawer(direction) ? getNativeDrawerPopupWidth(store) : root.popupHeight;
       const preview = opening.getSnapshot();
       const travel = preview?.owner === owner ? (preview.closedOffset ?? size) : size;
       const threshold = travel > 0 ? travel / 2 : 28;
-      if (distance >= threshold || (distance > 12 && velocity >= 0.5)) {
+      // Upstream's rule: half the popup, or a release still moving at 0.1 points per millisecond.
+      if (distance >= threshold || (distance > 12 && releaseVelocity >= 0.1)) {
         store.setOpen(
           true,
           createChangeEventDetails(

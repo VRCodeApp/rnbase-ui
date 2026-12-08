@@ -113,7 +113,11 @@ async function setup(popupFocus?: () => void) {
     });
     await nativeBubble(origin, "onResponderGrant", { nativeEvent: move });
     expect(origin).toHaveProp("data-swiping", "");
-    expect(screen.queryByTestId("popup", retained)).toBeNull();
+    // The popup mounts under the drag to be measured, closed, invisible and out of hit testing.
+    const preview = screen.getByTestId("popup", retained);
+    expect(preview).toHaveProp("data-closed", "");
+    expect(preview).toHaveProp("pointerEvents", "none");
+    expect(preview).toHaveStyle({ opacity: 0 });
     return {
       async finish(cancel = false) {
         const release = contact(origin, identifier, 40, time + 300, false);

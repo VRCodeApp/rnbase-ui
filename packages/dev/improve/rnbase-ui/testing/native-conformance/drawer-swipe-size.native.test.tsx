@@ -208,6 +208,58 @@ describe("<Drawer.SwipeArea />", () => {
     expect(popup).toHaveProp("data-closed", "");
   });
 
+  it("measures an unretained vertical popup during the drag before deciding to open", async () => {
+    const onOpenChange = jest.fn();
+    await render(
+      <Drawer.Root modal={false} onOpenChange={onOpenChange}>
+        <Drawer.SwipeArea testID="area" />
+        <Drawer.Portal>
+          <Drawer.Viewport testID="viewport">
+            <Drawer.Popup testID="popup" style={{ height: 200 }}>
+              Drawer
+            </Drawer.Popup>
+          </Drawer.Viewport>
+        </Drawer.Portal>
+      </Drawer.Root>,
+    );
+    const area = screen.getByTestId("area", retained);
+    async function slowSwipe(distance: number, start: number) {
+      await nativeDrawerSteps(area, [
+        { type: "down", x: 100, y: 200, time: start },
+        { type: "move", x: 100, y: 200 - distance, time: start + 200 },
+      ]);
+      const preview = screen.getByTestId("popup", retained);
+      expect(preview).toHaveStyle({ opacity: 0 });
+      await fireEvent.layout(preview, { x: 0, y: 0, width: 320, height: 200 });
+      await nativeDrawerSteps(area, [{ type: "up", x: 100, y: 200 - distance, time: start + 400 }]);
+      await flushOverlayCloseFocus();
+    }
+
+    await slowSwipe(70, 1000);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(area).toHaveProp("data-closed", "");
+    expect(screen.queryByTestId("popup", retained)).toBeNull();
+
+    await slowSwipe(120, 2000);
+    expect(area).toHaveProp("data-open", "");
+    expect(screen.getByTestId("popup")).not.toHaveStyle({ opacity: 0 });
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens short of half the popup when the release is still moving", async () => {
+    const { area, onOpenChange } = await measuredSwipeArea("down", 320, 200);
+    // 80 points over 180 ms: short of the 100-point distance, above the 0.1 point/ms release speed.
+    await nativeDrawerSteps(area, [
+      { type: "down", x: 200, y: 200, time: 1000 },
+      { type: "move", x: 200, y: 160, time: 1080 },
+      { type: "move", x: 200, y: 120, time: 1160 },
+      { type: "up", x: 200, y: 120, time: 1180 },
+    ]);
+    await flushOverlayCloseFocus();
+    expect(area).toHaveProp("data-open", "");
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+  });
+
   it.each(["left", "right"] as const)(
     "uses measured width for a slow %s drawer opening",
     async (direction) => {

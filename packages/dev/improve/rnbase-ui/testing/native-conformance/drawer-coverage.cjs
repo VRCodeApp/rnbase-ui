@@ -977,6 +977,8 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   nativeContracts["drawer-swipe-size.native.test.tsx"] = {
     "<Drawer.SwipeArea /> › uses measured width for a slow %s drawer opening": 2,
     "<Drawer.SwipeArea /> › uses the resized popup width through a canceled close and retained reopen": 1,
+    "<Drawer.SwipeArea /> › measures an unretained vertical popup during the drag before deciding to open": 1,
+    "<Drawer.SwipeArea /> › opens short of half the popup when the release is still moving": 1,
   };
   nativeContracts["drawer-swipe-preview.native.test.tsx"] = {
     "<Drawer.SwipeArea /> › clears the opening preview after a short release and after a canceled open request": 1,
