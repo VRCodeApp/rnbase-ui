@@ -851,11 +851,11 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "defers the alignment scroll until the destination stops moving":
       "Native measurements change for several frames, then one visibility alignment command targets the settled geometry. Browser centering and actual device layout and scroll delivery remain open.",
     "eventually aligns when geometry never settles":
-      "The native ScrollView receives one alignment command after bounded measurement of continuously changing geometry. OS layout event scheduling and native motion remain open.",
+      "The native ScrollView receives one alignment command after bounded measurement of continuously changing geometry. The only original assertion is one scroll call after 65 frames of mocked geometry that never settles. It reads no browser-only artifact. No installed run has produced geometry that never settles.",
     "does not blur and re-focus for focus changes while the keyboard is closed":
       "A direct native focus transfer makes one focus call on the destination and no blur or alignment request. Physical focus delivery remains open.",
     "alignment on Android › does not treat a rotation as the keyboard on Android":
-      "Layout shrinks and widens in the Android event branch with no keyboard notification, and the focused field produces no alignment or spacer. Device rotation and OS keyboard event ordering remain open.",
+      "Layout shrinks and widens in the Android event branch with no keyboard notification, and the focused field produces no alignment or spacer. The only original assertion is that no scroll call follows a width and height change with a focused field. It reads no browser-only artifact. No installed rotation has been run.",
     "adds keyboard scroll slack to a potential scroll ancestor for textareas":
       "In UIKit the short editor lives in a nested ScrollView whose 420-point content initially fits. Only that ancestor gains the 194-point tail and scrolls; its parent and sibling stay put. Android multiline geometry and browser inline padding remain open.",
     "adds keyboard scroll slack to the scroll container, not an overflowing textarea":
