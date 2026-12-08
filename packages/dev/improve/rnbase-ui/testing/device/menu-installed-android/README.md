@@ -4,25 +4,36 @@ The packed Menu and ContextMenu run in a React Native 0.88.1 Fabric debug app on
 
 The host sets `ReactFeatureFlags.dispatchPointerEvents`. Hover and secondary-button behaviour was measured with that flag only. An app that leaves it off receives no pointer events from React Native.
 
-| Upstream case                   | Installed result                                                                                                                    |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| MenuFilterSubmenuRoot 695       | In all three filter combinations, ArrowLeft closed the vertical submenu and moved the horizontal parent's highlight to `First`.     |
-| MenuRoot.detached-triggers 834  | After the menu moved to the second popover trigger, Enter on the nested item closed the whole menu.                                 |
-| MenuSubmenuTrigger 31           | Enter and Space on a hover-opened trigger left both menus open.                                                                     |
-| MenuRoot 1166                   | Escape closed only the hover-opened submenu, with focus on its trigger.                                                             |
-| MenuRoot 1307                   | Shift+Tab from `Item 4.1` closed the submenu, focused its trigger and kept the parent open.                                         |
-| MenuRoot 2491, 2671             | Both menus stayed open while the mouse moved into the submenu.                                                                      |
-| MenuRoot 2721                   | A sibling hover closed the third level, and the second level stayed open after the mouse left it.                                   |
-| MenuRoot 3019                   | Crossing onto the trigger's own child before the 100 ms delay still opened the submenu.                                             |
-| MenuFilterRoot 4384, 4395, 4407 | Moving to a parent row closed the filtered submenu. Reopening it after typing `em` showed an empty editor.                          |
-| ContextMenuRoot 286, 315        | With the popup focused after a secondary click, Shift+Tab and Tab each closed the menu and returned focus to the surface.           |
-| ContextMenuRoot 101             | Releasing the held secondary button over a submenu trigger opened nothing.                                                          |
-| ContextMenuRoot 151, 187        | A stationary release reached the item under the cursor and the menu stayed open with one callback.                                  |
-| ContextMenuTrigger 98, 128, 207 | A release outside kept the menu before 500 ms and canceled it after. After the trigger unmounted, the late release changed nothing. |
-| MenuPopup 367                   | A drag release on an item closed the menu and `finalFocus` received `mouse`.                                                        |
-| MenuItem 58                     | Hover left focus on the editor. The button press focused the item before release and click, for both item hosts.                    |
+| Upstream case                     | Installed result                                                                                                                    |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| MenuFilterSubmenuRoot 695         | In all three filter combinations, ArrowLeft closed the vertical submenu and moved the horizontal parent's highlight to `First`.     |
+| MenuRoot.detached-triggers 834    | After the menu moved to the second popover trigger, Enter on the nested item closed the whole menu.                                 |
+| MenuSubmenuTrigger 31             | Enter and Space on a hover-opened trigger left both menus open.                                                                     |
+| MenuRoot 1166                     | Escape closed only the hover-opened submenu, with focus on its trigger.                                                             |
+| MenuRoot 1307                     | Shift+Tab from `Item 4.1` closed the submenu, focused its trigger and kept the parent open.                                         |
+| MenuRoot 2491, 2671               | Both menus stayed open while the mouse moved into the submenu.                                                                      |
+| MenuRoot 2721                     | A sibling hover closed the third level, and the second level stayed open after the mouse left it.                                   |
+| MenuRoot 3019                     | Crossing onto the trigger's own child before the 100 ms delay still opened the submenu.                                             |
+| MenuFilterRoot 4384, 4395, 4407   | Moving to a parent row closed the filtered submenu. Reopening it after typing `em` showed an empty editor.                          |
+| ContextMenuRoot 286, 315          | With the popup focused after a secondary click, Shift+Tab and Tab each closed the menu and returned focus to the surface.           |
+| ContextMenuRoot 101               | Releasing the held secondary button over a submenu trigger opened nothing.                                                          |
+| ContextMenuRoot 151, 187          | A stationary release reached the item under the cursor and the menu stayed open with one callback.                                  |
+| ContextMenuTrigger 98, 128, 207   | A release outside kept the menu before 500 ms and canceled it after. After the trigger unmounted, the late release changed nothing. |
+| MenuPopup 367                     | A drag release on an item closed the menu and `finalFocus` received `mouse`.                                                        |
+| MenuItem 58                       | Hover left focus on the editor. The button press focused the item before release and click, for both item hosts.                    |
+| Menubar 398                       | Tab focused `File` without opening it, and Enter opened its menu, in all three trigger arrangements.                                |
+| MenuPositioner 768                | `nodeOpenChange` reported open and close with the Popover's node id while the positioner was mounted.                               |
+| MenuRoot 2781                     | After a click within 500 ms of a hover open and an item press, hovering the trigger reopened the menu.                              |
+| MenuTrigger 406                   | After the mouse left and returned, a click within 500 ms of the reopening kept the menu open.                                       |
+| MenuRoot 3105, 3148, 3184         | A drag release checked the checkbox item, focused a disabled item without activating it, or canceled the opening from outside.      |
+| MenuRoot.detached-triggers 551    | A drag release on a submenu item clicked once and closed both menus. The second trigger then opened the menu.                       |
+| MenuRoot 4898                     | A kept submenu reopened on hover while focus stayed on the outside editor.                                                          |
+| MenuFilterRoot 4779               | A canceled opening requested once and showed no popup.                                                                              |
+| MenuFilterRoot 5459, 5520         | A mouse returning to the submenu trigger focused the parent editor and restored its highlight.                                      |
+| MenuFilterRoot.scoping 1063, 1173 | A menu opened by hover or by touch left the outside editor in the accessibility tree.                                               |
+| MenuRoot 1506, 1575, 1638         | Both popups stayed mounted, and focus stayed in the nested Dialog after the mouse left. These stay partial.                         |
 
-The mouse rows use the non-Mac activation policy, which is Android's. The menubar declarations were not measured. Nothing here covers iOS.
+The mouse rows use the non-Mac activation policy, which is Android's. Of the menubar declarations only 398 was measured. Nothing here covers iOS.
 
 ## Faults found and fixed
 
@@ -32,12 +43,20 @@ The mouse rows use the non-Mac activation policy, which is Android's. The menuba
 
 - PortalHost flattened its underlay view until a modal popup hid the app from accessibility. Opening or closing one reparented the app and dropped the focused view.
 - Fabric could run the context popup's focus command before mounting the popup, so the popup never took focus.
+- A menu item's late pointer leave pulled focus back to the menu after it had moved into a Dialog that the item opened.
+- A hover-opened menu highlighted and focused its first item. Upstream focuses the popup and highlights nothing.
 
-The recorded packages are the sources of `cf8bad43`. The first three faults were fixed earlier; their parent and broken-tarball controls under `controls` ran on an earlier host APK whose native code came from another lane's cached project, and were not repeated. The parent of the last two fixes (`98d868e3`) failed both context Tab cases on a host rebuilt from it. After copying a host project, delete `android/build/generated/autolinking` before building, or Gradle keeps compiling the original project's native sources.
+The recorded packages are the sources of `f4b7e888`. Every control under `controls` ran on a host whose autolinked native project is the replay app itself. Parent packages and packages with one deliberate break each fail their cases. After copying a host project, delete `android/build/generated/autolinking` before building, or Gradle keeps compiling the original project's native sources.
 
 ## Open fault
 
+Three faults found here are open.
+
 On the installed app, Tab or Shift+Tab inside a modal Dialog moves focus to its full-screen backdrop and then outside the Dialog. A plain Dialog does this on `98d868e3` too. From a Dialog opened by a menu item, a second press reaches a menu item and closes the menu.
+
+Escape closes a Popover without returning focus to its trigger, which keeps MenuPositioner 821 partial.
+
+A mouse that takes more than 40 ms to cross a 24 point gap between a hover trigger and its popup closes the menu, which keeps MenuRoot 214 partial.
 
 ## Replay
 
@@ -48,4 +67,4 @@ python run.py --app "$APP" --evidence "$RUN" --discovery "$EMULATOR_INI" \
   --serial "$SERIAL" --metro-port "$PORT" submenu-enter context-late
 ```
 
-Without case names the driver runs every case. Extracted package files share one modification time, so touch them and restart Metro with `--reset-cache` after swapping tarballs. Several cases measure 100 ms and 500 ms windows and can fail on a heavily loaded host.
+Without case names the driver runs every case. Extracted package files share one modification time, so touch them and restart Metro with `--reset-cache` after swapping tarballs. Several cases measure 100 ms and 500 ms windows and can fail on a heavily loaded host. `open-hover` has closed shortly after opening on a host with a load average above 150.

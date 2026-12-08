@@ -55,9 +55,11 @@ class Device:
         return [json.loads(line.split("MENU_SAMPLE ", 1)[1]) for line in raw.splitlines()
                 if "MENU_SAMPLE " in line]
 
-    def nodes(self):
+    def nodes(self, exposed_only=False):
+        # A compressed dump leaves out views hidden from assistive technology.
+        options = ["--compressed"] if exposed_only else []
         for _ in range(6):
-            raw = self.adb("exec-out", "uiautomator", "dump", "/dev/tty")
+            raw = self.adb("exec-out", "uiautomator", "dump", *options, "/dev/tty")
             start, end = raw.find("<?xml"), raw.rfind("</hierarchy>")
             if start >= 0 and end >= 0:
                 break
@@ -72,7 +74,8 @@ class Device:
             left, top, right, bottom = map(int, BOUNDS.match(node.get("bounds")).groups())
             found[name] = {"bounds": [left, top, right, bottom], "focused": node.get("focused") == "true",
                            "selected": node.get("selected") == "true", "text": node.get("text"),
-                           "focusable": node.get("focusable") == "true"}
+                           "focusable": node.get("focusable") == "true",
+                           "checked": node.get("checked") == "true"}
         return found
 
     def wait_node(self, name, present=True, timeout=20):
@@ -139,10 +142,12 @@ class Device:
         self.position()
         self.send_to(destination)
         time.sleep(0.3)
+        resent = 0
         if not self.buttons:
             for _ in range(3):
                 if all(abs(a - b) <= 3 for a, b in zip(self.position(), destination)):
                     break
+                resent += 1
                 self.send_to(destination)
                 time.sleep(0.15)
             require(all(abs(a - b) <= 3 for a, b in zip(self.position(), destination)),
@@ -151,7 +156,8 @@ class Device:
         for nudge in (1, -1):
             time.sleep(0.15)
             self.mouse.send(nudge, 0, self.buttons)
-        self.inputs.append({"move": target, "cursorPx": [round(v) for v in self.cursor], "buttons": self.buttons})
+        entry = {"move": target, "cursorPx": [round(v) for v in self.cursor], "buttons": self.buttons}
+        self.inputs.append({**entry, "resent": resent} if resent else entry)
         time.sleep(pause)
         return self.cursor
 

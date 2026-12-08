@@ -133,6 +133,90 @@ const rows = [
     "<Menu.Item /> › native press focuses a $name item before mouseup and click without hover focus",
     ["item-default", "item-native"],
   ],
+  [
+    "menubar/Menubar.test.tsx",
+    398,
+    "<Menubar /> › when using $name › focus behavior › focuses a menubar item without immediately opening the menu",
+    ["menubar-contained", "menubar-detached", "menubar-multiple"],
+  ],
+  [
+    "menu/positioner/MenuPositioner.test.tsx",
+    768,
+    "<Menu.Positioner /> › nodeOpenChange across popup families › fires while the positioner is mounted for a menu nested in a popover",
+    ["pos-in-popover"],
+  ],
+  [
+    "menu/root/MenuRoot.test.tsx",
+    2781,
+    "<Menu.Root /> › when using $name › prop: openOnHover › modal behavior › reopens on hover after an impatient click closes via item press",
+    ["reopen-after-item"],
+  ],
+  [
+    "menu/root/MenuRoot.test.tsx",
+    3105,
+    "<Menu.Root /> › when using $name › mouse interaction › continues arrow navigation from a checkbox item selected by drag release",
+    ["drag-checkbox"],
+  ],
+  [
+    "menu/root/MenuRoot.test.tsx",
+    3148,
+    "<Menu.Root /> › when using $name › mouse interaction › focuses a disabled item on drag release without activating it",
+    ["drag-disabled"],
+  ],
+  [
+    "menu/root/MenuRoot.test.tsx",
+    3184,
+    "<Menu.Root /> › when using $name › mouse interaction › closes the menu on click, drag outside, release",
+    ["drag-outside"],
+  ],
+  [
+    "menu/root/MenuRoot.test.tsx",
+    4898,
+    "<Menu.Root /> › open change requests › leaves focus outside the menu when a keepMounted submenu reopens on hover",
+    ["keepmounted-submenu"],
+  ],
+  [
+    "menu/trigger/MenuTrigger.test.tsx",
+    406,
+    "<Menu.Trigger /> › impatient clicks with `openOnHover=true` › should keep the menu open when re-hovered and clicked within the patient threshold",
+    ["patient-rehover"],
+  ],
+  [
+    "menu/root/MenuRoot.detached-triggers.test.tsx",
+    551,
+    "<MenuRoot /> › nested menus › with $mode triggers › selects nested items with click, drag, release",
+    ["two-contained", "two-detached"],
+  ],
+  [
+    "menu/filter-root/MenuFilterRoot.test.tsx",
+    4779,
+    "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › canceling changes › stays closed when onOpenChange is canceled",
+    ["filter-veto"],
+  ],
+  [
+    "menu/filter-root/MenuFilterRoot.test.tsx",
+    5459,
+    "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › focus ownership inside the popup › returns focus to the parent input when a mouse enters the trigger after a tap",
+    ["input-after-tap"],
+  ],
+  [
+    "menu/filter-root/MenuFilterRoot.test.tsx",
+    5520,
+    "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › focus ownership inside the popup › restores the parent input highlight when the pointer returns from a plain submenu",
+    ["input-plain-return"],
+  ],
+  [
+    "menu/filter-root/MenuFilterRoot.scoping.test.tsx",
+    1063,
+    "independent menu focus inside a filterable menu › focus navigation › does not trap a hover-opened popup",
+    ["open-hover"],
+  ],
+  [
+    "menu/filter-root/MenuFilterRoot.scoping.test.tsx",
+    1173,
+    "independent menu focus inside a filterable menu › focus navigation › does not trap a menu opened by touch",
+    ["open-touch"],
+  ],
 ];
 
 const installedMenuRows = rows.map(([file, line, title, scenes]) => ({

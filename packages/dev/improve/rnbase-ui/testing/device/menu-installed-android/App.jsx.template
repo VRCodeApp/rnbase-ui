@@ -2,10 +2,15 @@ import * as React from "react";
 import { Pressable, ScrollView, Text, TextInput, TurboModuleRegistry, View } from "react-native";
 import { ContextMenu } from "@rnbase-ui/react/context-menu";
 import { Menu } from "@rnbase-ui/react/menu";
+import { Menubar } from "@rnbase-ui/react/menubar";
 import { Popover } from "@rnbase-ui/react/popover";
 import { Dialog } from "@rnbase-ui/react/dialog";
 import { AlertDialog } from "@rnbase-ui/react/alert-dialog";
 import { PortalHost } from "@rnbase-ui/react/host";
+
+const { getMenuTreeEvents } = require("./node_modules/@rnbase-ui/react/dist/native/menu/utils/menuTreeEvents.js");
+const { useMenuRootContext } = require("./node_modules/@rnbase-ui/react/dist/native/menu/root/MenuRootContext.js");
+const { usePopoverRootContext } = require("./node_modules/@rnbase-ui/react/dist/native/popover/root/PopoverRootContext.js");
 
 const source = TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL;
 let order = 0;
@@ -339,7 +344,251 @@ function NestedDialog({ parts = Dialog, viewTrigger, button }) {
   );
 }
 
+function MenuOpenChangeLog({ positioner }) {
+  const tree = useMenuRootContext().store.useState("popupTree");
+  React.useEffect(() => {
+    const events = getMenuTreeEvents(tree);
+    function record({ open, parentNodeId }) {
+      log("node-open-change", { open, parent: parentNodeId ?? null, positioner: positioner.current != null });
+    }
+    events.on("nodeOpenChange", record);
+    return () => events.off("nodeOpenChange", record);
+  }, [positioner, tree]);
+  return null;
+}
+
+function CapturePopoverNodeId() {
+  const id = usePopoverRootContext().useState("popupNodeId");
+  React.useLayoutEffect(() => {
+    log("popover-node-id", { id: id ?? null });
+  }, [id]);
+  return null;
+}
+
+function MenuInPopover() {
+  const positioner = React.useRef(null);
+  return (
+    <Popover.Root onOpenChange={change("popover")}>
+      <CapturePopoverNodeId />
+      <Popover.Trigger {...part("popover-trigger", buttonStyle)}><Text>Popover</Text></Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner testID="popover-positioner">
+          <Popover.Popup testID="popover-popup" style={popupStyle}>
+            <Menu.Root onOpenChange={change("menu")}>
+              <MenuOpenChangeLog positioner={positioner} />
+              <Menu.Trigger {...part("menu-trigger", buttonStyle)}><Text>Menu</Text></Menu.Trigger>
+              <Menu.Portal>
+                <Menu.Positioner ref={positioner} testID="menu-positioner">
+                  <Menu.Popup testID="menu-popup" style={popupStyle}><Item id="Item" /></Menu.Popup>
+                </Menu.Positioner>
+              </Menu.Portal>
+            </Menu.Root>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
+function MenubarScene({ arrangement }) {
+  const [handle] = React.useState(() => Menu.createHandle());
+  const detached = arrangement === "detached";
+  const dynamic = detached || arrangement === "multiple";
+  const names = ["file", "edit", "view"];
+  const labels = { file: "File", edit: "Edit", view: "View" };
+  const items = { file: ["Open", "Save"], edit: ["Copy", "Paste"], view: ["Zoom In", "Zoom Out"] };
+  const contents = (name) => (
+    <Menu.Portal>
+      <Menu.Positioner testID={name + "-menu"}>
+        <Menu.Popup testID={name + "-popup"} style={popupStyle}>
+          {items[name].map((label, index) => (
+            <Item key={label} id={name + "-item-" + (index + 1)} label={label} />
+          ))}
+        </Menu.Popup>
+      </Menu.Positioner>
+    </Menu.Portal>
+  );
+  const triggers = names.map((name) => {
+    const trigger = (
+      <Menu.Trigger
+        key={name}
+        handle={detached ? handle : undefined}
+        payload={dynamic ? name : undefined}
+        {...part(name + "-trigger", { height: 44, paddingHorizontal: 14, borderWidth: 1, justifyContent: "center", backgroundColor: "white" })}
+      >
+        <Text>{labels[name]}</Text>
+      </Menu.Trigger>
+    );
+    return dynamic ? trigger : (
+      <Menu.Root key={name} onOpenChange={change(name)}>
+        {trigger}
+        {contents(name)}
+      </Menu.Root>
+    );
+  });
+  return (
+    <>
+      <Menubar testID="menubar" style={{ flexDirection: "row", gap: 8 }}>
+        {arrangement === "multiple" ? (
+          <Menu.Root onOpenChange={change("menubar-menu")}>
+            {({ payload }) => (
+              <>
+                {triggers}
+                {payload ? contents(payload) : null}
+              </>
+            )}
+          </Menu.Root>
+        ) : triggers}
+      </Menubar>
+      {detached && (
+        <Menu.Root handle={handle} onOpenChange={change("menubar-menu")}>
+          {({ payload }) => (payload ? contents(payload) : null)}
+        </Menu.Root>
+      )}
+    </>
+  );
+}
+
+function DragCheckbox() {
+  return (
+    <Menu.Root onOpenChange={change("root")}>
+      <Menu.Trigger {...part("trigger", buttonStyle)}><Text>Toggle</Text></Menu.Trigger>
+      <Popup id="menu">
+        <Item id="One" />
+        <Menu.CheckboxItem {...part("Two")} onCheckedChange={(checked) => log("checked", { checked })}>
+          <Text>Two</Text>
+        </Menu.CheckboxItem>
+        <Item id="Three" />
+      </Popup>
+    </Menu.Root>
+  );
+}
+
+function DragDisabled() {
+  return (
+    <Menu.Root highlightItemOnHover={false} onOpenChange={change("root")}>
+      <Menu.Trigger {...part("trigger", buttonStyle)}><Text>Toggle</Text></Menu.Trigger>
+      <Popup id="menu">
+        <Item id="One" />
+        <Item id="Two" disabled onClick={() => log("item-click", { id: "Two" })} />
+      </Popup>
+    </Menu.Root>
+  );
+}
+
+function TwoTriggerSubmenu({ detached }) {
+  const [handle] = React.useState(() => Menu.createHandle());
+  const triggers = [1, 2].map((n) => (
+    <Menu.Trigger key={n} handle={detached ? handle : undefined} {...part("trigger-" + n, buttonStyle)}>
+      <Text>{"Trigger " + n}</Text>
+    </Menu.Trigger>
+  ));
+  const contents = (
+    <Popup id="menu">
+      <Item id="item-1" label="Item 1" />
+      <Sub id="submenu" label="More">
+        <Item id="submenu-item" label="Nested Action" onClick={() => log("item-click", { id: "submenu-item" })} />
+      </Sub>
+    </Popup>
+  );
+  return detached ? (
+    <>
+      {triggers}
+      <Menu.Root handle={handle} onOpenChange={change("root")}>{contents}</Menu.Root>
+    </>
+  ) : (
+    <Menu.Root onOpenChange={change("root")}>{triggers}{contents}</Menu.Root>
+  );
+}
+
+const input = (id, extra) => ({ ...part(id, buttonStyle), accessibilityLabel: id, ...extra });
+
+function FilterParentInput({ plain }) {
+  const sub = (
+    <Menu.SubmenuRoot onOpenChange={change("submenu")}>
+      <Menu.SubmenuTrigger delay={0} {...(plain ? {} : { closeDelay: 1000 })} {...part("more")} {...pointerProbe("more")}>
+        <Text>{plain ? "Share" : "Move to folder"}</Text>
+      </Menu.SubmenuTrigger>
+      <Popup id="submenu" positioner={{ sideOffset: 4 }}>
+        {!plain && <Menu.Input {...input("child-input")} />}
+        <Menu.List><Item id="Child" /></Menu.List>
+      </Popup>
+    </Menu.SubmenuRoot>
+  );
+  return (
+    <Menu.FilterProvider>
+      <Menu.Root defaultOpen onOpenChange={change("root")}>
+        <Menu.Trigger {...part("trigger", buttonStyle)}><Text>Actions</Text></Menu.Trigger>
+        <Popup id="menu">
+          <Menu.Input {...input("parent-input")} />
+          <Menu.List>{plain ? sub : <Menu.FilterProvider>{sub}</Menu.FilterProvider>}</Menu.List>
+        </Popup>
+      </Menu.Root>
+    </Menu.FilterProvider>
+  );
+}
+
+function FilterOpenMethod({ triggerProps, veto }) {
+  return (
+    <View>
+      <Menu.FilterProvider>
+        <Menu.Root onOpenChange={(open, details) => {
+          change("root")(open, details);
+          if (veto) details.cancel();
+        }}>
+          <Menu.Trigger {...part("trigger", buttonStyle)} {...triggerProps}><Text>Actions</Text></Menu.Trigger>
+          <Popup id="menu">
+            <Mounted id="menu" />
+            <Menu.Input {...input("parent-input")} />
+            <Menu.List><Item id="Rename" /></Menu.List>
+          </Popup>
+        </Menu.Root>
+      </Menu.FilterProvider>
+      <TextInput testID="after" accessibilityLabel="after" style={[buttonStyle, { marginTop: 220 }]} />
+    </View>
+  );
+}
+
+function KeepMountedSubmenu() {
+  return (
+    <View>
+      <TextInput testID="outside" accessibilityLabel="outside" showSoftInputOnFocus={false} style={buttonStyle}
+        onFocus={() => log("focus", { id: "outside" })} onBlur={() => log("blur", { id: "outside" })} />
+      <Menu.Root open modal={false} highlightItemOnHover={false} onOpenChange={change("root")}>
+        <Menu.Trigger {...part("trigger", buttonStyle)}><Text>Trigger</Text></Menu.Trigger>
+        <Popup id="menu">
+          <Item id="item" label="Item" />
+          <Menu.SubmenuRoot onOpenChange={change("submenu")}>
+            <Menu.SubmenuTrigger delay={0} {...part("more")}><Text>More</Text></Menu.SubmenuTrigger>
+            <Menu.Portal keepMounted>
+              <Menu.Positioner sideOffset={4}>
+                <Menu.Popup testID="submenu" style={popupStyle}><Item id="Child" /></Menu.Popup>
+              </Menu.Positioner>
+            </Menu.Portal>
+          </Menu.SubmenuRoot>
+        </Popup>
+      </Menu.Root>
+    </View>
+  );
+}
+
 const scenes = {
+  "hover-trigger": () => <TestMenu triggerProps={{ openOnHover: true, delay: 100 }} />,
+  "drag-checkbox": () => <DragCheckbox />,
+  "drag-disabled": () => <DragDisabled />,
+  "drag-outside": () => <TestMenu />,
+  "two-contained": () => <TwoTriggerSubmenu />,
+  "two-detached": () => <TwoTriggerSubmenu detached />,
+  "input-after-tap": () => <FilterParentInput />,
+  "input-plain-return": () => <FilterParentInput plain />,
+  "filter-veto": () => <FilterOpenMethod veto />,
+  "open-hover": () => <FilterOpenMethod triggerProps={{ openOnHover: true }} />,
+  "open-touch": () => <FilterOpenMethod />,
+  "keepmounted-submenu": () => <KeepMountedSubmenu />,
+  "pos-in-popover": () => <MenuInPopover />,
+  "menubar-contained": () => <MenubarScene arrangement="contained" />,
+  "menubar-detached": () => <MenubarScene arrangement="detached" />,
+  "menubar-multiple": () => <MenubarScene arrangement="multiple" />,
   "nested-tab": () => <NestedDialog button />,
   "nested-alert": () => <NestedDialog parts={AlertDialog} />,
   "nested-pending": () => <NestedDialog viewTrigger />,

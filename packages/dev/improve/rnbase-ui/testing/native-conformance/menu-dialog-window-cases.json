@@ -2,16 +2,16 @@
   {
     "line": 1506,
     "title": "keeps the menu and dialog open when pressing Shift+Tab inside a nested dialog",
-    "remaining": "With RN 0.88.1 stock flags and with generic key events enabled separately, Dialog opening focuses the eligible stock Pressable through the mounted Android popup scope. Shift+Tab starts inside the modal and leaves both popups shown. The exact raw Pressable ref focus() call issues no command with imperative View focus off. The flag-on control still issues the stock command. Installed Fabric transport, browser behavior and iOS remain open."
+    "remaining": "An installed Android Fabric replay (device/menu-installed-android) opens the Dialog from the menu item, focuses its button, presses Shift+Tab and keeps both popups mounted without a close request. Focus is then on no identified view: Tab inside an installed modal Dialog escapes it, a Dialog fault that Menu does not own. iOS stays open and was not replayed: iOS 27.2 gives stock Views no keyboard focus without a React Native flag (device/dialog-ios-trap-tab/README.md), and an iPhone has no hovering mouse."
   },
   {
     "line": 1575,
     "title": "keeps focus in a nested alert dialog popup when the pointer leaves the triggering menu item",
-    "remaining": "The mounted Android window focuses the AlertDialog.Close host before and after mouse leave. The stock hit test moves from the triggering item to the outside view. Installed Fabric input and focus delivery, iOS, and the browser document-body related target remain open."
+    "remaining": "An installed Android Fabric replay (device/menu-installed-android) keeps focus on AlertDialog.Close after the mouse leaves the triggering item, with both popups mounted. The browser's document-body related target has no native value. iOS stays open and was not replayed: iOS 27.2 gives stock Views no keyboard focus without a React Native flag (device/dialog-ios-trap-tab/README.md), and an iPhone has no hovering mouse."
   },
   {
     "line": 1638,
     "title": "keeps pending focus in a nested dialog when the pointer leaves the triggering menu item",
-    "remaining": "A stock View click opens the Dialog. The Android window sends mouse leave while the Dialog focus frame is pending and reaches the Dialog.Close host through the packed scope with RN's stock View focus disabled. Installed Fabric scheduling, iOS, and the browser document-body related target remain open."
+    "remaining": "An installed Android Fabric replay (device/menu-installed-android) delivers the mouse leave before the Dialog focuses and ends on Dialog.Close; the parent package left focus on the menu. The browser's document-body related target has no native value. iOS stays open and was not replayed: iOS 27.2 gives stock Views no keyboard focus without a React Native flag (device/dialog-ios-trap-tab/README.md), and an iPhone has no hovering mouse."
   }
 ]

@@ -17,7 +17,7 @@ from device import APP, LEFT, RIGHT, Device  # noqa: E402
 from replay import mapped_sources, require  # noqa: E402
 
 UPSTREAM = "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601"
-SERVED = ("/menu/", "/context-menu/", "/popover/", "/floating-ui-react/")
+SERVED = ("/menu/", "/menubar/", "/context-menu/", "/popover/", "/floating-ui-react/")
 
 
 def opens(events, target=None):
@@ -240,6 +240,235 @@ class Menus:
         after = d.wait_focus("surface")
         return {"focusBefore": surface, "focusInMenu": popup, "focusAfter": after, "menuShown": False}
 
+    # MenuPositioner and Menubar rows.
+
+    def pos_in_popover(self):
+        d = self.d
+        d.click("popover-trigger")
+        self.expect(popover__popup=True)
+        d.click("menu-trigger")
+        self.expect(menu__positioner=True, Item=True)
+        focus_before = until(lambda: [f for f in d.focused() if f in ("menu-popup", "Item")],
+                             "Menu did not focus before Escape")
+        d.key("ESCAPE")
+        self.expect(menu__positioner=False, popover__popup=True)
+        events = d.events()
+        popover_id = next((e["id"] for e in reversed(events) if e["event"] == "popover-node-id"), None)
+        require(isinstance(popover_id, str) and popover_id, f"Missing popover node id: {popover_id}")
+        node_changes = [(e["open"], e["parent"], e["positioner"])
+                        for e in events if e["event"] == "node-open-change"]
+        expected = [(True, popover_id, True), (False, popover_id, True)]
+        require(node_changes == expected, f"Expected {expected}, got {node_changes}")
+        return {"focusBeforeEscape": focus_before, "popoverNodeId": popover_id, "nodeChanges": node_changes}
+
+    def menubar_focus(self):
+        d = self.d
+        d.key("TAB")
+        focused = d.wait_focus("file-trigger")
+        time.sleep(0.1)
+        require("file-menu" not in d.nodes() and not opens(d.events()),
+                f"Tab should not open file menu: {opens(d.events())}")
+        d.key("ENTER")
+        self.expect(file__menu=True)
+        item_focus = d.wait_focus("file-item-1")
+        return {"triggerFocus": focused, "menuShownAfterTab": False, "itemFocusAfterEnter": item_focus}
+
+    # Pointer, drag and exposure rows.
+
+    def reopen_after_item(self):
+        d = self.d
+        trigger = d.center("trigger")
+        d.move((trigger[0], trigger[1] + 600), pause=0)
+        send = d.fling(trigger)
+        d.position()
+        send()
+        time.sleep(0.2)
+        d.press(LEFT, pause=0.05)
+        d.release()
+        events = d.events()
+        opened = next(e["at"] for e in events if e["event"] == "open" and e["open"])
+        # The first down is the tap that mounted the scene.
+        pressed = [e["at"] for e in events if e["event"] == "down"][-1]
+        require(0 <= pressed - opened < 500, f"The press came {pressed - opened} ms after the hover open")
+        self.expect(menu=True)
+        d.click("item-1")
+        self.expect(menu=False)
+        count = len(opens(d.events()))
+        d.move("trigger")
+        self.expect(menu=True)
+        calls = opens(d.events())
+        require(calls[count:] == [("root", True, "trigger-hover")], str(calls))
+        return {"pressAfterOpenMs": pressed - opened, "calls": calls}
+
+    def patient_rehover(self):
+        d = self.d
+        trigger = d.center("trigger")
+        d.move("trigger")
+        self.expect(menu=True)
+        # Past the patient threshold of the first opening, the pointer leaves and returns.
+        time.sleep(0.8)
+        d.move((trigger[0], trigger[1] + 600))
+        self.expect(menu=False)
+        send = d.fling(trigger)
+        d.position()
+        send()
+        time.sleep(0.2)
+        d.press(LEFT, pause=0.05)
+        d.release()
+        time.sleep(0.7)
+        events = d.events()
+        calls = opens(events)
+        require(calls[:3] == [("root", True, "trigger-hover"), ("root", False, "trigger-hover"),
+                              ("root", True, "trigger-hover")], str(calls))
+        # The press may repeat the open request. It must not ask to close.
+        require(all(call[1] for call in calls[3:]), str(calls))
+        reopened = [e["at"] for e in events if e["event"] == "open" and e["reason"] == "trigger-hover"][-1]
+        pressed = [e["at"] for e in events if e["event"] == "down"][-1]
+        require(0 <= pressed - reopened < 500, f"The press came {pressed - reopened} ms after the reopening")
+        self.expect(menu=True)
+        return {"pressAfterReopenMs": pressed - reopened, "calls": calls, "menuShown": True}
+
+    def press_trigger_held(self, trigger="trigger"):
+        d = self.d
+        d.move(trigger)
+        d.press(LEFT)
+        self.expect(menu=True)
+
+    def drag_checkbox(self):
+        d = self.d
+        self.press_trigger_held()
+        d.move("One")
+        first = d.wait_focus("One")
+        time.sleep(0.3)
+        d.move("Two")
+        d.release()
+        until(lambda: [e["checked"] for e in d.events() if e["event"] == "checked"] == [True], "Not checked once")
+        focus = d.wait_focus("Two")
+        self.expect(menu=True)
+        until(lambda: d.nodes()["Two"]["checked"], "The checkbox item is not exposed as checked")
+        d.key("DPAD_DOWN")
+        after = d.wait_focus("Three")
+        require(opens(d.events()) == [("root", True, "trigger-press")], str(opens(d.events())))
+        return {"firstFocus": first, "releaseFocus": focus, "checked": True, "exposedChecked": True,
+                "arrowFocus": after}
+
+    def drag_disabled(self):
+        d = self.d
+        self.press_trigger_held()
+        time.sleep(0.3)
+        before = d.focused()
+        d.move("Two")
+        d.release()
+        focus = d.wait_focus("Two")
+        time.sleep(0.5)
+        self.expect(menu=True)
+        events = d.events()
+        require(not [e for e in events if e["event"] == "item-click"], "The disabled item activated")
+        require(opens(events) == [("root", True, "trigger-press")], str(opens(events)))
+        return {"focusBeforeRelease": before, "releaseFocus": focus, "clicks": 0}
+
+    def drag_outside(self):
+        d = self.d
+        self.press_trigger_held()
+        d.move((900, 2000))
+        d.release()
+        self.expect(menu=False)
+        calls = opens(d.events())
+        require(calls == [("root", True, "trigger-press"), ("root", False, "cancel-open")], str(calls))
+        return {"calls": calls, "menuShown": False}
+
+    def nested_drag_release(self):
+        d = self.d
+        self.press_trigger_held("trigger-1")
+        d.move("submenu-trigger")
+        self.expect(submenu=True)
+        time.sleep(0.4)
+        d.move("submenu-item")
+        d.release()
+        self.expect(menu=False, submenu=False)
+        time.sleep(0.4)
+        clicks = [e for e in d.events() if e["event"] == "item-click"]
+        require(len(clicks) == 1, f"Expected one click: {clicks}")
+        count = len(opens(d.events()))
+        d.click("trigger-2")
+        self.expect(menu=True)
+        return {"clicks": len(clicks), "reopened": opens(d.events())[count:]}
+
+    def input_after_tap(self):
+        d = self.d
+        self.expect(menu=True, parent__input=True)
+        d.move("more")
+        self.expect(submenu=True, child__input=True)
+        time.sleep(0.5)
+        d.tap("child-input")
+        child = d.wait_focus("child-input")
+        # The mouse leaves the trigger and enters it again inside the 1000 ms close delay.
+        more = d.nodes()["more"]["bounds"]
+        center = ((more[0] + more[2]) // 2, (more[1] + more[3]) // 2)
+        d.position()
+        d.send_to((more[0] - 30, center[1]))
+        time.sleep(0.15)
+        d.send_to(center)
+        parent = d.wait_focus("parent-input")
+        return {"focusAfterTap": child, "focusAfterEnter": parent, "calls": opens(d.events())}
+
+    def input_plain_return(self):
+        d = self.d
+        self.expect(menu=True, parent__input=True)
+        d.move("more")
+        self.expect(submenu=True, Child=True)
+        d.move("Child")
+        item = d.wait_focus("Child")
+        self.highlighted("parent-input", False)
+        d.move("more")
+        back = d.wait_focus("parent-input")
+        self.highlighted("parent-input")
+        return {"focusOnItem": item, "focusBack": back, "inputHighlighted": True}
+
+    def filter_veto(self):
+        d = self.d
+        d.click("trigger")
+        time.sleep(1.5)
+        calls = opens(d.events())
+        require(calls == [("root", True, "trigger-press")], str(calls))
+        require("menu" not in d.nodes() and not [e for e in d.events() if e["event"] == "mounted"],
+                "The vetoed menu appeared")
+        return {"calls": calls, "menuShown": False}
+
+    def not_trapped(self, method):
+        d = self.d
+        if method == "hover":
+            d.move("trigger")
+            reason = "trigger-hover"
+        else:
+            d.tap("trigger")
+            reason = "trigger-press"
+        self.expect(menu=True)
+        time.sleep(0.7)
+        require("menu" in d.nodes(), "The menu is not shown")
+        exposed = d.nodes(exposed_only=True)
+        require("after" in exposed, f"The outside field is not exposed: {sorted(exposed)}")
+        require(opens(d.events()) == [("root", True, reason)], str(opens(d.events())))
+        return {"afterExposed": True, "reason": reason}
+
+    def keepmounted_submenu(self):
+        d = self.d
+        self.expect(menu=True)
+        d.tap("more")
+        self.expect(submenu=True)
+        time.sleep(0.5)
+        d.tap("more")
+        self.expect(submenu=False)
+        d.tap("outside")
+        before = d.wait_focus("outside")
+        count = len(opens(d.events()))
+        d.move("more")
+        self.expect(submenu=True)
+        time.sleep(0.7)
+        after = d.focused()
+        require(after == ["outside"], f"Focus should stay outside the menu: {after}")
+        return {"focusBefore": before, "focusAfter": after, "calls": opens(d.events())[count:]}
+
     # Nested dialog rows.
 
     def open_nested_dialog(self):
@@ -419,6 +648,23 @@ C = "context-menu/root/ContextMenuRoot.test.tsx:"
 T = "context-menu/trigger/ContextMenuTrigger.test.tsx:"
 S = "menu/filter-submenu-root/MenuFilterSubmenuRoot.test.tsx:695"
 CASES = {
+    "reopen-after-item": ("hover-trigger", "reopen_after_item", [], ["menu/root/MenuRoot.test.tsx:2781"]),
+    "patient-rehover": ("hover-trigger", "patient_rehover", [], ["menu/trigger/MenuTrigger.test.tsx:406"]),
+    "drag-checkbox": ("drag-checkbox", "drag_checkbox", [], ["menu/root/MenuRoot.test.tsx:3105"]),
+    "drag-disabled": ("drag-disabled", "drag_disabled", [], ["menu/root/MenuRoot.test.tsx:3148"]),
+    "drag-outside": ("drag-outside", "drag_outside", [], ["menu/root/MenuRoot.test.tsx:3184"]),
+    "two-contained": ("two-contained", "nested_drag_release", [], ["menu/root/MenuRoot.detached-triggers.test.tsx:551"]),
+    "two-detached": ("two-detached", "nested_drag_release", [], ["menu/root/MenuRoot.detached-triggers.test.tsx:551"]),
+    "input-after-tap": ("input-after-tap", "input_after_tap", [], ["menu/filter-root/MenuFilterRoot.test.tsx:5459"]),
+    "input-plain-return": ("input-plain-return", "input_plain_return", [], ["menu/filter-root/MenuFilterRoot.test.tsx:5520"]),
+    "filter-veto": ("filter-veto", "filter_veto", [], ["menu/filter-root/MenuFilterRoot.test.tsx:4779"]),
+    "open-hover": ("open-hover", "not_trapped", ["hover"], ["menu/filter-root/MenuFilterRoot.scoping.test.tsx:1063"]),
+    "open-touch": ("open-touch", "not_trapped", ["touch"], ["menu/filter-root/MenuFilterRoot.scoping.test.tsx:1173"]),
+    "keepmounted-submenu": ("keepmounted-submenu", "keepmounted_submenu", [], ["menu/root/MenuRoot.test.tsx:4898"]),
+    "pos-in-popover": ("pos-in-popover", "pos_in_popover", [], ["menu/positioner/MenuPositioner.test.tsx:768"]),
+    "menubar-contained": ("menubar-contained", "menubar_focus", [], ["menubar/Menubar.test.tsx:398"]),
+    "menubar-detached": ("menubar-detached", "menubar_focus", [], ["menubar/Menubar.test.tsx:398"]),
+    "menubar-multiple": ("menubar-multiple", "menubar_focus", [], ["menubar/Menubar.test.tsx:398"]),
     "nested-tab": ("nested-tab", "nested_shift_tab", [], ["menu/root/MenuRoot.test.tsx:1506"]),
     "nested-alert": ("nested-alert", "nested_leave", [], ["menu/root/MenuRoot.test.tsx:1575"]),
     "nested-pending": ("nested-pending", "nested_pending_leave", [], ["menu/root/MenuRoot.test.tsx:1638"]),
@@ -519,7 +765,7 @@ def main():
         entry["inputs"] = device.inputs
         entry["callbacks"] = [{k: v for k, v in e.items() if k not in ("order", "bundle")}
                               for e in events if e["event"] in ("open", "final-focus", "query", "mounted", "unmounted", "handle", "item-up",
-                                                               "item-click", "down", "cancel", "release", "trigger-unmounted")]
+                                                               "item-click", "down", "cancel", "release", "trigger-unmounted", "checked", "node-open-change", "popover-node-id")]
         if "servedModules" not in report and events:
             ready = next(e for e in events if e["event"] == "ready")
             report["servedFixtureSha256"], report["servedModules"] = served_modules(args.app, args.metro_port, ready)

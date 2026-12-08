@@ -1,18 +1,1914 @@
 {
   "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
-  "packageSource": "cf8bad43 (packed before commit from the same package sources)",
+  "packageSource": "f4b7e888 (packed before commit from the same package sources)",
   "packages": {
-    "react": "a7b827479668acc6f357b963363c3225c448fda51c4d26bfdd47ba873749e599",
+    "react": "bb51b1d5fc8445d52b84623c5f8aa67ab98c9f31454ca4859993aad3ac9eab57",
     "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
   },
   "host": {
     "buildFingerprint": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
     "reactNative": "0.88.1 Fabric, ReactFeatureFlags.dispatchPointerEvents",
-    "appSha256": "82f3ec73413847473c7bca38c7c9e7d88b9d906c42cf515db1279db0dd0ffb3d"
+    "appSha256": "0ddfe9ce6dead58eea68a5173d5b079a0350cc286a555a582cd2e033a991a369"
   },
   "cases": {
+    "reopen-after-item": {
+      "upstream": ["menu/root/MenuRoot.test.tsx:2781"],
+      "loadAverage": [81.7, 83.3, 94.9],
+      "observed": {
+        "pressAfterOpenMs": 292,
+        "calls": [
+          ["root", true, "trigger-hover"],
+          ["root", true, "trigger-press"],
+          ["root", false, "item-press"],
+          ["root", true, "trigger-hover"]
+        ]
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": [242, 815],
+          "cursorPx": [242, 814],
+          "buttons": 0
+        },
+        {
+          "move": [242, 215],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": "item-1",
+          "cursorPx": [242, 328],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": "trigger",
+          "cursorPx": [242, 216],
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1040, 2200],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796762990681,
+          "event": "down",
+          "x": 109,
+          "y": 80,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796762990695,
+          "event": "release",
+          "x": 109,
+          "y": 80,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796762996563,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-hover"
+        },
+        {
+          "at": 1796762996855,
+          "event": "down",
+          "x": 92,
+          "y": 82,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796762996856,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796762996859,
+          "event": "release",
+          "x": 92,
+          "y": 82,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763006355,
+          "event": "down",
+          "x": 92,
+          "y": 125,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763006442,
+          "event": "open",
+          "target": "root",
+          "open": false,
+          "reason": "item-press"
+        },
+        {
+          "at": 1796763006443,
+          "event": "release",
+          "x": 92,
+          "y": 125,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763014032,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-hover"
+        }
+      ]
+    },
+    "patient-rehover": {
+      "upstream": ["menu/trigger/MenuTrigger.test.tsx:406"],
+      "loadAverage": [76.8, 81.9, 93.8],
+      "observed": {
+        "pressAfterReopenMs": 396,
+        "calls": [
+          ["root", true, "trigger-hover"],
+          ["root", false, "trigger-hover"],
+          ["root", true, "trigger-hover"],
+          ["root", true, "trigger-press"]
+        ],
+        "menuShown": true
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "trigger",
+          "cursorPx": [242, 216],
+          "buttons": 0
+        },
+        {
+          "move": [242, 815],
+          "cursorPx": [242, 814],
+          "buttons": 0
+        },
+        {
+          "move": [242, 215],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1040, 2200],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796763041513,
+          "event": "down",
+          "x": 109,
+          "y": 80,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763041539,
+          "event": "release",
+          "x": 109,
+          "y": 80,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763049010,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-hover"
+        },
+        {
+          "at": 1796763055514,
+          "event": "open",
+          "target": "root",
+          "open": false,
+          "reason": "trigger-hover"
+        },
+        {
+          "at": 1796763061785,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-hover"
+        },
+        {
+          "at": 1796763062181,
+          "event": "down",
+          "x": 92,
+          "y": 82,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763062184,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796763062195,
+          "event": "release",
+          "x": 92,
+          "y": 82,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        }
+      ]
+    },
+    "drag-checkbox": {
+      "upstream": ["menu/root/MenuRoot.test.tsx:3105"],
+      "loadAverage": [114.5, 90.9, 96.5],
+      "observed": {
+        "firstFocus": ["One"],
+        "releaseFocus": ["Two"],
+        "checked": true,
+        "exposedChecked": true,
+        "arrowFocus": ["Three"]
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "trigger",
+          "cursorPx": [242, 216],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "move": "One",
+          "cursorPx": [242, 328],
+          "buttons": 1
+        },
+        {
+          "move": "Two",
+          "cursorPx": [242, 432],
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "keys": ["DPAD_DOWN"]
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1040, 2200],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796763088992,
+          "event": "down",
+          "x": 303,
+          "y": 80,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763089006,
+          "event": "release",
+          "x": 303,
+          "y": 80,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763096149,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796763096157,
+          "event": "down",
+          "x": 92,
+          "y": 82,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763116424,
+          "event": "checked",
+          "checked": true
+        },
+        {
+          "at": 1796763116426,
+          "event": "release",
+          "x": 92,
+          "y": 165,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        }
+      ]
+    },
+    "drag-disabled": {
+      "upstream": ["menu/root/MenuRoot.test.tsx:3148"],
+      "loadAverage": [133.7, 100.7, 99.7],
+      "observed": {
+        "focusBeforeRelease": ["One"],
+        "releaseFocus": ["Two"],
+        "clicks": 0
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "trigger",
+          "cursorPx": [242, 216],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "move": "Two",
+          "cursorPx": [242, 432],
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1040, 2200],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796763149763,
+          "event": "down",
+          "x": 109,
+          "y": 120,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763149768,
+          "event": "release",
+          "x": 109,
+          "y": 120,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763156325,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796763156327,
+          "event": "down",
+          "x": 92,
+          "y": 82,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763167866,
+          "event": "release",
+          "x": 92,
+          "y": 165,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        }
+      ]
+    },
+    "drag-outside": {
+      "upstream": ["menu/root/MenuRoot.test.tsx:3184"],
+      "loadAverage": [124.7, 103.6, 100.9],
+      "observed": {
+        "calls": [
+          ["root", true, "trigger-press"],
+          ["root", false, "cancel-open"]
+        ],
+        "menuShown": false
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "trigger",
+          "cursorPx": [242, 216],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "move": [900, 2000],
+          "cursorPx": [899, 2000],
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1040, 2200],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796763189229,
+          "event": "down",
+          "x": 303,
+          "y": 120,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763189232,
+          "event": "release",
+          "x": 303,
+          "y": 120,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763195632,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796763195636,
+          "event": "down",
+          "x": 92,
+          "y": 82,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763202685,
+          "event": "open",
+          "target": "root",
+          "open": false,
+          "reason": "cancel-open"
+        },
+        {
+          "at": 1796763202689,
+          "event": "release",
+          "x": 343,
+          "y": 762,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        }
+      ]
+    },
+    "two-contained": {
+      "upstream": ["menu/root/MenuRoot.detached-triggers.test.tsx:551"],
+      "loadAverage": [104.0, 100.8, 100.0],
+      "observed": {
+        "clicks": 1,
+        "reopened": [["root", true, "trigger-press"]]
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "trigger-1",
+          "cursorPx": [242, 216],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "move": "submenu-trigger",
+          "cursorPx": [242, 432],
+          "buttons": 1
+        },
+        {
+          "move": "submenu-item",
+          "cursorPx": [671, 436],
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": "trigger-2",
+          "cursorPx": [242, 332],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1040, 2200],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796763226380,
+          "event": "down",
+          "x": 109,
+          "y": 160,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763226392,
+          "event": "release",
+          "x": 109,
+          "y": 160,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763234278,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796763234281,
+          "event": "down",
+          "x": 92,
+          "y": 82,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763242253,
+          "event": "open",
+          "target": "submenu",
+          "open": true,
+          "reason": "trigger-hover"
+        },
+        {
+          "at": 1796763251770,
+          "event": "item-click",
+          "id": "submenu-item"
+        },
+        {
+          "at": 1796763251771,
+          "event": "open",
+          "target": "root",
+          "open": false,
+          "reason": "item-press"
+        },
+        {
+          "at": 1796763251773,
+          "event": "open",
+          "target": "submenu",
+          "open": false,
+          "reason": "item-press"
+        },
+        {
+          "at": 1796763251774,
+          "event": "release",
+          "x": 255,
+          "y": 166,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763261685,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796763261687,
+          "event": "down",
+          "x": 92,
+          "y": 127,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763261866,
+          "event": "release",
+          "x": 92,
+          "y": 127,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        }
+      ]
+    },
+    "two-detached": {
+      "upstream": ["menu/root/MenuRoot.detached-triggers.test.tsx:551"],
+      "loadAverage": [99.5, 99.9, 99.7],
+      "observed": {
+        "clicks": 1,
+        "reopened": [["root", true, "trigger-press"]]
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "trigger-1",
+          "cursorPx": [242, 216],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "move": "submenu-trigger",
+          "cursorPx": [242, 432],
+          "buttons": 1
+        },
+        {
+          "move": "submenu-item",
+          "cursorPx": [671, 436],
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": "trigger-2",
+          "cursorPx": [242, 332],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1040, 2200],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796763283293,
+          "event": "down",
+          "x": 303,
+          "y": 160,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763283316,
+          "event": "release",
+          "x": 303,
+          "y": 160,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763289308,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796763289310,
+          "event": "down",
+          "x": 92,
+          "y": 82,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763296268,
+          "event": "open",
+          "target": "submenu",
+          "open": true,
+          "reason": "trigger-hover"
+        },
+        {
+          "at": 1796763304820,
+          "event": "item-click",
+          "id": "submenu-item"
+        },
+        {
+          "at": 1796763304820,
+          "event": "open",
+          "target": "root",
+          "open": false,
+          "reason": "item-press"
+        },
+        {
+          "at": 1796763304822,
+          "event": "open",
+          "target": "submenu",
+          "open": false,
+          "reason": "item-press"
+        },
+        {
+          "at": 1796763304823,
+          "event": "release",
+          "x": 255,
+          "y": 166,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763313252,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796763313253,
+          "event": "down",
+          "x": 92,
+          "y": 127,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763313376,
+          "event": "release",
+          "x": 92,
+          "y": 127,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        }
+      ]
+    },
+    "input-after-tap": {
+      "upstream": ["menu/filter-root/MenuFilterRoot.test.tsx:5459"],
+      "loadAverage": [69.7, 92.4, 97.0],
+      "observed": {
+        "focusAfterTap": ["child-input"],
+        "focusAfterEnter": ["parent-input"],
+        "calls": [["submenu", true, "trigger-hover"]]
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "more",
+          "cursorPx": [244, 443],
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1040, 2200],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796763334926,
+          "event": "down",
+          "x": 109,
+          "y": 200,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763334936,
+          "event": "release",
+          "x": 109,
+          "y": 200,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763348182,
+          "event": "open",
+          "target": "submenu",
+          "open": true,
+          "reason": "trigger-hover"
+        },
+        {
+          "at": 1796763356521,
+          "event": "down",
+          "x": 258,
+          "y": 172,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763356525,
+          "event": "release",
+          "x": 258,
+          "y": 172,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        }
+      ]
+    },
+    "input-plain-return": {
+      "upstream": ["menu/filter-root/MenuFilterRoot.test.tsx:5520"],
+      "loadAverage": [66.6, 88.2, 95.2],
+      "observed": {
+        "focusOnItem": ["Child"],
+        "focusBack": ["parent-input"],
+        "inputHighlighted": true
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "more",
+          "cursorPx": [244, 443],
+          "buttons": 0
+        },
+        {
+          "move": "Child",
+          "cursorPx": [675, 447],
+          "buttons": 0
+        },
+        {
+          "move": "more",
+          "cursorPx": [244, 443],
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1040, 2200],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796763383724,
+          "event": "down",
+          "x": 303,
+          "y": 200,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763383736,
+          "event": "release",
+          "x": 303,
+          "y": 200,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763393208,
+          "event": "open",
+          "target": "submenu",
+          "open": true,
+          "reason": "trigger-hover"
+        }
+      ]
+    },
+    "filter-veto": {
+      "upstream": ["menu/filter-root/MenuFilterRoot.test.tsx:4779"],
+      "loadAverage": [59.4, 83.3, 93.0],
+      "observed": {
+        "calls": [["root", true, "trigger-press"]],
+        "menuShown": false
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "trigger",
+          "cursorPx": [242, 216],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1040, 2200],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796763429436,
+          "event": "down",
+          "x": 109,
+          "y": 240,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763429442,
+          "event": "release",
+          "x": 109,
+          "y": 240,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763435827,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796763435827,
+          "event": "down",
+          "x": 92,
+          "y": 82,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763435908,
+          "event": "release",
+          "x": 92,
+          "y": 82,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        }
+      ]
+    },
+    "open-hover": {
+      "upstream": ["menu/filter-root/MenuFilterRoot.scoping.test.tsx:1063"],
+      "loadAverage": [69.6, 83.6, 92.8],
+      "observed": {
+        "afterExposed": true,
+        "reason": "trigger-hover"
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "trigger",
+          "cursorPx": [242, 216],
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1040, 2200],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796763454025,
+          "event": "down",
+          "x": 303,
+          "y": 240,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763454029,
+          "event": "release",
+          "x": 303,
+          "y": 240,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763458985,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-hover"
+        },
+        {
+          "at": 1796763459077,
+          "event": "mounted",
+          "id": "menu"
+        }
+      ]
+    },
+    "open-touch": {
+      "upstream": ["menu/filter-root/MenuFilterRoot.scoping.test.tsx:1173"],
+      "loadAverage": [72.7, 83.0, 92.2],
+      "observed": {
+        "afterExposed": true,
+        "reason": "trigger-press"
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1040, 2200],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796763484205,
+          "event": "down",
+          "x": 109,
+          "y": 280,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763484207,
+          "event": "release",
+          "x": 109,
+          "y": 280,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763488586,
+          "event": "down",
+          "x": 92,
+          "y": 82,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763488590,
+          "event": "open",
+          "target": "root",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796763488592,
+          "event": "release",
+          "x": 92,
+          "y": 82,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763488680,
+          "event": "mounted",
+          "id": "menu"
+        }
+      ]
+    },
+    "keepmounted-submenu": {
+      "upstream": ["menu/root/MenuRoot.test.tsx:4898"],
+      "loadAverage": [69.7, 81.8, 91.5],
+      "observed": {
+        "focusBefore": ["outside"],
+        "focusAfter": ["outside"],
+        "calls": [["submenu", true, "trigger-hover"]]
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "more",
+          "cursorPx": [242, 551],
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1040, 2200],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796763506291,
+          "event": "down",
+          "x": 303,
+          "y": 280,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763506295,
+          "event": "release",
+          "x": 303,
+          "y": 280,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763514741,
+          "event": "down",
+          "x": 92,
+          "y": 210,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763514756,
+          "event": "open",
+          "target": "submenu",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796763514759,
+          "event": "release",
+          "x": 92,
+          "y": 210,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763521403,
+          "event": "down",
+          "x": 92,
+          "y": 210,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763521403,
+          "event": "open",
+          "target": "submenu",
+          "open": false,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796763521404,
+          "event": "release",
+          "x": 92,
+          "y": 210,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763527574,
+          "event": "down",
+          "x": 92,
+          "y": 82,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763527586,
+          "event": "release",
+          "x": 92,
+          "y": 82,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763527595,
+          "event": "open",
+          "target": "root",
+          "open": false,
+          "reason": "outside-press"
+        },
+        {
+          "at": 1796763532299,
+          "event": "open",
+          "target": "submenu",
+          "open": true,
+          "reason": "trigger-hover"
+        }
+      ]
+    },
+    "pos-in-popover": {
+      "upstream": ["menu/positioner/MenuPositioner.test.tsx:768"],
+      "loadAverage": [57.0, 77.2, 89.4],
+      "observed": {
+        "focusBeforeEscape": ["menu-popup"],
+        "popoverNodeId": "_r_1_",
+        "nodeChanges": [
+          [true, "_r_1_", true],
+          [false, "_r_1_", true]
+        ]
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "popover-trigger",
+          "cursorPx": [242, 216],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": "menu-trigger",
+          "cursorPx": [244, 332],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "keys": ["ESCAPE"]
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1040, 2200],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796763549798,
+          "event": "down",
+          "x": 109,
+          "y": 320,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763549802,
+          "event": "release",
+          "x": 109,
+          "y": 320,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763549892,
+          "event": "popover-node-id",
+          "id": "_r_1_"
+        },
+        {
+          "at": 1796763556005,
+          "event": "down",
+          "x": 92,
+          "y": 82,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763556112,
+          "event": "open",
+          "target": "popover",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796763556114,
+          "event": "release",
+          "x": 92,
+          "y": 82,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763564096,
+          "event": "open",
+          "target": "menu",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796763564097,
+          "event": "down",
+          "x": 93,
+          "y": 127,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763564210,
+          "event": "node-open-change",
+          "open": true,
+          "parent": "_r_1_",
+          "positioner": true
+        },
+        {
+          "at": 1796763564279,
+          "event": "release",
+          "x": 93,
+          "y": 127,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763571106,
+          "event": "open",
+          "target": "menu",
+          "open": false,
+          "reason": "escape-key"
+        },
+        {
+          "at": 1796763571164,
+          "event": "node-open-change",
+          "open": false,
+          "parent": "_r_1_",
+          "positioner": true
+        }
+      ]
+    },
+    "menubar-contained": {
+      "upstream": ["menubar/Menubar.test.tsx:398"],
+      "loadAverage": [59.8, 75.5, 88.3],
+      "observed": {
+        "triggerFocus": ["file-trigger"],
+        "menuShownAfterTab": false,
+        "itemFocusAfterEnter": ["file-item-1"]
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "keys": ["TAB"]
+        },
+        {
+          "keys": ["ENTER"]
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1040, 2200],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796763588771,
+          "event": "down",
+          "x": 303,
+          "y": 320,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763588777,
+          "event": "release",
+          "x": 303,
+          "y": 320,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763595447,
+          "event": "open",
+          "target": "file",
+          "open": true,
+          "reason": "trigger-press"
+        }
+      ]
+    },
+    "menubar-detached": {
+      "upstream": ["menubar/Menubar.test.tsx:398"],
+      "loadAverage": [50.0, 71.8, 86.5],
+      "observed": {
+        "triggerFocus": ["file-trigger"],
+        "menuShownAfterTab": false,
+        "itemFocusAfterEnter": ["file-item-1"]
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "keys": ["TAB"]
+        },
+        {
+          "keys": ["ENTER"]
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1040, 2200],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796763615412,
+          "event": "down",
+          "x": 109,
+          "y": 360,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763615416,
+          "event": "release",
+          "x": 109,
+          "y": 360,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763628970,
+          "event": "open",
+          "target": "menubar-menu",
+          "open": true,
+          "reason": "trigger-press"
+        }
+      ]
+    },
+    "menubar-multiple": {
+      "upstream": ["menubar/Menubar.test.tsx:398"],
+      "loadAverage": [224.4, 110.6, 99.8],
+      "observed": {
+        "triggerFocus": ["file-trigger"],
+        "menuShownAfterTab": false,
+        "itemFocusAfterEnter": ["file-item-1"]
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "keys": ["TAB"]
+        },
+        {
+          "keys": ["ENTER"]
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1040, 2200],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796763668987,
+          "event": "down",
+          "x": 303,
+          "y": 360,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763669006,
+          "event": "release",
+          "x": 303,
+          "y": 360,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763676448,
+          "event": "open",
+          "target": "menubar-menu",
+          "open": true,
+          "reason": "trigger-press"
+        }
+      ]
+    },
+    "nested-tab": {
+      "upstream": ["menu/root/MenuRoot.test.tsx:1506"],
+      "loadAverage": [393.2, 165.7, 120.3],
+      "observed": {
+        "focusBefore": ["dialog-button"],
+        "focusAfter": [],
+        "menuMounted": true,
+        "dialogMounted": true
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "trigger",
+          "cursorPx": [540, 210],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": "dialog-trigger",
+          "cursorPx": [540, 422],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "keys": ["SHIFT_LEFT", "TAB"]
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1040, 2200],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796763706102,
+          "event": "down",
+          "x": 109,
+          "y": 400,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763706115,
+          "event": "release",
+          "x": 109,
+          "y": 400,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763712814,
+          "event": "open",
+          "target": "menu",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796763712819,
+          "event": "down",
+          "x": 206,
+          "y": 80,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763712986,
+          "event": "mounted",
+          "id": "menu"
+        },
+        {
+          "at": 1796763713094,
+          "event": "release",
+          "x": 206,
+          "y": 80,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763720690,
+          "event": "down",
+          "x": 206,
+          "y": 161,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763720787,
+          "event": "open",
+          "target": "dialog",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796763720788,
+          "event": "release",
+          "x": 206,
+          "y": 161,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763720816,
+          "event": "mounted",
+          "id": "dialog"
+        }
+      ]
+    },
+    "nested-alert": {
+      "upstream": ["menu/root/MenuRoot.test.tsx:1575"],
+      "loadAverage": [457.8, 215.6, 141.1],
+      "observed": {
+        "focusBefore": ["dialog-close"],
+        "focusAfter": ["dialog-close"],
+        "pointerOut": true
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "trigger",
+          "cursorPx": [540, 210],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": "dialog-trigger",
+          "cursorPx": [540, 422],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": [900, 2000],
+          "cursorPx": [899, 2000],
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1040, 2200],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796763741554,
+          "event": "down",
+          "x": 303,
+          "y": 400,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763741574,
+          "event": "release",
+          "x": 303,
+          "y": 400,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763747536,
+          "event": "open",
+          "target": "menu",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796763747538,
+          "event": "down",
+          "x": 206,
+          "y": 80,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763747611,
+          "event": "mounted",
+          "id": "menu"
+        },
+        {
+          "at": 1796763747657,
+          "event": "release",
+          "x": 206,
+          "y": 80,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763755471,
+          "event": "down",
+          "x": 206,
+          "y": 161,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763755554,
+          "event": "open",
+          "target": "dialog",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796763755557,
+          "event": "release",
+          "x": 206,
+          "y": 161,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763755660,
+          "event": "mounted",
+          "id": "dialog"
+        }
+      ]
+    },
+    "nested-pending": {
+      "upstream": ["menu/root/MenuRoot.test.tsx:1638"],
+      "loadAverage": [420.7, 233.9, 150.8],
+      "observed": {
+        "order": [
+          ["pointer-out", "dialog-trigger"],
+          ["focus", "dialog-close"]
+        ],
+        "focus": ["dialog-close"],
+        "focusAfter": ["dialog-close"]
+      },
+      "result": "passed",
+      "inputs": [
+        {
+          "move": "trigger",
+          "cursorPx": [540, 210],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": "dialog-trigger",
+          "cursorPx": [540, 422],
+          "buttons": 0
+        },
+        {
+          "buttons": 1
+        },
+        {
+          "buttons": 0
+        },
+        {
+          "move": [900, 2000],
+          "buttons": 0
+        },
+        {
+          "move": [1040, 2200],
+          "cursorPx": [1040, 2200],
+          "buttons": 0
+        }
+      ],
+      "callbacks": [
+        {
+          "at": 1796763776326,
+          "event": "down",
+          "x": 109,
+          "y": 440,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763776336,
+          "event": "release",
+          "x": 109,
+          "y": 440,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763782725,
+          "event": "open",
+          "target": "menu",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796763782729,
+          "event": "down",
+          "x": 206,
+          "y": 80,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763783020,
+          "event": "mounted",
+          "id": "menu"
+        },
+        {
+          "at": 1796763783148,
+          "event": "release",
+          "x": 206,
+          "y": 80,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763790804,
+          "event": "down",
+          "x": 206,
+          "y": 161,
+          "button": 0,
+          "buttons": 1,
+          "pointer": 0
+        },
+        {
+          "at": 1796763790889,
+          "event": "open",
+          "target": "dialog",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "at": 1796763790891,
+          "event": "release",
+          "x": 206,
+          "y": 161,
+          "button": 0,
+          "buttons": 0,
+          "pointer": 0
+        },
+        {
+          "at": 1796763790937,
+          "event": "mounted",
+          "id": "dialog"
+        }
+      ]
+    },
     "fsub-plain-filter": {
       "upstream": ["menu/filter-submenu-root/MenuFilterSubmenuRoot.test.tsx:695"],
+      "loadAverage": [396.9, 248.2, 159.4],
       "observed": {
         "initialFocus": ["First"],
         "highlighted": ["First"],
@@ -44,39 +1940,39 @@
       ],
       "callbacks": [
         {
-          "at": 1796696941191,
+          "at": 1796763814078,
           "event": "down",
-          "x": 109,
-          "y": 80,
+          "x": 303,
+          "y": 440,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796696941196,
+          "at": 1796763814103,
           "event": "release",
-          "x": 109,
-          "y": 80,
+          "x": 303,
+          "y": 440,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796696945846,
+          "at": 1796763819728,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796696952797,
+          "at": 1796763827257,
           "event": "open",
           "target": "submenu",
           "open": true,
           "reason": "list-navigation"
         },
         {
-          "at": 1796696957230,
+          "at": 1796763831972,
           "event": "open",
           "target": "submenu",
           "open": false,
@@ -86,6 +1982,7 @@
     },
     "fsub-filter-plain": {
       "upstream": ["menu/filter-submenu-root/MenuFilterSubmenuRoot.test.tsx:695"],
+      "loadAverage": [399.5, 267.8, 170.6],
       "observed": {
         "initialFocus": ["parent-input"],
         "highlighted": ["First"],
@@ -117,39 +2014,39 @@
       ],
       "callbacks": [
         {
-          "at": 1796696971285,
+          "at": 1796763846428,
           "event": "down",
-          "x": 303,
-          "y": 80,
+          "x": 109,
+          "y": 480,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796696971299,
+          "at": 1796763846439,
           "event": "release",
-          "x": 303,
-          "y": 80,
+          "x": 109,
+          "y": 480,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796696975938,
+          "at": 1796763850977,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796696982920,
+          "at": 1796763858052,
           "event": "open",
           "target": "submenu",
           "open": true,
           "reason": "list-navigation"
         },
         {
-          "at": 1796696987333,
+          "at": 1796763862536,
           "event": "open",
           "target": "submenu",
           "open": false,
@@ -159,6 +2056,7 @@
     },
     "fsub-filter-filter": {
       "upstream": ["menu/filter-submenu-root/MenuFilterSubmenuRoot.test.tsx:695"],
+      "loadAverage": [385.0, 277.3, 177.5],
       "observed": {
         "initialFocus": ["parent-input"],
         "highlighted": ["First"],
@@ -190,39 +2088,39 @@
       ],
       "callbacks": [
         {
-          "at": 1796697001867,
+          "at": 1796763883191,
           "event": "down",
-          "x": 109,
-          "y": 120,
+          "x": 303,
+          "y": 480,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697001878,
+          "at": 1796763883196,
           "event": "release",
-          "x": 109,
-          "y": 120,
+          "x": 303,
+          "y": 480,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697006552,
+          "at": 1796763887945,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796697013629,
+          "at": 1796763895918,
           "event": "open",
           "target": "submenu",
           "open": true,
           "reason": "list-navigation"
         },
         {
-          "at": 1796697018065,
+          "at": 1796763900491,
           "event": "open",
           "target": "submenu",
           "open": false,
@@ -232,6 +2130,7 @@
     },
     "popovers": {
       "upstream": ["menu/root/MenuRoot.detached-triggers.test.tsx:834"],
+      "loadAverage": [405.2, 293.9, 187.5],
       "observed": {
         "nestedFocus": ["nested"],
         "menuShown": false
@@ -255,63 +2154,63 @@
       ],
       "callbacks": [
         {
-          "at": 1796697032221,
+          "at": 1796763914188,
           "event": "down",
-          "x": 303,
-          "y": 120,
+          "x": 109,
+          "y": 520,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697032227,
+          "at": 1796763914194,
           "event": "release",
-          "x": 303,
-          "y": 120,
+          "x": 109,
+          "y": 520,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697032933,
+          "at": 1796763914885,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "imperative-action"
         },
         {
-          "at": 1796697032934,
+          "at": 1796763914886,
           "event": "handle",
           "id": "menu-trigger-1"
         },
         {
-          "at": 1796697034134,
+          "at": 1796763916084,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "imperative-action"
         },
         {
-          "at": 1796697034137,
+          "at": 1796763916085,
           "event": "handle",
           "id": "menu-trigger-2"
         },
         {
-          "at": 1796697043130,
+          "at": 1796763923652,
           "event": "open",
           "target": "submenu",
           "open": true,
           "reason": "list-navigation"
         },
         {
-          "at": 1796697045719,
+          "at": 1796763926292,
           "event": "open",
           "target": "root",
           "open": false,
           "reason": "item-press"
         },
         {
-          "at": 1796697045740,
+          "at": 1796763926294,
           "event": "open",
           "target": "submenu",
           "open": false,
@@ -321,6 +2220,7 @@
     },
     "submenu-enter": {
       "upstream": ["menu/submenu-trigger/MenuSubmenuTrigger.test.tsx:31"],
+      "loadAverage": [404.9, 302.7, 193.8],
       "observed": {
         "focusBeforeKey": ["submenu-trigger"],
         "key": "ENTER",
@@ -356,32 +2256,32 @@
       ],
       "callbacks": [
         {
-          "at": 1796697059662,
+          "at": 1796763940738,
           "event": "down",
-          "x": 109,
-          "y": 160,
+          "x": 303,
+          "y": 520,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697059664,
+          "at": 1796763940745,
           "event": "release",
-          "x": 109,
-          "y": 160,
+          "x": 303,
+          "y": 520,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697065469,
+          "at": 1796763946622,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796697065471,
+          "at": 1796763946625,
           "event": "down",
           "x": 92,
           "y": 82,
@@ -390,7 +2290,7 @@
           "pointer": 0
         },
         {
-          "at": 1796697065609,
+          "at": 1796763946765,
           "event": "release",
           "x": 92,
           "y": 82,
@@ -399,14 +2299,14 @@
           "pointer": 0
         },
         {
-          "at": 1796697072205,
+          "at": 1796763953419,
           "event": "open",
           "target": "submenu",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796697079278,
+          "at": 1796763960888,
           "event": "open",
           "target": "submenu",
           "open": true,
@@ -416,6 +2316,7 @@
     },
     "submenu-space": {
       "upstream": ["menu/submenu-trigger/MenuSubmenuTrigger.test.tsx:31"],
+      "loadAverage": [407.9, 314.5, 202.4],
       "observed": {
         "focusBeforeKey": ["submenu-trigger"],
         "key": "SPACE",
@@ -451,32 +2352,32 @@
       ],
       "callbacks": [
         {
-          "at": 1796697093640,
+          "at": 1796763978591,
           "event": "down",
-          "x": 109,
-          "y": 160,
+          "x": 303,
+          "y": 520,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697093646,
+          "at": 1796763978604,
           "event": "release",
-          "x": 109,
-          "y": 160,
+          "x": 303,
+          "y": 520,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697099448,
+          "at": 1796763984390,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796697099449,
+          "at": 1796763984392,
           "event": "down",
           "x": 92,
           "y": 82,
@@ -485,7 +2386,7 @@
           "pointer": 0
         },
         {
-          "at": 1796697099574,
+          "at": 1796763984660,
           "event": "release",
           "x": 92,
           "y": 82,
@@ -494,14 +2395,14 @@
           "pointer": 0
         },
         {
-          "at": 1796697106062,
+          "at": 1796763991353,
           "event": "open",
           "target": "submenu",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796697113002,
+          "at": 1796763998929,
           "event": "open",
           "target": "submenu",
           "open": true,
@@ -511,6 +2412,7 @@
     },
     "hover-escape-contained": {
       "upstream": ["menu/root/MenuRoot.test.tsx:1166"],
+      "loadAverage": [370.6, 318.7, 209.3],
       "observed": {
         "focusBeforeEscape": ["submenu-trigger"],
         "submenuShown": false,
@@ -545,32 +2447,32 @@
       ],
       "callbacks": [
         {
-          "at": 1796697125732,
+          "at": 1796764012557,
           "event": "down",
-          "x": 303,
-          "y": 200,
+          "x": 109,
+          "y": 600,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697125737,
+          "at": 1796764012573,
           "event": "release",
-          "x": 303,
-          "y": 200,
+          "x": 109,
+          "y": 600,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697131463,
+          "at": 1796764018454,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796697131465,
+          "at": 1796764018455,
           "event": "down",
           "x": 92,
           "y": 82,
@@ -579,7 +2481,7 @@
           "pointer": 0
         },
         {
-          "at": 1796697131740,
+          "at": 1796764018586,
           "event": "release",
           "x": 92,
           "y": 82,
@@ -588,14 +2490,14 @@
           "pointer": 0
         },
         {
-          "at": 1796697138192,
+          "at": 1796764025331,
           "event": "open",
           "target": "submenu",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796697145492,
+          "at": 1796764032461,
           "event": "open",
           "target": "submenu",
           "open": false,
@@ -605,6 +2507,7 @@
     },
     "shift-tab-contained": {
       "upstream": ["menu/root/MenuRoot.test.tsx:1307"],
+      "loadAverage": [279.1, 301.8, 207.5],
       "observed": {
         "focusBefore": ["item-4_1"],
         "focusAfter": ["submenu-trigger"],
@@ -645,32 +2548,32 @@
       ],
       "callbacks": [
         {
-          "at": 1796697159336,
+          "at": 1796764047693,
           "event": "down",
-          "x": 303,
-          "y": 200,
+          "x": 109,
+          "y": 600,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697159342,
+          "at": 1796764047702,
           "event": "release",
-          "x": 303,
-          "y": 200,
+          "x": 109,
+          "y": 600,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697165192,
+          "at": 1796764054572,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796697165202,
+          "at": 1796764054574,
           "event": "down",
           "x": 92,
           "y": 82,
@@ -679,7 +2582,7 @@
           "pointer": 0
         },
         {
-          "at": 1796697165344,
+          "at": 1796764054725,
           "event": "release",
           "x": 92,
           "y": 82,
@@ -688,14 +2591,14 @@
           "pointer": 0
         },
         {
-          "at": 1796697171833,
+          "at": 1796764061232,
           "event": "open",
           "target": "submenu",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796697182221,
+          "at": 1796764072037,
           "event": "open",
           "target": "submenu",
           "open": false,
@@ -705,6 +2608,7 @@
     },
     "hover-submenu-contained": {
       "upstream": ["menu/root/MenuRoot.test.tsx:2671"],
+      "loadAverage": [277.4, 297.7, 210.3],
       "observed": {
         "menu": true,
         "submenu": true
@@ -734,32 +2638,32 @@
       ],
       "callbacks": [
         {
-          "at": 1796697198048,
+          "at": 1796764090156,
           "event": "down",
-          "x": 303,
-          "y": 240,
+          "x": 109,
+          "y": 640,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697198053,
+          "at": 1796764090160,
           "event": "release",
-          "x": 303,
-          "y": 240,
+          "x": 109,
+          "y": 640,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697202606,
+          "at": 1796764094860,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796697209817,
+          "at": 1796764102176,
           "event": "open",
           "target": "submenu",
           "open": true,
@@ -769,6 +2673,7 @@
     },
     "third-level-contained": {
       "upstream": ["menu/root/MenuRoot.test.tsx:2721"],
+      "loadAverage": [229.9, 284.2, 208.9],
       "observed": {
         "submenu": true,
         "nested-submenu": false,
@@ -809,46 +2714,46 @@
       ],
       "callbacks": [
         {
-          "at": 1796697233050,
+          "at": 1796764125629,
           "event": "down",
-          "x": 303,
-          "y": 240,
+          "x": 109,
+          "y": 640,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697233054,
+          "at": 1796764125659,
           "event": "release",
-          "x": 303,
-          "y": 240,
+          "x": 109,
+          "y": 640,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697237688,
+          "at": 1796764130941,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796697245955,
+          "at": 1796764138254,
           "event": "open",
           "target": "submenu",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796697256778,
+          "at": 1796764145473,
           "event": "open",
           "target": "nested-submenu",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796697270014,
+          "at": 1796764153570,
           "event": "open",
           "target": "nested-submenu",
           "open": false,
@@ -858,8 +2763,9 @@
     },
     "pending-open-contained": {
       "upstream": ["menu/root/MenuRoot.test.tsx:3019"],
+      "loadAverage": [207.9, 269.5, 208.2],
       "observed": {
-        "childEnteredBeforeOpenMs": 109,
+        "childEnteredBeforeOpenMs": 133,
         "submenuShown": true,
         "openReason": "trigger-hover"
       },
@@ -891,25 +2797,25 @@
       ],
       "callbacks": [
         {
-          "at": 1796697298170,
+          "at": 1796764176287,
           "event": "down",
-          "x": 303,
-          "y": 280,
+          "x": 109,
+          "y": 680,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697298185,
+          "at": 1796764176293,
           "event": "release",
-          "x": 303,
-          "y": 280,
+          "x": 109,
+          "y": 680,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697311629,
+          "at": 1796764189615,
           "event": "open",
           "target": "submenu",
           "open": true,
@@ -919,6 +2825,7 @@
     },
     "hover-escape-detached": {
       "upstream": ["menu/root/MenuRoot.test.tsx:1166"],
+      "loadAverage": [203.7, 263.5, 207.8],
       "observed": {
         "focusBeforeEscape": ["submenu-trigger"],
         "submenuShown": false,
@@ -953,32 +2860,32 @@
       ],
       "callbacks": [
         {
-          "at": 1796697323867,
+          "at": 1796764216451,
           "event": "down",
-          "x": 109,
-          "y": 240,
+          "x": 303,
+          "y": 600,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697323872,
+          "at": 1796764216461,
           "event": "release",
-          "x": 109,
-          "y": 240,
+          "x": 303,
+          "y": 600,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697331398,
+          "at": 1796764222796,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796697331401,
+          "at": 1796764222797,
           "event": "down",
           "x": 92,
           "y": 82,
@@ -987,7 +2894,7 @@
           "pointer": 0
         },
         {
-          "at": 1796697333588,
+          "at": 1796764223257,
           "event": "release",
           "x": 92,
           "y": 82,
@@ -996,14 +2903,14 @@
           "pointer": 0
         },
         {
-          "at": 1796697343965,
+          "at": 1796764231211,
           "event": "open",
           "target": "submenu",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796697351904,
+          "at": 1796764238903,
           "event": "open",
           "target": "submenu",
           "open": false,
@@ -1013,6 +2920,7 @@
     },
     "shift-tab-detached": {
       "upstream": ["menu/root/MenuRoot.test.tsx:1307"],
+      "loadAverage": [258.1, 269.4, 213.2],
       "observed": {
         "focusBefore": ["item-4_1"],
         "focusAfter": ["submenu-trigger"],
@@ -1053,32 +2961,32 @@
       ],
       "callbacks": [
         {
-          "at": 1796697367742,
+          "at": 1796764260867,
           "event": "down",
-          "x": 109,
-          "y": 240,
+          "x": 303,
+          "y": 600,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697367754,
+          "at": 1796764260919,
           "event": "release",
-          "x": 109,
-          "y": 240,
+          "x": 303,
+          "y": 600,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697373597,
+          "at": 1796764267525,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796697373606,
+          "at": 1796764267527,
           "event": "down",
           "x": 92,
           "y": 82,
@@ -1087,7 +2995,7 @@
           "pointer": 0
         },
         {
-          "at": 1796697373770,
+          "at": 1796764267946,
           "event": "release",
           "x": 92,
           "y": 82,
@@ -1096,14 +3004,14 @@
           "pointer": 0
         },
         {
-          "at": 1796697380360,
+          "at": 1796764275660,
           "event": "open",
           "target": "submenu",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796697390888,
+          "at": 1796764286569,
           "event": "open",
           "target": "submenu",
           "open": false,
@@ -1113,6 +3021,7 @@
     },
     "hover-submenu-detached": {
       "upstream": ["menu/root/MenuRoot.test.tsx:2671"],
+      "loadAverage": [317.7, 284.8, 222.2],
       "observed": {
         "menu": true,
         "submenu": true
@@ -1142,32 +3051,32 @@
       ],
       "callbacks": [
         {
-          "at": 1796697407132,
+          "at": 1796764309424,
           "event": "down",
-          "x": 109,
-          "y": 280,
+          "x": 303,
+          "y": 640,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697407135,
+          "at": 1796764309442,
           "event": "release",
-          "x": 109,
-          "y": 280,
+          "x": 303,
+          "y": 640,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697411733,
+          "at": 1796764314352,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796697418771,
+          "at": 1796764322554,
           "event": "open",
           "target": "submenu",
           "open": true,
@@ -1177,6 +3086,7 @@
     },
     "third-level-detached": {
       "upstream": ["menu/root/MenuRoot.test.tsx:2721"],
+      "loadAverage": [320.8, 291.0, 227.7],
       "observed": {
         "submenu": true,
         "nested-submenu": false,
@@ -1217,46 +3127,46 @@
       ],
       "callbacks": [
         {
-          "at": 1796697439798,
+          "at": 1796764349145,
           "event": "down",
-          "x": 109,
-          "y": 280,
+          "x": 303,
+          "y": 640,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697439801,
+          "at": 1796764349162,
           "event": "release",
-          "x": 109,
-          "y": 280,
+          "x": 303,
+          "y": 640,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697444358,
+          "at": 1796764353953,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796697451417,
+          "at": 1796764361724,
           "event": "open",
           "target": "submenu",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796697458487,
+          "at": 1796764368922,
           "event": "open",
           "target": "nested-submenu",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796697465646,
+          "at": 1796764376389,
           "event": "open",
           "target": "nested-submenu",
           "open": false,
@@ -1266,8 +3176,9 @@
     },
     "pending-open-detached": {
       "upstream": ["menu/root/MenuRoot.test.tsx:3019"],
+      "loadAverage": [271.1, 283.9, 228.8],
       "observed": {
-        "childEnteredBeforeOpenMs": 109,
+        "childEnteredBeforeOpenMs": 125,
         "submenuShown": true,
         "openReason": "trigger-hover"
       },
@@ -1299,25 +3210,25 @@
       ],
       "callbacks": [
         {
-          "at": 1796697488164,
+          "at": 1796764402504,
           "event": "down",
-          "x": 109,
-          "y": 320,
+          "x": 303,
+          "y": 680,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697488169,
+          "at": 1796764402510,
           "event": "release",
-          "x": 109,
-          "y": 320,
+          "x": 303,
+          "y": 680,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697500945,
+          "at": 1796764416575,
           "event": "open",
           "target": "submenu",
           "open": true,
@@ -1327,6 +3238,7 @@
     },
     "filter-sweep": {
       "upstream": ["menu/filter-root/MenuFilterRoot.test.tsx:4384"],
+      "loadAverage": [227.1, 272.2, 226.5],
       "observed": {
         "submenuInputShown": false
       },
@@ -1366,32 +3278,32 @@
       ],
       "callbacks": [
         {
-          "at": 1796697514349,
+          "at": 1796764432169,
           "event": "down",
-          "x": 303,
-          "y": 160,
+          "x": 109,
+          "y": 560,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697514353,
+          "at": 1796764432175,
           "event": "release",
-          "x": 303,
-          "y": 160,
+          "x": 109,
+          "y": 560,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697520083,
+          "at": 1796764438695,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796697520085,
+          "at": 1796764438699,
           "event": "down",
           "x": 92,
           "y": 82,
@@ -1400,7 +3312,7 @@
           "pointer": 0
         },
         {
-          "at": 1796697520460,
+          "at": 1796764439846,
           "event": "release",
           "x": 92,
           "y": 82,
@@ -1409,14 +3321,14 @@
           "pointer": 0
         },
         {
-          "at": 1796697527793,
+          "at": 1796764463242,
           "event": "open",
           "target": "share",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796697538228,
+          "at": 1796764478454,
           "event": "open",
           "target": "share",
           "open": false,
@@ -1426,6 +3338,7 @@
     },
     "filter-leave": {
       "upstream": ["menu/filter-root/MenuFilterRoot.test.tsx:4395"],
+      "loadAverage": [359.7, 297.8, 239.1],
       "observed": {
         "submenuInputShown": false
       },
@@ -1470,32 +3383,32 @@
       ],
       "callbacks": [
         {
-          "at": 1796697552964,
+          "at": 1796764499728,
           "event": "down",
-          "x": 303,
-          "y": 160,
+          "x": 109,
+          "y": 560,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697552968,
+          "at": 1796764499733,
           "event": "release",
-          "x": 303,
-          "y": 160,
+          "x": 109,
+          "y": 560,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697558714,
+          "at": 1796764505722,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796697558715,
+          "at": 1796764505723,
           "event": "down",
           "x": 92,
           "y": 82,
@@ -1504,7 +3417,7 @@
           "pointer": 0
         },
         {
-          "at": 1796697558860,
+          "at": 1796764505886,
           "event": "release",
           "x": 92,
           "y": 82,
@@ -1513,14 +3426,14 @@
           "pointer": 0
         },
         {
-          "at": 1796697565266,
+          "at": 1796764512600,
           "event": "open",
           "target": "share",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796697578750,
+          "at": 1796764527254,
           "event": "open",
           "target": "share",
           "open": false,
@@ -1530,6 +3443,7 @@
     },
     "filter-reset": {
       "upstream": ["menu/filter-root/MenuFilterRoot.test.tsx:4407"],
+      "loadAverage": [408.6, 319.8, 250.6],
       "observed": {
         "submenuInputShown": false,
         "reopenedText": "",
@@ -1576,32 +3490,32 @@
       ],
       "callbacks": [
         {
-          "at": 1796697594115,
+          "at": 1796764548590,
           "event": "down",
-          "x": 303,
-          "y": 160,
+          "x": 109,
+          "y": 560,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697594121,
+          "at": 1796764548598,
           "event": "release",
-          "x": 303,
-          "y": 160,
+          "x": 109,
+          "y": 560,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697599869,
+          "at": 1796764554620,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796697599871,
+          "at": 1796764554622,
           "event": "down",
           "x": 92,
           "y": 82,
@@ -1610,7 +3524,7 @@
           "pointer": 0
         },
         {
-          "at": 1796697600147,
+          "at": 1796764554791,
           "event": "release",
           "x": 92,
           "y": 82,
@@ -1619,36 +3533,36 @@
           "pointer": 0
         },
         {
-          "at": 1796697606849,
+          "at": 1796764562149,
           "event": "open",
           "target": "share",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796697617641,
+          "at": 1796764573376,
           "event": "query",
           "value": "e"
         },
         {
-          "at": 1796697617717,
+          "at": 1796764573541,
           "event": "query",
           "value": "em"
         },
         {
-          "at": 1796697621764,
+          "at": 1796764577888,
           "event": "open",
           "target": "share",
           "open": false,
           "reason": "sibling-open"
         },
         {
-          "at": 1796697621864,
+          "at": 1796764578059,
           "event": "query",
           "value": ""
         },
         {
-          "at": 1796697629156,
+          "at": 1796764585972,
           "event": "open",
           "target": "share",
           "open": true,
@@ -1658,6 +3572,7 @@
     },
     "hover-into": {
       "upstream": ["menu/root/MenuRoot.test.tsx:2491"],
+      "loadAverage": [289.3, 305.1, 250.0],
       "observed": {
         "menu": true,
         "submenu": true
@@ -1692,32 +3607,32 @@
       ],
       "callbacks": [
         {
-          "at": 1796697651448,
+          "at": 1796764609468,
           "event": "down",
-          "x": 109,
-          "y": 200,
+          "x": 303,
+          "y": 560,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697651480,
+          "at": 1796764609471,
           "event": "release",
-          "x": 109,
-          "y": 200,
+          "x": 303,
+          "y": 560,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697656473,
+          "at": 1796764614512,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-hover"
         },
         {
-          "at": 1796697669398,
+          "at": 1796764625622,
           "event": "open",
           "target": "submenu",
           "open": true,
@@ -1727,6 +3642,7 @@
     },
     "context-shift-tab": {
       "upstream": ["context-menu/root/ContextMenuRoot.test.tsx:286"],
+      "loadAverage": [262.5, 296.6, 249.8],
       "observed": {
         "focusBefore": ["surface"],
         "focusInMenu": ["popup"],
@@ -1760,32 +3676,32 @@
       ],
       "callbacks": [
         {
-          "at": 1796697691264,
+          "at": 1796764658047,
           "event": "down",
-          "x": 303,
-          "y": 320,
+          "x": 109,
+          "y": 720,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697691269,
+          "at": 1796764658116,
           "event": "release",
-          "x": 303,
-          "y": 320,
+          "x": 109,
+          "y": 720,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697699383,
+          "at": 1796764666773,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796697699475,
+          "at": 1796764666886,
           "event": "release",
           "x": 142,
           "y": 140,
@@ -1794,7 +3710,7 @@
           "pointer": 0
         },
         {
-          "at": 1796697705883,
+          "at": 1796764673270,
           "event": "open",
           "target": "root",
           "open": false,
@@ -1804,6 +3720,7 @@
     },
     "context-tab": {
       "upstream": ["context-menu/root/ContextMenuRoot.test.tsx:315"],
+      "loadAverage": [251.7, 290.4, 249.7],
       "observed": {
         "focusBefore": ["surface"],
         "focusInMenu": ["popup"],
@@ -1837,32 +3754,32 @@
       ],
       "callbacks": [
         {
-          "at": 1796697721482,
+          "at": 1796764695704,
           "event": "down",
-          "x": 303,
-          "y": 320,
+          "x": 109,
+          "y": 720,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697721487,
+          "at": 1796764695710,
           "event": "release",
-          "x": 303,
-          "y": 320,
+          "x": 109,
+          "y": 720,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697729616,
+          "at": 1796764704727,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796697729703,
+          "at": 1796764704874,
           "event": "release",
           "x": 142,
           "y": 140,
@@ -1871,7 +3788,7 @@
           "pointer": 0
         },
         {
-          "at": 1796697736147,
+          "at": 1796764711547,
           "event": "open",
           "target": "root",
           "open": false,
@@ -1881,6 +3798,7 @@
     },
     "context-sub-trigger": {
       "upstream": ["context-menu/root/ContextMenuRoot.test.tsx:101"],
+      "loadAverage": [230.0, 280.8, 248.1],
       "observed": {
         "releaseReachedSubmenuTrigger": true,
         "submenuShown": false,
@@ -1912,37 +3830,28 @@
       ],
       "callbacks": [
         {
-          "at": 1796697751366,
+          "at": 1796764729443,
           "event": "down",
-          "x": 109,
-          "y": 360,
+          "x": 303,
+          "y": 720,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697751372,
-          "event": "release",
-          "x": 109,
-          "y": 360,
-          "button": 0,
-          "buttons": 0,
-          "pointer": 0
-        },
-        {
-          "at": 1796697757134,
+          "at": 1796764735254,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796697764564,
+          "at": 1796764743585,
           "event": "item-up",
           "id": "more"
         },
         {
-          "at": 1796697764565,
+          "at": 1796764743586,
           "event": "release",
           "x": 224,
           "y": 156,
@@ -1954,8 +3863,9 @@
     },
     "context-under": {
       "upstream": ["context-menu/root/ContextMenuRoot.test.tsx:151"],
+      "loadAverage": [204.4, 269.7, 245.2],
       "observed": {
-        "cursorPx": [395.057, 367.021],
+        "cursorPx": [395.06, 367.019],
         "itemBoundsPx": [395, 354, 815, 459],
         "menuShown": true,
         "calls": [["root", true, "trigger-press"]]
@@ -1981,37 +3891,37 @@
       ],
       "callbacks": [
         {
-          "at": 1796697776749,
+          "at": 1796764758316,
           "event": "down",
-          "x": 303,
-          "y": 360,
+          "x": 109,
+          "y": 760,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697776754,
+          "at": 1796764758328,
           "event": "release",
-          "x": 303,
-          "y": 360,
+          "x": 109,
+          "y": 760,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697784864,
+          "at": 1796764766770,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796697791096,
+          "at": 1796764773236,
           "event": "item-up",
           "id": "action"
         },
         {
-          "at": 1796697791097,
+          "at": 1796764773237,
           "event": "release",
           "x": 150,
           "y": 140,
@@ -2023,8 +3933,9 @@
     },
     "context-negative": {
       "upstream": ["context-menu/root/ContextMenuRoot.test.tsx:187"],
+      "loadAverage": [281.1, 281.2, 250.2],
       "observed": {
-        "cursorPx": [395.062, 367.021],
+        "cursorPx": [395.064, 367.019],
         "itemBoundsPx": [385, 357, 799, 462],
         "menuShown": true,
         "calls": [["root", true, "trigger-press"]]
@@ -2050,39 +3961,39 @@
       ],
       "callbacks": [
         {
-          "at": 1796697805483,
+          "at": 1796764796861,
           "event": "down",
-          "x": 109,
-          "y": 400,
+          "x": 303,
+          "y": 760,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697805489,
+          "at": 1796764796873,
           "event": "release",
-          "x": 109,
-          "y": 400,
+          "x": 303,
+          "y": 760,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697813481,
+          "at": 1796764805463,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796697819729,
+          "at": 1796764812530,
           "event": "item-up",
           "id": "action"
         },
         {
-          "at": 1796697819729,
+          "at": 1796764812532,
           "event": "release",
-          "x": 150,
+          "x": 151,
           "y": 140,
           "button": 2,
           "buttons": 0,
@@ -2092,8 +4003,9 @@
     },
     "context-early": {
       "upstream": ["context-menu/trigger/ContextMenuTrigger.test.tsx:98"],
+      "loadAverage": [354.9, 300.5, 258.7],
       "observed": {
-        "releaseAfterOpenMs": 296,
+        "releaseAfterOpenMs": 341,
         "releaseDp": [162, 580],
         "calls": [["root", true, "trigger-press"]],
         "releaseTargetPx": [425, 1523],
@@ -2129,32 +4041,32 @@
       ],
       "callbacks": [
         {
-          "at": 1796697833998,
+          "at": 1796764834908,
           "event": "down",
-          "x": 303,
-          "y": 400,
+          "x": 109,
+          "y": 800,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697834002,
+          "at": 1796764834916,
           "event": "release",
-          "x": 303,
-          "y": 400,
+          "x": 109,
+          "y": 800,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697842688,
+          "at": 1796764844165,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796697842984,
+          "at": 1796764844506,
           "event": "release",
           "x": 162,
           "y": 580,
@@ -2166,8 +4078,9 @@
     },
     "context-late": {
       "upstream": ["context-menu/trigger/ContextMenuTrigger.test.tsx:128"],
+      "loadAverage": [306.0, 296.1, 258.9],
       "observed": {
-        "releaseAfterOpenMs": 1016,
+        "releaseAfterOpenMs": 983,
         "releaseDp": [162, 580],
         "calls": [
           ["root", true, "trigger-press"],
@@ -2206,39 +4119,39 @@
       ],
       "callbacks": [
         {
-          "at": 1796697858515,
+          "at": 1796764863758,
           "event": "down",
-          "x": 303,
-          "y": 400,
+          "x": 109,
+          "y": 800,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697858523,
+          "at": 1796764863777,
           "event": "release",
-          "x": 303,
-          "y": 400,
+          "x": 109,
+          "y": 800,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697867098,
+          "at": 1796764873315,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796697868112,
+          "at": 1796764874296,
           "event": "open",
           "target": "root",
           "open": false,
           "reason": "cancel-open"
         },
         {
-          "at": 1796697868114,
+          "at": 1796764874298,
           "event": "release",
           "x": 162,
           "y": 580,
@@ -2250,8 +4163,9 @@
     },
     "context-unmount": {
       "upstream": ["context-menu/trigger/ContextMenuTrigger.test.tsx:207"],
+      "loadAverage": [275.3, 289.6, 257.8],
       "observed": {
-        "releaseAfterOpenMs": 1026,
+        "releaseAfterOpenMs": 1033,
         "releaseDp": [162, 580],
         "calls": [["root", true, "trigger-press"]],
         "releaseTargetPx": [425, 1523],
@@ -2288,36 +4202,36 @@
       ],
       "callbacks": [
         {
-          "at": 1796697883498,
+          "at": 1796764907329,
           "event": "down",
-          "x": 109,
-          "y": 440,
+          "x": 303,
+          "y": 800,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697883502,
+          "at": 1796764907338,
           "event": "release",
-          "x": 109,
-          "y": 440,
+          "x": 303,
+          "y": 800,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697892065,
+          "at": 1796764916738,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796697892151,
+          "at": 1796764917122,
           "event": "trigger-unmounted"
         },
         {
-          "at": 1796697893091,
+          "at": 1796764917771,
           "event": "release",
           "x": 162,
           "y": 580,
@@ -2329,6 +4243,7 @@
     },
     "drag-release": {
       "upstream": ["menu/popup/MenuPopup.test.tsx:367"],
+      "loadAverage": [243.9, 279.7, 255.8],
       "observed": {
         "menuShown": false,
         "finalFocus": ["mouse"],
@@ -2363,32 +4278,32 @@
       ],
       "callbacks": [
         {
-          "at": 1796697910898,
+          "at": 1796764942338,
           "event": "down",
-          "x": 303,
-          "y": 440,
+          "x": 109,
+          "y": 840,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697910903,
+          "at": 1796764942343,
           "event": "release",
-          "x": 303,
-          "y": 440,
+          "x": 109,
+          "y": 840,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697916881,
+          "at": 1796764948085,
           "event": "open",
           "target": "root",
           "open": true,
           "reason": "trigger-press"
         },
         {
-          "at": 1796697916882,
+          "at": 1796764948087,
           "event": "down",
           "x": 92,
           "y": 82,
@@ -2397,14 +4312,14 @@
           "pointer": 0
         },
         {
-          "at": 1796697924649,
+          "at": 1796764955657,
           "event": "open",
           "target": "root",
           "open": false,
           "reason": "item-press"
         },
         {
-          "at": 1796697924652,
+          "at": 1796764955660,
           "event": "release",
           "x": 92,
           "y": 125,
@@ -2413,7 +4328,7 @@
           "pointer": 0
         },
         {
-          "at": 1796697924702,
+          "at": 1796764955707,
           "event": "final-focus",
           "type": "mouse"
         }
@@ -2421,6 +4336,7 @@
     },
     "item-default": {
       "upstream": ["menu/item/MenuItem.test.tsx:58"],
+      "loadAverage": [210.7, 268.5, 252.6],
       "observed": {
         "focusAfterHover": ["start"],
         "focusWhileHeld": ["item"],
@@ -2459,25 +4375,25 @@
       ],
       "callbacks": [
         {
-          "at": 1796697938767,
+          "at": 1796764970454,
           "event": "down",
-          "x": 109,
-          "y": 480,
+          "x": 303,
+          "y": 840,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697938780,
+          "at": 1796764970459,
           "event": "release",
-          "x": 109,
-          "y": 480,
+          "x": 303,
+          "y": 840,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697944838,
+          "at": 1796764976369,
           "event": "down",
           "x": 86,
           "y": 104,
@@ -2486,7 +4402,7 @@
           "pointer": 0
         },
         {
-          "at": 1796697944935,
+          "at": 1796764976474,
           "event": "release",
           "x": 86,
           "y": 104,
@@ -2495,7 +4411,7 @@
           "pointer": 0
         },
         {
-          "at": 1796697952529,
+          "at": 1796764984773,
           "event": "down",
           "x": 86,
           "y": 146,
@@ -2504,17 +4420,17 @@
           "pointer": 0
         },
         {
-          "at": 1796697954913,
+          "at": 1796764987341,
           "event": "item-click",
           "id": "item"
         },
         {
-          "at": 1796697954914,
+          "at": 1796764987344,
           "event": "item-up",
           "id": "item"
         },
         {
-          "at": 1796697954914,
+          "at": 1796764987344,
           "event": "release",
           "x": 86,
           "y": 146,
@@ -2526,6 +4442,7 @@
     },
     "item-native": {
       "upstream": ["menu/item/MenuItem.test.tsx:58"],
+      "loadAverage": [197.3, 259.1, 249.7],
       "observed": {
         "focusAfterHover": ["start"],
         "focusWhileHeld": ["item"],
@@ -2559,25 +4476,25 @@
       ],
       "callbacks": [
         {
-          "at": 1796697966648,
+          "at": 1796765000254,
           "event": "down",
-          "x": 303,
-          "y": 480,
+          "x": 109,
+          "y": 880,
           "button": 0,
           "buttons": 1,
           "pointer": 0
         },
         {
-          "at": 1796697966653,
+          "at": 1796765000259,
           "event": "release",
-          "x": 303,
-          "y": 480,
+          "x": 109,
+          "y": 880,
           "button": 0,
           "buttons": 0,
           "pointer": 0
         },
         {
-          "at": 1796697972503,
+          "at": 1796765006537,
           "event": "down",
           "x": 86,
           "y": 104,
@@ -2586,7 +4503,7 @@
           "pointer": 0
         },
         {
-          "at": 1796697972591,
+          "at": 1796765006629,
           "event": "release",
           "x": 86,
           "y": 104,
@@ -2595,7 +4512,7 @@
           "pointer": 0
         },
         {
-          "at": 1796697980314,
+          "at": 1796765014337,
           "event": "down",
           "x": 86,
           "y": 146,
@@ -2604,17 +4521,17 @@
           "pointer": 0
         },
         {
-          "at": 1796697982697,
+          "at": 1796765016719,
           "event": "item-click",
           "id": "item"
         },
         {
-          "at": 1796697982698,
+          "at": 1796765016720,
           "event": "item-up",
           "id": "item"
         },
         {
-          "at": 1796697982698,
+          "at": 1796765016720,
           "event": "release",
           "x": 86,
           "y": 146,
@@ -2625,7 +4542,7 @@
       ]
     }
   },
-  "servedFixtureSha256": "6168c11b00a0fa5dd32e2ae73678a3c28fbbbfbbb4d460299b03ff509bf0978e",
+  "servedFixtureSha256": "fb367c69277da83118090106c7d2b58bc60ec0f32da55e80932457be01026294",
   "servedModules": {
     "dist/native/@exports/menu/index.js": "5880aa3b9c209459376737dea99bc65f2247a1ea57cc50486c3213cf2736c0bf",
     "dist/native/menu/index.js": "5ad7b2e54816853dadb5054563d526a1b461acb0b270ef1c509c10ad135dd77d",
@@ -2657,7 +4574,8 @@
     "dist/native/menu/filter-provider/MenuFilterProvider.js": "a217df09297aaf5a38b0b2f5f32f258c0eebbbee5dc1661defb2b74bce0b863d",
     "dist/native/menu/filter-root/MenuFilterRoot.js": "89d317a66c72c8eb79aee23661a21dc034e2885f6341ada3da86a6a5c2dbc552",
     "dist/native/menu/filter-root/useMenuFilterRoot.js": "d774d67904fd5f8fc0eac59a84523897a3542eb69cb67313a1dae3cdc928c7cd",
-    "dist/native/menu/root/MenuRoot.native.js": "c62f653decdfa0ee6c89a6492a684cd042c187bd70236a0431d8b1005295b65d",
+    "dist/native/menu/root/MenuRoot.native.js": "4407488f1552a1dfd137b893f51ac24f6e9d63a72132d013b8e08f96ee9946dd",
+    "dist/native/menubar/MenubarContext.js": "0ea5f4540eef9fb2460999735e4198e1a87b7791fe3ac271d9b8c60a6d1df59c",
     "dist/native/menu/store/MenuStore.native.js": "fceff0e9b64146245ad431326e2d6de47b8886c38af5a5c1241f9f28bcf9b1f5",
     "dist/native/menu/filter-root/moveHighlightFrom.js": "04cbfee38d92ae941b9a7488fc5054a37e9b73ee7cedca085e05f075d832d6c9",
     "dist/native/menu/utils/useSettledNativeMenuHighlight.native.js": "f24da0b95be34a2d27281fe4d8a14a7e4142b817a5275f2f3b87936d156d6a11",
@@ -2665,7 +4583,7 @@
     "dist/native/menu/filter-root/MenuFilterDropdown.native.js": "a2035f7415b640f1f90f417e41d4004eae161cb210023ffdee434d19a479bcf6",
     "dist/native/menu/filter-root/MenuFilterImpl.js": "b29d288ca50cdb60137bd1b17f553df15c232afde8231791fc57699501135a09",
     "dist/native/menu/filter-root/MenuFilterPopup.native.js": "8f33e8acba499f6d53f9149333425617b698c5c2db638ea27814b02bc34572de",
-    "dist/native/menu/popup/MenuPopup.native.js": "e5b3960c64c3d1a0617d4af98778d28bb3159f0261b3b0a4b954b660eb998ede",
+    "dist/native/menu/popup/MenuPopup.native.js": "fd07c14223107bb25d9ae7a420c9b5b171c61779d121aac2a1810776581a44e9",
     "dist/native/menu/submenu-root/MenuSubmenuRootContext.js": "788821bfa6a7c8612034f6663b3abedea913516d00f2c20b003ac8ecadf910a8",
     "dist/native/menu/input/nativeMenuInput.native.js": "ceae9a45d2c54bc3a3029c5af4184a8a038d0c3d84f322f402b32e65badaa904",
     "dist/native/menu/filter-root/MenuFilterList.native.js": "72fdce2a10441bcf20d8358094df76b5b91bf443087e3c9b13740fc8f93379a2",
@@ -2725,7 +4643,7 @@
     "dist/native/popover/utils/closePart.js": "b420f7d6f19e36331cca4aefeab712f694ba4e0777bad29ca436d2c0c0b94846",
     "dist/native/popover/description/PopoverDescription.js": "ad566c91653f7e4a09b4bbf4246dc60d78fc68cb00440dc80eaae1b650778008",
     "dist/native/popover/store/PopoverHandle.js": "5c2c229d2484871b4fa903838085dcc78cb58afe8f4d2a40ef9c6c1319591740",
-    "dist/native/popover/popup/PopoverPopup.native.js": "29fe4a932837dc25414b4f0e965cfd1478e0045cd97d1c800052375df0abb839",
+    "dist/native/popover/popup/PopoverPopup.native.js": "21baed6d11f7e9d199dced578d4c61db3d58178fe791b9520eda1201683cd4f1",
     "dist/native/popover/trigger/PopoverTrigger.native.js": "a734f7284ae36e57753339ca6f2341c97edf24514afea9815a2783a8ccecc90f",
     "dist/native/popover/utils/constants.js": "1af64be98556f0ed1e2a6b700b04dd576fb081bac7f6a1fe2e08cdc38dd86bd4",
     "dist/native/popover/root/PopoverRoot.native.js": "e83f4a0193fda84144e09202ea1190f23c8a15beda391693649fba7e0c3fadb8",
@@ -2748,9 +4666,14 @@
     "dist/native/context-menu/positioner/ContextMenuPositioner.js": "d9b7ae0e8f93cd91f8e042cea9f1935b5e1f6d53e6f0af815419f7e4a0612bf0",
     "dist/native/context-menu/root/ContextMenuRoot.native.js": "4b7b91b7f894d7f327f4b4f74c64267a988df2306793cdc52d9f82b641688b95",
     "dist/native/context-menu/trigger/ContextMenuTrigger.native.js": "0dbe523654c46fdacd039234b691d49f0c7c6e2842e7379da745cb401ba90dda",
-    "dist/native/context-menu/trigger/ContextMenuTriggerDataAttributes.js": "6278f64f8acd1326eeecb700964e44fbc35b8d1b5f21d72b86df917109a0c5e4"
+    "dist/native/context-menu/trigger/ContextMenuTriggerDataAttributes.js": "6278f64f8acd1326eeecb700964e44fbc35b8d1b5f21d72b86df917109a0c5e4",
+    "dist/native/@exports/menubar/index.js": "64a66180bcf0b2940563547e07d427f6eb9e8291291f9c86329223d2dcc078d3",
+    "dist/native/menubar/index.js": "2445b4797047a3e59353f162e388b098cba40d2a0eeb80431f7537ac2e2b9509",
+    "dist/native/menubar/Menubar.native.js": "8746750f1a29bc06ffeeadebe82fd9d60bb6b4df4f2e5e5227105bbb2b407079",
+    "dist/native/menubar/MenubarDataAttributes.js": "68352c65c60b48ca6c504a950e38524f903228a80de90c0281f7b773b5b3d163"
   },
-  "fixtureSourceCommit": "cf8bad43",
+  "previousReceiptSource": "b841991b",
+  "fixtureSourceCommit": "the commit that adds this receipt",
   "controls": [
     {
       "source": "98d868e3",
@@ -2845,32 +4768,69 @@
     },
     {
       "source": "e5ff9ac6",
+      "change": "Parent package at e5ff9ac6, without the two fixes. Rebuilt on the linked replay host.",
       "packages": {
         "react": "c3181487220f03a8d7a44cbeb957bbd55b224898116f84eb49c02eec28e0e1a0",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
-      "change": "Parent package at e5ff9ac6, without the two fixes.",
+      "appSha256": "2c8a39757453ecc6ba0c017a0a1d54f845552567da8f15c5fc6dfc8a03dd51f8",
       "results": {
         "submenu-enter": {
           "result": "failed",
           "error": "ENTER closed a menu",
           "callbacks": [
             {
-              "at": 1796693847392,
+              "at": 1796757506386,
+              "event": "down",
+              "x": 303,
+              "y": 520,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796757506400,
+              "event": "release",
+              "x": 303,
+              "y": 520,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796757512296,
               "event": "open",
               "target": "root",
               "open": true,
               "reason": "trigger-press"
             },
             {
-              "at": 1796693854241,
+              "at": 1796757512297,
+              "event": "down",
+              "x": 92,
+              "y": 82,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796757512534,
+              "event": "release",
+              "x": 92,
+              "y": 82,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796757519126,
               "event": "open",
               "target": "submenu",
               "open": true,
               "reason": "trigger-hover"
             },
             {
-              "at": 1796693861335,
+              "at": 1796757526704,
               "event": "open",
               "target": "submenu",
               "open": false,
@@ -2883,21 +4843,57 @@
           "error": "SPACE closed a menu",
           "callbacks": [
             {
-              "at": 1796693881442,
+              "at": 1796757547650,
+              "event": "down",
+              "x": 303,
+              "y": 520,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796757547661,
+              "event": "release",
+              "x": 303,
+              "y": 520,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796757553766,
               "event": "open",
               "target": "root",
               "open": true,
               "reason": "trigger-press"
             },
             {
-              "at": 1796693888264,
+              "at": 1796757553768,
+              "event": "down",
+              "x": 92,
+              "y": 82,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796757554054,
+              "event": "release",
+              "x": 92,
+              "y": 82,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796757560998,
               "event": "open",
               "target": "submenu",
               "open": true,
               "reason": "trigger-hover"
             },
             {
-              "at": 1796693895361,
+              "at": 1796757568369,
               "event": "open",
               "target": "submenu",
               "open": false,
@@ -2910,14 +4906,50 @@
           "error": "Expected focus on item-4_1, found ['menu']",
           "callbacks": [
             {
-              "at": 1796693913125,
+              "at": 1796757589770,
+              "event": "down",
+              "x": 109,
+              "y": 600,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796757589783,
+              "event": "release",
+              "x": 109,
+              "y": 600,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796757595796,
               "event": "open",
               "target": "root",
               "open": true,
               "reason": "trigger-press"
             },
             {
-              "at": 1796693919727,
+              "at": 1796757595798,
+              "event": "down",
+              "x": 92,
+              "y": 82,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796757596086,
+              "event": "release",
+              "x": 92,
+              "y": 82,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796757602771,
               "event": "open",
               "target": "submenu",
               "open": true,
@@ -2930,14 +4962,50 @@
           "error": "Expected focus on item-4_1, found ['menu']",
           "callbacks": [
             {
-              "at": 1796693958711,
+              "at": 1796757636647,
+              "event": "down",
+              "x": 303,
+              "y": 600,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796757636652,
+              "event": "release",
+              "x": 303,
+              "y": 600,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796757642412,
               "event": "open",
               "target": "root",
               "open": true,
               "reason": "trigger-press"
             },
             {
-              "at": 1796693965567,
+              "at": 1796757642416,
+              "event": "down",
+              "x": 92,
+              "y": 82,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796757642561,
+              "event": "release",
+              "x": 92,
+              "y": 82,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796757649082,
               "event": "open",
               "target": "submenu",
               "open": true,
@@ -2947,14 +5015,41 @@
         },
         "context-under": {
           "result": "failed",
-          "error": "The item (396, 381, 816, 486) is not under the cursor (396.079, 367.812)",
+          "error": "The item (393, 381, 813, 486) is not under the cursor (393.06, 367.487)",
           "callbacks": [
             {
-              "at": 1796694011559,
+              "at": 1796757684007,
+              "event": "down",
+              "x": 109,
+              "y": 760,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796757684015,
+              "event": "release",
+              "x": 109,
+              "y": 760,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796757691712,
               "event": "open",
               "target": "root",
               "open": true,
               "reason": "trigger-press"
+            },
+            {
+              "at": 1796757698110,
+              "event": "release",
+              "x": 150,
+              "y": 140,
+              "button": 2,
+              "buttons": 0,
+              "pointer": 0
             }
           ]
         },
@@ -2963,73 +5058,1407 @@
           "error": "[('root', True, 'trigger-press')]",
           "callbacks": [
             {
-              "at": 1796694038968,
+              "at": 1796757713783,
+              "event": "down",
+              "x": 109,
+              "y": 800,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796757713802,
+              "event": "release",
+              "x": 109,
+              "y": 800,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796757722985,
               "event": "open",
               "target": "root",
               "open": true,
               "reason": "trigger-press"
+            },
+            {
+              "at": 1796757723988,
+              "event": "release",
+              "x": 162,
+              "y": 580,
+              "button": 2,
+              "buttons": 0,
+              "pointer": 0
             }
           ]
         }
-      },
-      "hostNote": "Run on an earlier host APK whose native code came from another lane's cached project; not repeated on the rebuilt host."
+      }
     },
     {
       "source": "e5ff9ac6+menu-fixes, item focus removed",
+      "change": "Fixed package with only the item focus request on mouse pointer down removed from dist/native/menu/item/MenuItem.native.js. Rebuilt on the linked replay host.",
       "packages": {
         "react": "f7e00ff9521fb9c380134e0a5c7d773f19964ca53568a9f9598e2ffd217f345c",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
-      "change": "Fixed package with only the item focus request on mouse pointer down removed from dist/native/menu/item/MenuItem.native.js.",
+      "appSha256": "2c8a39757453ecc6ba0c017a0a1d54f845552567da8f15c5fc6dfc8a03dd51f8",
       "results": {
-        "item-default": {
-          "result": "failed",
-          "error": "Expected focus on item, found ['start']",
-          "callbacks": []
-        },
         "item-native": {
           "result": "failed",
           "error": "Expected focus on item, found ['start']",
-          "callbacks": []
+          "callbacks": [
+            {
+              "at": 1796758007744,
+              "event": "down",
+              "x": 109,
+              "y": 880,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796758007762,
+              "event": "release",
+              "x": 109,
+              "y": 880,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796758018373,
+              "event": "down",
+              "x": 86,
+              "y": 104,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796758018526,
+              "event": "release",
+              "x": 86,
+              "y": 104,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796758035345,
+              "event": "down",
+              "x": 86,
+              "y": 146,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796758051383,
+              "event": "item-click",
+              "id": "item"
+            },
+            {
+              "at": 1796758051387,
+              "event": "item-up",
+              "id": "item"
+            },
+            {
+              "at": 1796758051389,
+              "event": "release",
+              "x": 86,
+              "y": 146,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            }
+          ]
+        },
+        "item-default": {
+          "result": "failed",
+          "error": "Expected focus on item, found ['start']",
+          "callbacks": [
+            {
+              "at": 1796758739068,
+              "event": "down",
+              "x": 303,
+              "y": 840,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796758739122,
+              "event": "release",
+              "x": 303,
+              "y": 840,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796758747132,
+              "event": "down",
+              "x": 86,
+              "y": 104,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796758747309,
+              "event": "release",
+              "x": 86,
+              "y": 104,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796758756435,
+              "event": "down",
+              "x": 86,
+              "y": 146,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796758772929,
+              "event": "item-click",
+              "id": "item"
+            },
+            {
+              "at": 1796758772930,
+              "event": "item-up",
+              "id": "item"
+            },
+            {
+              "at": 1796758772930,
+              "event": "release",
+              "x": 86,
+              "y": 146,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            }
+          ]
         }
-      },
-      "hostNote": "Run on an earlier host APK whose native code came from another lane's cached project; not repeated on the rebuilt host."
+      }
     },
     {
       "source": "e5ff9ac6+menu-fixes, close type forced",
+      "change": "Fixed package with only the close type forced to keyboard in dist/native/utils/popups/focus/FloatingFocusManager.native.js. Rebuilt on the linked replay host.",
       "packages": {
         "react": "da17764baf2fe1f2c955f1de07038da3d9197d7f053a95a4b7d5e0255c5fad52",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
-      "change": "Fixed package with only the close type forced to keyboard in dist/native/utils/popups/focus/FloatingFocusManager.native.js.",
+      "appSha256": "2c8a39757453ecc6ba0c017a0a1d54f845552567da8f15c5fc6dfc8a03dd51f8",
       "results": {
         "drag-release": {
           "result": "failed",
           "error": "['keyboard']",
           "callbacks": [
             {
-              "at": 1796694190926,
+              "at": 1796758171003,
+              "event": "down",
+              "x": 109,
+              "y": 840,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796758171030,
+              "event": "release",
+              "x": 109,
+              "y": 840,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796758179598,
               "event": "open",
               "target": "root",
               "open": true,
               "reason": "trigger-press"
             },
             {
-              "at": 1796694198409,
+              "at": 1796758179603,
+              "event": "down",
+              "x": 92,
+              "y": 82,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796758189347,
+              "event": "open",
+              "target": "root",
+              "open": false,
+              "reason": "cancel-open"
+            },
+            {
+              "at": 1796758189441,
+              "event": "release",
+              "x": 0,
+              "y": 0,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796758190419,
+              "event": "final-focus",
+              "type": "keyboard"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "source": "b841991b",
+      "change": "Parent package without the guard on the pointer leave focus return, native code rebuilt from it. The race is intermittent: the third of three runs failed.",
+      "packages": {
+        "react": "5db230e8ace1e9a46d1bff4f9924fa13b0b4b0382d8cfbb18bcd9625f4e4bc0c",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "appSha256": "1e71eec2fe021de5c7d66d048789c6dd986cd35959e7b432ecc9853b43da3f52",
+      "results": {
+        "nested-pending": {
+          "result": "failed",
+          "error": "Expected focus on dialog-close, found ['menu']",
+          "callbacks": [
+            {
+              "at": 1796765204945,
+              "event": "down",
+              "x": 109,
+              "y": 440,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796765204955,
+              "event": "release",
+              "x": 109,
+              "y": 440,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796765210755,
+              "event": "open",
+              "target": "menu",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "at": 1796765210757,
+              "event": "down",
+              "x": 206,
+              "y": 80,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796765210847,
+              "event": "mounted",
+              "id": "menu"
+            },
+            {
+              "at": 1796765210892,
+              "event": "release",
+              "x": 206,
+              "y": 80,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796765218420,
+              "event": "down",
+              "x": 206,
+              "y": 161,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796765218486,
+              "event": "open",
+              "target": "dialog",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "at": 1796765218488,
+              "event": "release",
+              "x": 206,
+              "y": 161,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796765218519,
+              "event": "mounted",
+              "id": "dialog"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "source": "final package, no-rehover-patience",
+      "change": "The final package with one deliberate break: a hover open no longer ignores a quick click (menu/trigger/MenuTrigger).",
+      "packages": {
+        "react": "dc7336a199977378fda9812664a36fc8b51162ac6de08d6d92b96560ede4b2a0",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "appSha256": "0d2db3d7b3484117f8815d33aa744d20cf7c5b650acef0e6db53f3d1fcc186e4",
+      "results": {
+        "patient-rehover": {
+          "result": "failed",
+          "error": "[('root', True, 'trigger-hover'), ('root', False, 'trigger-hover'), ('root', True, 'trigger-hover'), ('root', False, 'trigger-press')]",
+          "callbacks": [
+            {
+              "at": 1796755492050,
+              "event": "down",
+              "x": 109,
+              "y": 80,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796755492061,
+              "event": "release",
+              "x": 109,
+              "y": 80,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796755498795,
+              "event": "open",
+              "target": "root",
+              "open": true,
+              "reason": "trigger-hover"
+            },
+            {
+              "at": 1796755504761,
+              "event": "open",
+              "target": "root",
+              "open": false,
+              "reason": "trigger-hover"
+            },
+            {
+              "at": 1796755510411,
+              "event": "open",
+              "target": "root",
+              "open": true,
+              "reason": "trigger-hover"
+            },
+            {
+              "at": 1796755510547,
+              "event": "down",
+              "x": 92,
+              "y": 82,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796755510560,
+              "event": "open",
+              "target": "root",
+              "open": false,
+              "reason": "trigger-press"
+            },
+            {
+              "at": 1796755510565,
+              "event": "release",
+              "x": 92,
+              "y": 82,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "source": "final package, no-hover-after-item",
+      "change": "The final package with one deliberate break: hover cannot reopen after an item press (useHoverTriggerInteraction).",
+      "packages": {
+        "react": "3369d8926861f9bbf1be72d1af559641bd15512472a2c1e0e036910418e0082c",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "appSha256": "0d2db3d7b3484117f8815d33aa744d20cf7c5b650acef0e6db53f3d1fcc186e4",
+      "results": {
+        "reopen-after-item": {
+          "result": "failed",
+          "error": "Expected {'menu': True}, saw {'menu': False}",
+          "callbacks": [
+            {
+              "at": 1796756555640,
+              "event": "down",
+              "x": 109,
+              "y": 80,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796756555667,
+              "event": "release",
+              "x": 109,
+              "y": 80,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796756561597,
+              "event": "open",
+              "target": "root",
+              "open": true,
+              "reason": "trigger-hover"
+            },
+            {
+              "at": 1796756561874,
+              "event": "down",
+              "x": 92,
+              "y": 82,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796756561876,
+              "event": "open",
+              "target": "root",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "at": 1796756561880,
+              "event": "release",
+              "x": 92,
+              "y": 82,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796756570022,
+              "event": "down",
+              "x": 92,
+              "y": 125,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796756570097,
               "event": "open",
               "target": "root",
               "open": false,
               "reason": "item-press"
             },
             {
-              "at": 1796694198456,
-              "event": "final-focus",
-              "type": "keyboard"
+              "at": 1796756570105,
+              "event": "release",
+              "x": 92,
+              "y": 125,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
             }
           ]
         }
+      }
+    },
+    {
+      "source": "final package, no-held-activation",
+      "change": "The final package with one deliberate break: a held release never activates an item (useNativeMenuOpenMethod).",
+      "packages": {
+        "react": "0a9202e70edbaebf7826bfdcae311297d349a63b21d1cebd46340af7b6858283",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
-      "hostNote": "Run on an earlier host APK whose native code came from another lane's cached project; not repeated on the rebuilt host."
+      "appSha256": "0d2db3d7b3484117f8815d33aa744d20cf7c5b650acef0e6db53f3d1fcc186e4",
+      "results": {
+        "drag-checkbox": {
+          "result": "failed",
+          "error": "Not checked once",
+          "callbacks": [
+            {
+              "at": 1796755576125,
+              "event": "down",
+              "x": 303,
+              "y": 80,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796755576129,
+              "event": "release",
+              "x": 303,
+              "y": 80,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796755582763,
+              "event": "open",
+              "target": "root",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "at": 1796755582764,
+              "event": "down",
+              "x": 92,
+              "y": 82,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796755596841,
+              "event": "release",
+              "x": 92,
+              "y": 165,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            }
+          ]
+        },
+        "two-contained": {
+          "result": "failed",
+          "error": "Expected {'menu': False, 'submenu': False}, saw {'menu': True, 'submenu': True}",
+          "callbacks": [
+            {
+              "at": 1796755629334,
+              "event": "down",
+              "x": 109,
+              "y": 160,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796755629337,
+              "event": "release",
+              "x": 109,
+              "y": 160,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796755635229,
+              "event": "open",
+              "target": "root",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "at": 1796755635231,
+              "event": "down",
+              "x": 92,
+              "y": 82,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796755641945,
+              "event": "open",
+              "target": "submenu",
+              "open": true,
+              "reason": "trigger-hover"
+            },
+            {
+              "at": 1796755650815,
+              "event": "release",
+              "x": 256,
+              "y": 166,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            }
+          ]
+        },
+        "two-detached": {
+          "result": "failed",
+          "error": "Expected {'menu': False, 'submenu': False}, saw {'menu': True, 'submenu': True}",
+          "callbacks": [
+            {
+              "at": 1796755681700,
+              "event": "down",
+              "x": 303,
+              "y": 160,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796755681709,
+              "event": "release",
+              "x": 303,
+              "y": 160,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796755688012,
+              "event": "open",
+              "target": "root",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "at": 1796755688015,
+              "event": "down",
+              "x": 92,
+              "y": 82,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796755694962,
+              "event": "open",
+              "target": "submenu",
+              "open": true,
+              "reason": "trigger-hover"
+            },
+            {
+              "at": 1796755704001,
+              "event": "release",
+              "x": 256,
+              "y": 166,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "source": "final package, no-backdrop-release",
+      "change": "The final package with one deliberate break: a held release on the backdrop does not cancel (useNativeMenuOpenMethod).",
+      "packages": {
+        "react": "7b491ff8e339239778fe09516f161563ce2db0ed9734bfcc10fd37124a932b3c",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "appSha256": "0d2db3d7b3484117f8815d33aa744d20cf7c5b650acef0e6db53f3d1fcc186e4",
+      "results": {
+        "drag-outside": {
+          "result": "failed",
+          "error": "Expected {'menu': False}, saw {'menu': True}",
+          "callbacks": [
+            {
+              "at": 1796755747129,
+              "event": "down",
+              "x": 303,
+              "y": 120,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796755747154,
+              "event": "release",
+              "x": 303,
+              "y": 120,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796755753311,
+              "event": "open",
+              "target": "root",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "at": 1796755753313,
+              "event": "down",
+              "x": 92,
+              "y": 82,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796755759465,
+              "event": "release",
+              "x": 343,
+              "y": 762,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "source": "final package, disabled-unfocusable",
+      "change": "The final package with one deliberate break: disabled items are not focusable (menu/item/useMenuItem).",
+      "packages": {
+        "react": "402a482a3fb0995174483f941ee81064d2df740a8ace58179358daec6cf222d0",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "appSha256": "0d2db3d7b3484117f8815d33aa744d20cf7c5b650acef0e6db53f3d1fcc186e4",
+      "results": {
+        "drag-disabled": {
+          "result": "failed",
+          "error": "Expected focus on Two, found ['One']",
+          "callbacks": [
+            {
+              "at": 1796755812021,
+              "event": "down",
+              "x": 109,
+              "y": 120,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796755812092,
+              "event": "release",
+              "x": 109,
+              "y": 120,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796755819362,
+              "event": "open",
+              "target": "root",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "at": 1796755819363,
+              "event": "down",
+              "x": 92,
+              "y": 82,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796755829503,
+              "event": "release",
+              "x": 92,
+              "y": 165,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "source": "final package, submenu-takes-focus",
+      "change": "The final package with one deliberate break: a hover-opened submenu focuses its popup (menu/popup/MenuPopup).",
+      "packages": {
+        "react": "99e80603bdd15614d8af72fedbd4fb2f2627b3aeee3a6cf9d09662871bc15f57",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "appSha256": "0d2db3d7b3484117f8815d33aa744d20cf7c5b650acef0e6db53f3d1fcc186e4",
+      "results": {
+        "keepmounted-submenu": {
+          "result": "failed",
+          "error": "Focus should stay outside the menu: ['submenu']",
+          "callbacks": [
+            {
+              "at": 1796756645100,
+              "event": "down",
+              "x": 303,
+              "y": 280,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796756645106,
+              "event": "release",
+              "x": 303,
+              "y": 280,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796756653432,
+              "event": "down",
+              "x": 92,
+              "y": 210,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796756653451,
+              "event": "open",
+              "target": "submenu",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "at": 1796756653455,
+              "event": "release",
+              "x": 92,
+              "y": 210,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796756659895,
+              "event": "down",
+              "x": 92,
+              "y": 210,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796756659895,
+              "event": "open",
+              "target": "submenu",
+              "open": false,
+              "reason": "trigger-press"
+            },
+            {
+              "at": 1796756659896,
+              "event": "release",
+              "x": 92,
+              "y": 210,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796756665863,
+              "event": "down",
+              "x": 92,
+              "y": 82,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796756665865,
+              "event": "release",
+              "x": 92,
+              "y": 82,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796756665866,
+              "event": "open",
+              "target": "root",
+              "open": false,
+              "reason": "outside-press"
+            },
+            {
+              "at": 1796756670628,
+              "event": "open",
+              "target": "submenu",
+              "open": true,
+              "reason": "trigger-hover"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "source": "final package, no-input-handoff",
+      "change": "The final package with one deliberate break: the parent popup never returns focus to its editor (useFilterDropdownPopup).",
+      "packages": {
+        "react": "f9b968ceb118a07de007ce1029f91d4bab77e5cdc5dbb30e85b98348fa348e83",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "appSha256": "0d2db3d7b3484117f8815d33aa744d20cf7c5b650acef0e6db53f3d1fcc186e4",
+      "results": {
+        "input-after-tap": {
+          "result": "failed",
+          "error": "Expected focus on parent-input, found ['child-input']",
+          "callbacks": [
+            {
+              "at": 1796755956050,
+              "event": "down",
+              "x": 109,
+              "y": 200,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796755956060,
+              "event": "release",
+              "x": 109,
+              "y": 200,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796755968137,
+              "event": "open",
+              "target": "submenu",
+              "open": true,
+              "reason": "trigger-hover"
+            },
+            {
+              "at": 1796755977003,
+              "event": "down",
+              "x": 258,
+              "y": 172,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796755977330,
+              "event": "release",
+              "x": 258,
+              "y": 172,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            }
+          ]
+        },
+        "input-plain-return": {
+          "result": "failed",
+          "error": "Expected focus on parent-input, found []",
+          "callbacks": [
+            {
+              "at": 1796756018020,
+              "event": "down",
+              "x": 303,
+              "y": 200,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796756018029,
+              "event": "release",
+              "x": 303,
+              "y": 200,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796756028678,
+              "event": "open",
+              "target": "submenu",
+              "open": true,
+              "reason": "trigger-hover"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "source": "final package, veto-ignored",
+      "change": "The final package with one deliberate break: a canceled opening still opens (utils/popups/store).",
+      "packages": {
+        "react": "52ee32e9447e2b3c1b457e12cbacb3d7a845f086273d340932e8e8988c6bcf2b",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "appSha256": "0d2db3d7b3484117f8815d33aa744d20cf7c5b650acef0e6db53f3d1fcc186e4",
+      "results": {
+        "filter-veto": {
+          "result": "failed",
+          "error": "The vetoed menu appeared",
+          "callbacks": [
+            {
+              "at": 1796756092544,
+              "event": "down",
+              "x": 109,
+              "y": 240,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796756092547,
+              "event": "release",
+              "x": 109,
+              "y": 240,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796756099384,
+              "event": "open",
+              "target": "root",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "at": 1796756099387,
+              "event": "down",
+              "x": 92,
+              "y": 82,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796756099702,
+              "event": "mounted",
+              "id": "menu"
+            },
+            {
+              "at": 1796756099915,
+              "event": "release",
+              "x": 92,
+              "y": 82,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "source": "final package, trap-all",
+      "change": "The final package with one deliberate break: every Menu portal is modal (menu/portal/MenuPortal).",
+      "packages": {
+        "react": "c9166f7d47e5974b7b04470743f6c1295912bb2a13e728e290aa4e86e176fc7c",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "appSha256": "0ddfe9ce6dead58eea68a5173d5b079a0350cc286a555a582cd2e033a991a369",
+      "results": {
+        "open-hover": {
+          "result": "failed",
+          "error": "The outside field is not exposed: ['Rename', 'menu', 'parent-input']",
+          "callbacks": [
+            {
+              "at": 1796765064257,
+              "event": "down",
+              "x": 303,
+              "y": 240,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796765064275,
+              "event": "release",
+              "x": 303,
+              "y": 240,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796765069786,
+              "event": "open",
+              "target": "root",
+              "open": true,
+              "reason": "trigger-hover"
+            },
+            {
+              "at": 1796765069901,
+              "event": "mounted",
+              "id": "menu"
+            }
+          ]
+        },
+        "open-touch": {
+          "result": "failed",
+          "error": "The outside field is not exposed: ['Rename', 'menu', 'parent-input']",
+          "callbacks": [
+            {
+              "at": 1796765090438,
+              "event": "down",
+              "x": 109,
+              "y": 280,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796765090443,
+              "event": "release",
+              "x": 109,
+              "y": 280,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796765094503,
+              "event": "down",
+              "x": 92,
+              "y": 82,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796765094506,
+              "event": "open",
+              "target": "root",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "at": 1796765094508,
+              "event": "release",
+              "x": 92,
+              "y": 82,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796765094583,
+              "event": "mounted",
+              "id": "menu"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "source": "final package, no-close-node-event",
+      "change": "The final package with one deliberate break: closing emits no nodeOpenChange (menu/positioner/MenuPositioner).",
+      "packages": {
+        "react": "03b3cab4c620ff4f219c0f47cc24f1c33af74a5386dcb87650f6aa220919e45e",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "appSha256": "0d2db3d7b3484117f8815d33aa744d20cf7c5b650acef0e6db53f3d1fcc186e4",
+      "results": {
+        "pos-in-popover": {
+          "result": "failed",
+          "error": "Expected [(True, '_r_1_', True), (False, '_r_1_', True)], got [(True, '_r_1_', True)]",
+          "callbacks": [
+            {
+              "at": 1796756232487,
+              "event": "down",
+              "x": 109,
+              "y": 320,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796756232497,
+              "event": "release",
+              "x": 109,
+              "y": 320,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796756232606,
+              "event": "popover-node-id",
+              "id": "_r_1_"
+            },
+            {
+              "at": 1796756238686,
+              "event": "down",
+              "x": 92,
+              "y": 82,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796756238784,
+              "event": "open",
+              "target": "popover",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "at": 1796756238785,
+              "event": "release",
+              "x": 92,
+              "y": 82,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796756247542,
+              "event": "open",
+              "target": "menu",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "at": 1796756247546,
+              "event": "down",
+              "x": 93,
+              "y": 127,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796756247668,
+              "event": "node-open-change",
+              "open": true,
+              "parent": "_r_1_",
+              "positioner": true
+            },
+            {
+              "at": 1796756247743,
+              "event": "release",
+              "x": 93,
+              "y": 127,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796756254214,
+              "event": "open",
+              "target": "menu",
+              "open": false,
+              "reason": "escape-key"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "source": "final package, menubar-focus-opens",
+      "change": "The final package with one deliberate break: focusing a menubar trigger opens its menu (menu/trigger/MenuTrigger).",
+      "packages": {
+        "react": "02a45b0ef920cf59e354d0e8b9ebc7436ec8ab4e04a571a3ffd4c5336dc97b9c",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "appSha256": "0d2db3d7b3484117f8815d33aa744d20cf7c5b650acef0e6db53f3d1fcc186e4",
+      "results": {
+        "menubar-contained": {
+          "result": "failed",
+          "error": "Tab should not open file menu: [('file', True, 'trigger-focus')]",
+          "callbacks": [
+            {
+              "at": 1796756289344,
+              "event": "down",
+              "x": 303,
+              "y": 320,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796756289356,
+              "event": "release",
+              "x": 303,
+              "y": 320,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796756291716,
+              "event": "open",
+              "target": "file",
+              "open": true,
+              "reason": "trigger-focus"
+            }
+          ]
+        },
+        "menubar-detached": {
+          "result": "failed",
+          "error": "Tab should not open file menu: [('menubar-menu', True, 'trigger-focus')]",
+          "callbacks": [
+            {
+              "at": 1796756307948,
+              "event": "down",
+              "x": 109,
+              "y": 360,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796756307953,
+              "event": "release",
+              "x": 109,
+              "y": 360,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796756310011,
+              "event": "open",
+              "target": "menubar-menu",
+              "open": true,
+              "reason": "trigger-focus"
+            }
+          ]
+        },
+        "menubar-multiple": {
+          "result": "failed",
+          "error": "Tab should not open file menu: [('menubar-menu', True, 'trigger-focus')]",
+          "callbacks": [
+            {
+              "at": 1796756334266,
+              "event": "down",
+              "x": 303,
+              "y": 360,
+              "button": 0,
+              "buttons": 1,
+              "pointer": 0
+            },
+            {
+              "at": 1796756334272,
+              "event": "release",
+              "x": 303,
+              "y": 360,
+              "button": 0,
+              "buttons": 0,
+              "pointer": 0
+            },
+            {
+              "at": 1796756336548,
+              "event": "open",
+              "target": "menubar-menu",
+              "open": true,
+              "reason": "trigger-focus"
+            }
+          ]
+        }
+      }
     }
   ]
 }
