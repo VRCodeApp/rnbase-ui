@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Linking, Platform, Pressable, ScrollView, Settings, StyleSheet, Text, TextInput, View } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
 import { Combobox } from "@rnbase-ui/react/combobox";
 import { Drawer } from "@rnbase-ui/react/drawer";
 import { Menu } from "@rnbase-ui/react/menu";
@@ -429,6 +430,95 @@ function FocusKeys() {
   );
 }
 
+/** A nonmodal drawer opened by swipe with an outside Button for TalkBack activation. */
+function SwipeVirtualClick() {
+  return (
+    <View style={styles.screen}>
+      <Button
+        testID="outside"
+        accessibilityLabel="Outside"
+        style={styles.outside}
+        onPress={() => log("outsidePress", {})}
+      >
+        <Text>Outside</Text>
+      </Button>
+      <Drawer.Root modal={false} onOpenChange={change}>
+        <Area />
+        <Drawer.Portal>
+          <Drawer.Viewport>
+            <Popup initialFocus={false} style={{ height: "auto" }}>
+              <Text>Drawer popup</Text>
+            </Popup>
+          </Drawer.Viewport>
+        </Drawer.Portal>
+      </Drawer.Root>
+    </View>
+  );
+}
+
+/** A parent drawer with snap points whose content grows while a taller nested drawer is open. */
+function NestedHeightStretch() {
+  const [stretched, setStretched] = React.useState(false);
+  return (
+    <View style={styles.screen}>
+      <Button
+        testID="stretch"
+        style={styles.outside}
+        onPress={() => setStretched(true)}
+      >
+        <Text>Stretch</Text>
+      </Button>
+      <Drawer.Root
+        open
+        modal={false}
+        snapPoints={["50px", "100px"]}
+        defaultSnapPoint="50px"
+        onOpenChange={change}
+      >
+        <Drawer.Portal>
+          <Drawer.Viewport>
+            <Drawer.Popup
+              testID="parent-popup"
+              initialFocus={false}
+              style={[styles.popup, { height: "auto" }]}
+              onLayout={({ nativeEvent }) => observe("popup-layout", nativeEvent.layout)}
+              render={(host) => {
+                const flat = StyleSheet.flatten(host.style);
+                const translate = Array.isArray(flat?.transform)
+                  ? flat.transform.find((t) => "translateY" in t)?.translateY ?? 0
+                  : 0;
+                observe("parent-snap", { translateY: translate });
+                return <View {...host} />;
+              }}
+            >
+              <View
+                testID="parent-top"
+                collapsable={false}
+                style={{ height: stretched ? 150 : 100 }}
+              >
+                <Text>Parent drawer</Text>
+              </View>
+              <Drawer.Root open modal={false}>
+                <Drawer.Portal>
+                  <Drawer.Viewport>
+                    <Drawer.Popup
+                      testID="child-popup"
+                      initialFocus={false}
+                      style={[styles.popup, { height: 200 }]}
+                    >
+                      <Text>Child drawer</Text>
+                    </Drawer.Popup>
+                  </Drawer.Viewport>
+                </Drawer.Portal>
+              </Drawer.Root>
+            </Drawer.Popup>
+          </Drawer.Viewport>
+        </Drawer.Portal>
+      </Drawer.Root>
+    </View>
+  );
+}
+
 const scenes = {
   "nested-swipe": () => <NestedSwipe />,
   "keyboard-transfer": () => <KeyboardTransfer />,
@@ -440,6 +530,8 @@ const scenes = {
   "focus-disabled": () => <FocusOpen popupProps={{ initialFocus: false }} />,
   "focus-keys": () => <FocusKeys />,
   "focus-keys-hosted": () => <FocusKeys />,
+  "swipe-virtual-click": () => <SwipeVirtualClick />,
+  "nested-height-stretch": () => <NestedHeightStretch />,
   "swipe-open": () => <SwipeOpen />,
   // Upstream's popup is sized by its content.
   "swipe-open-content": () => <SwipeOpen popupStyle={{ height: "auto" }} />,

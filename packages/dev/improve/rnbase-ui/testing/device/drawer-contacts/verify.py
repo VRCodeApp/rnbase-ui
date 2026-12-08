@@ -200,11 +200,30 @@ def key_propagation(v):
 
 
 CHECKS["focus-keys"] = key_propagation
-# Under a PortalHost the wrapping View is no native ancestor of the popup, so no key reaches it.
-CHECKS["focus-keys-hosted"] = lambda v: {
-    "editor receives both keys": keys(v, "fieldKey", 0, float("inf")) == ["ArrowDown", "a"],
-    "no key reaches the View around the root": keys(v, "outerKey", 0, float("inf")) == [],
+CHECKS["focus-keys-hosted"] = key_propagation
+CHECKS["swipe-virtual-click"] = lambda v: {
+    **outside_dismissal(v),
+    "outside button activated once": len(v.of("outsidePress")) == 1,
 }
+def nested_height_stretch(v):
+    initial = v.marks["initial"]["after"]
+    initial_layouts = [e["height"] for e in v.of("popup-layout", until=initial) if e["height"] > 0]
+    stretched_layouts = [e["height"] for e in v.of("popup-layout", after=initial)]
+    initial_snaps = v.of("parent-snap", until=initial)
+    final_snaps = v.of("parent-snap")
+    return {
+        "initial popup height is ~100 and snap translateY matches ~50": bool(initial_layouts)
+        and abs(initial_layouts[-1] - 100) < 2
+        and bool(initial_snaps)
+        and abs(initial_snaps[-1]["translateY"] - (initial_layouts[-1] - 50)) < 2,
+        "popup layout stretches to ~150 while snap translateY stays ~50": bool(stretched_layouts)
+        and abs(stretched_layouts[-1] - 150) < 2
+        and bool(final_snaps)
+        and abs(final_snaps[-1]["translateY"] - (initial_layouts[-1] - 50)) < 2,
+    }
+
+
+CHECKS["nested-height-stretch"] = nested_height_stretch
 
 
 def nested_threshold(v):
@@ -239,7 +258,10 @@ CHECKS["keyboard-transfer"] = lambda v: {
 CHECKS["keyboard-closed"] = lambda v: {
     "drawer closed and stayed mounted": v.opens == [(False, "close-press")]
     and any(not e["open"] for e in v.of("popup")),
-    "retained field never takes focus": focus_events(v, "inside") == []
+    "retained field takes no focus after closing": [
+        e for e in focus_events(v, "inside") if e["n"] > v.marks["closed"]["after"]
+    ]
+    == []
     and v.marks["touched"]["focused"] != ["inside"],
 }
 def no_focus_after_touch(v, name):

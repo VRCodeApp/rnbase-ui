@@ -133,6 +133,65 @@ class Android:
     def accessibility_click(self, label):
         run(*self.adb, "shell", f"CLASSPATH=/data/local/tmp/contact.jar app_process / Click '{label}'")
 
+    def talkback_activate(self, test_id):
+        width, height = 1080, 2400
+        talkback = "com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService"
+
+        def send(*events):
+            run(*self.adb, "emu", "event", "send", *events, "EV_SYN:0:0")
+
+        def point(tx, ty):
+            return (
+                f"EV_ABS:ABS_MT_POSITION_X:{tx * 32767 // width}",
+                f"EV_ABS:ABS_MT_POSITION_Y:{ty * 32767 // height}",
+            )
+
+        def down(tx, ty):
+            send(
+                "EV_ABS:ABS_MT_SLOT:0",
+                "EV_ABS:ABS_MT_TRACKING_ID:1",
+                *point(tx, ty),
+                "EV_ABS:ABS_MT_PRESSURE:200",
+                "EV_ABS:ABS_MT_TOUCH_MAJOR:100",
+            )
+
+        def up():
+            send("EV_ABS:ABS_MT_PRESSURE:0", "EV_ABS:ABS_MT_TRACKING_ID:-1")
+
+        def swipe(start, end):
+            down(start, 1400)
+            for index in range(1, 13):
+                send(*point(start + (end - start) * index // 12, 1400))
+            up()
+            time.sleep(2.5)
+
+        def double_tap():
+            for _ in range(2):
+                down(540, 1800)
+                up()
+            time.sleep(2.5)
+
+        def set_tb(enabled):
+            if enabled:
+                run(*self.adb, "shell", "settings", "put", "secure", "enabled_accessibility_services", talkback)
+            else:
+                run(*self.adb, "shell", "settings", "delete", "secure", "enabled_accessibility_services")
+            run(*self.adb, "shell", "settings", "put", "secure", "accessibility_enabled", "1" if enabled else "0")
+
+        set_tb(False)
+        run(
+            *self.adb, "shell", "pm", "set-permission-flags", talkback.split("/")[0],
+            "android.permission.POST_NOTIFICATIONS", "user-set", "user-fixed", check=False,
+        )
+        try:
+            set_tb(True)
+            time.sleep(7.0)
+            swipe(150, 950)
+            double_tap()
+        finally:
+            set_tb(False)
+            time.sleep(1.0)
+
     def disable_ime(self):
         """Disable every enabled input method, and return them so they can be restored."""
         enabled = run(*self.adb, "shell", "ime", "list", "-s").split()
@@ -236,7 +295,7 @@ def scroll_list(device):
 
 def replay(device, case):
     device.launch(case["scene"])
-    ready = "ready" if case["scene"] in ("focus-default", "focus-disabled", "focus-popover", "focus-menu", "keyboard-transfer") else "area" if case["scene"] in ("swipe-open", "swipe-open-content", "swipe-area-only") else "popup-layout"
+    ready = "ready" if case["scene"] in ("focus-default", "focus-disabled", "focus-popover", "focus-menu", "keyboard-transfer") else "area" if case["scene"] in ("swipe-open", "swipe-open-content", "swipe-area-only", "swipe-virtual-click") else "popup-layout"
     wait_for(device, lambda e: e["type"] == ready, f"{case['key']} {ready}")
     time.sleep(1.5)
     record = {"key": case["key"], "file": case["file"], "line": case["line"], "scene": case["scene"]}
@@ -265,6 +324,10 @@ def replay(device, case):
             device.accessibility_click(step[1])
             record["accessibilityClick"] = step[1]
             time.sleep(1.0)
+        elif step[0] == "talkback-activate":
+            device.talkback_activate(step[1])
+            record["talkbackActivate"] = step[1]
+            time.sleep(0.8)
         elif step[0] == "without-ime":
             ime = device.disable_ime()
             record["disabledInputMethods"] = ime

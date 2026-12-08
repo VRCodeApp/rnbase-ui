@@ -7,6 +7,7 @@ receipt.py scratch-dir android-fingerprint --ignore commit > swipe-ignore.json
 receipt.py scratch-dir android-fingerprint --focus commit > popup-focus.json
 receipt.py scratch-dir android-fingerprint --nested commit > nested-swipe.json
 receipt.py scratch-dir android-fingerprint --keyboard commit > keyboard-focus.json
+receipt.py scratch-dir android-fingerprint --candidates commit > candidates.json
 
 scratch-dir holds android.json, ios.json, modules-<platform>.json, one control-<name>.json,
 modules-control-<name>.json and control-<name>/ tarballs for each control, packs-fix2/ with the
@@ -52,7 +53,7 @@ def observed(record):
         "callbacks": [
             {k: e[k] for k in ("type", "open", "reason", "point") if k in e}
             for e in events
-            if e["type"] in ("openChange", "snapChange", "click")
+            if e["type"] in ("openChange", "snapChange", "click", "outsidePress")
         ],
         "backdropSwiping": [e["swiping"] for e in of("backdrop")],
         "visibleAtMarks": {m["name"]: m["visible"] for m in record["marks"]},
@@ -87,6 +88,11 @@ def observed(record):
     scrolls = of("scroll")
     if scrolls:
         result["lastScroll"] = {k: scrolls[-1][k] for k in ("name", "x", "y")}
+    layouts = of("popup-layout")
+    snaps = of("parent-snap")
+    if snaps:
+        result["popupLayouts"] = [{"height": e["height"], "y": e["y"]} for e in layouts]
+        result["parentSnaps"] = [e["translateY"] for e in snaps]
     return result
 
 
@@ -161,6 +167,44 @@ def with_controls(scratch, host, commit, run, names):
     }
 
 
+def candidates(scratch, host, commit):
+    """Assemble Drawer candidate replays (145, 238, 1157, 3932) and verify failing controls."""
+    del host["ios"]
+    host["android"]["featureFlags"] = {"enableKeyEvents": True}
+    records = load(scratch / "cur-batch.json")
+    for key, record in records.items():
+        if observed(record)["failedChecks"]:
+            raise SystemExit(f"Main case {key} failed: {observed(record)['failedChecks']}")
+    expected_failures = {
+        "no-portal-key-bubble": ("focus-keys-hosted",),
+        "let-navigation-bubble": ("focus-keys", "focus-keys-hosted"),
+        "closed-hit-testable": ("keyboard-closed",),
+        "no-a11y-outside-dismiss": ("swipe-virtual-click",),
+        "no-nested-height-guard": ("nested-height-stretch",),
+    }
+    controls = {}
+    for name, must_fail in expected_failures.items():
+        broken = load(scratch / f"ctl-{name}.json")
+        cases_out = {key: observed(record) for key, record in broken.items()}
+        for key in must_fail:
+            if not cases_out[key]["failedChecks"]:
+                raise SystemExit(f"Control {name} did not fail {key}")
+        controls[name] = {
+            "tarballs": load(scratch / f"modules-ctl-{name}.json")["tarballs"],
+            "cases": cases_out,
+        }
+    return {
+        "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+        "packageSource": commit,
+        "host": host,
+        "android": {
+            "modules": load(scratch / "modules-android-cur.json"),
+            "cases": {key: observed(record) for key, record in records.items()},
+        },
+        "controls": controls,
+    }
+
+
 def main():
     scratch, fingerprint = pathlib.Path(sys.argv[1]), sys.argv[2]
     receipt = {
@@ -186,6 +230,10 @@ def main():
     if "--nested" in sys.argv:
         replay = against_parent(scratch, receipt["host"], sys.argv[-1], "nested", "ctl-n", "neverClaim")
         json.dump(replay, sys.stdout, indent=1)
+        print()
+        return
+    if "--candidates" in sys.argv:
+        json.dump(candidates(scratch, receipt["host"], sys.argv[-1]), sys.stdout, indent=1)
         print()
         return
     if "--keyboard" in sys.argv:

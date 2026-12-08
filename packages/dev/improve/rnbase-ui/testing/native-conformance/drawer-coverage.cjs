@@ -67,6 +67,13 @@ const ignoredLines = new Set([745]);
 const focused = "popup-focus.json";
 const nested = "nested-swipe.json";
 const keyboardFocus = "keyboard-focus.json";
+const candidates = "candidates.json";
+const candidateLines = new Set([
+  `${popup}:145`,
+  `${popup}:238`,
+  `${swipeArea}:1157`,
+  `${keyboardProvider}:3932`,
+]);
 /** @type {[path: string, line: number, name: string, scenes: string[], platform: string][]} */
 const installedContacts = [
   [
@@ -259,9 +266,38 @@ const installedContacts = [
     ["focus-disabled"],
     androidFabric,
   ],
+  [
+    popup,
+    145,
+    "stops composite navigation keys from escaping the popup",
+    ["focus-keys", "focus-keys-hosted"],
+    androidFabric,
+  ],
+  [
+    popup,
+    238,
+    "keeps the last measured popup height while nested content stretches it",
+    ["nested-height-stretch"],
+    androidFabric,
+  ],
+  [
+    swipeArea,
+    1157,
+    "allows a later pointerless virtual click to dismiss when the release has no click",
+    ["swipe-virtual-click"],
+    androidFabric,
+  ],
+  [
+    keyboardProvider,
+    3932,
+    "ignores a directly captured touch target while a closed drawer remains mounted",
+    ["keyboard-closed"],
+    androidFabric,
+  ],
 ];
 
 function installedReceipt(path, line) {
+  if (candidateLines.has(`${path}:${line}`)) return candidates;
   if (path === popup) return focused;
   if (path === keyboardProvider) return keyboardFocus;
   if (path === viewport && line === 1446) return nested;

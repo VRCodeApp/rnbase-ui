@@ -10,7 +10,10 @@ import tarfile
 
 PAN = "package/dist/native/drawer/viewport/useNativeDrawerPan.native.js"
 VIEWPORT = "package/dist/native/drawer/viewport/DrawerViewport.native.js"
+DIALOG_VIEWPORT = "package/dist/native/dialog/viewport/DialogViewport.native.js"
 POPUP = "package/dist/native/drawer/popup/DrawerPopup.native.js"
+FLOATING_PORTAL = "package/dist/native/utils/popups/portal/FloatingPortal.native.js"
+PORTAL_HOST = "package/dist/native/utils/popups/portal/NativePortalHost.native.js"
 
 CONTROLS = {
     # No drawer surface ever becomes the responder.
@@ -54,6 +57,7 @@ CONTROLS = {
     ),
     # A closed viewport and popup that stay hit testable.
     "closed-hit-testable": [
+        (DIALOG_VIEWPORT, [("style: !open ? { pointerEvents: 'none' } : undefined,", "style: undefined,")]),
         (VIEWPORT, [('pointerEvents: open ? "box-none" : "none",', 'pointerEvents: "box-none",')]),
         (POPUP, [('pointerEvents: opening ? "none" : undefined,',
                   'pointerEvents: "auto",\n                inert: false,')]),
@@ -76,6 +80,40 @@ CONTROLS = {
     "let-navigation-bubble": (
         POPUP,
         [("COMPOSITE_KEYS.has(event.key ?? event.nativeEvent.key)", "COMPOSITE_KEYS.has(event.key)")],
+    ),
+    # Unstopped keys inside a PortalHost never forward to the declaration's logical ancestors.
+    "no-portal-key-bubble": (
+        FLOATING_PORTAL,
+        [
+            (
+                'onKeyDown: destination\n                    ? (event) => forwardPortalKeyEvent(source.current, contentRef.current, "onKeyDown", event)\n                    : undefined,',
+                "onKeyDown: undefined,",
+            ),
+        ],
+    ),
+    # Nested drawer height changes overwrite the parent popup's measured snap height.
+    "no-nested-height-guard": (
+        POPUP,
+        [
+            (
+                "if (popupHeight === 0 || (!hasNestedDrawer && !stretched)) {",
+                "if (true) {",
+            ),
+        ],
+    ),
+    # Accessibility / pointerless clicks on an outside control do not dismiss open drawers.
+    "no-a11y-outside-dismiss": (
+        PORTAL_HOST,
+        [
+            (
+                "const announceActivation = useStableCallback((target, owner) => {",
+                "const announceActivation = useStableCallback((target, owner) => { return undefined;",
+            ),
+            (
+                ": inScope ? activation?.layer : undefined;",
+                ": undefined;",
+            ),
+        ],
     ),
 }
 

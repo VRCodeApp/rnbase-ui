@@ -403,4 +403,28 @@ CASES = [
         "keyboard-outside",
         [("drag-nodes", "finger", "inside", "outside"), ("mark", "lifted")],
     ),
+    case(
+        "swipe-virtual-click",
+        AREA,
+        1157,
+        "swipe-virtual-click",
+        [
+            ("contact", "finger", OPEN),
+            ("mark", "opened"),
+            ("talkback-activate", "outside"),
+            ("mark", "activated"),
+        ],
+    ),
+    case(
+        "nested-height-stretch",
+        POPUP,
+        238,
+        "nested-height-stretch",
+        [
+            ("mark", "initial"),
+            ("press-node", "mouse", "stretch"),
+            ("wait", 0.6),
+            ("mark", "stretched"),
+        ],
+    ),
 ]
