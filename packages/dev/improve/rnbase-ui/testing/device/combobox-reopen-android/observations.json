@@ -1310,5 +1310,52 @@
       "combobox/input/ComboboxInput.native.js": "bf9ad4f571d5655583d595d26f73210951974d78b0832d7a2327bf6bb80c3e22",
       "combobox/popup/ComboboxPopup.native.js": "e59e04f560b4acc83a0d91c41cafbe97a9d891934538095106a85258b9070c2b"
     }
+  },
+  "rebuiltControls": {
+    "appSha256": "005e217dde4f6401c00e0aeb746eabcf864775d187b69a5b5da85fd5305b049b",
+    "note": "Built from the 61918f92 packages on an app whose autolinking points at its own installed library. Each control failed on a behavior check.",
+    "no-release": {
+      "reactPackageSha256": "9cdd2c9ee72d49a005376be7b6a9cf9c3f8053b5fcc9cd5ab4cf098bfaa42780",
+      "results": {
+        "mirrored-clear": "controlled reopen: expected {'phase': 'open', 'editor': 'apple', 'options': ['apple', 'apricot', 'banana']}, observed {'options': ['apple']}",
+        "multiple-reclose": "Second close emitted [{'scene': 'multiple-reclose', 'event': 'input', 'value': '', 'reason': 'input-clear', 'isItemPress': False, 'type': None, 'canceled': False}]",
+        "controlled-reopen": "Second close emitted [{'scene': 'controlled-reopen', 'event': 'input', 'value': '', 'reason': 'input-clear', 'isItemPress': False, 'type': None, 'canceled': False}]",
+        "mirrored-blank": "typed: expected {'options': ['apple', 'apricot']}, observed {'options': ['apple', 'apricot', 'banana']}",
+        "selection-reopens": "reopened: expected {'phase': 'open', 'editor': 'apple', 'options': ['apple', 'apricot', 'banana']}, observed {'options': ['apple']}",
+        "pending-clear": "reopened: expected {'phase': 'open', 'editor': ''}, observed {'editor': 'app'}",
+        "deferred-clear": "reopened: expected {'phase': 'open', 'editor': '', 'options': ['apple', 'apricot', 'banana']}, observed {'editor': 'zz', 'options': []}"
+      }
+    },
+    "no-freeze": {
+      "reactPackageSha256": "6c9367ecfed83898f5e8979cf5fa1393706e973dde21c2759ee6019d1fe4e44b",
+      "results": {
+        "mirrored-clear": "controlled reopen: expected {'phase': 'open', 'editor': 'apple', 'options': ['apple', 'apricot', 'banana']}, observed {'options': ['apple']}",
+        "multiple-reclose": "Second close emitted [{'scene': 'multiple-reclose', 'event': 'input', 'value': '', 'reason': 'input-clear', 'isItemPress': False, 'type': None, 'canceled': False}]",
+        "controlled-reopen": "Second close emitted [{'scene': 'controlled-reopen', 'event': 'input', 'value': '', 'reason': 'input-clear', 'isItemPress': False, 'type': None, 'canceled': False}]",
+        "mirrored-blank": "reopened: expected {'phase': 'open', 'editor': '', 'options': ['apple', 'apricot', 'banana']}, observed {'editor': 'apple', 'options': ['apple']}",
+        "selection-reopens": "reopened: expected {'phase': 'open', 'editor': 'apple', 'options': ['apple', 'apricot', 'banana']}, observed {'options': ['apple']}",
+        "pending-clear": "reopened: expected {'phase': 'open', 'editor': ''}, observed {'editor': 'app'}",
+        "stable-content": "cleared while ending: expected {'phase': 'ending', 'editor': '', 'options': ['apple', 'apricot']}, observed {'options': ['apple', 'apricot', 'banana']}",
+        "deferred-clear": "reopened: expected {'phase': 'open', 'editor': '', 'options': ['apple', 'apricot', 'banana']}, observed {'editor': 'zz', 'options': []}"
+      }
+    },
+    "clear-always": {
+      "reactPackageSha256": "b07beaa07fdd0e351e25d5467c25c5bef6dc51f398a29ae1ed145cc7cb308720",
+      "results": {
+        "typed-query": "typing reopened: expected {'phase': 'open', 'editor': 'apb', 'options': [], 'empty': 'No matches'}, observed {'editor': '', 'options': ['Apple', 'Banana'], 'empty': None}",
+        "refetch": "reopened: expected {'phase': 'open', 'editor': 'app'}, observed {'editor': ''}",
+        "typing-reopens": "typing reopened: expected {'phase': 'open', 'editor': 'apple', 'options': ['apple']}, observed {'editor': '', 'options': ['apple', 'apricot', 'banana']}",
+        "sync-refresh": "typing reopened: expected {'phase': 'open', 'editor': 'a'}, observed {'editor': ''}",
+        "preset": "preset reopen: expected {'phase': 'open', 'editor': 'banana'}, observed {'editor': ''}",
+        "selection-reopens": "reopened: expected {'phase': 'open', 'editor': 'apple', 'options': ['apple', 'apricot', 'banana']}, observed {'editor': ''}",
+        "controlled-empty": "Reopen emitted [{'scene': 'controlled-empty', 'event': 'input', 'value': '', 'reason': 'input-clear', 'isItemPress': None, 'type': 'base-ui', 'canceled': False}]"
+      }
+    },
+    "keep-closed-input": {
+      "reactPackageSha256": "0369d419ee2993754fe15677856bb1b720a506cfcb2609983da5867b4900aadc",
+      "results": {
+        "outside-release": "reopened: expected {'phase': 'open', 'editor': '', 'options': ['apple', 'apricot', 'banana']}, observed {'editor': 'app', 'options': ['apple']}"
+      }
+    }
   }
 }

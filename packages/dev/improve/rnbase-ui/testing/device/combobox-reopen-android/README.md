@@ -35,7 +35,7 @@ Two arrangements differ from upstream. The 6293 popup has no trigger or outside 
 
 ## Native code correction
 
-Until 2026-12-08 the Android app here compiled the library's Java from a different scratch app, because a copied autolinking cache named it. The JavaScript was the recorded package. All matched scenes passed again on a correctly linked app. See `relinkedNative` in `observations.json`.
+Until 2026-12-08 the Android app here compiled the library's Java from a different scratch app, because a copied autolinking cache named it. The JavaScript was the recorded package. All matched scenes passed again on a correctly linked app. See `relinkedNative` in `observations.json`. The Android controls were also rebuilt on that app, and each failed on a behavior check. See `rebuiltControls`.
 
 ## Replay
 

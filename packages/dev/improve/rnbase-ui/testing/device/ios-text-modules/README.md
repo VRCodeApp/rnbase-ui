@@ -28,7 +28,7 @@ The parent package is the iPhone control. On Android, `make-control.py` removes 
 
 ## Native code correction
 
-Until 2026-12-08 the Android app here compiled the library's Java from a different scratch app, because a copied autolinking cache named it. The JavaScript was the recorded package. The Android number paste scene passed again on a correctly linked app. See `relinkedNative` in `observations.json`.
+Until 2026-12-08 the Android app here compiled the library's Java from a different scratch app, because a copied autolinking cache named it. The JavaScript was the recorded package. The Android number paste scene passed again on a correctly linked app. See `relinkedNative` in `observations.json`. The Android controls were also rebuilt on that app, and each failed on a behavior check. See `rebuiltControls`.
 
 ## Replay
 

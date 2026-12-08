@@ -1339,5 +1339,15 @@
         }
       }
     ]
+  },
+  "rebuiltControls": {
+    "appSha256": "005e217dde4f6401c00e0aeb746eabcf864775d187b69a5b5da85fd5305b049b",
+    "note": "Built from the 61918f92 packages on an app whose autolinking points at its own installed library. Each control failed on a behavior check.",
+    "no-paste-boundary": {
+      "reactPackageSha256": "85c21b825ee5122975f9fd1106f1a526af8d5acf5fb5c93dc6dbd96bc4ea8f80",
+      "results": {
+        "number": "Persian: expected ۱۲۳ [{'value': 123, 'reason': 'input-paste'}], observed ۱۲۳ [{'value': 123, 'reason': 'input-change'}]"
+      }
+    }
   }
 }
