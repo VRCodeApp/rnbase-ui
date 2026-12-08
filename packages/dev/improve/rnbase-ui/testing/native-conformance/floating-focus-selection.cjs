@@ -398,6 +398,9 @@ function disposition(title) {
 }
 
 const nativeContracts = {
+  "combobox-trigger-popup-entry.native.test.tsx": {
+    "keeps the field untouched while a pressed trigger's popup has yet to take focus": 1,
+  },
   "popup-editor-kept-focus-android.native.test.tsx": {
     "waits for Android to show a kept popup before focusing its editor": 1,
     "focuses the editor of a newly mounted popup on the next frame": 1,

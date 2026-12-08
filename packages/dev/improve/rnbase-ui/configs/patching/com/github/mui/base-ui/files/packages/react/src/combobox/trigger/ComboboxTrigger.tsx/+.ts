@@ -95,7 +95,13 @@ import { beginNativeComboboxResponderDrag, updateNativeComboboxResponderDrag, ca
             commitBlur(related);
           } else {
             // Fabric sends blur before the next focus event and omits the destination.
-            blurFrame.request(() => commitBlur(getNativeFocusTarget(focusScope.current.focused)));
+            blurFrame.request(() => {
+              const target = getNativeFocusTarget(focusScope.current.focused);
+              // A mouse press drops the trigger's Android focus before the popup takes it.
+              // The popup's own focus-out or outside press marks the field when it closes.
+              if (!target && inputInsidePopup && store.select("open")) return;
+              commitBlur(target);
+            });
           }
         }`),
     );
