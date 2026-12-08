@@ -216,3 +216,47 @@ describe("<ScrollArea.Scrollbar />", () => {
     });
   });
 });
+
+describe("<ScrollArea.Viewport /> tab order on Android", () => {
+  it("keeps a viewport with nothing to scroll out of the tab order until it overflows", async () => {
+    await renderExample(false, false);
+    const tag = root().props.wheelViewportY;
+    expect(tag).toEqual(expect.any(Number));
+    expect(root().props.untabbableViewportY).toBe(tag);
+    await measure(false, content);
+    expect(root().props.untabbableViewportY || 0).toBe(0);
+    await measure(false, size);
+    expect(root().props.untabbableViewportY).toBe(tag);
+    expect(root().props.untabbableViewportX).toBeUndefined();
+  });
+
+  it.each([
+    ["tabIndex 0", { tabIndex: 0 }, size, false],
+    ["focusable", { focusable: true }, size, false],
+    ["tabIndex -1", { tabIndex: -1 }, content, true],
+    ["focusable false", { focusable: false }, content, true],
+    ["disabled scrolling", { scrollEnabled: false }, content, true],
+  ] as const)("lets %s decide the tab order", async (_, props, contentLength, excluded) => {
+    await render(
+      <ScrollArea.Root testID="root">
+        <ScrollArea.Viewport horizontal={false} testID="viewport" {...props} />
+      </ScrollArea.Root>,
+    );
+    await measure(false, contentLength);
+    expect(Boolean(root().props.untabbableViewportY)).toBe(excluded);
+  });
+
+  it("removes each axis that has nothing to scroll from a two-axis viewport", async () => {
+    await render(
+      <ScrollArea.Root testID="root">
+        <ScrollArea.Viewport testID="viewport" />
+      </ScrollArea.Root>,
+    );
+    const { wheelViewportX, wheelViewportY } = root().props;
+    expect(root().props.untabbableViewportX).toBe(wheelViewportX);
+    expect(root().props.untabbableViewportY).toBe(wheelViewportY);
+    await measure(false, content);
+    expect(root().props.untabbableViewportY || 0).toBe(0);
+    expect(root().props.untabbableViewportX).toBe(wheelViewportX);
+  });
+});

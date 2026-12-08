@@ -176,6 +176,27 @@ const yRef = useMergedRefs(y, registerWheelPart ? wheelYRef : null);
 
 const attachedRef = useMergedRefs(forwardedRef, outerAxis === "x" ? xRef : yRef);
 
+// A viewport with nothing to scroll stays out of the tab order. Stock Android ScrollViews
+// take Tab regardless of their focus props, so the wheel host removes them from traversal.
+const { tabIndex, focusable } = elementProps as { tabIndex?: number; focusable?: boolean };
+const ownTabIndex = tabIndex ?? (focusable === undefined ? undefined : focusable ? 0 : -1);
+const skipsTab = (axis: Axis) => {
+  if (ownTabIndex !== undefined && (ownTabIndex < 0 || axis === outerAxis)) return ownTabIndex < 0;
+  return scrollEnabled === false || !(axis === "x" ? state.hasOverflowX : state.hasOverflowY);
+};
+const skipX = (twoAxes || outerAxis === "x") && skipsTab("x");
+const skipY = outerAxis === "y" && skipsTab("y");
+
+React.useLayoutEffect(() => {
+  if (!skipX) return undefined;
+  return registerWheelPart?.("untabbableViewportX", findNodeHandle(x.current?.getNativeScrollRef?.() ?? null));
+}, [measurements, registerWheelPart, skipX]);
+
+React.useLayoutEffect(() => {
+  if (!skipY) return undefined;
+  return registerWheelPart?.("untabbableViewportY", findNodeHandle(y.current?.getNativeScrollRef?.() ?? null));
+}, [measurements, registerWheelPart, skipY]);
+
 const physicalRtlX = Platform.OS === "android" && direction === "rtl";
 
 const moveX = useStableCallback((offset: number, settle = false) => {

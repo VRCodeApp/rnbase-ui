@@ -2228,6 +2228,9 @@ const nativeContracts = {
   "scroll-area-wheel.native.test.tsx": {
     "<ScrollArea.Scrollbar /> › wheel › preserves the custom root renderer and ignores stale native event tags": 1,
     "<ScrollArea.Scrollbar /> › wheel › registers the nested horizontal viewport separately from the vertical viewport": 1,
+    "<ScrollArea.Viewport /> tab order on Android › keeps a viewport with nothing to scroll out of the tab order until it overflows": 1,
+    "<ScrollArea.Viewport /> tab order on Android › lets %s decide the tab order": 5,
+    "<ScrollArea.Viewport /> tab order on Android › removes each axis that has nothing to scroll from a two-axis viewport": 1,
   },
   "scroll-area-thumb-contacts.native.test.tsx": {
     "ScrollArea native thumb ownership › ends the owning contact while another touch holds the native responder": 1,

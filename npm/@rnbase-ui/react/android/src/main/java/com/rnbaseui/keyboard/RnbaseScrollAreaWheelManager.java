@@ -23,6 +23,7 @@ import com.facebook.react.views.scroll.ReactNestedScrollView;
 import com.facebook.react.views.scroll.ReactScrollView;
 import com.facebook.react.views.view.ReactViewGroup;
 import com.facebook.react.views.view.ReactViewManager;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -49,6 +50,12 @@ public final class RnbaseScrollAreaWheelManager extends ReactViewManager {
   @ReactProp(name = "wheelViewportY")
   public void setViewportY(ReactViewGroup view, int tag) { ((WheelRoot) view).viewportY = tag; }
 
+  @ReactProp(name = "untabbableViewportX")
+  public void setUntabbableX(ReactViewGroup view, int tag) { ((WheelRoot) view).untabbableX = tag; }
+
+  @ReactProp(name = "untabbableViewportY")
+  public void setUntabbableY(ReactViewGroup view, int tag) { ((WheelRoot) view).untabbableY = tag; }
+
   @Override
   public Map<String, Object> getExportedCustomDirectEventTypeConstants() {
     Map<String, Object> inherited = super.getExportedCustomDirectEventTypeConstants();
@@ -64,10 +71,27 @@ public final class RnbaseScrollAreaWheelManager extends ReactViewManager {
     private int trackY;
     private int viewportX;
     private int viewportY;
+    private int untabbableX;
+    private int untabbableY;
 
     WheelRoot(ThemedReactContext context) {
       super(context);
       this.context = context;
+    }
+
+    // A stock ScrollView is a Tab stop even with nothing to scroll. Like tabIndex -1, this
+    // removes it from sequential traversal and leaves explicit focus requests alone.
+    @Override
+    public void addFocusables(ArrayList<View> views, int direction, int mode) {
+      int start = views.size();
+      super.addFocusables(views, direction, mode);
+      if (direction != View.FOCUS_FORWARD && direction != View.FOCUS_BACKWARD) return;
+      for (int i = views.size() - 1; i >= start; i--) {
+        View candidate = views.get(i);
+        int tag = candidate.getId();
+        // FocusFinder needs a focused viewport as the starting point of its next move.
+        if (tag > 0 && (tag == untabbableX || tag == untabbableY) && !candidate.isFocused()) views.remove(i);
+      }
     }
 
     @Override
