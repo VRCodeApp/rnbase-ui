@@ -177,6 +177,10 @@ export function useNativeContextMenuTrigger(
       },
       onLongPress(event: GestureResponderEvent) {
         if (canceledTouch.current || (event.nativeEvent.touches?.length ?? 0) > 1) return;
+        // A held secondary mouse button also arrives as a long press. Its pointer-down already
+        // opened this menu, and reactivating here would discard the release it is waiting for.
+        const opening = pendingRelease.current?.opening;
+        if (opening && destination?.hasPointerRelease(opening)) return;
         const { pageX = 0, pageY = 0 } = event.nativeEvent;
         activate(event, pageX, pageY, true);
       },

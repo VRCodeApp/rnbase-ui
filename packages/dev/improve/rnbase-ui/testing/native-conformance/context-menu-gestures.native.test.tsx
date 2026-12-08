@@ -98,6 +98,33 @@ describe("<ContextMenu.Trigger />", () => {
     });
   }
 
+  it("keeps the opening release when the held button also reports a long press", async () => {
+    jest.useFakeTimers();
+    try {
+      const onOpenChange = jest.fn();
+      await render(<ContextGesture onOpenChange={onOpenChange} />);
+      await contact("trigger", "PointerDown");
+      await act(() => jest.advanceTimersByTime(500));
+      // Android reports a held secondary mouse button to Pressable as a long press too.
+      await fireEvent(screen.getByTestId("trigger", { includeHiddenElements: true }), "longPress", {
+        nativeEvent: { pageX: 12, pageY: 12, touches: [] },
+        preventDefault: jest.fn(),
+        stopPropagation: jest.fn(),
+      });
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
+
+      await act(() => jest.advanceTimersByTime(200));
+      await contact("outside", "PointerUp");
+      expect(onOpenChange.mock.calls.map(([open, details]) => [open, details.reason])).toEqual([
+        [true, "trigger-press"],
+        [false, "cancel-open"],
+      ]);
+    } finally {
+      await act(() => jest.runOnlyPendingTimers());
+      jest.useRealTimers();
+    }
+  });
+
   async function outsideRelease(elapsed: number, unmountTrigger = false) {
     jest.useFakeTimers();
     try {

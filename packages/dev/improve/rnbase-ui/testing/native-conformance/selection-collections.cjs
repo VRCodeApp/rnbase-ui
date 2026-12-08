@@ -3416,6 +3416,7 @@ const nativeContracts = {
   "context-menu-gestures.native.test.tsx": {
     "<ContextMenu.Trigger /> › preserves the opening deadline when the same press also emits contextmenu": 1,
     "<ContextMenu.Trigger /> › observes only the opening pointer and forgets canceled contacts": 1,
+    "<ContextMenu.Trigger /> › keeps the opening release when the held button also reports a long press": 1,
     "native ContextMenu focus › requests popup focus $focusCalls times after $gesture": 2,
   },
   "menu-filter.native.test.tsx": {
