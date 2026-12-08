@@ -1,0 +1,257 @@
+import * as React from "react";
+import { Dimensions, Pressable, Text, TextInput, TurboModuleRegistry, View } from "react-native";
+import * as Flags from "react-native/src/private/featureflags/ReactNativeFeatureFlags";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Select } from "@rnbase-ui/react/select";
+
+const row = { paddingHorizontal: 12, paddingVertical: 8 };
+const control = { width: 200, height: 36, borderWidth: 1, justifyContent: "center", marginBottom: 8 };
+const surface = { backgroundColor: "white", borderWidth: 1, width: 220 };
+const VALUES = ["one", "two", "three", "four"];
+
+let scene = null;
+function record(event, fields = {}) {
+  console.info("SELECT_SAMPLE " + JSON.stringify({ scene, event, ...fields }));
+}
+
+const describe = (event) => {
+  const { key, code, shiftKey, altKey, ctrlKey, metaKey } = event.nativeEvent;
+  const modifiers = [shiftKey && "shift", altKey && "alt", ctrlKey && "ctrl", metaKey && "meta"].filter(Boolean);
+  return { key, code, ...(modifiers.length ? { modifiers: modifiers.join("+") } : {}) };
+};
+
+// Focus, blur and key events as the host delivers them.
+const watch = (target) => ({
+  testID: target,
+  onFocus: () => record("focus", { target }),
+  onBlur: () => record("blur", { target }),
+  onKeyDown: (event) => record("keydown", { target, ...describe(event) }),
+  onKeyUp: (event) => record("keyup", { target, ...describe(event) }),
+});
+
+function Button({ id, ref, onPress }) {
+  return (
+    <Pressable
+      testID={id}
+      ref={ref}
+      style={control}
+      onPress={() => {
+        record("press", { target: id });
+        onPress?.();
+      }}
+    >
+      <Text>{id}</Text>
+    </Pressable>
+  );
+}
+
+// Ordinary React Native views and an editor, without any port component.
+function Delivery() {
+  const pressable = React.useRef(null);
+  const view = React.useRef(null);
+  const input = React.useRef(null);
+  const ask = (ref) => () => ref.current.focus();
+  return (
+    <View>
+      <Button id="ask-pressable" onPress={ask(pressable)} />
+      <Button id="ask-view" onPress={ask(view)} />
+      <Button id="ask-input" onPress={ask(input)} />
+      <View
+        onKeyDown={(event) => record("bubbled-keydown", describe(event))}
+        onKeyUp={(event) => record("bubbled-keyup", describe(event))}
+      >
+        <Pressable {...watch("stock-pressable")} ref={pressable} focusable style={control}>
+          <Text>stock-pressable</Text>
+        </Pressable>
+        <View {...watch("stock-view")} ref={view} focusable style={control}>
+          <Text>stock-view</Text>
+        </View>
+        <TextInput
+          {...watch("stock-input")}
+          ref={input}
+          style={control}
+          autoCorrect={false}
+          autoCapitalize="none"
+          onKeyPress={(event) => record("keypress", { target: "stock-input", key: event.nativeEvent.key })}
+          onChangeText={(text) => record("text", { target: "stock-input", text })}
+          onSubmitEditing={() => record("submit", { target: "stock-input" })}
+        />
+      </View>
+    </View>
+  );
+}
+
+function SelectScene({ inline }) {
+  const trigger = React.useRef(null);
+  const popup = (
+    <Select.Positioner alignItemWithTrigger={false}>
+      <Select.Popup {...watch("select-popup")} onFocus={undefined} onBlur={undefined} style={surface}>
+        {VALUES.map((value) => (
+          <Select.Item key={value} value={value} {...watch("option-" + value)} style={row}>
+            <Select.ItemText>{value}</Select.ItemText>
+          </Select.Item>
+        ))}
+      </Select.Popup>
+    </Select.Positioner>
+  );
+  return (
+    <View>
+      <Button id="ask-trigger" onPress={() => trigger.current.focus()} />
+      <Select.Root
+        modal={false}
+        onOpenChange={(open, details) => record("select-open", { open, reason: details.reason })}
+        onValueChange={(value, details) => record("value", { value, reason: details.reason })}
+      >
+        <Select.Trigger {...watch("select-trigger")} ref={trigger} style={control}>
+          <Select.Value placeholder="Pick one" />
+        </Select.Trigger>
+        {inline ? popup : <Select.Portal>{popup}</Select.Portal>}
+      </Select.Root>
+      <View {...watch("after")} focusable style={[control, { marginTop: 260 }]}>
+        <Text>after</Text>
+      </View>
+    </View>
+  );
+}
+
+// Public item state, recorded whenever it changes and painted on the row.
+const shown = {};
+const itemState = (value) => (state) => {
+  const next = `${state.selected} ${state.highlighted}`;
+  if (shown[value] !== next) {
+    shown[value] = next;
+    record("state", { target: "option-" + value, selected: state.selected, highlighted: state.highlighted });
+  }
+  return [row, { backgroundColor: state.highlighted ? "#9cf" : "white", fontWeight: state.selected ? "700" : "400" }];
+};
+
+function Options({ values }) {
+  return values.map((value) => (
+    <Select.Item key={value} value={value} {...watch("option-" + value)} style={itemState(value)}>
+      <Select.ItemText>{value}</Select.ItemText>
+    </Select.Item>
+  ));
+}
+
+const reportValue = (value, details) => record("value", { value, reason: details.reason });
+
+// SelectRoot.test.tsx:644. One update removes later options and selects another value.
+function ControlledRemoval({ multiple }) {
+  const [options, setOptions] = React.useState(["alice", "bob", "carol", "dave"]);
+  const [value, setValue] = React.useState(multiple ? ["dave"] : "dave");
+  const first = React.useRef(null);
+  return (
+    <View>
+      <Button id="focus-alice" onPress={() => first.current.focus()} />
+      <Button
+        id="update"
+        onPress={() => {
+          setOptions(["alice", "bob"]);
+          setValue(multiple ? ["bob"] : "bob");
+        }}
+      />
+      <Text testID="value">{JSON.stringify(value)}</Text>
+      <Select.Root
+        multiple={multiple}
+        value={value}
+        open
+        modal={false}
+        onValueChange={(next, details) => {
+          reportValue(next, details);
+          setValue(next);
+        }}
+      >
+        <Select.Trigger testID="select-trigger" style={control}>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner alignItemWithTrigger={false}>
+            <Select.Popup testID="select-popup" style={surface}>
+              <Select.List>
+                {options.map((option) => (
+                  <Select.Item
+                    key={option}
+                    value={option}
+                    ref={option === "alice" ? first : undefined}
+                    {...watch("option-" + option)}
+                    style={itemState(option)}
+                  >
+                    <Select.ItemText>{option}</Select.ItemText>
+                  </Select.Item>
+                ))}
+              </Select.List>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </View>
+  );
+}
+
+// SelectRoot.test.tsx:6488 and :6529. A press opens a multiple Select.
+function Multiple({ values }) {
+  return (
+    <View>
+      <Select.Root
+        multiple
+        defaultValue={["b", "c"]}
+        onOpenChange={(open, details) => record("select-open", { open, reason: details.reason })}
+        onValueChange={reportValue}
+      >
+        <Select.Trigger {...watch("select-trigger")} style={control}>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner alignItemWithTrigger={false}>
+            <Select.Popup testID="select-popup" style={surface}>
+              <Options values={values} />
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </View>
+  );
+}
+
+const scenes = {
+  "removal-single": () => <ControlledRemoval />,
+  "removal-multiple": () => <ControlledRemoval multiple />,
+  anchor: () => <Multiple values={["a", "b", "c", "d"]} />,
+  deselect: () => <Multiple values={["a", "b", "c"]} />,
+  delivery: () => <Delivery />,
+  select: () => <SelectScene />,
+  "select-inline": () => <SelectScene inline />,
+};
+
+export default function App() {
+  const [current, setCurrent] = React.useState(null);
+  React.useEffect(() => {
+    record("ready", {
+      bundle: TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL,
+      window: Dimensions.get("window"),
+      flags: { enableImperativeFocus: Flags.enableImperativeFocus(), enableKeyEvents: Flags.enableKeyEvents() },
+    });
+  }, [current]);
+  return (
+    <PortalHost style={{ flex: 1 }}>
+      <View style={{ flex: 1, paddingTop: 60, paddingHorizontal: 16 }}>
+        {current === null
+          ? Object.keys(scenes).map((name) => (
+              <Pressable
+                key={name}
+                testID={"scene-" + name}
+                style={row}
+                onPress={() => {
+                  scene = name;
+                  for (const key of Object.keys(shown)) delete shown[key];
+                  setCurrent(name);
+                }}
+              >
+                <Text>{name}</Text>
+              </Pressable>
+            ))
+          : scenes[current]()}
+      </View>
+    </PortalHost>
+  );
+}

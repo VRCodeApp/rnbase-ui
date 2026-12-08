@@ -16,11 +16,11 @@ delivers focus and hardware keys to Select hosts, compared with a stock
 
 The simulator delivers the keys. Focus is gated by React Native: with its default
 flags, `focus()` on any View is a no-op, and the port's focus requests work once
-the flag is on. Keys are a gap on both sides. React Native 0.88.1 has no View key
-event emitter on iOS, so `enableKeyEvents` changes nothing there, and the port
-ships no iOS key handling for Select hosts. Its only iOS key bridge,
-`RnbasePopupEditorEscape`, serves popup text editors. Rows that need a key on a
-trigger, option or list therefore stay open on iOS.
+the flag is on. The key rows of this table record the package of that run: React
+Native 0.88.1 has no View key event emitter on iOS, and `enableKeyEvents` changes
+nothing there. The port has since added its own delivery to focused Views, which
+[`../view-keys-ios`](../view-keys-ios/README.md) replays. It needs
+`enableImperativeFocus` and not `enableKeyEvents`.
 
 The keys tried were `a`, Tab, Space, Return, Down Arrow and Escape, sent as HID
 usages 4, 43, 44, 40, 81 and 41. An exploratory run also set Full Keyboard Access
