@@ -14,6 +14,7 @@ const menuDialogWindowCases = require("#menu-dialog-window-cases");
 const { comboboxPortableSource } = require("#combobox-portable-source");
 const comboboxAutofill = require("#combobox-autofill-cases");
 const comboboxReopen = require("#combobox-reopen-cases");
+const comboboxKeys = require("#combobox-keys-cases");
 const comboboxDialogPattern = require("#combobox-dialog-pattern-observations");
 const contextMenuPointer = require("#context-menu-pointer-observations");
 const contextMenuRelease = require("#context-menu-release-observations");
@@ -1521,12 +1522,10 @@ const comboboxRetainedFilterCases = [
 
 const comboboxFilteredExitTitle =
   "<Combobox.Root /> › prop: multiple › keeps filtered popup content stable while closing with input inside popup";
-const comboboxFilteredExitResidual = {
+const comboboxFilteredExitCase = {
   file: "src/combobox/root/ComboboxRoot.test.tsx",
   line: 8065,
   title: comboboxFilteredExitTitle,
-  remaining:
-    "The renderer checks the empty result during a 10-second React Native Animated exit, then releases the popup on completion and checks the reopened list. CSS keyframes on the DOM selector, discovery and forced completion through popup.getAnimations() and Animation.finish(), and physical input and painted frames remain unverified.",
 };
 
 const inlineFocusExitTitle =
@@ -2079,10 +2078,6 @@ const comboboxRootResidualCases = {
       "Native host order, default tab exclusion, modal accessibility isolation and the closing press payload are asserted. Browser sibling and inert semantics and physical assistive activation remain unverified.",
     "<Combobox.Root /> › renders an internal dismiss button for the input-outside-popup pattern":
       "Native host order, the single end dismiss control and its exact closing press payload are asserted. Browser sibling relationships and physical assistive activation remain unverified.",
-  },
-  "combobox-reopen-composite.native.test.tsx": {
-    "<Combobox.Root /> › prop: autoHighlight › asynchronous items › discards the request when a controlled close is interrupted":
-      "The renderer retains the mounted host through an interrupted Escape close using preventUnmountOnClose, supplies late options and verifies the preserved query without a highlight on reopen. CSS exit animation and physical key delivery remain unverified.",
   },
 };
 
@@ -2698,7 +2693,9 @@ const dedicatedCases = {
       comboboxRootResidualCases["combobox-dismiss-topology.native.test.tsx"],
     ),
     "combobox-reopen-composite.native.test.tsx": [
-      ...Object.keys(comboboxRootResidualCases["combobox-reopen-composite.native.test.tsx"]),
+      comboboxKeys.dedicated(
+        "<Combobox.Root /> › prop: autoHighlight › asynchronous items › discards the request when a controlled close is interrupted",
+      ),
       {
         title:
           "<Combobox.Root /> › within Composite › should navigate between combobox and composite items",
@@ -2779,7 +2776,10 @@ const dedicatedCases = {
       ...comboboxEscapeCases,
     ],
     "combobox-interrupted-selection.native.test.tsx": comboboxInterruptedSelectionCases.map(
-      comboboxReopen.dedicated,
+      (title) =>
+        comboboxKeys.scenes[title]
+          ? comboboxKeys.dedicated(title)
+          : comboboxReopen.dedicated(title),
     ),
     "combobox-trigger-anchor.native.test.tsx": Object.keys(
       comboboxTriggerAnchorCases["combobox/root/ComboboxRoot.test.tsx"],
@@ -2802,8 +2802,8 @@ const dedicatedCases = {
     "combobox-touch-scroll-lock.native.test.tsx": touchScrollLockTitles.Combobox,
     "combobox-filtered-exit.native.test.tsx": [
       {
-        line: comboboxFilteredExitResidual.line,
-        title: comboboxFilteredExitTitle,
+        ...comboboxKeys.dedicated(comboboxFilteredExitTitle),
+        line: comboboxFilteredExitCase.line,
         parameterTitles: () => [comboboxFilteredExitTitle],
       },
     ],
@@ -3507,7 +3507,7 @@ const behaviorGaps = [
         ...collectionFormCases,
         ...privateComboboxResiduals,
         ...comboboxAutofill.declarations,
-        comboboxFilteredExitResidual,
+        comboboxFilteredExitCase,
         ...selectAutofill.declarations,
         ...selectFollowup.behaviorResiduals,
       ].some((row) => row.file === file && row.title === title),
@@ -3604,6 +3604,7 @@ behaviorResiduals.push({
     "The native focus fixture delivers blur and focus capture on the item and input without relatedTarget, then checks active-descendant and highlight removal. Screen-reader focus transfer and the committed physical highlight remain unverified.",
 });
 behaviorResiduals.push(...comboboxEditorResiduals);
+behaviorResiduals.push(...comboboxKeys.residuals);
 behaviorResiduals.push(...collectionFormCases);
 behaviorResiduals.push(...selectFollowup.behaviorResiduals);
 behaviorResiduals.push(...selectAlignedResizing.behaviorResiduals);
@@ -4089,21 +4090,6 @@ behaviorResiduals.push(
   ),
 );
 behaviorResiduals.push(
-  ...comboboxInterruptedSelectionCases
-    .filter((title) => !comboboxReopen.scenes[title])
-    .map((title) => ({
-      file: "src/combobox/root/ComboboxRoot.test.tsx",
-      title,
-      ...(title.includes("restores the selection") && {
-        line: 963,
-        platformEvidence: comboboxRestorationIndexEvidence(963),
-      }),
-      remaining: title.includes("restores focus")
-        ? "The mounted Android window delivers typed ban, ArrowDown and Enter, restores focus to the trigger labeled Banana, and reopens with the focused blank editor and Banana selected and highlighted. Both key settings pass. Installed Fabric, physical keyboard and IME delivery, and iOS remain unverified."
-        : "Stock Android text, Escape and a trigger click reopen the same retained popup and editor. The live selectedIndex returns to 1 and the editor points to Banana's mounted ID. The native fixture requests retention through preventUnmountOnClose; the original CSS animation duration and physical delivery remain outside the exchange.",
-    })),
-);
-behaviorResiduals.push(
   {
     file: "src/combobox/input/ComboboxInput.test.tsx",
     ...comboboxInputTabCases[0],
@@ -4291,7 +4277,6 @@ behaviorResiduals.push(
       "With Android pointer dispatch enabled, a Window mouse move reaches apple. The editor tracks the highlighted row by its mounted native ID. Resolving banana preserves the prior hover or leave state, issues no scroll command and keeps the measured offset at 12. With pointer dispatch disabled the Window hit reaches apple but no idle move reaches Fabric.",
   })),
 );
-behaviorResiduals.push(comboboxFilteredExitResidual);
 const comboboxPopupInstantObservations = {
   231: "Stock editor mouse input opens the popup; Escape unmounts it after a first closed state of dismiss.",
   245: "The same native hosts stay shown with dismiss during a caller-owned Animated exit, then detach on completion.",
@@ -4319,10 +4304,6 @@ behaviorResiduals.push(
 );
 behaviorResiduals.push(
   ...[
-    [
-      "keyboard interactions › closes popup on Tab after selecting with Enter and typing again",
-      "The packed public Autocomplete and a mounted Android API 35 Activity confirm mouse focus, stock editor entry, Enter selecting alpha, clearing and retyping, and Tab closing the reopened list while focusing the next stock host with both Android key settings. Installed Fabric transport, a physical keyboard and IME, and iOS remain unverified.",
-    ],
     [
       "should pass autoComplete to the visible input",
       "The native tree has one named TextInput with the requested native email autoComplete setting. The browser checks its generic on setting and a separate hidden input.",

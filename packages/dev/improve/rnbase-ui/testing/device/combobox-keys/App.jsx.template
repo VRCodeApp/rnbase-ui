@@ -1,0 +1,397 @@
+import * as React from "react";
+import { Animated, Platform, Pressable, Text, TextInput, TurboModuleRegistry, View } from "react-native";
+import { Autocomplete } from "@rnbase-ui/react/autocomplete";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { PortalHost } from "@rnbase-ui/react/host";
+// The upstream restoration test reads the root store's selectedIndex through the same context.
+import { useComboboxRootContext } from "./node_modules/@rnbase-ui/react/dist/native/combobox/root/ComboboxRootContext";
+
+const collector = `http://${Platform.OS === "android" ? "10.0.2.2" : "localhost"}:8896`;
+const control = { height: 44, width: 220, borderWidth: 1, paddingHorizontal: 8 };
+const button = { padding: 12, borderWidth: 1, width: 220 };
+const popupStyle = { backgroundColor: "white", width: 220, borderWidth: 1 };
+// Upstream uses ten seconds. A longer exit keeps a slow replay inside the closing phase.
+const exitDuration = 60_000;
+
+let scene = null;
+let sequence = 0;
+// Names this JavaScript runtime, so the replay never reads records from an earlier launch.
+const runtime = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function record(event, fields = {}) {
+  const body = JSON.stringify({ runtime, seq: ++sequence, scene, event, ...fields });
+  const send = (attempt) =>
+    fetch(collector, { method: "POST", body }).catch(() => attempt < 5 && setTimeout(send, 200, attempt + 1));
+  send(0);
+}
+
+// Records a named piece of component state each time it changes.
+const last = new Map();
+function observe(name, value) {
+  const next = JSON.stringify(value);
+  if (last.get(name) === next) return;
+  last.set(name, next);
+  record("state", { name, value });
+}
+
+const presenceRefs = new Map();
+function presence(name) {
+  if (!presenceRefs.has(name)) {
+    presenceRefs.set(name, (node) => {
+      if (!node) return undefined;
+      record("state", { name, value: true });
+      return () => record("state", { name, value: false });
+    });
+  }
+  return presenceRefs.get(name);
+}
+
+function focusProps(name) {
+  return {
+    onFocus: () => record("state", { name: name + "Focused", value: true }),
+    onBlur: () => record("state", { name: name + "Focused", value: false }),
+  };
+}
+
+const inputProps = {
+  testID: "input",
+  autoCapitalize: "none",
+  autoCorrect: false,
+  spellCheck: false,
+  style: control,
+  onChangeText: (value) => record("text", { value }),
+  onSubmitEditing: () => record("submit"),
+  ...focusProps("input"),
+};
+
+function itemRender(value) {
+  return (props, state) => {
+    observe("item-" + value, {
+      highlighted: state.highlighted,
+      selected: Boolean(state.selected),
+      id: props.id ?? props.nativeID ?? null,
+    });
+    return <View {...props} />;
+  };
+}
+
+function option(Parts) {
+  return (value) => (
+    <Parts.Item
+      key={value}
+      ref={presence("option-" + value)}
+      value={value}
+      testID={"option-" + value}
+      style={(state) => ({ padding: 10, backgroundColor: state.highlighted ? "#bcd" : "white" })}
+      render={itemRender(value)}
+    >
+      <Text>{value}</Text>
+    </Parts.Item>
+  );
+}
+
+function callbacks(extra = {}) {
+  return {
+    onOpenChange: (open, details) => {
+      record("open", { open, reason: details.reason });
+      extra.onOpenChange?.(open, details);
+    },
+    onValueChange: (value, details) => {
+      record("value", { value, reason: details.reason });
+      extra.onValueChange?.(value, details);
+    },
+    onInputValueChange: (value, details) => {
+      record("input", { value, reason: details.reason });
+      extra.onInputValueChange?.(value, details);
+    },
+    onItemHighlighted: (value, details) => record("highlight", { value: value ?? null, reason: details.reason }),
+    onOpenChangeComplete: (open) => record("complete", { open }),
+  };
+}
+
+function popupRender(extra) {
+  return (props, state) => {
+    observe("popup", { open: state.open, status: state.transitionStatus ?? "idle" });
+    return extra ? extra(props, state) : <View {...props} />;
+  };
+}
+
+// A real Animated exit. The caller keeps the popup mounted and releases it when the exit ends.
+function AnimatedPopup({ host, ending, onExit }) {
+  const opacity = React.useRef(new Animated.Value(1)).current;
+  React.useEffect(() => {
+    if (!ending) {
+      opacity.setValue(1);
+      return undefined;
+    }
+    const started = Date.now();
+    record("exit", { phase: "start" });
+    const animation = Animated.timing(opacity, { toValue: 0, duration: exitDuration, useNativeDriver: true });
+    animation.start(({ finished }) => {
+      record("exit", { phase: "end", finished, elapsed: Date.now() - started });
+      if (finished) onExit?.();
+    });
+    return () => animation.stop();
+  }, [ending, onExit, opacity]);
+  return <Animated.View {...host} style={[host.style, { opacity }]} />;
+}
+
+const animated = (onExit) => (props, state) => (
+  <AnimatedPopup host={props} ending={state.transitionStatus === "ending"} onExit={onExit} />
+);
+
+function Anchor({ id, label, onPress }) {
+  return (
+    <Pressable testID={id} role="button" onPress={onPress} style={button} {...focusProps(id)}>
+      <Text>{label}</Text>
+    </Pressable>
+  );
+}
+
+function List({ Parts }) {
+  return (
+    <Parts.List ref={presence("list")} testID="list">
+      {option(Parts)}
+    </Parts.List>
+  );
+}
+
+const words = ["alpha", "alpine", "beta"];
+
+// AutocompleteRoot 348
+function TabAfterEnter() {
+  return (
+    <Autocomplete.Root items={words} autoHighlight {...callbacks()}>
+      <Autocomplete.Input {...inputProps} />
+      <Autocomplete.Portal>
+        <Autocomplete.Positioner>
+          <Autocomplete.Popup style={popupStyle} render={popupRender()}>
+            <List Parts={Autocomplete} />
+          </Autocomplete.Popup>
+        </Autocomplete.Positioner>
+      </Autocomplete.Portal>
+      <Anchor id="after" label="after" />
+    </Autocomplete.Root>
+  );
+}
+
+// AutocompleteRoot 441 and 488. Upstream keeps the portal mounted in its browser run.
+function PopupInput({ autoHighlight }) {
+  return (
+    <Autocomplete.Root items={words} autoHighlight={autoHighlight} {...callbacks()}>
+      <Autocomplete.Trigger testID="trigger" style={button} {...focusProps("trigger")}>
+        <Text testID="trigger-value">
+          <Autocomplete.Value>{(value) => (observe("triggerText", value ?? ""), value || "Open")}</Autocomplete.Value>
+        </Text>
+      </Autocomplete.Trigger>
+      <Autocomplete.Portal keepMounted>
+        <Autocomplete.Positioner>
+          <Autocomplete.Popup aria-label="Commands" testID="popup" style={popupStyle} render={popupRender()}>
+            <Autocomplete.Input {...inputProps} />
+            <List Parts={Autocomplete} />
+          </Autocomplete.Popup>
+        </Autocomplete.Positioner>
+      </Autocomplete.Portal>
+    </Autocomplete.Root>
+  );
+}
+
+const fruit = ["Apple", "Banana", "Cherry"];
+
+// ComboboxRoot 823
+function SelectRestore() {
+  return (
+    <Combobox.Root items={fruit} {...callbacks()}>
+      <Combobox.Trigger testID="trigger" style={button} {...focusProps("trigger")}>
+        <Text testID="trigger-value">
+          <Combobox.Value placeholder="Select a fruit">
+            {(value) => (observe("triggerText", value ?? ""), value ?? "Select a fruit")}
+          </Combobox.Value>
+        </Text>
+      </Combobox.Trigger>
+      <Combobox.Portal>
+        <Combobox.Positioner>
+          <Combobox.Popup aria-label="Fruits" testID="popup" style={popupStyle} render={popupRender()}>
+            <Combobox.Input {...inputProps} />
+            <List Parts={Combobox} />
+          </Combobox.Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </Combobox.Root>
+  );
+}
+
+function SelectedIndexProbe() {
+  const store = useComboboxRootContext();
+  observe("selectedIndex", store.useState("selectedIndex"));
+  return null;
+}
+
+function renderEditor(props) {
+  observe("activeDescendant", props["aria-activedescendant"] ?? null);
+  return <TextInput {...props} />;
+}
+
+// ComboboxRoot 963
+function ReopenDuringClose() {
+  const actionsRef = React.useRef(null);
+  const release = React.useCallback(() => actionsRef.current?.unmount(), []);
+  return (
+    <Combobox.Root
+      items={["Apple", "Banana"]}
+      defaultValue="Banana"
+      actionsRef={actionsRef}
+      {...callbacks({
+        onOpenChange: (open, details) => {
+          if (!open) details.preventUnmountOnClose();
+        },
+      })}
+    >
+      <Combobox.Trigger testID="trigger" style={button} {...focusProps("trigger")}>
+        <Text>Open</Text>
+      </Combobox.Trigger>
+      <SelectedIndexProbe />
+      <Combobox.Portal>
+        <Combobox.Positioner>
+          <Combobox.Popup testID="popup" style={popupStyle} render={popupRender(animated(release))}>
+            <Combobox.Input {...inputProps} render={renderEditor} />
+            <Combobox.Empty>
+              <Text testID="empty">No matches</Text>
+            </Combobox.Empty>
+            <List Parts={Combobox} />
+          </Combobox.Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </Combobox.Root>
+  );
+}
+
+// ComboboxRoot 8065
+function FilteredExit() {
+  const actionsRef = React.useRef(null);
+  const release = React.useCallback(() => actionsRef.current?.unmount(), []);
+  return (
+    <Combobox.Root
+      multiple
+      items={["apple", "apricot", "banana"]}
+      actionsRef={actionsRef}
+      {...callbacks({
+        onOpenChange: (open, details) => {
+          if (!open) details.preventUnmountOnClose();
+        },
+      })}
+    >
+      <Combobox.Trigger testID="trigger" style={button} {...focusProps("trigger")}>
+        <Text>Open</Text>
+      </Combobox.Trigger>
+      <Combobox.Portal>
+        <Combobox.Positioner>
+          <Combobox.Popup
+            ref={presence("popupHost")}
+            aria-label="Fruits"
+            testID="popup"
+            style={popupStyle}
+            render={popupRender(animated(release))}
+          >
+            <Combobox.Input {...inputProps} />
+            <Combobox.Empty>
+              <Text testID="empty" style={{ padding: 10 }}>No matches</Text>
+            </Combobox.Empty>
+            <List Parts={Combobox} />
+          </Combobox.Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </Combobox.Root>
+  );
+}
+
+// ComboboxRoot 9608. A native close can only be held through preventUnmountOnClose, so Escape
+// requests it and the app then supplies upstream's two prop updates around a real exit.
+function AsyncInterrupted() {
+  const [state, setState] = React.useState({ open: true, items: [] });
+  return (
+    <>
+      <Anchor id="reopen" label="reopen" onPress={() => setState({ open: true, items: ["32"] })} />
+      <Combobox.Root
+        items={state.items}
+        autoHighlight
+        open={state.open}
+        filter={null}
+        {...callbacks({
+          onOpenChange: (open, details) => {
+            if (open) return;
+            details.preventUnmountOnClose();
+            setState({ open: false, items: ["32"] });
+          },
+        })}
+      >
+        <Combobox.Input {...inputProps} />
+        <Combobox.Portal keepMounted>
+          <Combobox.Positioner>
+            <Combobox.Popup testID="popup" style={popupStyle} render={popupRender(animated())}>
+              <Combobox.Empty>
+                <Text testID="empty">No matches</Text>
+              </Combobox.Empty>
+              <List Parts={Combobox} />
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    </>
+  );
+}
+
+// ComboboxRoot 5547, 5692 and 5725
+function ReadOnly() {
+  return (
+    <Combobox.Root readOnly {...callbacks()}>
+      <Combobox.Input {...inputProps} />
+      <Combobox.Portal>
+        <Combobox.Positioner>
+          <Combobox.Popup testID="popup" style={popupStyle} render={popupRender()}>
+            <Combobox.List ref={presence("list")} testID="list">
+              {["a", "b"].map(option(Combobox))}
+            </Combobox.List>
+          </Combobox.Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </Combobox.Root>
+  );
+}
+
+// The platform's own editor, to attribute what a hardware Tab does without the library.
+function StockEditor() {
+  return <TextInput {...inputProps} />;
+}
+
+const scenes = {
+  "stock-tab": () => <StockEditor />,
+  "tab-after-enter": () => <TabAfterEnter />,
+  "popup-enter": () => <PopupInput autoHighlight />,
+  "popup-escape": () => <PopupInput />,
+  "select-restore": () => <SelectRestore />,
+  "reopen-during-close": () => <ReopenDuringClose />,
+  "filtered-exit": () => <FilteredExit />,
+  "async-interrupted": () => <AsyncInterrupted />,
+  "read-only": () => <ReadOnly />,
+};
+
+export default function App() {
+  const [current, setScene] = React.useState(null);
+  scene = current;
+  React.useEffect(() => {
+    record("ready", { bundle: TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL });
+  }, [current]);
+  return (
+    <PortalHost>
+      <View style={{ flex: 1, paddingTop: 80, paddingHorizontal: 44, alignItems: "flex-start" }}>
+        {current === null
+          ? Object.keys(scenes).map((name) => (
+              <Pressable key={name} testID={"scene-" + name} onPress={() => setScene(name)} style={{ padding: 9 }}>
+                <Text>{name}</Text>
+              </Pressable>
+            ))
+          : scenes[current]()}
+      </View>
+    </PortalHost>
+  );
+}

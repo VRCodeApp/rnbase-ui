@@ -244,48 +244,21 @@ const comboboxEditorResiduals = [
   remaining:
     "The native editor exposes editable=false. The separate DOM aria-readonly attribute has no stock TextInput equivalent.",
 }));
+comboboxEditorResiduals.push({
+  file: "src/autocomplete/root/AutocompleteRoot.test.tsx",
+  line: 626,
+  title: "<Autocomplete.Root /> › does not fill the input with the highlighted item when readOnly",
+  remaining:
+    "Stock Android API 35 focuses the noneditable ReactEditText without a pointer. Two Down presses open and highlight alpha while its native text remains empty. The editable control completes alpha. Literal DOM state, installed Fabric delivery, physical hardware and iOS remain separate.",
+  platformEvidence: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "autocomplete-highlight-window.native.test.tsx",
+    receipt: "android-focus-scope/autocomplete-highlight-window.md",
+    scene: "626",
+  },
+});
 comboboxEditorResiduals.push(
-  ...[
-    "should browse the items with the arrow keys when readOnly",
-    "should report arrow-key highlights as keyboard-driven when readOnly",
-    "should not commit a value with Enter on a highlighted item when readOnly",
-  ].map((title) => ({
-    file: "src/combobox/root/ComboboxRoot.test.tsx",
-    title: `<Combobox.Root /> › prop: readOnly › ${title}`,
-    remaining:
-      "A packed API 35 window exercises mouse opening, focus on the non-editable stock editor, and hardware keys in both React Native key profiles with the read-only capability. Installed Fabric transport, iOS, and an Android bridge without that capability remain open. See android-focus-scope/combobox-read-only-window.md.",
-  })),
-  {
-    file: "src/autocomplete/root/AutocompleteRoot.test.tsx",
-    line: 626,
-    title:
-      "<Autocomplete.Root /> › does not fill the input with the highlighted item when readOnly",
-    remaining:
-      "Stock Android API 35 focuses the noneditable ReactEditText without a pointer. Two Down presses open and highlight alpha while its native text remains empty. The editable control completes alpha. Literal DOM state, installed Fabric delivery, physical hardware and iOS remain separate.",
-    platformEvidence: {
-      platform: "android-jvm-api-35",
-      status: "passed",
-      nativeFile: "autocomplete-highlight-window.native.test.tsx",
-      receipt: "android-focus-scope/autocomplete-highlight-window.md",
-      scene: "626",
-    },
-  },
-);
-comboboxEditorResiduals.push(
-  {
-    file: "src/autocomplete/root/AutocompleteRoot.test.tsx",
-    title:
-      "<Autocomplete.Root /> › input inside popup composition › commits a keyboard selection, restores trigger focus, and preserves it on reopen",
-    remaining:
-      "The packed public control and mounted Android API 35 window verify typed al, the highlighted alpha option, one Enter selection, actual trigger focus, and reopening the focused editor with alpha. The retained and remounted portals pass with either key setting. Installed Fabric, physical keyboard and IME delivery, and iOS remain unverified.",
-  },
-  {
-    file: "src/autocomplete/root/AutocompleteRoot.test.tsx",
-    title:
-      "<Autocomplete.Root /> › input inside popup composition › preserves the typed value when the popup is dismissed with Escape",
-    remaining:
-      "The mounted Android editor keeps the typed al through Escape, moves actual focus to the trigger, and reopens with al and only alpha and alpine visible. Both portal mount modes and Android key settings pass. Installed Fabric, physical keyboard and IME delivery, and iOS remain unverified.",
-  },
   {
     file: "src/combobox/root/ComboboxRoot.test.tsx",
     title:
