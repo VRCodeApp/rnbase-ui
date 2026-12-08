@@ -216,7 +216,8 @@ final class RnbaseDialogKeyboard {
         if (root == scope) break;
         continue;
       }
-      if (next != popupFallback && next.isShown() && next.isEnabled() && requestFocus(next, false)) {
+      if (next != popupFallback && next.isShown() && next.isEnabled()
+          && !RnbaseHardwareKeyScope.skipsKeyboardTab(next) && requestFocus(next, false)) {
         break;
       }
     }

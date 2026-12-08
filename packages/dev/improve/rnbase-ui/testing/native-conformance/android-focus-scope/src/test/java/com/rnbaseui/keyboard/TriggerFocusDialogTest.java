@@ -70,6 +70,46 @@ public class TriggerFocusDialogTest {
     verify(false, true, false, TabBinding.COMBINED);
   }
 
+  @Test public void modalTabSkipsAControlExcludedFromKeyboardTraversal() {
+    ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(
+        ReactNativeFeatureFlagsLocalAccessor::new);
+    try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+      Activity activity = controller.get();
+      ThemedReactContext context = new ThemedReactContext(
+          new BridgeReactContext(activity), activity, "Modal Tab exclusion", 2);
+      RnbaseHardwareKeyScopeManager manager = new RnbaseHardwareKeyScopeManager();
+      RnbaseHardwareKeyScope host = scope(manager, context, 41);
+      ReactViewGroup popup = new ReactViewGroup(context);
+      popup.setId(43);
+      ReactViewGroup first = button(context, 45, true, "Editor");
+      ReactViewGroup excluded = button(context, 47, true, "Dismiss");
+      ReactViewGroup last = button(context, 49, true, "Extra control");
+      RnbaseHardwareKeyScope registration = scope(manager, context, 51);
+      for (View view : new View[] {first, excluded, last, registration}) popup.addView(view);
+      host.addView(popup);
+      manager.setModalTabRoots(host, JavaOnlyArray.of(43));
+      manager.setInputTag(registration, 47);
+      manager.setSkipKeyboardTab(registration, true);
+      activity.setContentView(host);
+      controller.windowFocusChanged(true);
+      shadowOf(Looper.getMainLooper()).idle();
+      host.layout(0, 0, 240, 300);
+      popup.layout(0, 0, 240, 144);
+      first.layout(0, 0, 240, 48);
+      excluded.layout(0, 48, 240, 96);
+      last.layout(0, 96, 240, 144);
+      assertTrue(first.requestFocus());
+      Object viewRoot = ReflectionHelpers.callInstanceMethod(
+          activity.getWindow().getDecorView(), "getViewRootImpl");
+      dispatch(viewRoot, 200, KeyEvent.ACTION_DOWN, false);
+      dispatch(viewRoot, 200, KeyEvent.ACTION_UP, false);
+      assertSame(last, activity.getWindow().getDecorView().findFocus());
+      dispatch(viewRoot, 300, KeyEvent.ACTION_DOWN, true);
+      dispatch(viewRoot, 300, KeyEvent.ACTION_UP, true);
+      assertSame(first, activity.getWindow().getDecorView().findFocus());
+    }
+  }
+
   private void verify(boolean menu, boolean backward, boolean matchingTrigger) {
     verify(menu, backward, matchingTrigger, TabBinding.LEGACY);
   }
