@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+"""Check every recorded Dialog and Toast case against its upstream assertions."""
+
+import argparse
+import json
+import pathlib
+import sys
+
+
+def mark(record, name):
+    return next(m for m in record["marks"] if m["name"] == name)
+
+
+def changes(record, owner=None):
+    return [
+        (e["open"], e["reason"])
+        for e in record["events"]
+        if e["type"] == "openChange" and (owner is None or e.get("owner") == owner)
+    ]
+
+
+def check(key, record):
+    if "error" in record:
+        raise AssertionError(record["error"])
+
+    if key == "modal-tab-plain":
+        assert mark(record, "opened")["focused"] == ["first"], mark(record, "opened")
+        assert mark(record, "after-tab-1")["focused"] == ["second"], mark(record, "after-tab-1")
+        assert mark(record, "after-tab-2")["focused"] == ["first"], mark(record, "after-tab-2")
+        assert mark(record, "after-shift-tab-1")["focused"] == ["second"], mark(record, "after-shift-tab-1")
+        assert mark(record, "after-shift-tab-2")["focused"] == ["first"], mark(record, "after-shift-tab-2")
+        after = mark(record, "after-backdrop-click")
+        assert "popup" not in after["present"], after
+        assert changes(record, "dialog") == [(True, "trigger-press"), (False, "outside-press")], changes(record)
+        return
+
+    if key == "modal-tab-single":
+        for name in ("opened", "after-tab-1", "after-tab-2", "after-shift-tab-1", "after-shift-tab-2"):
+            m = mark(record, name)
+            assert m["focused"] == ["close"], (name, m)
+        return
+
+    if key == "modal-tab-from-menu":
+        for name in ("opened", "after-shift-tab-1", "after-shift-tab-2", "after-tab-1", "after-tab-2"):
+            m = mark(record, name)
+            assert m["focused"] == ["dialog-button"], (name, m)
+            assert "dialog-popup" in m["present"], (name, m)
+            assert "menu-popup" in m["present"], (name, m)
+        assert changes(record, "menu") == [(True, "trigger-press")], changes(record, "menu")
+        assert changes(record, "dialog") == [(True, "trigger-press")], changes(record, "dialog")
+        return
+
+    if key == "dialog-contents-initial":
+        assert mark(record, "opened")["focused"] == ["dialog-input"], mark(record, "opened")
+        return
+
+    if key == "dialog-contents-trap":
+        assert mark(record, "initial")["focused"] == ["first-input"], mark(record, "initial")
+        assert mark(record, "after-tab-1")["focused"] == ["second-button"], mark(record, "after-tab-1")
+        assert mark(record, "after-tab-2")["focused"] == ["first-input"], mark(record, "after-tab-2")
+        assert mark(record, "after-shift-tab")["focused"] == ["second-button"], mark(record, "after-shift-tab")
+        return
+
+    if key.startswith("dialog-return-"):
+        # Pressing a trigger does not focus it on Android, which is the premise of the unfocused variant.
+        pressed = mark(record, "source-open")
+        assert "source-trigger" not in pressed["focused"], pressed
+        assert not [
+            e for e in record["events"]
+            if e["type"] == "focus" and e["name"] == "source-trigger" and e["n"] <= pressed["after"]
+        ], record["events"]
+        assert mark(record, "opened")["focused"] == ["close"], mark(record, "opened")
+        closed = mark(record, "closed")
+        assert "popup" not in closed["present"], closed
+        assert closed["focused"] == ["source-trigger"], closed
+        return
+
+    if key == "dialog-no-default-popover-return":
+        assert mark(record, "opened")["focused"] == ["close"], mark(record, "opened")
+        closed = mark(record, "closed")
+        assert "popup" not in closed["present"], closed
+        assert "tip" not in closed["focused"], closed
+        return
+
+    if key.startswith("dialog-drag-outside-"):
+        after_drag = mark(record, "after-drag")
+        assert "popup" in after_drag["present"], after_drag
+        drag_events = [
+            e for e in record["events"] if e["type"] == "openChange" and e["n"] <= after_drag["after"]
+        ]
+        assert drag_events == [], drag_events
+        after_click = mark(record, "after-click")
+        assert "popup" not in after_click["present"], after_click
+        assert changes(record, "dialog") == [(False, "outside-press")], changes(record)
+        return
+
+    if key.startswith("dialog-remove-"):
+        assert mark(record, "initial")["focused"] == ["remove"], mark(record, "initial")
+        after_remove = mark(record, "after-remove")
+        assert "remove" not in after_remove["present"], after_remove
+        assert after_remove["focused"] == ["popup"], after_remove
+        after_outside = mark(record, "after-outside")
+        assert "popup" not in after_outside["present"], after_outside
+        assert changes(record, "dialog") == [(False, "outside-press")], changes(record)
+        return
+
+    if key == "dialog-scroll-trap":
+        for name in ("initial", "after-tab-1", "after-tab-2", "after-shift-tab"):
+            m = mark(record, name)
+            assert m["focusedInPopup"], (name, m)
+        return
+
+    if key == "dialog-confirm-return":
+        assert mark(record, "typed")["focused"] == ["textarea"], mark(record, "typed")
+        assert mark(record, "confirm-open")["focused"] == ["go-back"], mark(record, "confirm-open")
+        closed = mark(record, "confirm-closed")
+        assert "go-back" not in closed["present"], closed
+        assert closed["focused"] == ["textarea"], closed
+        return
+
+    if key == "dialog-no-nonmodal-leak":
+        assert mark(record, "field-focused")["focused"] == ["nonmodal-field"], mark(record, "field-focused")
+        assert mark(record, "confirm-open")["focused"] == ["go-back"], mark(record, "confirm-open")
+        closed = mark(record, "confirm-closed")
+        assert "go-back" not in closed["present"], closed
+        assert "nonmodal-field" not in closed["focused"], closed
+        return
+
+    if key == "toast-index-key-focus":
+        assert mark(record, "on-root-0")["focused"] == ["root-0"], mark(record, "on-root-0")
+        assert mark(record, "after-escape")["focused"] == ["root-1"], mark(record, "after-escape")
+        return
+
+    if key == "toast-portal-escape":
+        assert mark(record, "on-portaled")["focused"] == ["portaled"], mark(record, "on-portaled")
+        after = mark(record, "after-escape")
+        assert "root" in after["present"], after
+        assert after["focused"] == ["portaled"], after
+        return
+
+    if key == "toast-blur-focus-timer":
+        window = [e for e in record["events"] if e["type"] == "toastWindow"]
+        assert [e["event"] for e in window[-2:]] == ["blur", "focus"], window
+        assert window[-1]["sawBlur"], window
+        closed_events = [e for e in record["events"] if e["type"] == "toastClosed"]
+        assert [e["id"] for e in closed_events] == ["focus-added"], closed_events
+        assert closed_events[0]["n"] > window[-1]["n"], (closed_events, window)
+        assert "root" in mark(record, "after-focus")["present"], mark(record, "after-focus")
+        assert "root" not in mark(record, "after-timeout")["present"], mark(record, "after-timeout")
+        return
+
+    if key in ("toast-hover-blur-leave", "toast-viewport-blur-window"):
+        events = record["events"]
+        blur = [e for e in events if e["type"] == "window" and e["state"] == "blur"][-1]
+        focus = [e for e in events if e["type"] == "window" and e["state"] == "focus"][-1]
+        # Upstream advances 10 s; the 5 s toast must outlive that while the window is blurred.
+        assert focus["t"] - blur["t"] >= 10000, (blur, focus)
+        closed = [e for e in events if e["type"] == "toastClosed"]
+        assert [e["n"] > focus["n"] for e in closed] == [True], (closed, focus)
+        if key == "toast-hover-blur-leave":
+            assert any(e["type"] == "pointerEnter" and e["n"] < blur["n"] for e in events), events
+            assert any(e["type"] == "pointerLeave" and e["n"] > blur["n"] for e in events), events
+        else:
+            assert mark(record, "viewport-focused")["focused"] == ["viewport"], mark(record, "viewport-focused")
+            # The viewport loses focus while the window is still blurred.
+            assert any(
+                e["type"] == "blur" and e["name"] == "viewport" and blur["n"] < e["n"] < focus["n"]
+                for e in events
+            ), events
+        return
+
+    if key == "toast-skip-exiting":
+        after = mark(record, "after-tab")
+        assert after["focused"] == ["toast-1"], after
+        return
+
+    if key == "toast-limit-zero-return":
+        assert mark(record, "on-viewport")["focused"] == ["viewport"], mark(record, "on-viewport")
+        assert mark(record, "returned")["focused"] == ["add"], mark(record, "returned")
+        return
+
+    if key == "toast-close-all-return":
+        assert mark(record, "on-root")["focused"] == ["root"], mark(record, "on-root")
+        assert mark(record, "returned")["focused"] == ["add"], mark(record, "returned")
+        return
+
+    if key == "toast-onclose-replacement":
+        assert mark(record, "on-first")["focused"] == ["first"], mark(record, "on-first")
+        after = mark(record, "after-escape")
+        assert "replacement" in after["present"], after
+        assert "first" not in after["present"], after
+        assert after["focused"] == ["origin"], after
+        return
+
+    if key.startswith("dialog-final-false-"):
+        assert mark(record, "opened")["focused"] == ["close"], mark(record, "opened")
+        closed = mark(record, "closed")
+        assert "popup" not in closed["present"], closed
+        # Nothing takes focus, the native form of focus falling back to the body.
+        assert closed["focused"] == [], closed
+        assert changes(record, "dialog") == [(True, "trigger-press"), (False, "close-press")], changes(record)
+        return
+
+    if key == "dialog-sibling-remount":
+        before = mark(record, "remounted")
+        assert before["focused"] == [], before
+        mounted = [e["name"] for e in record["events"] if e["type"] == "mounted"]
+        assert "a-1" in mounted and mounted.count("b") == 1, mounted
+        after = mark(record, "after-escape")
+        assert "b" not in after["present"] and "a" in after["present"], after
+        assert changes(record) == [(False, "escape-key")], changes(record)
+        assert changes(record, "b") == [(False, "escape-key")], changes(record, "b")
+        return
+
+    if key == "dialog-popover-after-nested":
+        before = mark(record, "nested-closed")
+        assert before["focused"] == [], before
+        assert "nested" not in before["present"], before
+        assert "popover" in before["present"] and "parent" in before["present"], before
+        assert changes(record, "popover") == [(False, "escape-key")], changes(record)
+        assert changes(record, "parent") == [], changes(record, "parent")
+        assert "parent" in mark(record, "after-escape")["present"], mark(record, "after-escape")
+        return
+
+    if key == "toast-f6-nowhere":
+        assert mark(record, "initial")["focused"] == [], mark(record, "initial")
+        assert mark(record, "entered")["focused"] == ["viewport"], mark(record, "entered")
+        assert mark(record, "on-root")["focused"] == ["root"], mark(record, "on-root")
+        assert mark(record, "left")["focused"] == [], mark(record, "left")
+        return
+
+    if key == "toast-window-resume":
+        events = record["events"]
+        added = [e for e in events if e["type"] == "toastAdded"]
+        blur = [e for e in events if e["type"] == "window" and e["state"] == "blur"][-1]
+        focus = [e for e in events if e["type"] == "window" and e["state"] == "focus"][-1]
+        closed = [e for e in events if e["type"] == "toastClosed"]
+        assert len(added) == 1 and len(closed) == 1, (added, closed)
+        elapsed = blur["t"] - added[0]["t"]
+        # Enough ran before the blur that a restarted 5 s timer would be told apart.
+        assert 1500 <= elapsed <= 4000, elapsed
+        assert focus["t"] - blur["t"] >= 5000, (blur, focus)
+        assert closed[0]["n"] > focus["n"], (closed, focus)
+        remaining = 5000 - elapsed
+        waited = closed[0]["t"] - focus["t"]
+        assert remaining - 600 <= waited <= remaining + 600, (elapsed, waited)
+        return
+
+    raise AssertionError(f"Unknown case {key}")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--report", required=True)
+    args = parser.parse_args()
+    records = json.loads(pathlib.Path(args.report).read_text())
+    failed = 0
+    for key, record in records.items():
+        try:
+            check(key, record)
+            print("pass", key)
+        except AssertionError as err:
+            failed += 1
+            print("FAIL", key, repr(err))
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

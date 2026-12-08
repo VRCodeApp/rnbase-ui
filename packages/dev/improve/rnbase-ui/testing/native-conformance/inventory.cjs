@@ -26,6 +26,7 @@ const { temporalRows } = require("#temporal-cases");
 const { installedMenuRows } = require("#menu-installed-android-catalog");
 const { installedRows: installedComboboxRows } = require("#combobox-keys-cases");
 const { installedRows: installedNumberOtpRows } = require("#number-otp-installed-cases");
+const { installedDialogToastRows } = require("#dialog-toast-installed-cases");
 const {
   arrayLiteralOf,
   callName,
@@ -788,6 +789,28 @@ function classifyBehaviorDispositions(rows) {
   if (errors.length) throw new Error(errors.join("\n"));
 }
 
+const completedStatus = {
+  "dedicated-partial": "dedicated",
+  "generated-partial": "generated-behavior",
+  "dedicated-shared-partial": "dedicated-shared",
+};
+
+// A later installed replay supersedes a row's residual, which may come from an earlier recording.
+function completeInstalledPartials(rows, completions) {
+  for (const { file, line, platformEvidence } of completions) {
+    const matches = rows.filter(
+      (row) => row.file === file && row.line === line && row.remaining !== undefined,
+    );
+    if (matches.length !== 1 || !completedStatus[matches[0].status]) {
+      throw new Error(`Expected one partial row for ${file}:${line}`);
+    }
+    const [row] = matches;
+    row.status = completedStatus[row.status];
+    delete row.remaining;
+    row.platformEvidence = platformEvidence;
+  }
+}
+
 function inventory() {
   const files = [
     ...testFiles(join(upstreamReact, "src")),
@@ -839,6 +862,7 @@ function inventory() {
   const definitions = helperDefinitions();
   rows.push(...mappedSharedCases(definitions, helperRegistrations));
   rows.push(...temporalRows());
+  completeInstalledPartials(rows, installedDialogToastRows);
   for (const { file, title, nativeFile, nativeTitle, remaining } of familyCases) {
     const matches = rows.filter((row) => row.file === file && row.title === title);
     const nativeSource = readSource(join(__dirname, "../native", nativeFile));

@@ -1,0 +1,27 @@
+# Dialog and Toast on installed Android
+
+`dialog-toast.json` records an Android API 36 Fabric app (React Native 0.88.1) driving the packed package with injected mouse, touch and keys, and with the notification shade for window blur and focus. Each case names its upstream test, and every case has a control: a package with one behaviour broken that fails the same check.
+
+## Run
+
+```sh
+cp App.jsx.template <app>/App.jsx
+python3 run.py out.json --serial <serial> --injector <contact.jar>
+python3 verify.py --report out.json
+```
+
+The injector is the one in `../drawer-contacts`. `control.py` builds the broken JavaScript packages. The four `java-*` controls in `receipt.py` need the APK rebuilt: `java-stock-traversal` uses the four keyboard sources from before the modal Tab trap, `java-f6-keeps-focus` removes `focused.clearFocus()` from `RnbaseToastKeyboard.java`, and `java-tab-keeps-viewport` adds `if (canFocus(origin)) return;` after that file's attempt to focus the first toast on Tab. `java-no-origin-restore` stops that file refocusing the origin of a Toast visit. `receipt.py` assembles `dialog-toast.json` and rejects a replay that fails or a control that does not.
+
+## Bug found by this replay
+
+With nothing focused, F6 into the Toast viewport let Android's default focus land on the window's first control, so the viewport had no origin to return to. `RnbaseToastKeyboard` now leaves touch mode without focusing a control. `ToastShortcutTest.noFocusEntryInTouchModeSkipsTheWindowsDefaultControl` fails without the fix.
+
+## Limits
+
+- Android gives focus to the first control when the focused one is removed. Scenes that expect focus to return to a control put a decoy ahead of it, so a missing return cannot pass.
+- `dialog-no-default-popover-return` is intermittent on a heavily loaded host: the programmatically opened Dialog sometimes takes no initial focus. A run like that fails its `opened` step and proves nothing either way.
+
+- Nothing here ran on iPhone. The closed rows depend on a mouse, hardware keys, Android view focus, or Android's window focus and blur events, which React Native does not emit on iOS.
+- `dialog-drag-outside-*` passes here, but its row stays partial until the same drag is shown by touch on an iPhone.
+- `dialog-contents-trap` passes here, but its row stays partial: on an iPhone the Tab key does not cycle the Dialog's controls.
+- The `modal-tab-*` cases check a port bug (Tab leaving a modal Dialog for its backdrop) and close no catalog row by themselves.

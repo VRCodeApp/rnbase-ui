@@ -3744,7 +3744,7 @@ behaviorResiduals.push({
   file: "src/dialog/root/DialogRoot.test.tsx",
   title: dialogInsideOriginTitle,
   remaining:
-    "All three trigger arrangements deliver the inside start and outside release through the native popup and internal backdrop, followed by a new backdrop press. Native has no document-target click. Verify that the native responder does not activate the backdrop on a real cross-boundary release.",
+    "All three trigger arrangements deliver the inside start and outside release through the native popup and internal backdrop, followed by a new backdrop press. Native has no document-target click. An installed Android API 36 app kept the Dialog open through a mouse drag from the popup to the backdrop in all three arrangements, then closed on the next click, and a package that dismisses on any release failed that check (../device/dialog-toast/dialog-toast.json). The same drag by touch on an installed iPhone remains unshown.",
 });
 
 const toolbarPopupKeys = "<Popover.Popup /> › inside a toolbar";
@@ -4201,7 +4201,7 @@ behaviorResiduals.push(
     file: "src/dialog/popup/DialogPopup.test.tsx",
     title: dialogContentsTrapFocus,
     remaining:
-      "The packed renderer observes first-editor focus and Android trap registration through a stock display: contents View. DialogContentsTabTest cycles the Android scope in a mounted window. On the retained iPhone the editor received initial focus. Two Tabs and two Shift+Tabs inserted four literal tabs with Full Keyboard Access off. With the default commands on, the text stayed unchanged and both UIKit focus measurements stayed on the editor. The iOS button cycle, browser form layout and focus guards, and installed Android Fabric key delivery remain open.",
+      "The packed renderer observes first-editor focus and Android trap registration through a stock display: contents View. DialogContentsTabTest cycles the Android scope in a mounted window. On the retained iPhone the editor received initial focus. Two Tabs and two Shift+Tabs inserted four literal tabs with Full Keyboard Access off. With the default commands on, the text stayed unchanged and both UIKit focus measurements stayed on the editor. An installed Android API 36 app cycled Tab and Shift+Tab among the popup's controls, and a package without the trap mode failed that check (../device/dialog-toast/dialog-toast.json). The iOS button cycle and the browser form layout and focus guards remain open.",
   },
 );
 nativeContracts["dialog-close-activation.native.test.tsx"] = {

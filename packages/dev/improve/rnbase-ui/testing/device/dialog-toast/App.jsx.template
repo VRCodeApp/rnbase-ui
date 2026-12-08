@@ -1,0 +1,1131 @@
+import * as React from "react";
+import { AppState, Linking, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { AlertDialog } from "@rnbase-ui/react/alert-dialog";
+import { Button } from "@rnbase-ui/react/button";
+import { Dialog } from "@rnbase-ui/react/dialog";
+import { Input } from "@rnbase-ui/react/input";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Popover } from "@rnbase-ui/react/popover";
+import { ScrollArea } from "@rnbase-ui/react/scroll-area";
+import { Select } from "@rnbase-ui/react/select";
+import { Toast } from "@rnbase-ui/react/toast";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+let sequence = 0;
+let scene = "";
+function log(type, payload = {}) {
+  console.log(`DIALOG_TOAST ${JSON.stringify({ scene, n: ++sequence, t: Date.now(), type, ...payload })}`);
+}
+const focusLog = (name) => ({
+  onFocus: () => log("focus", { name }),
+  onBlur: () => log("blur", { name }),
+});
+
+/** Plain modal Dialog with two buttons and a Dialog.Backdrop inside PortalHost. */
+function ModalTabPlain() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <View style={styles.column}>
+      <Button testID="outside-before" style={styles.item} {...focusLog("outside-before")}>
+        <Text>Outside before</Text>
+      </Button>
+      <Dialog.Root
+        open={open}
+        modal
+        onOpenChange={(next, details) => {
+          log("openChange", { owner: "dialog", open: next, reason: details.reason });
+          setOpen(next);
+        }}
+      >
+        <Dialog.Trigger testID="trigger" style={styles.item} {...focusLog("trigger")}>
+          <Text>Open modal</Text>
+        </Dialog.Trigger>
+        <Dialog.Portal>
+          <Dialog.Backdrop testID="backdrop" style={styles.backdrop} />
+          <Dialog.Popup testID="popup" style={styles.dialog} {...focusLog("popup")}>
+            <Button testID="first" style={styles.item} {...focusLog("first")}>
+              <Text>First</Text>
+            </Button>
+            <Button testID="second" style={styles.item} {...focusLog("second")}>
+              <Text>Second</Text>
+            </Button>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+      <Button testID="outside-after" style={styles.item} {...focusLog("outside-after")}>
+        <Text>Outside after</Text>
+      </Button>
+    </View>
+  );
+}
+
+/** Single-button modal Dialog with a Dialog.Backdrop inside PortalHost. */
+function ModalTabSingle() {
+  return (
+    <View style={styles.column}>
+      <Button testID="outside-before" style={styles.item} {...focusLog("outside-before")}>
+        <Text>Outside before</Text>
+      </Button>
+      <Dialog.Root
+        modal
+        onOpenChange={(next, details) =>
+          log("openChange", { owner: "dialog", open: next, reason: details.reason })
+        }
+      >
+        <Dialog.Trigger testID="trigger" style={styles.item} {...focusLog("trigger")}>
+          <Text>Open single</Text>
+        </Dialog.Trigger>
+        <Dialog.Portal>
+          <Dialog.Backdrop testID="backdrop" style={styles.backdrop} />
+          <Dialog.Popup testID="popup" style={styles.dialog} {...focusLog("popup")}>
+            <Dialog.Close testID="close" style={styles.item} {...focusLog("close")}>
+              <Text>Close</Text>
+            </Dialog.Close>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+      <Button testID="outside-after" style={styles.item} {...focusLog("outside-after")}>
+        <Text>Outside after</Text>
+      </Button>
+    </View>
+  );
+}
+
+/** Menu item opens a modal Dialog while the Menu stays open (MenuRoot 1506 / Menu lane bug). */
+function ModalTabFromMenu() {
+  return (
+    <View style={styles.column}>
+      <Button testID="outside" style={styles.item} {...focusLog("outside")}>
+        <Text>Outside</Text>
+      </Button>
+      <Menu.Root
+        onOpenChange={(next, details) =>
+          log("openChange", { owner: "menu", open: next, reason: details.reason })
+        }
+      >
+        <Menu.Trigger testID="menu-trigger" style={styles.item} {...focusLog("menu-trigger")}>
+          <Text>Open Menu</Text>
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner>
+            <Menu.Popup testID="menu-popup" style={styles.menuPopup}>
+              <Menu.Item testID="item-1" style={styles.item} {...focusLog("item-1")}>
+                <Text>Item 1</Text>
+              </Menu.Item>
+              <Dialog.Root
+                onOpenChange={(next, details) =>
+                  log("openChange", { owner: "dialog", open: next, reason: details.reason })
+                }
+              >
+                <Menu.Item
+                  testID="dialog-trigger"
+                  render={<Dialog.Trigger />}
+                  closeOnClick={false}
+                  style={styles.item}
+                  {...focusLog("dialog-trigger")}
+                >
+                  <Text>Open Dialog</Text>
+                </Menu.Item>
+                <Dialog.Portal>
+                  <Dialog.Backdrop testID="backdrop" style={styles.backdrop} />
+                  <Dialog.Popup testID="dialog-popup" style={styles.dialog} {...focusLog("dialog-popup")}>
+                    <Button testID="dialog-button" style={styles.item} {...focusLog("dialog-button")}>
+                      <Text>Dialog Button</Text>
+                    </Button>
+                  </Dialog.Popup>
+                </Dialog.Portal>
+              </Dialog.Root>
+              <Menu.Item testID="item-2" style={styles.item} {...focusLog("item-2")}>
+                <Text>Item 2</Text>
+              </Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    </View>
+  );
+}
+
+/** DialogPopup.test.tsx:167 & 193 (display: contents ancestors). */
+function ContentsDialog({ trap }) {
+  return (
+    <View style={styles.column}>
+      <Button testID="outside-before" style={styles.item} {...focusLog("outside-before")}>
+        <Text>Outside before</Text>
+      </Button>
+      <Dialog.Root defaultOpen={trap} modal={trap ? "trap-focus" : false}>
+        {!trap && (
+          <Dialog.Trigger testID="trigger" style={styles.item} {...focusLog("trigger")}>
+            <Text>Open</Text>
+          </Dialog.Trigger>
+        )}
+        <Dialog.Portal>
+          <View style={{ display: "contents" }}>
+            <Dialog.Popup testID="popup" style={styles.dialog} {...focusLog("popup")}>
+              <Input
+                testID={trap ? "first-input" : "dialog-input"}
+                style={styles.input}
+                {...focusLog(trap ? "first-input" : "dialog-input")}
+              />
+              <Button
+                testID={trap ? "second-button" : "close"}
+                style={styles.item}
+                {...focusLog(trap ? "second-button" : "close")}
+              >
+                <Text>{trap ? "Second" : "Close"}</Text>
+              </Button>
+            </Dialog.Popup>
+          </View>
+        </Dialog.Portal>
+      </Dialog.Root>
+      <Button testID="outside-after" style={styles.item} {...focusLog("outside-after")}>
+        <Text>Outside after</Text>
+      </Button>
+    </View>
+  );
+}
+
+/** DialogPopup.test.tsx:367 (4 variants: select, keepMounted menu, select+keepMountedDialog, unfocused menu). */
+function DialogFromItem({ source, keepMountedDialog = false, preventTriggerFocus = false }) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <View style={styles.column}>
+      <Button testID="neutral" style={styles.item} {...focusLog("neutral")}>
+        <Text>Neutral</Text>
+      </Button>
+      {source === "select" ? (
+        <Select.Root>
+          <Select.Trigger testID="source-trigger" style={styles.item} {...focusLog("source-trigger")}>
+            <Text>Select</Text>
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup testID="source-popup" style={styles.menuPopup}>
+                <Select.Item
+                  testID="custom-item"
+                  value="custom"
+                  style={styles.item}
+                  onClick={() => setOpen(true)}
+                >
+                  <Text>Custom</Text>
+                </Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ) : (
+        <Menu.Root>
+          <Menu.Trigger
+            testID="source-trigger"
+            style={styles.item}
+            onMouseDown={preventTriggerFocus ? (event) => event.preventDefault() : undefined}
+            {...focusLog("source-trigger")}
+          >
+            <Text>Menu</Text>
+          </Menu.Trigger>
+          <Menu.Portal keepMounted>
+            <Menu.Positioner>
+              <Menu.Popup testID="source-popup" style={styles.menuPopup}>
+                <Menu.Item testID="custom-item" style={styles.item} onClick={() => setOpen(true)}>
+                  <Text>Custom</Text>
+                </Menu.Item>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      )}
+      <Dialog.Root
+        open={open}
+        onOpenChange={(next, details) => {
+          log("openChange", { owner: "dialog", open: next, reason: details.reason });
+          setOpen(next);
+        }}
+      >
+        <Dialog.Portal keepMounted={keepMountedDialog}>
+          <Dialog.Popup testID="popup" style={styles.dialog} {...focusLog("popup")}>
+            <Dialog.Close testID="close" style={styles.item} {...focusLog("close")}>
+              <Text>Close</Text>
+            </Dialog.Close>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </View>
+  );
+}
+
+/** DialogPopup.test.tsx:399 (does not return focus to the trigger of a default-open popover). */
+function NoDefaultPopoverReturn() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <View style={styles.column}>
+      <Button testID="neutral" style={styles.item} {...focusLog("neutral")}>
+        <Text>Neutral</Text>
+      </Button>
+      <Popover.Root defaultOpen>
+        <Popover.Trigger testID="tip" style={styles.item} {...focusLog("tip")}>
+          <Text>Tip</Text>
+        </Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner>
+            <Popover.Popup testID="popover-popup" style={styles.menuPopup}>
+              <Popover.Close
+                testID="got-it"
+                style={styles.item}
+                onPress={() => setTimeout(() => setOpen(true), 250)}
+              >
+                <Text>Got it</Text>
+              </Popover.Close>
+            </Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+      <Dialog.Root
+        open={open}
+        onOpenChange={(next, details) => {
+          log("openChange", { owner: "dialog", open: next, reason: details.reason });
+          setOpen(next);
+        }}
+      >
+        <Dialog.Portal>
+          <Dialog.Popup testID="popup" style={styles.dialog} {...focusLog("popup")}>
+            <Dialog.Close testID="close" style={styles.item} {...focusLog("close")}>
+              <Text>Close</Text>
+            </Dialog.Close>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </View>
+  );
+}
+
+/** Helper matching upstream's 3 trigger arrangements for DialogRoot tests. */
+function ArrangedDialog({ arrangement, rootProps, children, backdrop = false }) {
+  const [handle] = React.useState(() => Dialog.createHandle());
+  const detached = arrangement !== "contained";
+  const triggers = (
+    <>
+      <Dialog.Trigger
+        testID="trigger"
+        handle={detached ? handle : undefined}
+        style={styles.item}
+        {...focusLog("trigger")}
+      >
+        <Text>Open</Text>
+      </Dialog.Trigger>
+      {arrangement === "multi" && (
+        <Dialog.Trigger
+          testID="trigger-2"
+          handle={handle}
+          style={styles.item}
+          {...focusLog("trigger-2")}
+        >
+          <Text>Open 2</Text>
+        </Dialog.Trigger>
+      )}
+    </>
+  );
+  const portal = (
+    <Dialog.Portal>
+      {backdrop && <Dialog.Backdrop testID="backdrop" style={styles.backdrop} />}
+      <Dialog.Popup testID="popup" style={styles.dialog} {...focusLog("popup")}>
+        {children}
+      </Dialog.Popup>
+    </Dialog.Portal>
+  );
+  const onOpenChange = (next, details) =>
+    log("openChange", { owner: "dialog", open: next, reason: details.reason });
+  if (!detached) {
+    return (
+      <View style={styles.column}>
+        <Dialog.Root onOpenChange={onOpenChange} {...rootProps}>
+          {triggers}
+          {portal}
+        </Dialog.Root>
+      </View>
+    );
+  }
+  return (
+    <View style={styles.column}>
+      {triggers}
+      <Dialog.Root handle={handle} onOpenChange={onOpenChange} {...rootProps}>
+        {portal}
+      </Dialog.Root>
+    </View>
+  );
+}
+
+/** DialogRoot.test.tsx:705 (drag starting inside popup and ending on backdrop). */
+function DialogDragOutside({ arrangement }) {
+  return (
+    <ArrangedDialog arrangement={arrangement} rootProps={{ defaultOpen: true, modal: true }} backdrop>
+      <Text>Dialog content</Text>
+    </ArrangedDialog>
+  );
+}
+
+/** DialogRoot.test.tsx:1185 (focused child removed on pointerDown -> popup takes focus -> outside dismisses). */
+function DialogRemoveOnPointerDown({ arrangement }) {
+  const [show, setShow] = React.useState(true);
+  return (
+    <ArrangedDialog arrangement={arrangement} rootProps={{ defaultOpen: true, modal: "trap-focus" }}>
+      {show ? (
+        <Button
+          testID="remove"
+          style={styles.item}
+          onPointerDown={() => {
+            log("removeDown");
+            setShow(false);
+          }}
+          {...focusLog("remove")}
+        >
+          <Text>Remove</Text>
+        </Button>
+      ) : (
+        <Text testID="removed-text">Removed</Text>
+      )}
+    </ArrangedDialog>
+  );
+}
+
+/** DialogRoot.test.tsx:2125 (non-scrollable ScrollArea inside trap-focus Dialog). */
+function DialogScrollTrap() {
+  return (
+    <View style={styles.column}>
+      <Button testID="outside-before" style={styles.item} {...focusLog("outside-before")}>
+        <Text>Outside before</Text>
+      </Button>
+      <Dialog.Root defaultOpen modal="trap-focus">
+        <Dialog.Portal>
+          <Dialog.Popup testID="popup" style={styles.dialog} {...focusLog("popup")}>
+            <ScrollArea.Root>
+              <ScrollArea.Viewport testID="viewport" style={{ width: 200, height: 200 }}>
+                <ScrollArea.Content style={{ width: 100, height: 100 }}>
+                  <Text>Short content</Text>
+                </ScrollArea.Content>
+              </ScrollArea.Viewport>
+            </ScrollArea.Root>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+      <Button testID="outside-after" style={styles.item} {...focusLog("outside-after")}>
+        <Text>Outside after</Text>
+      </Button>
+    </View>
+  );
+}
+
+/** DialogRoot.test.tsx:2173 (outside press opens confirmation AlertDialog; closing returns focus to textarea). */
+function DialogConfirmReturn() {
+  const [open, setOpen] = React.useState(false);
+  const [confirm, setConfirm] = React.useState(false);
+  const [value, setValue] = React.useState("");
+  return (
+    <View style={styles.column}>
+      <Dialog.Root
+        open={open}
+        onOpenChange={(next, details) => {
+          log("openChange", { owner: "dialog", open: next, reason: details.reason });
+          if (!next && value) {
+            details.cancel();
+            setConfirm(true);
+            return;
+          }
+          setOpen(next);
+        }}
+      >
+        <Dialog.Trigger testID="trigger" style={styles.item} {...focusLog("trigger")}>
+          <Text>Tweet</Text>
+        </Dialog.Trigger>
+        <Dialog.Portal>
+          <Dialog.Backdrop testID="backdrop" style={styles.backdrop} />
+          <Dialog.Popup testID="popup" style={styles.dialog} {...focusLog("popup")}>
+            <TextInput
+              testID="textarea"
+              value={value}
+              onChangeText={setValue}
+              style={styles.input}
+              {...focusLog("textarea")}
+            />
+          </Dialog.Popup>
+        </Dialog.Portal>
+        <AlertDialog.Root
+          open={confirm}
+          onOpenChange={(next, details) => {
+            log("openChange", { owner: "alert", open: next, reason: details.reason });
+            setConfirm(next);
+          }}
+        >
+          <AlertDialog.Portal>
+            <AlertDialog.Popup testID="confirm-popup" style={styles.confirmDialog}>
+              <AlertDialog.Close testID="go-back" style={styles.item} {...focusLog("go-back")}>
+                <Text>Go back</Text>
+              </AlertDialog.Close>
+            </AlertDialog.Popup>
+          </AlertDialog.Portal>
+        </AlertDialog.Root>
+      </Dialog.Root>
+    </View>
+  );
+}
+
+/** DialogRoot.test.tsx:2245 (non-modal dialog field must not leak into unrelated AlertDialog return focus). */
+function DialogNoNonmodalLeak() {
+  const [confirm, setConfirm] = React.useState(false);
+  const fieldRef = React.useRef(null);
+  return (
+    <View style={styles.column}>
+      <Button testID="neutral" style={styles.item} {...focusLog("neutral")}>
+        <Text>Neutral</Text>
+      </Button>
+      <Pressable
+        testID="surface"
+        focusable={false}
+        style={styles.surface}
+        onPress={() => {
+          fieldRef.current?.blur();
+          setTimeout(() => setConfirm(true), 250);
+        }}
+      >
+        <Text>surface</Text>
+      </Pressable>
+      <Dialog.Root open modal={false}>
+        <Dialog.Portal>
+          <Dialog.Popup testID="nonmodal-popup" style={styles.nonmodalDialog}>
+            <TextInput
+              ref={fieldRef}
+              testID="nonmodal-field"
+              style={styles.input}
+              {...focusLog("nonmodal-field")}
+            />
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+      <AlertDialog.Root
+        open={confirm}
+        onOpenChange={(next, details) => {
+          log("openChange", { owner: "alert", open: next, reason: details.reason });
+          setConfirm(next);
+        }}
+      >
+        <AlertDialog.Portal>
+          <AlertDialog.Popup testID="confirm-popup" style={styles.confirmDialog}>
+            <AlertDialog.Close testID="go-back" style={styles.item} {...focusLog("go-back")}>
+              <Text>Go back</Text>
+            </AlertDialog.Close>
+          </AlertDialog.Popup>
+        </AlertDialog.Portal>
+      </AlertDialog.Root>
+    </View>
+  );
+}
+
+/** ToastRoot.test.tsx:648 (index-keyed list with onExit retention -> Escape moves focus to root-1). */
+function ToastIndexKeyFocus() {
+  const [manager] = React.useState(() => Toast.createToastManager());
+  return (
+    <Toast.Provider toastManager={manager} timeout={0}>
+      <ToastIndexKeyInner />
+    </Toast.Provider>
+  );
+}
+function ToastIndexKeyInner() {
+  const { add, toasts } = Toast.useToastManager();
+  return (
+    <View style={styles.column}>
+      <Button
+        testID="add"
+        style={styles.item}
+        onPress={() => add({ title: "Saved", timeout: 0 })}
+        {...focusLog("add")}
+      >
+        <Text>add</Text>
+      </Button>
+      <Toast.Viewport testID="viewport" style={styles.viewport} {...focusLog("viewport")}>
+        {toasts.map((toastItem, index) => (
+          <Toast.Root
+            key={index}
+            toast={toastItem}
+            testID={`root-${index}`}
+            onExit={() => {}}
+            style={styles.toast}
+            {...focusLog(`root-${index}`)}
+          >
+            <Toast.Title />
+          </Toast.Root>
+        ))}
+      </Toast.Viewport>
+    </View>
+  );
+}
+
+/** ToastRoot.test.tsx:737 (ignores Escape when focus is in portaled content). */
+function ToastPortalEscape() {
+  const [manager] = React.useState(() => Toast.createToastManager());
+  return (
+    <Toast.Provider toastManager={manager} timeout={0}>
+      <ToastPortalEscapeInner />
+    </Toast.Provider>
+  );
+}
+function ToastPortalEscapeInner() {
+  const { add, toasts } = Toast.useToastManager();
+  return (
+    <View style={styles.column}>
+      <Button
+        testID="add"
+        style={styles.item}
+        onPress={() => add({ title: "Toast", timeout: 0 })}
+        {...focusLog("add")}
+      >
+        <Text>add</Text>
+      </Button>
+      <Toast.Viewport testID="viewport" style={styles.viewport}>
+        {toasts.map((toastItem) => (
+          <Toast.Root
+            key={toastItem.id}
+            toast={toastItem}
+            testID="root"
+            style={styles.toast}
+            {...focusLog("root")}
+          >
+            <Toast.Title />
+            <Toast.Portal>
+              <View style={styles.portaledBox}>
+                <Button testID="portaled" style={styles.item} {...focusLog("portaled")}>
+                  <Text>portaled</Text>
+                </Button>
+              </View>
+            </Toast.Portal>
+          </Toast.Root>
+        ))}
+      </Toast.Viewport>
+    </View>
+  );
+}
+
+/** ToastViewport.test.tsx:1262 (toast added by window focus listener after window blurred while empty). */
+function ToastBlurFocusTimer() {
+  const [manager] = React.useState(() => Toast.createToastManager());
+  React.useEffect(() => {
+    let sawBlur = false;
+    const blurSub = AppState.addEventListener("blur", () => {
+      sawBlur = true;
+      log("toastWindow", { event: "blur" });
+    });
+    const focusSub = AppState.addEventListener("focus", () => {
+      log("toastWindow", { event: "focus", sawBlur });
+      if (sawBlur) {
+        sawBlur = false;
+        manager.add({
+          title: "Added on focus",
+          timeout: 5000,
+          onClose: () => log("toastClosed", { id: "focus-added" }),
+        });
+      }
+    });
+    return () => {
+      blurSub.remove();
+      focusSub.remove();
+    };
+  }, [manager]);
+  return (
+    <Toast.Provider toastManager={manager} timeout={5000}>
+      <ToastSimpleList />
+    </Toast.Provider>
+  );
+}
+function ToastSimpleList({ showAdd = false, timeout = 1500, onExit, addRef }) {
+  const { add, toasts } = Toast.useToastManager();
+  return (
+    <View style={styles.column}>
+      {showAdd && (
+        <Button
+          ref={addRef}
+          testID="add"
+          style={styles.item}
+          onPress={() => {
+            log("toastAdded");
+            add({
+              title: `Toast ${toasts.length + 1}`,
+              timeout,
+              onClose: () => log("toastClosed", { count: toasts.length }),
+            });
+          }}
+          {...focusLog("add")}
+        >
+          <Text>add</Text>
+        </Button>
+      )}
+      <Button testID="outside" style={styles.item} {...focusLog("outside")}>
+        <Text>outside</Text>
+      </Button>
+      <Toast.Viewport testID="viewport" style={styles.viewport} {...focusLog("viewport")}>
+        {toasts.map((toastItem) => (
+          <Toast.Root
+            key={toastItem.id}
+            toast={toastItem}
+            testID="root"
+            onExit={onExit}
+            style={styles.toast}
+            {...focusLog("root")}
+            onPointerEnter={() => log("pointerEnter", { name: "root" })}
+            onPointerLeave={() => log("pointerLeave", { name: "root" })}
+          >
+            <Toast.Title />
+          </Toast.Root>
+        ))}
+      </Toast.Viewport>
+    </View>
+  );
+}
+
+/** ToastViewport.test.tsx:1456 & 1505 (keeps timers paused on mouseleave / viewport blur while window blurred). */
+function ToastWindowBlurPause({ moveFocus }) {
+  const [manager] = React.useState(() => Toast.createToastManager());
+  const addRef = React.useRef(null);
+  React.useEffect(() => {
+    if (!moveFocus) return undefined;
+    // The 1505 replay moves focus off the viewport while the window is blurred.
+    const subscription = AppState.addEventListener("blur", () => {
+      setTimeout(() => addRef.current?.focus(), 600);
+    });
+    return () => subscription.remove();
+  }, [moveFocus]);
+  return (
+    <Toast.Provider toastManager={manager} timeout={5000}>
+      <ToastSimpleList showAdd timeout={5000} addRef={addRef} />
+    </Toast.Provider>
+  );
+}
+
+/** ToastViewport.test.tsx:1643 (skips toasts animating out when tabbing into the viewport). */
+function ToastSkipExiting() {
+  const [manager] = React.useState(() => Toast.createToastManager());
+  return (
+    <Toast.Provider toastManager={manager} timeout={0}>
+      <ToastSkipExitingInner />
+    </Toast.Provider>
+  );
+}
+function ToastSkipExitingInner() {
+  const { add, toasts, close } = Toast.useToastManager();
+  const count = React.useRef(0);
+  return (
+    <View style={styles.column}>
+      <Button
+        testID="add"
+        style={styles.item}
+        onPress={() => {
+          const id = `toast-${++count.current}`;
+          add({ id, title: id, timeout: 0 });
+        }}
+        {...focusLog("add")}
+      >
+        <Text>add</Text>
+      </Button>
+      <Button
+        testID="close-newest"
+        style={styles.item}
+        onPress={() => {
+          if (toasts[0]) close(toasts[0].id);
+        }}
+        {...focusLog("close-newest")}
+      >
+        <Text>close newest</Text>
+      </Button>
+      <Toast.Viewport testID="viewport" style={styles.viewport} {...focusLog("viewport")}>
+        {toasts.map((toastItem) => (
+          <Toast.Root
+            key={toastItem.id}
+            toast={toastItem}
+            testID={toastItem.id}
+            onExit={() => {}}
+            style={styles.toast}
+            {...focusLog(toastItem.id)}
+          >
+            <Toast.Title />
+          </Toast.Root>
+        ))}
+      </Toast.Viewport>
+    </View>
+  );
+}
+
+/** ToastViewport.test.tsx:1680 (returns focus when no toast can receive focus — limit={0}). */
+function ToastLimitZeroReturn() {
+  const [manager] = React.useState(() => Toast.createToastManager());
+  return (
+    <Toast.Provider toastManager={manager} limit={0} timeout={0}>
+      <ToastSimpleList showAdd timeout={0} />
+    </Toast.Provider>
+  );
+}
+
+/** ToastViewport.test.tsx:1705 (returns focus to trigger when every toast is closed). */
+function ToastCloseAllReturn() {
+  const [manager] = React.useState(() => Toast.createToastManager());
+  return (
+    <Toast.Provider toastManager={manager} timeout={0}>
+      <ToastCloseAllInner manager={manager} />
+    </Toast.Provider>
+  );
+}
+function ToastCloseAllInner({ manager }) {
+  const { add, toasts } = Toast.useToastManager();
+  return (
+    <View style={styles.column}>
+      {/* Android's default focus takes the first control, so the origin must not be it. */}
+      <Button testID="decoy" style={styles.item} {...focusLog("decoy")}>
+        <Text>decoy</Text>
+      </Button>
+      <Button
+        testID="add"
+        style={styles.item}
+        onPress={() => add({ title: "Will close", timeout: 0 })}
+        {...focusLog("add")}
+      >
+        <Text>add</Text>
+      </Button>
+      <Toast.Viewport testID="viewport" style={styles.viewport} {...focusLog("viewport")}>
+        {toasts.map((toastItem) => (
+          <Toast.Root
+            key={toastItem.id}
+            toast={toastItem}
+            testID="root"
+            style={styles.toast}
+            onFocus={() => {
+              log("focus", { name: "root" });
+              setTimeout(() => {
+                log("closingAll");
+                manager.close();
+              }, 3000);
+            }}
+          >
+            <Toast.Title />
+          </Toast.Root>
+        ))}
+      </Toast.Viewport>
+    </View>
+  );
+}
+
+/** ToastViewport.test.tsx:1813 (returns focus to origin when onClose adds an unmounted replacement toast). */
+function ToastOnCloseReplacement() {
+  const [manager] = React.useState(() => Toast.createToastManager());
+  React.useEffect(() => {
+    manager.add({
+      id: "first",
+      title: "first",
+      timeout: 0,
+      onClose: () => {
+        log("onCloseFirst");
+        manager.add({ id: "replacement", title: "replacement", timeout: 0 });
+      },
+    });
+  }, [manager]);
+  return (
+    <Toast.Provider toastManager={manager} timeout={0}>
+      <ToastOnCloseInner />
+    </Toast.Provider>
+  );
+}
+function ToastOnCloseInner() {
+  const { toasts } = Toast.useToastManager();
+  return (
+    <View style={styles.column}>
+      {/* Android's default focus takes the first control, so the origin must not be it. */}
+      <Button testID="decoy" style={styles.item} {...focusLog("decoy")}>
+        <Text>decoy</Text>
+      </Button>
+      <Button testID="origin" style={styles.item} {...focusLog("origin")}>
+        <Text>origin</Text>
+      </Button>
+      <Toast.Viewport testID="viewport" style={styles.viewport} {...focusLog("viewport")}>
+        {toasts.map((toastItem) => (
+          <Toast.Root
+            key={toastItem.id}
+            toast={toastItem}
+            testID={toastItem.id}
+            style={styles.toast}
+            {...focusLog(toastItem.id)}
+          >
+            <Toast.Title />
+          </Toast.Root>
+        ))}
+      </Toast.Viewport>
+    </View>
+  );
+}
+
+/** popupFocusPropsTests.tsx:283 under DialogPopup.test.tsx:107 & 125 (finalFocus={false}). */
+function DialogFinalFocusFalse({ modal }) {
+  return (
+    <View style={styles.column}>
+      <Dialog.Root
+        modal={modal}
+        onOpenChange={(next, details) =>
+          log("openChange", { owner: "dialog", open: next, reason: details.reason })
+        }
+      >
+        <Dialog.Trigger testID="trigger" style={styles.item} {...focusLog("trigger")}>
+          <Text>Open</Text>
+        </Dialog.Trigger>
+        <Dialog.Portal>
+          {modal && <Dialog.Backdrop testID="backdrop" style={styles.backdrop} />}
+          <Dialog.Popup testID="popup" style={styles.dialog} finalFocus={false} {...focusLog("popup")}>
+            <Dialog.Close testID="close" style={styles.item} {...focusLog("close")}>
+              <Text>Close</Text>
+            </Dialog.Close>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </View>
+  );
+}
+
+function MountProbe({ name }) {
+  React.useEffect(() => log("mounted", { name }), [name]);
+  return <Text>{name}</Text>;
+}
+
+/** DialogRoot.test.tsx:1472 (the newest sibling closes after the older one remounts its popup). */
+function DialogSiblingRemount() {
+  const [popupKey, setPopupKey] = React.useState(0);
+  React.useEffect(() => {
+    const timer = setTimeout(() => setPopupKey(1), 1000);
+    return () => clearTimeout(timer);
+  }, []);
+  const changed = (owner) => (next, details) =>
+    log("openChange", { owner, open: next, reason: details.reason });
+  return (
+    <View style={styles.column}>
+      <Dialog.Root defaultOpen onOpenChange={changed("a")}>
+        <Dialog.Portal>
+          <Dialog.Popup key={popupKey} testID="a" initialFocus={false} style={styles.dialog}>
+            <MountProbe name={`a-${popupKey}`} />
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+      <Dialog.Root defaultOpen onOpenChange={changed("b")}>
+        <Dialog.Portal>
+          <Dialog.Popup testID="b" initialFocus={false} style={styles.confirmDialog}>
+            <MountProbe name="b" />
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </View>
+  );
+}
+
+/** DialogRoot.test.tsx:1506 (a popover opened during a nested dialog takes Escape, not the parent). */
+function DialogPopoverAfterNested() {
+  const [state, setState] = React.useState({ nested: true, popover: false });
+  React.useEffect(() => {
+    const open = setTimeout(() => setState({ nested: true, popover: true }), 1000);
+    const close = setTimeout(() => setState({ nested: false, popover: true }), 2000);
+    return () => {
+      clearTimeout(open);
+      clearTimeout(close);
+    };
+  }, []);
+  return (
+    <View style={styles.column}>
+      <Button testID="anchor" style={styles.item}>
+        <Text>Anchor</Text>
+      </Button>
+      <Dialog.Root
+        defaultOpen
+        modal={false}
+        onOpenChange={(next, details) =>
+          log("openChange", { owner: "parent", open: next, reason: details.reason })
+        }
+      >
+        <Dialog.Portal>
+          <Dialog.Popup testID="parent" initialFocus={false} style={styles.dialog}>
+            <Text>Parent</Text>
+            <Dialog.Root open={state.nested} modal={false}>
+              <Dialog.Portal>
+                <Dialog.Popup testID="nested" initialFocus={false} style={styles.confirmDialog}>
+                  <Text>Nested</Text>
+                </Dialog.Popup>
+              </Dialog.Portal>
+            </Dialog.Root>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+      <Popover.Root
+        open={state.popover}
+        onOpenChange={(next, details) =>
+          log("openChange", { owner: "popover", open: next, reason: details.reason })
+        }
+      >
+        <Popover.Portal>
+          <Popover.Positioner>
+            <Popover.Popup testID="popover" initialFocus={false} style={styles.menuPopup}>
+              <Text>Popover</Text>
+            </Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    </View>
+  );
+}
+
+/** ToastViewport.test.tsx:503 (F6 back to nothing focused when nothing had focus before entering). */
+function ToastF6Nowhere() {
+  const [manager] = React.useState(() => Toast.createToastManager());
+  React.useEffect(() => {
+    manager.add({ title: "title", timeout: 0 });
+  }, [manager]);
+  return (
+    <Toast.Provider toastManager={manager} timeout={0}>
+      <ToastSimpleList />
+    </Toast.Provider>
+  );
+}
+
+function renderScene(name) {
+  const [kind, arg] = name.split(":");
+  switch (kind) {
+    case "modal-tab-plain":
+      return <ModalTabPlain />;
+    case "modal-tab-single":
+      return <ModalTabSingle />;
+    case "modal-tab-from-menu":
+      return <ModalTabFromMenu />;
+    case "dialog-contents-initial":
+      return <ContentsDialog trap={false} />;
+    case "dialog-contents-trap":
+      return <ContentsDialog trap />;
+    case "dialog-return-select":
+      return <DialogFromItem source="select" />;
+    case "dialog-return-menu":
+      return <DialogFromItem source="menu" />;
+    case "dialog-return-select-keep":
+      return <DialogFromItem source="select" keepMountedDialog />;
+    case "dialog-return-menu-unfocused":
+      return <DialogFromItem source="menu" preventTriggerFocus />;
+    case "dialog-no-default-popover-return":
+      return <NoDefaultPopoverReturn />;
+    case "dialog-drag-outside":
+      return <DialogDragOutside arrangement={arg || "contained"} />;
+    case "dialog-remove":
+      return <DialogRemoveOnPointerDown arrangement={arg || "contained"} />;
+    case "dialog-scroll-trap":
+      return <DialogScrollTrap />;
+    case "dialog-confirm-return":
+      return <DialogConfirmReturn />;
+    case "dialog-no-nonmodal-leak":
+      return <DialogNoNonmodalLeak />;
+    case "toast-index-key-focus":
+      return <ToastIndexKeyFocus />;
+    case "toast-portal-escape":
+      return <ToastPortalEscape />;
+    case "toast-blur-focus-timer":
+      return <ToastBlurFocusTimer />;
+    case "toast-window-blur-pause":
+      return <ToastWindowBlurPause moveFocus={arg === "move-focus"} />;
+    case "toast-skip-exiting":
+      return <ToastSkipExiting />;
+    case "toast-limit-zero-return":
+      return <ToastLimitZeroReturn />;
+    case "toast-close-all-return":
+      return <ToastCloseAllReturn />;
+    case "toast-onclose-replacement":
+      return <ToastOnCloseReplacement />;
+    case "dialog-final-false":
+      return <DialogFinalFocusFalse modal={arg === "modal"} />;
+    case "dialog-sibling-remount":
+      return <DialogSiblingRemount />;
+    case "dialog-popover-after-nested":
+      return <DialogPopoverAfterNested />;
+    case "toast-f6-nowhere":
+      return <ToastF6Nowhere />;
+    default:
+      return <Text>Unknown scene: {name}</Text>;
+  }
+}
+
+const DEFAULT_FOCUSED_PREFIXES = (name) =>
+  name?.startsWith("dialog-contents-trap") ||
+  name?.startsWith("dialog-remove") ||
+  name?.startsWith("dialog-scroll-trap");
+
+export default function App() {
+  const [name, setName] = React.useState(null);
+  React.useEffect(() => {
+    const subscriptions = ["blur", "focus"].map((type) =>
+      AppState.addEventListener(type, () => log("window", { state: type })),
+    );
+    return () => subscriptions.forEach((subscription) => subscription.remove());
+  }, []);
+  React.useEffect(() => {
+    Linking.getInitialURL().then((url) => {
+      scene = url?.split("scene/")[1] ?? "";
+      log("ready", {
+        platform: Platform.OS,
+        version: Platform.Version,
+        fabric: !!global.nativeFabricUIManager,
+      });
+      setName(scene);
+    });
+  }, []);
+  const [tapped, setStarted] = React.useState(false);
+  const [settled, setSettled] = React.useState(false);
+  React.useEffect(() => {
+    if (!DEFAULT_FOCUSED_PREFIXES(name)) return undefined;
+    const timer = setTimeout(() => setSettled(true), 2000);
+    return () => clearTimeout(timer);
+  }, [name]);
+  const started = tapped || settled;
+  return (
+    <View style={styles.screen} onTouchEnd={() => setStarted(true)}>
+      <PortalHost style={styles.screen}>
+        <Text style={styles.title} pointerEvents="none">{`scene ${name}`}</Text>
+        {name && started ? renderScene(name) : null}
+      </PortalHost>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "#f3f1eb" },
+  title: { position: "absolute", top: 60, left: 16 },
+  column: { position: "absolute", left: 16, right: 16, top: 110, gap: 10 },
+  item: { height: 44, justifyContent: "center", paddingHorizontal: 10, backgroundColor: "#e8e4da" },
+  input: { height: 44, borderWidth: 1, backgroundColor: "#fff", paddingHorizontal: 8 },
+  backdrop: { backgroundColor: "rgba(0,0,0,0.2)" },
+  dialog: {
+    position: "absolute",
+    top: 180,
+    left: 32,
+    width: 240,
+    padding: 16,
+    gap: 10,
+    backgroundColor: "#fff",
+    borderWidth: 1,
+  },
+  nonmodalDialog: {
+    position: "absolute",
+    top: 320,
+    left: 32,
+    width: 240,
+    padding: 16,
+    backgroundColor: "#fff",
+    borderWidth: 1,
+  },
+  confirmDialog: {
+    position: "absolute",
+    top: 260,
+    left: 48,
+    width: 220,
+    padding: 16,
+    backgroundColor: "#ffe",
+    borderWidth: 1,
+  },
+  menuPopup: { width: 220, backgroundColor: "#fff", borderWidth: 1, padding: 6, gap: 6 },
+  surface: { height: 60, width: 160, backgroundColor: "#d9e8f5", justifyContent: "center", padding: 8 },
+  viewport: { marginTop: 12, gap: 8, padding: 8, backgroundColor: "#eee" },
+  toast: { height: 44, justifyContent: "center", paddingHorizontal: 10, backgroundColor: "#fff", borderWidth: 1 },
+  portaledBox: { position: "absolute", top: 440, left: 32, width: 200 },
+});

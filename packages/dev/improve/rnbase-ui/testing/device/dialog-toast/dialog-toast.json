@@ -1,0 +1,4453 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "packageCommit": "d6e487b9",
+  "environment": {
+    "android": {
+      "device": "Android API 36 emulator",
+      "fingerprint": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
+      "reactNative": "0.88.1",
+      "fabric": true,
+      "injectorSha256": "64949f262cc502190eb1f809c1b200ba0a8c8f2d5bba17112d60fb0226674de5",
+      "fixtureSha256": "d3adbc09128fea50d0ceb600b19c7e325a6179ac55102e138b6603a4a42d4e42"
+    }
+  },
+  "android": {
+    "modules": {
+      "tarballs": {
+        "react": "c1c6fd66124fb728c1337a5243d2b57ef75c27e489fec74674e0bb1c9b99aab0",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedModules": 510,
+      "dialogModules": {
+        "@rnbase-ui/react/dist/native/@exports/dialog/index.js": "c77c9aa00ca09b87a189ad26abf9aef8af68a896636c70aec9d6f09d63e737c6",
+        "@rnbase-ui/react/dist/native/dialog/backdrop/DialogBackdrop.native.js": "12f4be63581a76f49fb1ce085af103a9833dc63e28312d5ae51857bd8bc36e75",
+        "@rnbase-ui/react/dist/native/dialog/backdrop/DialogBackdropDataAttributes.js": "c8ce8fcaf01be0bb09c7e10b72bcd2d3e73f03f6c8bdec0646044b4886070194",
+        "@rnbase-ui/react/dist/native/dialog/close/DialogClose.native.js": "9a375758b7a7428a137bb30f4d2710a20ffecf0ef27b278781ce4911d5352573",
+        "@rnbase-ui/react/dist/native/dialog/close/DialogCloseDataAttributes.js": "88414bb5082a186c8431990c18116f9f467b7b535f43d07e8a4ecacc456835a4",
+        "@rnbase-ui/react/dist/native/dialog/description/DialogDescription.native.js": "1956056f1ecfea28f4540b8b57efc24397f48703b70bcabf6d8e81830580eee2",
+        "@rnbase-ui/react/dist/native/dialog/index.js": "992aa2e43be993515102f18f19a8e202a820bd3d752df32ee960648fb7ded137",
+        "@rnbase-ui/react/dist/native/dialog/index.parts.js": "f31483416fcc3e74563dcdd113c83baa6bc0f8eb3715826dfa522af15173e9ee",
+        "@rnbase-ui/react/dist/native/dialog/popup/DialogPopup.native.js": "6378a0237ad1996e922cd60121fbd37d537626e81faf61a31f665b7b34d57b3d",
+        "@rnbase-ui/react/dist/native/dialog/popup/DialogPopupCssVars.js": "013e4fb9491762259f31aea2d99350a10f03d315809b69d86f88ef00152543f5",
+        "@rnbase-ui/react/dist/native/dialog/popup/DialogPopupDataAttributes.js": "c71baeedc4cb202a8cadce349547622b5edefbca11682efded51c1f972e15d70",
+        "@rnbase-ui/react/dist/native/dialog/portal/DialogPortal.native.js": "3e4782a00c19baa01bcea6e8e3b1fc74d2fca79efce25a133c6a6083ff8ba6c0",
+        "@rnbase-ui/react/dist/native/dialog/portal/DialogPortalContext.js": "df7434132a8256d4f175ab76e666480daa1d2f4b12db72355c1f7005e6205263",
+        "@rnbase-ui/react/dist/native/dialog/root/DialogRoot.js": "5d430baf5d539752a436d2930dab6bc9b8a7eb92f4b8c61a509c881cd919239d",
+        "@rnbase-ui/react/dist/native/dialog/root/DialogRootContext.js": "dd7d8a6a51de4a55a92b42287df68914bf3263d5ca646581cc9adfc4b48ab575",
+        "@rnbase-ui/react/dist/native/dialog/root/useDialogRoot.native.js": "53d2796e5868c214eae921bcf18c526d0de14373f95b4c71f53bf44ce863ddca",
+        "@rnbase-ui/react/dist/native/dialog/root/useRenderDialogRoot.js": "598d95748c3d28c06219fd40bbdffae5dbe2fdf9d3ec19fd80ce8d763a4832e0",
+        "@rnbase-ui/react/dist/native/dialog/store/DialogHandle.js": "608323ed9cf5bf1d2f30fdf70a2b7c7c5944d290bebe5b8ccdd6e53ccbdf72de",
+        "@rnbase-ui/react/dist/native/dialog/store/DialogStore.native.js": "d01e6ad5c94725dfdf22e2ca650813cfdbd8bbd09f7e149b6777a2d339833771",
+        "@rnbase-ui/react/dist/native/dialog/title/DialogTitle.native.js": "779317fa010c6642e58ed315fc2194dd536c96eff2e91d565ce9c5eb41daf936",
+        "@rnbase-ui/react/dist/native/dialog/trigger/DialogTrigger.native.js": "f632fd0e6f50dfabfc7fa835de99bb0ed17c0fe704fb077546e12793d8017ae9",
+        "@rnbase-ui/react/dist/native/dialog/trigger/DialogTriggerDataAttributes.js": "63bfc5df59ad5aa898a0969b40725c39b59100229a0784120df861ea998641d2",
+        "@rnbase-ui/react/dist/native/dialog/utils/stateAttributesMapping.js": "ddcab5b86e48a27016d114d9d611b6e71401aaa7287058c2abd37e3b59e96da5",
+        "@rnbase-ui/react/dist/native/dialog/utils/useNativeDialogLabel.native.js": "695aea6b0334d592f0d5a00bcf1de4b48f7c4f92a4d240badb9a7e68f40b0827",
+        "@rnbase-ui/react/dist/native/dialog/viewport/DialogViewport.native.js": "c8fe6e030920366f9105d45522967e1d06822c3f9bef481a2dbbea3abb72ccc2",
+        "@rnbase-ui/react/dist/native/dialog/viewport/DialogViewportDataAttributes.js": "c71baeedc4cb202a8cadce349547622b5edefbca11682efded51c1f972e15d70",
+        "@rnbase-ui/react/dist/native/internals/useNativeAnchoredLayout.native.js": "1250aa9c2efb84204538812c05d03fa97fc08dacb2b35e2b5f2ef0a5760ad89e",
+        "@rnbase-ui/react/dist/native/utils/popups/interactions/useDismiss.native.js": "d71eb813072d8c7643037066d74066f2ed2c2b6708c8447a4ba6ec58fa43cb04",
+        "@rnbase-ui/react/dist/native/utils/popups/portal/NativeOverlayLayer.native.js": "faf621d4aa3d523c42e83e03395fca6dad41ebb7c5c436856b6101569c3b715e"
+      }
+    },
+    "cases": {
+      "modal-tab-plain": {
+        "upstream": "src/dialog/root/DialogRoot.test.tsx:0",
+        "scene": "modal-tab-plain",
+        "inputs": [
+          ["mouse", "trigger"],
+          ["key", "TAB"],
+          ["key", "TAB"],
+          ["key", "SHIFT+TAB"],
+          ["key", "SHIFT+TAB"],
+          ["mouse", [340, 700]]
+        ],
+        "marks": {
+          "opened": ["first"],
+          "after-tab-1": ["second"],
+          "after-tab-2": ["first"],
+          "after-shift-tab-1": ["second"],
+          "after-shift-tab-2": ["first"],
+          "after-backdrop-click": []
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "trigger"
+          },
+          {
+            "n": 3,
+            "type": "openChange",
+            "owner": "dialog",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "n": 4,
+            "type": "blur",
+            "name": "trigger"
+          },
+          {
+            "n": 5,
+            "type": "focus",
+            "name": "first"
+          },
+          {
+            "n": 6,
+            "type": "focus",
+            "name": "popup"
+          },
+          {
+            "n": 7,
+            "type": "blur",
+            "name": "first"
+          },
+          {
+            "n": 8,
+            "type": "blur",
+            "name": "popup"
+          },
+          {
+            "n": 9,
+            "type": "focus",
+            "name": "second"
+          },
+          {
+            "n": 10,
+            "type": "focus",
+            "name": "popup"
+          },
+          {
+            "n": 11,
+            "type": "blur",
+            "name": "second"
+          },
+          {
+            "n": 12,
+            "type": "blur",
+            "name": "popup"
+          },
+          {
+            "n": 13,
+            "type": "focus",
+            "name": "first"
+          },
+          {
+            "n": 14,
+            "type": "focus",
+            "name": "popup"
+          },
+          {
+            "n": 15,
+            "type": "blur",
+            "name": "first"
+          },
+          {
+            "n": 16,
+            "type": "blur",
+            "name": "popup"
+          },
+          {
+            "n": 17,
+            "type": "focus",
+            "name": "second"
+          },
+          {
+            "n": 18,
+            "type": "focus",
+            "name": "popup"
+          },
+          {
+            "n": 19,
+            "type": "blur",
+            "name": "second"
+          },
+          {
+            "n": 20,
+            "type": "blur",
+            "name": "popup"
+          },
+          {
+            "n": 21,
+            "type": "focus",
+            "name": "first"
+          },
+          {
+            "n": 22,
+            "type": "focus",
+            "name": "popup"
+          },
+          {
+            "n": 23,
+            "type": "blur",
+            "name": "first"
+          },
+          {
+            "n": 24,
+            "type": "blur",
+            "name": "popup"
+          },
+          {
+            "n": 25,
+            "type": "openChange",
+            "owner": "dialog",
+            "open": false,
+            "reason": "outside-press"
+          }
+        ],
+        "passed": true
+      },
+      "modal-tab-single": {
+        "upstream": "src/dialog/root/DialogRoot.test.tsx:0",
+        "scene": "modal-tab-single",
+        "inputs": [
+          ["mouse", "trigger"],
+          ["key", "TAB"],
+          ["key", "TAB"],
+          ["key", "SHIFT+TAB"],
+          ["key", "SHIFT+TAB"]
+        ],
+        "marks": {
+          "opened": ["close"],
+          "after-tab-1": ["close"],
+          "after-tab-2": ["close"],
+          "after-shift-tab-1": ["close"],
+          "after-shift-tab-2": ["close"]
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "openChange",
+            "owner": "dialog",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "n": 3,
+            "type": "focus",
+            "name": "trigger"
+          },
+          {
+            "n": 4,
+            "type": "blur",
+            "name": "trigger"
+          },
+          {
+            "n": 5,
+            "type": "focus",
+            "name": "close"
+          },
+          {
+            "n": 6,
+            "type": "focus",
+            "name": "popup"
+          }
+        ],
+        "passed": true
+      },
+      "modal-tab-from-menu": {
+        "upstream": "src/menu/root/MenuRoot.test.tsx:1506",
+        "scene": "modal-tab-from-menu",
+        "inputs": [
+          ["mouse", "menu-trigger"],
+          ["mouse", "dialog-trigger"],
+          ["key", "SHIFT+TAB"],
+          ["key", "SHIFT+TAB"],
+          ["key", "TAB"],
+          ["key", "TAB"]
+        ],
+        "marks": {
+          "opened": ["dialog-button"],
+          "after-shift-tab-1": ["dialog-button"],
+          "after-shift-tab-2": ["dialog-button"],
+          "after-tab-1": ["dialog-button"],
+          "after-tab-2": ["dialog-button"]
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "openChange",
+            "owner": "menu",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "n": 3,
+            "type": "focus",
+            "name": "dialog-trigger"
+          },
+          {
+            "n": 4,
+            "type": "openChange",
+            "owner": "dialog",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "n": 5,
+            "type": "blur",
+            "name": "dialog-trigger"
+          },
+          {
+            "n": 6,
+            "type": "focus",
+            "name": "dialog-button"
+          },
+          {
+            "n": 7,
+            "type": "focus",
+            "name": "dialog-popup"
+          }
+        ],
+        "passed": true
+      },
+      "dialog-contents-initial": {
+        "upstream": "src/dialog/popup/DialogPopup.test.tsx:167",
+        "scene": "dialog-contents-initial",
+        "inputs": [["mouse", "trigger"]],
+        "marks": {
+          "opened": ["dialog-input"]
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "trigger"
+          },
+          {
+            "n": 3,
+            "type": "blur",
+            "name": "trigger"
+          },
+          {
+            "n": 4,
+            "type": "focus",
+            "name": "dialog-input"
+          },
+          {
+            "n": 5,
+            "type": "focus",
+            "name": "popup"
+          }
+        ],
+        "passed": true
+      },
+      "dialog-contents-trap": {
+        "upstream": "src/dialog/popup/DialogPopup.test.tsx:193",
+        "scene": "dialog-contents-trap",
+        "inputs": [
+          ["key", "TAB"],
+          ["key", "TAB"],
+          ["key", "SHIFT+TAB"]
+        ],
+        "marks": {
+          "initial": ["first-input"],
+          "after-tab-1": ["second-button"],
+          "after-tab-2": ["first-input"],
+          "after-shift-tab": ["second-button"]
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "outside-before"
+          },
+          {
+            "n": 3,
+            "type": "blur",
+            "name": "outside-before"
+          },
+          {
+            "n": 4,
+            "type": "focus",
+            "name": "first-input"
+          },
+          {
+            "n": 5,
+            "type": "focus",
+            "name": "popup"
+          },
+          {
+            "n": 6,
+            "type": "blur",
+            "name": "first-input"
+          },
+          {
+            "n": 7,
+            "type": "blur",
+            "name": "popup"
+          },
+          {
+            "n": 8,
+            "type": "focus",
+            "name": "second-button"
+          },
+          {
+            "n": 9,
+            "type": "focus",
+            "name": "popup"
+          },
+          {
+            "n": 10,
+            "type": "blur",
+            "name": "second-button"
+          },
+          {
+            "n": 11,
+            "type": "blur",
+            "name": "popup"
+          },
+          {
+            "n": 12,
+            "type": "focus",
+            "name": "first-input"
+          },
+          {
+            "n": 13,
+            "type": "focus",
+            "name": "popup"
+          },
+          {
+            "n": 14,
+            "type": "blur",
+            "name": "first-input"
+          },
+          {
+            "n": 15,
+            "type": "blur",
+            "name": "popup"
+          },
+          {
+            "n": 16,
+            "type": "focus",
+            "name": "second-button"
+          },
+          {
+            "n": 17,
+            "type": "focus",
+            "name": "popup"
+          }
+        ],
+        "passed": true
+      },
+      "dialog-return-select": {
+        "upstream": "src/dialog/popup/DialogPopup.test.tsx:367",
+        "scene": "dialog-return-select",
+        "inputs": [
+          ["mouse", "source-trigger"],
+          ["mouse", "custom-item"],
+          ["keyboard key", "ESCAPE"]
+        ],
+        "marks": {
+          "source-open": ["custom-item"],
+          "opened": ["close"],
+          "closed": ["source-trigger"]
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "source-trigger"
+          },
+          {
+            "n": 3,
+            "type": "blur",
+            "name": "source-trigger"
+          },
+          {
+            "n": 4,
+            "type": "focus",
+            "name": "close"
+          },
+          {
+            "n": 5,
+            "type": "focus",
+            "name": "popup"
+          },
+          {
+            "n": 6,
+            "type": "openChange",
+            "owner": "dialog",
+            "open": false,
+            "reason": "escape-key"
+          },
+          {
+            "n": 7,
+            "type": "focus",
+            "name": "neutral"
+          },
+          {
+            "n": 8,
+            "type": "blur",
+            "name": "neutral"
+          },
+          {
+            "n": 9,
+            "type": "focus",
+            "name": "source-trigger"
+          }
+        ],
+        "passed": true
+      },
+      "dialog-return-menu": {
+        "upstream": "src/dialog/popup/DialogPopup.test.tsx:367",
+        "scene": "dialog-return-menu",
+        "inputs": [
+          ["mouse", "source-trigger"],
+          ["mouse", "custom-item"],
+          ["keyboard key", "ESCAPE"]
+        ],
+        "marks": {
+          "source-open": ["source-popup"],
+          "opened": ["close"],
+          "closed": ["source-trigger"]
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "source-trigger"
+          },
+          {
+            "n": 3,
+            "type": "blur",
+            "name": "source-trigger"
+          },
+          {
+            "n": 4,
+            "type": "focus",
+            "name": "close"
+          },
+          {
+            "n": 5,
+            "type": "focus",
+            "name": "popup"
+          },
+          {
+            "n": 6,
+            "type": "openChange",
+            "owner": "dialog",
+            "open": false,
+            "reason": "escape-key"
+          },
+          {
+            "n": 7,
+            "type": "focus",
+            "name": "neutral"
+          },
+          {
+            "n": 8,
+            "type": "blur",
+            "name": "neutral"
+          },
+          {
+            "n": 9,
+            "type": "focus",
+            "name": "source-trigger"
+          }
+        ],
+        "passed": true
+      },
+      "dialog-return-select-keep": {
+        "upstream": "src/dialog/popup/DialogPopup.test.tsx:367",
+        "scene": "dialog-return-select-keep",
+        "inputs": [
+          ["mouse", "source-trigger"],
+          ["mouse", "custom-item"],
+          ["keyboard key", "ESCAPE"]
+        ],
+        "marks": {
+          "source-open": ["custom-item"],
+          "opened": ["close"],
+          "closed": ["source-trigger"]
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "source-trigger"
+          },
+          {
+            "n": 3,
+            "type": "blur",
+            "name": "source-trigger"
+          },
+          {
+            "n": 4,
+            "type": "focus",
+            "name": "close"
+          },
+          {
+            "n": 5,
+            "type": "focus",
+            "name": "popup"
+          },
+          {
+            "n": 6,
+            "type": "openChange",
+            "owner": "dialog",
+            "open": false,
+            "reason": "escape-key"
+          },
+          {
+            "n": 7,
+            "type": "blur",
+            "name": "close"
+          },
+          {
+            "n": 8,
+            "type": "blur",
+            "name": "popup"
+          },
+          {
+            "n": 9,
+            "type": "focus",
+            "name": "neutral"
+          },
+          {
+            "n": 10,
+            "type": "blur",
+            "name": "neutral"
+          },
+          {
+            "n": 11,
+            "type": "focus",
+            "name": "source-trigger"
+          }
+        ],
+        "passed": true
+      },
+      "dialog-return-menu-unfocused": {
+        "upstream": "src/dialog/popup/DialogPopup.test.tsx:367",
+        "scene": "dialog-return-menu-unfocused",
+        "inputs": [
+          ["mouse", "source-trigger"],
+          ["mouse", "custom-item"],
+          ["keyboard key", "ESCAPE"]
+        ],
+        "marks": {
+          "source-open": ["source-popup"],
+          "opened": ["close"],
+          "closed": ["source-trigger"]
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "source-trigger"
+          },
+          {
+            "n": 3,
+            "type": "blur",
+            "name": "source-trigger"
+          },
+          {
+            "n": 4,
+            "type": "focus",
+            "name": "close"
+          },
+          {
+            "n": 5,
+            "type": "focus",
+            "name": "popup"
+          },
+          {
+            "n": 6,
+            "type": "openChange",
+            "owner": "dialog",
+            "open": false,
+            "reason": "escape-key"
+          },
+          {
+            "n": 7,
+            "type": "focus",
+            "name": "neutral"
+          },
+          {
+            "n": 8,
+            "type": "blur",
+            "name": "neutral"
+          },
+          {
+            "n": 9,
+            "type": "focus",
+            "name": "source-trigger"
+          }
+        ],
+        "passed": true
+      },
+      "dialog-no-default-popover-return": {
+        "upstream": "src/dialog/popup/DialogPopup.test.tsx:399",
+        "scene": "dialog-no-default-popover-return",
+        "inputs": [
+          ["mouse", "got-it"],
+          ["keyboard key", "ESCAPE"]
+        ],
+        "marks": {
+          "opened": ["close"],
+          "closed": ["neutral"]
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "neutral"
+          },
+          {
+            "n": 3,
+            "type": "blur",
+            "name": "neutral"
+          },
+          {
+            "n": 4,
+            "type": "focus",
+            "name": "tip"
+          },
+          {
+            "n": 5,
+            "type": "focus",
+            "name": "neutral"
+          },
+          {
+            "n": 6,
+            "type": "blur",
+            "name": "neutral"
+          },
+          {
+            "n": 7,
+            "type": "focus",
+            "name": "close"
+          },
+          {
+            "n": 8,
+            "type": "focus",
+            "name": "popup"
+          },
+          {
+            "n": 9,
+            "type": "openChange",
+            "owner": "dialog",
+            "open": false,
+            "reason": "escape-key"
+          },
+          {
+            "n": 10,
+            "type": "focus",
+            "name": "neutral"
+          }
+        ],
+        "passed": true
+      },
+      "dialog-drag-outside-contained": {
+        "upstream": "src/dialog/root/DialogRoot.test.tsx:705",
+        "scene": "dialog-drag-outside:contained",
+        "inputs": [
+          ["mouse drag", "popup", [340, 700]],
+          ["mouse", [340, 700]]
+        ],
+        "marks": {
+          "after-drag": [],
+          "after-click": []
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "openChange",
+            "owner": "dialog",
+            "open": false,
+            "reason": "outside-press"
+          }
+        ],
+        "passed": true
+      },
+      "dialog-drag-outside-detached": {
+        "upstream": "src/dialog/root/DialogRoot.test.tsx:705",
+        "scene": "dialog-drag-outside:detached",
+        "inputs": [
+          ["mouse drag", "popup", [340, 700]],
+          ["mouse", [340, 700]]
+        ],
+        "marks": {
+          "after-drag": [],
+          "after-click": []
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "openChange",
+            "owner": "dialog",
+            "open": false,
+            "reason": "outside-press"
+          }
+        ],
+        "passed": true
+      },
+      "dialog-drag-outside-multi": {
+        "upstream": "src/dialog/root/DialogRoot.test.tsx:705",
+        "scene": "dialog-drag-outside:multi",
+        "inputs": [
+          ["mouse drag", "popup", [340, 700]],
+          ["mouse", [340, 700]]
+        ],
+        "marks": {
+          "after-drag": [],
+          "after-click": []
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "openChange",
+            "owner": "dialog",
+            "open": false,
+            "reason": "outside-press"
+          }
+        ],
+        "passed": true
+      },
+      "dialog-remove-contained": {
+        "upstream": "src/dialog/root/DialogRoot.test.tsx:1185",
+        "scene": "dialog-remove:contained",
+        "inputs": [
+          ["mouse", "remove"],
+          ["mouse", [340, 700]]
+        ],
+        "marks": {
+          "initial": ["remove"],
+          "after-remove": ["popup"],
+          "after-outside": []
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "trigger"
+          },
+          {
+            "n": 3,
+            "type": "blur",
+            "name": "trigger"
+          },
+          {
+            "n": 4,
+            "type": "focus",
+            "name": "remove"
+          },
+          {
+            "n": 5,
+            "type": "focus",
+            "name": "popup"
+          },
+          {
+            "n": 6,
+            "type": "blur",
+            "name": "remove"
+          },
+          {
+            "n": 7,
+            "type": "blur",
+            "name": "popup"
+          },
+          {
+            "n": 8,
+            "type": "removeDown"
+          },
+          {
+            "n": 9,
+            "type": "focus",
+            "name": "popup"
+          },
+          {
+            "n": 10,
+            "type": "openChange",
+            "owner": "dialog",
+            "open": false,
+            "reason": "outside-press"
+          }
+        ],
+        "passed": true
+      },
+      "dialog-remove-detached": {
+        "upstream": "src/dialog/root/DialogRoot.test.tsx:1185",
+        "scene": "dialog-remove:detached",
+        "inputs": [
+          ["mouse", "remove"],
+          ["mouse", [340, 700]]
+        ],
+        "marks": {
+          "initial": ["remove"],
+          "after-remove": ["popup"],
+          "after-outside": []
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "trigger"
+          },
+          {
+            "n": 3,
+            "type": "blur",
+            "name": "trigger"
+          },
+          {
+            "n": 4,
+            "type": "focus",
+            "name": "remove"
+          },
+          {
+            "n": 5,
+            "type": "focus",
+            "name": "popup"
+          },
+          {
+            "n": 6,
+            "type": "blur",
+            "name": "remove"
+          },
+          {
+            "n": 7,
+            "type": "blur",
+            "name": "popup"
+          },
+          {
+            "n": 8,
+            "type": "removeDown"
+          },
+          {
+            "n": 9,
+            "type": "focus",
+            "name": "popup"
+          },
+          {
+            "n": 10,
+            "type": "openChange",
+            "owner": "dialog",
+            "open": false,
+            "reason": "outside-press"
+          }
+        ],
+        "passed": true
+      },
+      "dialog-remove-multi": {
+        "upstream": "src/dialog/root/DialogRoot.test.tsx:1185",
+        "scene": "dialog-remove:multi",
+        "inputs": [
+          ["mouse", "remove"],
+          ["mouse", [340, 700]]
+        ],
+        "marks": {
+          "initial": ["remove"],
+          "after-remove": ["popup"],
+          "after-outside": []
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "trigger"
+          },
+          {
+            "n": 3,
+            "type": "blur",
+            "name": "trigger"
+          },
+          {
+            "n": 4,
+            "type": "focus",
+            "name": "remove"
+          },
+          {
+            "n": 5,
+            "type": "focus",
+            "name": "popup"
+          },
+          {
+            "n": 6,
+            "type": "blur",
+            "name": "remove"
+          },
+          {
+            "n": 7,
+            "type": "blur",
+            "name": "popup"
+          },
+          {
+            "n": 8,
+            "type": "removeDown"
+          },
+          {
+            "n": 9,
+            "type": "focus",
+            "name": "popup"
+          },
+          {
+            "n": 10,
+            "type": "openChange",
+            "owner": "dialog",
+            "open": false,
+            "reason": "outside-press"
+          }
+        ],
+        "passed": true
+      },
+      "dialog-scroll-trap": {
+        "upstream": "src/dialog/root/DialogRoot.test.tsx:2125",
+        "scene": "dialog-scroll-trap",
+        "inputs": [
+          ["key", "TAB"],
+          ["key", "TAB"],
+          ["key", "SHIFT+TAB"]
+        ],
+        "marks": {
+          "initial": ["popup"],
+          "after-tab-1": [""],
+          "after-tab-2": [""],
+          "after-shift-tab": [""]
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "outside-before"
+          },
+          {
+            "n": 3,
+            "type": "blur",
+            "name": "outside-before"
+          },
+          {
+            "n": 4,
+            "type": "focus",
+            "name": "popup"
+          },
+          {
+            "n": 5,
+            "type": "blur",
+            "name": "popup"
+          },
+          {
+            "n": 6,
+            "type": "focus",
+            "name": "popup"
+          }
+        ],
+        "passed": true
+      },
+      "dialog-confirm-return": {
+        "upstream": "src/dialog/root/DialogRoot.test.tsx:2173",
+        "scene": "dialog-confirm-return",
+        "inputs": [
+          ["mouse", "trigger"],
+          ["mouse", "textarea"],
+          ["key", "X"],
+          ["mouse", [340, 700]],
+          ["keyboard key", "ENTER"]
+        ],
+        "marks": {
+          "typed": ["textarea"],
+          "confirm-open": ["go-back"],
+          "confirm-closed": ["textarea"]
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "openChange",
+            "owner": "dialog",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "n": 3,
+            "type": "focus",
+            "name": "trigger"
+          },
+          {
+            "n": 4,
+            "type": "blur",
+            "name": "trigger"
+          },
+          {
+            "n": 5,
+            "type": "focus",
+            "name": "textarea"
+          },
+          {
+            "n": 6,
+            "type": "focus",
+            "name": "popup"
+          },
+          {
+            "n": 7,
+            "type": "openChange",
+            "owner": "dialog",
+            "open": false,
+            "reason": "outside-press"
+          },
+          {
+            "n": 8,
+            "type": "blur",
+            "name": "textarea"
+          },
+          {
+            "n": 9,
+            "type": "blur",
+            "name": "popup"
+          },
+          {
+            "n": 10,
+            "type": "focus",
+            "name": "go-back"
+          },
+          {
+            "n": 11,
+            "type": "openChange",
+            "owner": "alert",
+            "open": false,
+            "reason": "close-press"
+          },
+          {
+            "n": 12,
+            "type": "focus",
+            "name": "trigger"
+          },
+          {
+            "n": 13,
+            "type": "blur",
+            "name": "trigger"
+          },
+          {
+            "n": 14,
+            "type": "focus",
+            "name": "textarea"
+          },
+          {
+            "n": 15,
+            "type": "focus",
+            "name": "popup"
+          }
+        ],
+        "passed": true
+      },
+      "dialog-no-nonmodal-leak": {
+        "upstream": "src/dialog/root/DialogRoot.test.tsx:2245",
+        "scene": "dialog-no-nonmodal-leak",
+        "inputs": [
+          ["mouse", "nonmodal-field"],
+          ["mouse", "surface"],
+          ["keyboard key", "ENTER"]
+        ],
+        "marks": {
+          "field-focused": ["nonmodal-field"],
+          "confirm-open": ["go-back"],
+          "confirm-closed": ["neutral"]
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "nonmodal-field"
+          },
+          {
+            "n": 3,
+            "type": "blur",
+            "name": "nonmodal-field"
+          },
+          {
+            "n": 4,
+            "type": "focus",
+            "name": "go-back"
+          },
+          {
+            "n": 5,
+            "type": "openChange",
+            "owner": "alert",
+            "open": false,
+            "reason": "close-press"
+          },
+          {
+            "n": 6,
+            "type": "focus",
+            "name": "neutral"
+          }
+        ],
+        "passed": true
+      },
+      "dialog-final-false-modal": {
+        "upstream": "src/dialog/popup/DialogPopup.test.tsx:107",
+        "scene": "dialog-final-false:modal",
+        "inputs": [
+          ["mouse", "trigger"],
+          ["mouse", "close"]
+        ],
+        "marks": {
+          "opened": ["close"],
+          "closed": []
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "trigger"
+          },
+          {
+            "n": 3,
+            "type": "openChange",
+            "owner": "dialog",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "n": 4,
+            "type": "blur",
+            "name": "trigger"
+          },
+          {
+            "n": 5,
+            "type": "focus",
+            "name": "close"
+          },
+          {
+            "n": 6,
+            "type": "focus",
+            "name": "popup"
+          },
+          {
+            "n": 7,
+            "type": "blur",
+            "name": "close"
+          },
+          {
+            "n": 8,
+            "type": "blur",
+            "name": "popup"
+          },
+          {
+            "n": 9,
+            "type": "openChange",
+            "owner": "dialog",
+            "open": false,
+            "reason": "close-press"
+          }
+        ],
+        "passed": true
+      },
+      "dialog-final-false-nonmodal": {
+        "upstream": "src/dialog/popup/DialogPopup.test.tsx:125",
+        "scene": "dialog-final-false:nonmodal",
+        "inputs": [
+          ["mouse", "trigger"],
+          ["mouse", "close"]
+        ],
+        "marks": {
+          "opened": ["close"],
+          "closed": []
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "trigger"
+          },
+          {
+            "n": 3,
+            "type": "openChange",
+            "owner": "dialog",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "n": 4,
+            "type": "blur",
+            "name": "trigger"
+          },
+          {
+            "n": 5,
+            "type": "focus",
+            "name": "close"
+          },
+          {
+            "n": 6,
+            "type": "focus",
+            "name": "popup"
+          },
+          {
+            "n": 7,
+            "type": "blur",
+            "name": "close"
+          },
+          {
+            "n": 8,
+            "type": "blur",
+            "name": "popup"
+          },
+          {
+            "n": 9,
+            "type": "openChange",
+            "owner": "dialog",
+            "open": false,
+            "reason": "close-press"
+          }
+        ],
+        "passed": true
+      },
+      "dialog-sibling-remount": {
+        "upstream": "src/dialog/root/DialogRoot.test.tsx:1472",
+        "scene": "dialog-sibling-remount",
+        "inputs": [["keyboard key", "ESCAPE"]],
+        "marks": {
+          "remounted": [],
+          "after-escape": []
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "mounted",
+            "name": "a-0"
+          },
+          {
+            "n": 3,
+            "type": "mounted",
+            "name": "b"
+          },
+          {
+            "n": 4,
+            "type": "mounted",
+            "name": "a-1"
+          },
+          {
+            "n": 5,
+            "type": "openChange",
+            "owner": "b",
+            "open": false,
+            "reason": "escape-key"
+          }
+        ],
+        "passed": true
+      },
+      "dialog-popover-after-nested": {
+        "upstream": "src/dialog/root/DialogRoot.test.tsx:1506",
+        "scene": "dialog-popover-after-nested",
+        "inputs": [["keyboard key", "ESCAPE"]],
+        "marks": {
+          "nested-closed": [],
+          "after-escape": []
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "openChange",
+            "owner": "popover",
+            "open": false,
+            "reason": "escape-key"
+          }
+        ],
+        "passed": true
+      },
+      "toast-index-key-focus": {
+        "upstream": "src/toast/root/ToastRoot.test.tsx:648",
+        "scene": "toast-index-key-focus",
+        "inputs": [
+          ["key", "TAB x1 to add"],
+          ["keyboard key", "ENTER"],
+          ["keyboard key", "ENTER"],
+          ["keyboard key", "ENTER"],
+          ["keyboard key", "F6"],
+          ["key", "TAB"],
+          ["keyboard key", "ESCAPE"]
+        ],
+        "marks": {
+          "on-root-0": ["root-0"],
+          "after-escape": ["root-1"]
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "add"
+          },
+          {
+            "n": 3,
+            "type": "blur",
+            "name": "add"
+          },
+          {
+            "n": 4,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 5,
+            "type": "blur",
+            "name": "viewport"
+          },
+          {
+            "n": 6,
+            "type": "focus",
+            "name": "root-0"
+          },
+          {
+            "n": 7,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 8,
+            "type": "blur",
+            "name": "root-0"
+          },
+          {
+            "n": 9,
+            "type": "blur",
+            "name": "viewport"
+          },
+          {
+            "n": 10,
+            "type": "focus",
+            "name": "root-1"
+          },
+          {
+            "n": 11,
+            "type": "focus",
+            "name": "viewport"
+          }
+        ],
+        "passed": true
+      },
+      "toast-portal-escape": {
+        "upstream": "src/toast/root/ToastRoot.test.tsx:737",
+        "scene": "toast-portal-escape",
+        "inputs": [
+          ["mouse", "add"],
+          ["key", "TAB x3 to portaled"],
+          ["keyboard key", "ESCAPE"]
+        ],
+        "marks": {
+          "on-portaled": ["portaled"],
+          "after-escape": ["portaled"]
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "add"
+          },
+          {
+            "n": 3,
+            "type": "blur",
+            "name": "add"
+          },
+          {
+            "n": 4,
+            "type": "focus",
+            "name": "root"
+          },
+          {
+            "n": 5,
+            "type": "blur",
+            "name": "root"
+          },
+          {
+            "n": 6,
+            "type": "focus",
+            "name": "portaled"
+          }
+        ],
+        "passed": true
+      },
+      "toast-blur-focus-timer": {
+        "upstream": "src/toast/viewport/ToastViewport.test.tsx:1262",
+        "scene": "toast-blur-focus-timer",
+        "inputs": [["shell", "expand and collapse notification shade"]],
+        "marks": {
+          "after-focus": [],
+          "after-timeout": []
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "window",
+            "state": "blur"
+          },
+          {
+            "n": 3,
+            "type": "toastWindow",
+            "event": "blur"
+          },
+          {
+            "n": 4,
+            "type": "window",
+            "state": "focus"
+          },
+          {
+            "n": 5,
+            "type": "toastWindow",
+            "event": "focus",
+            "sawBlur": true
+          },
+          {
+            "n": 6,
+            "type": "toastClosed",
+            "id": "focus-added"
+          }
+        ],
+        "passed": true
+      },
+      "toast-hover-blur-leave": {
+        "upstream": "src/toast/viewport/ToastViewport.test.tsx:1456",
+        "scene": "toast-window-blur-pause",
+        "inputs": [
+          ["key", "TAB x1 to add"],
+          ["keyboard key", "ENTER"],
+          ["mouse hover", "root"],
+          ["shell", "expand notification shade"],
+          [
+            "mouse hover",
+            [
+              [0, [340, 700]],
+              [40, [350, 700]]
+            ]
+          ],
+          ["shell", "collapse notification shade"]
+        ],
+        "marks": {
+          "after-focus": ["add"]
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "add"
+          },
+          {
+            "n": 3,
+            "type": "toastAdded"
+          },
+          {
+            "n": 4,
+            "type": "pointerEnter",
+            "name": "root"
+          },
+          {
+            "n": 5,
+            "type": "window",
+            "state": "blur"
+          },
+          {
+            "n": 6,
+            "type": "pointerLeave",
+            "name": "root"
+          },
+          {
+            "n": 7,
+            "type": "window",
+            "state": "focus"
+          },
+          {
+            "n": 8,
+            "type": "toastClosed",
+            "count": 0
+          }
+        ],
+        "passed": true
+      },
+      "toast-viewport-blur-window": {
+        "upstream": "src/toast/viewport/ToastViewport.test.tsx:1505",
+        "scene": "toast-window-blur-pause:move-focus",
+        "inputs": [
+          ["key", "TAB x1 to add"],
+          ["keyboard key", "ENTER"],
+          ["keyboard key", "F6"],
+          ["shell", "expand notification shade"],
+          ["shell", "collapse notification shade"]
+        ],
+        "marks": {
+          "viewport-focused": ["viewport"],
+          "after-focus": ["add"]
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "add"
+          },
+          {
+            "n": 3,
+            "type": "toastAdded"
+          },
+          {
+            "n": 4,
+            "type": "blur",
+            "name": "add"
+          },
+          {
+            "n": 5,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 6,
+            "type": "window",
+            "state": "blur"
+          },
+          {
+            "n": 7,
+            "type": "blur",
+            "name": "viewport"
+          },
+          {
+            "n": 8,
+            "type": "focus",
+            "name": "add"
+          },
+          {
+            "n": 9,
+            "type": "window",
+            "state": "focus"
+          },
+          {
+            "n": 10,
+            "type": "toastClosed",
+            "count": 0
+          }
+        ],
+        "passed": true
+      },
+      "toast-f6-nowhere": {
+        "upstream": "src/toast/viewport/ToastViewport.test.tsx:503",
+        "scene": "toast-f6-nowhere",
+        "inputs": [
+          ["keyboard key", "F6"],
+          ["key", "TAB"],
+          ["keyboard key", "F6"]
+        ],
+        "marks": {
+          "initial": [],
+          "entered": ["viewport"],
+          "on-root": ["root"],
+          "left": []
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 3,
+            "type": "blur",
+            "name": "viewport"
+          },
+          {
+            "n": 4,
+            "type": "focus",
+            "name": "root"
+          },
+          {
+            "n": 5,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 6,
+            "type": "blur",
+            "name": "root"
+          },
+          {
+            "n": 7,
+            "type": "blur",
+            "name": "viewport"
+          }
+        ],
+        "passed": true
+      },
+      "toast-window-resume": {
+        "upstream": "src/toast/viewport/ToastViewport.test.tsx:1390",
+        "scene": "toast-window-blur-pause",
+        "inputs": [
+          ["mouse", "add"],
+          ["shell", "expand notification shade"],
+          ["shell", "collapse notification shade"]
+        ],
+        "marks": {
+          "after-focus": []
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "toastAdded"
+          },
+          {
+            "n": 3,
+            "type": "window",
+            "state": "blur"
+          },
+          {
+            "n": 4,
+            "type": "window",
+            "state": "focus"
+          },
+          {
+            "n": 5,
+            "type": "toastClosed",
+            "count": 0
+          }
+        ],
+        "passed": true
+      },
+      "toast-skip-exiting": {
+        "upstream": "src/toast/viewport/ToastViewport.test.tsx:1643",
+        "scene": "toast-skip-exiting",
+        "inputs": [
+          ["mouse", "add"],
+          ["mouse", "add"],
+          ["mouse", "close-newest"],
+          ["keyboard key", "F6"],
+          ["key", "TAB"]
+        ],
+        "marks": {
+          "after-tab": ["toast-1"]
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 3,
+            "type": "blur",
+            "name": "viewport"
+          },
+          {
+            "n": 4,
+            "type": "focus",
+            "name": "toast-1"
+          },
+          {
+            "n": 5,
+            "type": "focus",
+            "name": "viewport"
+          }
+        ],
+        "passed": true
+      },
+      "toast-limit-zero-return": {
+        "upstream": "src/toast/viewport/ToastViewport.test.tsx:1680",
+        "scene": "toast-limit-zero-return",
+        "inputs": [
+          ["key", "TAB x1 to add"],
+          ["keyboard key", "ENTER"],
+          ["keyboard key", "F6"],
+          ["key", "TAB"]
+        ],
+        "marks": {
+          "on-viewport": ["viewport"],
+          "returned": ["add"]
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "add"
+          },
+          {
+            "n": 3,
+            "type": "toastAdded"
+          },
+          {
+            "n": 4,
+            "type": "blur",
+            "name": "add"
+          },
+          {
+            "n": 5,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 6,
+            "type": "blur",
+            "name": "viewport"
+          },
+          {
+            "n": 7,
+            "type": "focus",
+            "name": "add"
+          }
+        ],
+        "passed": true
+      },
+      "toast-close-all-return": {
+        "upstream": "src/toast/viewport/ToastViewport.test.tsx:1705",
+        "scene": "toast-close-all-return",
+        "inputs": [
+          ["key", "TAB x2 to add"],
+          ["keyboard key", "ENTER"],
+          ["keyboard key", "F6"],
+          ["key", "TAB"]
+        ],
+        "marks": {
+          "on-root": ["root"],
+          "returned": ["add"]
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "decoy"
+          },
+          {
+            "n": 3,
+            "type": "blur",
+            "name": "decoy"
+          },
+          {
+            "n": 4,
+            "type": "focus",
+            "name": "add"
+          },
+          {
+            "n": 5,
+            "type": "blur",
+            "name": "add"
+          },
+          {
+            "n": 6,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 7,
+            "type": "blur",
+            "name": "viewport"
+          },
+          {
+            "n": 8,
+            "type": "focus",
+            "name": "root"
+          },
+          {
+            "n": 9,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 10,
+            "type": "closingAll"
+          },
+          {
+            "n": 11,
+            "type": "focus",
+            "name": "add"
+          }
+        ],
+        "passed": true
+      },
+      "toast-onclose-replacement": {
+        "upstream": "src/toast/viewport/ToastViewport.test.tsx:1813",
+        "scene": "toast-onclose-replacement",
+        "inputs": [
+          ["key", "TAB x2 to origin"],
+          ["keyboard key", "F6"],
+          ["key", "TAB"],
+          ["keyboard key", "ESCAPE"]
+        ],
+        "marks": {
+          "on-first": ["first"],
+          "after-escape": ["origin"]
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "decoy"
+          },
+          {
+            "n": 3,
+            "type": "blur",
+            "name": "decoy"
+          },
+          {
+            "n": 4,
+            "type": "focus",
+            "name": "origin"
+          },
+          {
+            "n": 5,
+            "type": "blur",
+            "name": "origin"
+          },
+          {
+            "n": 6,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 7,
+            "type": "blur",
+            "name": "viewport"
+          },
+          {
+            "n": 8,
+            "type": "focus",
+            "name": "first"
+          },
+          {
+            "n": 9,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 10,
+            "type": "onCloseFirst"
+          },
+          {
+            "n": 11,
+            "type": "focus",
+            "name": "origin"
+          }
+        ],
+        "passed": true
+      }
+    }
+  },
+  "controls": {
+    "focusable-backdrop": {
+      "change": "InternalBackdrop.native.js drops focusable={false}",
+      "tarballs": {
+        "react": "6f577f474ab05eb80f707e363c1ca259e53e9461f532c8143a13f4c08c6b88be",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "modal-tab-plain": {
+          "upstream": "src/dialog/root/DialogRoot.test.tsx:0",
+          "scene": "modal-tab-plain",
+          "inputs": [
+            ["mouse", "trigger"],
+            ["key", "TAB"],
+            ["key", "TAB"],
+            ["key", "SHIFT+TAB"],
+            ["key", "SHIFT+TAB"],
+            ["mouse", [340, 700]]
+          ],
+          "marks": {
+            "opened": ["first"],
+            "after-tab-1": ["second"],
+            "after-tab-2": [""],
+            "after-shift-tab-1": ["second"],
+            "after-shift-tab-2": ["first"],
+            "after-backdrop-click": []
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "trigger"
+            },
+            {
+              "n": 3,
+              "type": "openChange",
+              "owner": "dialog",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "n": 4,
+              "type": "blur",
+              "name": "trigger"
+            },
+            {
+              "n": 5,
+              "type": "focus",
+              "name": "first"
+            },
+            {
+              "n": 6,
+              "type": "focus",
+              "name": "popup"
+            },
+            {
+              "n": 7,
+              "type": "blur",
+              "name": "first"
+            },
+            {
+              "n": 8,
+              "type": "blur",
+              "name": "popup"
+            },
+            {
+              "n": 9,
+              "type": "focus",
+              "name": "second"
+            },
+            {
+              "n": 10,
+              "type": "focus",
+              "name": "popup"
+            },
+            {
+              "n": 11,
+              "type": "blur",
+              "name": "second"
+            },
+            {
+              "n": 12,
+              "type": "blur",
+              "name": "popup"
+            },
+            {
+              "n": 13,
+              "type": "focus",
+              "name": "second"
+            },
+            {
+              "n": 14,
+              "type": "focus",
+              "name": "popup"
+            },
+            {
+              "n": 15,
+              "type": "blur",
+              "name": "second"
+            },
+            {
+              "n": 16,
+              "type": "blur",
+              "name": "popup"
+            },
+            {
+              "n": 17,
+              "type": "focus",
+              "name": "first"
+            },
+            {
+              "n": 18,
+              "type": "focus",
+              "name": "popup"
+            },
+            {
+              "n": 19,
+              "type": "blur",
+              "name": "first"
+            },
+            {
+              "n": 20,
+              "type": "blur",
+              "name": "popup"
+            },
+            {
+              "n": 21,
+              "type": "openChange",
+              "owner": "dialog",
+              "open": false,
+              "reason": "outside-press"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-tab-2', 'after': 12, 'focusedInPopup': False, 'focused': [''], 'focusedClasses': ['android.view.ViewGroup'], 'present': ['android:id/content', 'backdrop', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'first', 'outside-after', 'outside-before', 'popup', 'second', 'trigger']}"
+        }
+      }
+    },
+    "java-stock-traversal": {
+      "change": "The Android keyboard sources are those from before the modal Tab trap",
+      "tarballs": {
+        "react": "4290328285a7a59258b12aca76c2bea792287785c2419820824d7ba1f5a6435c",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "modal-tab-single": {
+          "upstream": "src/dialog/root/DialogRoot.test.tsx:0",
+          "scene": "modal-tab-single",
+          "inputs": [
+            ["mouse", "trigger"],
+            ["key", "TAB"],
+            ["key", "TAB"],
+            ["key", "SHIFT+TAB"],
+            ["key", "SHIFT+TAB"]
+          ],
+          "marks": {
+            "opened": ["close"],
+            "after-tab-1": ["outside-before"],
+            "after-tab-2": ["trigger"],
+            "after-shift-tab-1": ["outside-before"],
+            "after-shift-tab-2": ["close"]
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "trigger"
+            },
+            {
+              "n": 3,
+              "type": "openChange",
+              "owner": "dialog",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "n": 4,
+              "type": "blur",
+              "name": "trigger"
+            },
+            {
+              "n": 5,
+              "type": "focus",
+              "name": "close"
+            },
+            {
+              "n": 6,
+              "type": "focus",
+              "name": "popup"
+            },
+            {
+              "n": 7,
+              "type": "blur",
+              "name": "close"
+            },
+            {
+              "n": 8,
+              "type": "blur",
+              "name": "popup"
+            },
+            {
+              "n": 9,
+              "type": "focus",
+              "name": "outside-before"
+            },
+            {
+              "n": 10,
+              "type": "blur",
+              "name": "outside-before"
+            },
+            {
+              "n": 11,
+              "type": "focus",
+              "name": "trigger"
+            },
+            {
+              "n": 12,
+              "type": "blur",
+              "name": "trigger"
+            },
+            {
+              "n": 13,
+              "type": "focus",
+              "name": "outside-before"
+            },
+            {
+              "n": 14,
+              "type": "blur",
+              "name": "outside-before"
+            },
+            {
+              "n": 15,
+              "type": "focus",
+              "name": "close"
+            },
+            {
+              "n": 16,
+              "type": "focus",
+              "name": "popup"
+            }
+          ],
+          "passed": false,
+          "failure": "('after-tab-1', {'name': 'after-tab-1', 'after': 9, 'focusedInPopup': False, 'focused': ['outside-before'], 'focusedClasses': ['android.widget.Button'], 'present': ['android:id/content', 'backdrop', 'close', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'outside-after', 'outside-before', 'popup', 'trigger']})"
+        },
+        "modal-tab-from-menu": {
+          "upstream": "src/menu/root/MenuRoot.test.tsx:1506",
+          "scene": "modal-tab-from-menu",
+          "inputs": [
+            ["mouse", "menu-trigger"],
+            ["mouse", "dialog-trigger"],
+            ["key", "SHIFT+TAB"],
+            ["key", "SHIFT+TAB"],
+            ["key", "TAB"],
+            ["key", "TAB"]
+          ],
+          "marks": {
+            "opened": ["dialog-button"],
+            "after-shift-tab-1": ["item-2"],
+            "after-shift-tab-2": ["menu-trigger"],
+            "after-tab-1": ["outside"],
+            "after-tab-2": ["menu-trigger"]
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "openChange",
+              "owner": "menu",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "n": 3,
+              "type": "focus",
+              "name": "dialog-trigger"
+            },
+            {
+              "n": 4,
+              "type": "openChange",
+              "owner": "dialog",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "n": 5,
+              "type": "blur",
+              "name": "dialog-trigger"
+            },
+            {
+              "n": 6,
+              "type": "focus",
+              "name": "dialog-button"
+            },
+            {
+              "n": 7,
+              "type": "focus",
+              "name": "dialog-popup"
+            },
+            {
+              "n": 8,
+              "type": "blur",
+              "name": "dialog-button"
+            },
+            {
+              "n": 9,
+              "type": "blur",
+              "name": "dialog-popup"
+            },
+            {
+              "n": 10,
+              "type": "focus",
+              "name": "item-2"
+            },
+            {
+              "n": 11,
+              "type": "openChange",
+              "owner": "menu",
+              "open": false,
+              "reason": "focus-out"
+            },
+            {
+              "n": 12,
+              "type": "focus",
+              "name": "menu-trigger"
+            },
+            {
+              "n": 13,
+              "type": "blur",
+              "name": "menu-trigger"
+            },
+            {
+              "n": 14,
+              "type": "focus",
+              "name": "outside"
+            },
+            {
+              "n": 15,
+              "type": "blur",
+              "name": "outside"
+            },
+            {
+              "n": 16,
+              "type": "focus",
+              "name": "menu-trigger"
+            }
+          ],
+          "passed": false,
+          "failure": "('after-shift-tab-1', {'name': 'after-shift-tab-1', 'after': 10, 'focusedInPopup': False, 'focused': ['item-2'], 'focusedClasses': ['android.view.View'], 'present': ['android:id/content', 'backdrop', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'dialog-button', 'dialog-popup', 'dialog-trigger', 'item-1', 'item-2', 'menu-popup', 'menu-trigger', 'outside']})"
+        }
+      }
+    },
+    "no-initial-focus": {
+      "change": "FloatingFocusManager.native.js never runs initial focus",
+      "tarballs": {
+        "react": "604f95e1761bef34c74edc3e4881a3437290f2a546ab7049f997bb16ad72dafc",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "dialog-contents-initial": {
+          "upstream": "src/dialog/popup/DialogPopup.test.tsx:167",
+          "scene": "dialog-contents-initial",
+          "inputs": [["mouse", "trigger"]],
+          "marks": {
+            "opened": ["trigger"]
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "trigger"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'opened', 'after': 2, 'focusedInPopup': False, 'focused': ['trigger'], 'focusedClasses': ['android.widget.Button'], 'present': ['android:id/content', 'close', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'dialog-input', 'outside-after', 'outside-before', 'popup', 'trigger']}"
+        }
+      }
+    },
+    "no-dialog-trap": {
+      "change": "DialogPortal.native.js never arms the trap-focus keyboard mode",
+      "tarballs": {
+        "react": "1954dc28ebeef3b2cc5bbf8210eb141e9ef88462272a1a8968023dcb2e144181",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "dialog-contents-trap": {
+          "upstream": "src/dialog/popup/DialogPopup.test.tsx:193",
+          "scene": "dialog-contents-trap",
+          "inputs": [
+            ["key", "TAB"],
+            ["key", "TAB"],
+            ["key", "SHIFT+TAB"]
+          ],
+          "marks": {
+            "initial": ["first-input"],
+            "after-tab-1": ["second-button"],
+            "after-tab-2": ["outside-before"],
+            "after-shift-tab": ["second-button"]
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "outside-before"
+            },
+            {
+              "n": 3,
+              "type": "blur",
+              "name": "outside-before"
+            },
+            {
+              "n": 4,
+              "type": "focus",
+              "name": "first-input"
+            },
+            {
+              "n": 5,
+              "type": "focus",
+              "name": "popup"
+            },
+            {
+              "n": 6,
+              "type": "blur",
+              "name": "first-input"
+            },
+            {
+              "n": 7,
+              "type": "blur",
+              "name": "popup"
+            },
+            {
+              "n": 8,
+              "type": "focus",
+              "name": "second-button"
+            },
+            {
+              "n": 9,
+              "type": "focus",
+              "name": "popup"
+            },
+            {
+              "n": 10,
+              "type": "blur",
+              "name": "second-button"
+            },
+            {
+              "n": 11,
+              "type": "blur",
+              "name": "popup"
+            },
+            {
+              "n": 12,
+              "type": "focus",
+              "name": "outside-before"
+            },
+            {
+              "n": 13,
+              "type": "blur",
+              "name": "outside-before"
+            },
+            {
+              "n": 14,
+              "type": "focus",
+              "name": "second-button"
+            },
+            {
+              "n": 15,
+              "type": "focus",
+              "name": "popup"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-tab-2', 'after': 12, 'focusedInPopup': False, 'focused': ['outside-before'], 'focusedClasses': ['android.widget.Button'], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'first-input', 'outside-after', 'outside-before', 'popup', 'second-button']}"
+        },
+        "dialog-scroll-trap": {
+          "upstream": "src/dialog/root/DialogRoot.test.tsx:2125",
+          "scene": "dialog-scroll-trap",
+          "inputs": [
+            ["key", "TAB"],
+            ["key", "TAB"],
+            ["key", "SHIFT+TAB"]
+          ],
+          "marks": {
+            "initial": ["outside-before"],
+            "after-tab-1": ["outside-after"],
+            "after-tab-2": [""],
+            "after-shift-tab": ["outside-after"]
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "outside-before"
+            },
+            {
+              "n": 3,
+              "type": "blur",
+              "name": "outside-before"
+            },
+            {
+              "n": 4,
+              "type": "focus",
+              "name": "outside-after"
+            },
+            {
+              "n": 5,
+              "type": "blur",
+              "name": "outside-after"
+            },
+            {
+              "n": 6,
+              "type": "focus",
+              "name": "popup"
+            },
+            {
+              "n": 7,
+              "type": "blur",
+              "name": "popup"
+            },
+            {
+              "n": 8,
+              "type": "focus",
+              "name": "outside-after"
+            }
+          ],
+          "passed": false,
+          "failure": "('initial', {'name': 'initial', 'after': 2, 'focusedInPopup': False, 'focused': ['outside-before'], 'focusedClasses': ['android.widget.Button'], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'outside-after', 'outside-before', 'popup', 'viewport']})"
+        }
+      }
+    },
+    "no-return-focus": {
+      "change": "FloatingFocusManager.native.js never restores focus when a Dialog closes",
+      "tarballs": {
+        "react": "af8eb7783b1944d349803fe5d6394abd9460b7870cc8bf520b7e09bfa94a870d",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "dialog-return-select": {
+          "upstream": "src/dialog/popup/DialogPopup.test.tsx:367",
+          "scene": "dialog-return-select",
+          "inputs": [
+            ["mouse", "source-trigger"],
+            ["mouse", "custom-item"],
+            ["keyboard key", "ESCAPE"]
+          ],
+          "marks": {
+            "source-open": ["custom-item"],
+            "opened": ["close"],
+            "closed": ["neutral"]
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "source-trigger"
+            },
+            {
+              "n": 3,
+              "type": "blur",
+              "name": "source-trigger"
+            },
+            {
+              "n": 4,
+              "type": "focus",
+              "name": "close"
+            },
+            {
+              "n": 5,
+              "type": "focus",
+              "name": "popup"
+            },
+            {
+              "n": 6,
+              "type": "openChange",
+              "owner": "dialog",
+              "open": false,
+              "reason": "escape-key"
+            },
+            {
+              "n": 7,
+              "type": "focus",
+              "name": "neutral"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'closed', 'after': 7, 'focusedInPopup': False, 'focused': ['neutral'], 'focusedClasses': ['android.widget.Button'], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'neutral', 'source-trigger']}"
+        },
+        "dialog-return-menu": {
+          "upstream": "src/dialog/popup/DialogPopup.test.tsx:367",
+          "scene": "dialog-return-menu",
+          "inputs": [
+            ["mouse", "source-trigger"],
+            ["mouse", "custom-item"],
+            ["keyboard key", "ESCAPE"]
+          ],
+          "marks": {
+            "source-open": ["source-popup"],
+            "opened": ["close"],
+            "closed": ["neutral"]
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "source-trigger"
+            },
+            {
+              "n": 3,
+              "type": "blur",
+              "name": "source-trigger"
+            },
+            {
+              "n": 4,
+              "type": "focus",
+              "name": "close"
+            },
+            {
+              "n": 5,
+              "type": "focus",
+              "name": "popup"
+            },
+            {
+              "n": 6,
+              "type": "openChange",
+              "owner": "dialog",
+              "open": false,
+              "reason": "escape-key"
+            },
+            {
+              "n": 7,
+              "type": "focus",
+              "name": "neutral"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'closed', 'after': 7, 'focusedInPopup': False, 'focused': ['neutral'], 'focusedClasses': ['android.widget.Button'], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'neutral', 'source-trigger']}"
+        },
+        "dialog-return-select-keep": {
+          "upstream": "src/dialog/popup/DialogPopup.test.tsx:367",
+          "scene": "dialog-return-select-keep",
+          "inputs": [
+            ["mouse", "source-trigger"],
+            ["mouse", "custom-item"],
+            ["keyboard key", "ESCAPE"]
+          ],
+          "marks": {
+            "source-open": ["custom-item"],
+            "opened": ["close"],
+            "closed": ["neutral"]
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "source-trigger"
+            },
+            {
+              "n": 3,
+              "type": "blur",
+              "name": "source-trigger"
+            },
+            {
+              "n": 4,
+              "type": "focus",
+              "name": "close"
+            },
+            {
+              "n": 5,
+              "type": "focus",
+              "name": "popup"
+            },
+            {
+              "n": 6,
+              "type": "openChange",
+              "owner": "dialog",
+              "open": false,
+              "reason": "escape-key"
+            },
+            {
+              "n": 7,
+              "type": "blur",
+              "name": "close"
+            },
+            {
+              "n": 8,
+              "type": "blur",
+              "name": "popup"
+            },
+            {
+              "n": 9,
+              "type": "focus",
+              "name": "neutral"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'closed', 'after': 9, 'focusedInPopup': False, 'focused': ['neutral'], 'focusedClasses': ['android.widget.Button'], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'neutral', 'source-trigger']}"
+        },
+        "dialog-return-menu-unfocused": {
+          "upstream": "src/dialog/popup/DialogPopup.test.tsx:367",
+          "scene": "dialog-return-menu-unfocused",
+          "inputs": [
+            ["mouse", "source-trigger"],
+            ["mouse", "custom-item"],
+            ["keyboard key", "ESCAPE"]
+          ],
+          "marks": {
+            "source-open": ["source-popup"],
+            "opened": ["close"],
+            "closed": ["neutral"]
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "source-trigger"
+            },
+            {
+              "n": 3,
+              "type": "blur",
+              "name": "source-trigger"
+            },
+            {
+              "n": 4,
+              "type": "focus",
+              "name": "close"
+            },
+            {
+              "n": 5,
+              "type": "focus",
+              "name": "popup"
+            },
+            {
+              "n": 6,
+              "type": "openChange",
+              "owner": "dialog",
+              "open": false,
+              "reason": "escape-key"
+            },
+            {
+              "n": 7,
+              "type": "focus",
+              "name": "neutral"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'closed', 'after': 7, 'focusedInPopup': False, 'focused': ['neutral'], 'focusedClasses': ['android.widget.Button'], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'neutral', 'source-trigger']}"
+        },
+        "dialog-confirm-return": {
+          "upstream": "src/dialog/root/DialogRoot.test.tsx:2173",
+          "scene": "dialog-confirm-return",
+          "inputs": [
+            ["mouse", "trigger"],
+            ["mouse", "textarea"],
+            ["key", "X"],
+            ["mouse", [340, 700]],
+            ["keyboard key", "ENTER"]
+          ],
+          "marks": {
+            "typed": ["textarea"],
+            "confirm-open": ["go-back"],
+            "confirm-closed": ["trigger"]
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "openChange",
+              "owner": "dialog",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "n": 3,
+              "type": "focus",
+              "name": "trigger"
+            },
+            {
+              "n": 4,
+              "type": "blur",
+              "name": "trigger"
+            },
+            {
+              "n": 5,
+              "type": "focus",
+              "name": "textarea"
+            },
+            {
+              "n": 6,
+              "type": "focus",
+              "name": "popup"
+            },
+            {
+              "n": 7,
+              "type": "openChange",
+              "owner": "dialog",
+              "open": false,
+              "reason": "outside-press"
+            },
+            {
+              "n": 8,
+              "type": "blur",
+              "name": "textarea"
+            },
+            {
+              "n": 9,
+              "type": "blur",
+              "name": "popup"
+            },
+            {
+              "n": 10,
+              "type": "focus",
+              "name": "go-back"
+            },
+            {
+              "n": 11,
+              "type": "openChange",
+              "owner": "alert",
+              "open": false,
+              "reason": "close-press"
+            },
+            {
+              "n": 12,
+              "type": "focus",
+              "name": "trigger"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'confirm-closed', 'after': 12, 'focusedInPopup': False, 'focused': ['trigger'], 'focusedClasses': ['android.widget.Button'], 'present': ['android:id/content', 'backdrop', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'popup', 'textarea', 'trigger']}"
+        }
+      }
+    },
+    "return-default-popover": {
+      "change": "A Dialog with no opener falls back to the trigger of the popup that last returned focus",
+      "tarballs": {
+        "react": "cf33980487b55ef87b638d99d64704c16fb72e455b7ca119b5fb41a49e7cb8d9",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "dialog-no-default-popover-return": {
+          "upstream": "src/dialog/popup/DialogPopup.test.tsx:399",
+          "scene": "dialog-no-default-popover-return",
+          "inputs": [
+            ["mouse", "got-it"],
+            ["keyboard key", "ESCAPE"]
+          ],
+          "marks": {
+            "opened": ["close"],
+            "closed": ["tip"]
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "neutral"
+            },
+            {
+              "n": 3,
+              "type": "blur",
+              "name": "neutral"
+            },
+            {
+              "n": 4,
+              "type": "focus",
+              "name": "tip"
+            },
+            {
+              "n": 5,
+              "type": "focus",
+              "name": "neutral"
+            },
+            {
+              "n": 6,
+              "type": "blur",
+              "name": "neutral"
+            },
+            {
+              "n": 7,
+              "type": "focus",
+              "name": "close"
+            },
+            {
+              "n": 8,
+              "type": "focus",
+              "name": "popup"
+            },
+            {
+              "n": 9,
+              "type": "openChange",
+              "owner": "dialog",
+              "open": false,
+              "reason": "escape-key"
+            },
+            {
+              "n": 10,
+              "type": "focus",
+              "name": "neutral"
+            },
+            {
+              "n": 11,
+              "type": "blur",
+              "name": "neutral"
+            },
+            {
+              "n": 12,
+              "type": "focus",
+              "name": "tip"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'closed', 'after': 12, 'focusedInPopup': False, 'focused': ['tip'], 'focusedClasses': ['android.widget.Button'], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'neutral', 'tip']}"
+        }
+      }
+    },
+    "no-drag-suppress": {
+      "change": "The backdrop dismisses on any pointer release over it",
+      "tarballs": {
+        "react": "8663fa3ae976d3d904f0376bcb0e677854fd40fa8866b47ff56cd0f6a25a251c",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "dialog-drag-outside-contained": {
+          "upstream": "src/dialog/root/DialogRoot.test.tsx:705",
+          "scene": "dialog-drag-outside:contained",
+          "inputs": [
+            ["mouse drag", "popup", [340, 700]],
+            ["mouse", [340, 700]]
+          ],
+          "marks": {
+            "after-drag": [],
+            "after-click": []
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "openChange",
+              "owner": "dialog",
+              "open": false,
+              "reason": "outside-press"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-drag', 'after': 2, 'focusedInPopup': False, 'focused': [], 'focusedClasses': [], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'trigger']}"
+        },
+        "dialog-drag-outside-detached": {
+          "upstream": "src/dialog/root/DialogRoot.test.tsx:705",
+          "scene": "dialog-drag-outside:detached",
+          "inputs": [
+            ["mouse drag", "popup", [340, 700]],
+            ["mouse", [340, 700]]
+          ],
+          "marks": {
+            "after-drag": [],
+            "after-click": []
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "openChange",
+              "owner": "dialog",
+              "open": false,
+              "reason": "outside-press"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-drag', 'after': 2, 'focusedInPopup': False, 'focused': [], 'focusedClasses': [], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'trigger']}"
+        },
+        "dialog-drag-outside-multi": {
+          "upstream": "src/dialog/root/DialogRoot.test.tsx:705",
+          "scene": "dialog-drag-outside:multi",
+          "inputs": [
+            ["mouse drag", "popup", [340, 700]],
+            ["mouse", [340, 700]]
+          ],
+          "marks": {
+            "after-drag": [],
+            "after-click": []
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "openChange",
+              "owner": "dialog",
+              "open": false,
+              "reason": "outside-press"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-drag', 'after': 2, 'focusedInPopup': False, 'focused': [], 'focusedClasses': [], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'trigger', 'trigger-2']}"
+        }
+      }
+    },
+    "no-removal-restore": {
+      "change": "DialogPopup.native.js skips removal recovery",
+      "tarballs": {
+        "react": "fb16004a45e686492826e5fc6dd8936c29db1676a98bf94c692a5260adf7b34f",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "dialog-remove-contained": {
+          "upstream": "src/dialog/root/DialogRoot.test.tsx:1185",
+          "scene": "dialog-remove:contained",
+          "inputs": [
+            ["mouse", "remove"],
+            ["mouse", [340, 700]]
+          ],
+          "marks": {
+            "initial": ["remove"],
+            "after-remove": [],
+            "after-outside": []
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "trigger"
+            },
+            {
+              "n": 3,
+              "type": "blur",
+              "name": "trigger"
+            },
+            {
+              "n": 4,
+              "type": "focus",
+              "name": "remove"
+            },
+            {
+              "n": 5,
+              "type": "focus",
+              "name": "popup"
+            },
+            {
+              "n": 6,
+              "type": "blur",
+              "name": "remove"
+            },
+            {
+              "n": 7,
+              "type": "blur",
+              "name": "popup"
+            },
+            {
+              "n": 8,
+              "type": "removeDown"
+            },
+            {
+              "n": 9,
+              "type": "openChange",
+              "owner": "dialog",
+              "open": false,
+              "reason": "outside-press"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-remove', 'after': 8, 'focusedInPopup': False, 'focused': [], 'focusedClasses': [], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'popup', 'removed-text', 'trigger']}"
+        },
+        "dialog-remove-detached": {
+          "upstream": "src/dialog/root/DialogRoot.test.tsx:1185",
+          "scene": "dialog-remove:detached",
+          "inputs": [
+            ["mouse", "remove"],
+            ["mouse", [340, 700]]
+          ],
+          "marks": {
+            "initial": ["remove"],
+            "after-remove": [],
+            "after-outside": []
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "trigger"
+            },
+            {
+              "n": 3,
+              "type": "blur",
+              "name": "trigger"
+            },
+            {
+              "n": 4,
+              "type": "focus",
+              "name": "remove"
+            },
+            {
+              "n": 5,
+              "type": "focus",
+              "name": "popup"
+            },
+            {
+              "n": 6,
+              "type": "blur",
+              "name": "remove"
+            },
+            {
+              "n": 7,
+              "type": "blur",
+              "name": "popup"
+            },
+            {
+              "n": 8,
+              "type": "removeDown"
+            },
+            {
+              "n": 9,
+              "type": "openChange",
+              "owner": "dialog",
+              "open": false,
+              "reason": "outside-press"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-remove', 'after': 8, 'focusedInPopup': False, 'focused': [], 'focusedClasses': [], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'popup', 'removed-text', 'trigger']}"
+        },
+        "dialog-remove-multi": {
+          "upstream": "src/dialog/root/DialogRoot.test.tsx:1185",
+          "scene": "dialog-remove:multi",
+          "inputs": [
+            ["mouse", "remove"],
+            ["mouse", [340, 700]]
+          ],
+          "marks": {
+            "initial": ["remove"],
+            "after-remove": [],
+            "after-outside": []
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "trigger"
+            },
+            {
+              "n": 3,
+              "type": "blur",
+              "name": "trigger"
+            },
+            {
+              "n": 4,
+              "type": "focus",
+              "name": "remove"
+            },
+            {
+              "n": 5,
+              "type": "focus",
+              "name": "popup"
+            },
+            {
+              "n": 6,
+              "type": "blur",
+              "name": "remove"
+            },
+            {
+              "n": 7,
+              "type": "blur",
+              "name": "popup"
+            },
+            {
+              "n": 8,
+              "type": "removeDown"
+            },
+            {
+              "n": 9,
+              "type": "openChange",
+              "owner": "dialog",
+              "open": false,
+              "reason": "outside-press"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-remove', 'after': 8, 'focusedInPopup': False, 'focused': [], 'focusedClasses': [], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'popup', 'removed-text', 'trigger', 'trigger-2']}"
+        }
+      }
+    },
+    "leak-nonmodal-focus": {
+      "change": "Focus inside a non-modal popup is shared and becomes a later Dialog's return target",
+      "tarballs": {
+        "react": "9689317a5115fb1db7f06fd50c42020211fef7a44eb3aade1d2ec2c666ac9f05",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "dialog-no-nonmodal-leak": {
+          "upstream": "src/dialog/root/DialogRoot.test.tsx:2245",
+          "scene": "dialog-no-nonmodal-leak",
+          "inputs": [
+            ["mouse", "nonmodal-field"],
+            ["mouse", "surface"],
+            ["keyboard key", "ENTER"]
+          ],
+          "marks": {
+            "field-focused": ["nonmodal-field"],
+            "confirm-open": ["go-back"],
+            "confirm-closed": ["nonmodal-field"]
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "nonmodal-field"
+            },
+            {
+              "n": 3,
+              "type": "blur",
+              "name": "nonmodal-field"
+            },
+            {
+              "n": 4,
+              "type": "focus",
+              "name": "go-back"
+            },
+            {
+              "n": 5,
+              "type": "openChange",
+              "owner": "alert",
+              "open": false,
+              "reason": "close-press"
+            },
+            {
+              "n": 6,
+              "type": "focus",
+              "name": "neutral"
+            },
+            {
+              "n": 7,
+              "type": "blur",
+              "name": "neutral"
+            },
+            {
+              "n": 8,
+              "type": "focus",
+              "name": "nonmodal-field"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'confirm-closed', 'after': 8, 'focusedInPopup': False, 'focused': ['nonmodal-field'], 'focusedClasses': ['android.widget.EditText'], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'neutral', 'nonmodal-field', 'nonmodal-popup', 'surface']}"
+        }
+      }
+    },
+    "ignore-final-focus-false": {
+      "change": "FloatingFocusManager.native.js treats finalFocus={false} as the default",
+      "tarballs": {
+        "react": "4593c25a9c30aaf45f1bb0049558b5c3956fef15b35d178b61327c13f9fa1337",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "dialog-final-false-modal": {
+          "upstream": "src/dialog/popup/DialogPopup.test.tsx:107",
+          "scene": "dialog-final-false:modal",
+          "inputs": [
+            ["mouse", "trigger"],
+            ["mouse", "close"]
+          ],
+          "marks": {
+            "opened": ["close"],
+            "closed": ["trigger"]
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "trigger"
+            },
+            {
+              "n": 3,
+              "type": "openChange",
+              "owner": "dialog",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "n": 4,
+              "type": "blur",
+              "name": "trigger"
+            },
+            {
+              "n": 5,
+              "type": "focus",
+              "name": "close"
+            },
+            {
+              "n": 6,
+              "type": "focus",
+              "name": "popup"
+            },
+            {
+              "n": 7,
+              "type": "blur",
+              "name": "close"
+            },
+            {
+              "n": 8,
+              "type": "blur",
+              "name": "popup"
+            },
+            {
+              "n": 9,
+              "type": "openChange",
+              "owner": "dialog",
+              "open": false,
+              "reason": "close-press"
+            },
+            {
+              "n": 10,
+              "type": "focus",
+              "name": "trigger"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'closed', 'after': 10, 'focusedInPopup': False, 'focused': ['trigger'], 'focusedClasses': ['android.widget.Button'], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'trigger']}"
+        },
+        "dialog-final-false-nonmodal": {
+          "upstream": "src/dialog/popup/DialogPopup.test.tsx:125",
+          "scene": "dialog-final-false:nonmodal",
+          "inputs": [
+            ["mouse", "trigger"],
+            ["mouse", "close"]
+          ],
+          "marks": {
+            "opened": ["close"],
+            "closed": ["trigger"]
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "trigger"
+            },
+            {
+              "n": 3,
+              "type": "openChange",
+              "owner": "dialog",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "n": 4,
+              "type": "blur",
+              "name": "trigger"
+            },
+            {
+              "n": 5,
+              "type": "focus",
+              "name": "close"
+            },
+            {
+              "n": 6,
+              "type": "focus",
+              "name": "popup"
+            },
+            {
+              "n": 7,
+              "type": "blur",
+              "name": "close"
+            },
+            {
+              "n": 8,
+              "type": "blur",
+              "name": "popup"
+            },
+            {
+              "n": 9,
+              "type": "openChange",
+              "owner": "dialog",
+              "open": false,
+              "reason": "close-press"
+            },
+            {
+              "n": 10,
+              "type": "focus",
+              "name": "trigger"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'closed', 'after': 10, 'focusedInPopup': False, 'focused': ['trigger'], 'focusedClasses': ['android.widget.Button'], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'trigger']}"
+        }
+      }
+    },
+    "topmost-is-oldest": {
+      "change": "NativeOverlayLayer.native.js gives Escape to the oldest open layer",
+      "tarballs": {
+        "react": "32f317eb687abcff788c6d4bcf0ef210b57e25968650287f202fc33cb243e76c",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "dialog-sibling-remount": {
+          "upstream": "src/dialog/root/DialogRoot.test.tsx:1472",
+          "scene": "dialog-sibling-remount",
+          "inputs": [["keyboard key", "ESCAPE"]],
+          "marks": {
+            "remounted": [],
+            "after-escape": []
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "mounted",
+              "name": "a-0"
+            },
+            {
+              "n": 3,
+              "type": "mounted",
+              "name": "b"
+            },
+            {
+              "n": 4,
+              "type": "mounted",
+              "name": "a-1"
+            },
+            {
+              "n": 5,
+              "type": "openChange",
+              "owner": "a",
+              "open": false,
+              "reason": "escape-key"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-escape', 'after': 5, 'focusedInPopup': False, 'focused': [], 'focusedClasses': [], 'present': ['android:id/content', 'b', 'com.rnbaseui.hoveraudit:id/action_bar_root']}"
+        },
+        "dialog-popover-after-nested": {
+          "upstream": "src/dialog/root/DialogRoot.test.tsx:1506",
+          "scene": "dialog-popover-after-nested",
+          "inputs": [["keyboard key", "ESCAPE"]],
+          "marks": {
+            "nested-closed": [],
+            "after-escape": []
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "openChange",
+              "owner": "parent",
+              "open": false,
+              "reason": "escape-key"
+            }
+          ],
+          "passed": false,
+          "failure": "[(False, 'escape-key')]"
+        }
+      }
+    },
+    "restart-full-timeout": {
+      "change": "toast/store.native.js restarts the full timeout on resume",
+      "tarballs": {
+        "react": "c9732cf059e831be5c9acad8510e1a916fb34949326a9916f11cc3afc0d66bb7",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "toast-window-resume": {
+          "upstream": "src/toast/viewport/ToastViewport.test.tsx:1390",
+          "scene": "toast-window-blur-pause",
+          "inputs": [
+            ["mouse", "add"],
+            ["shell", "expand notification shade"],
+            ["shell", "collapse notification shade"]
+          ],
+          "marks": {
+            "after-focus": []
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "toastAdded"
+            },
+            {
+              "n": 3,
+              "type": "window",
+              "state": "blur"
+            },
+            {
+              "n": 4,
+              "type": "window",
+              "state": "focus"
+            },
+            {
+              "n": 5,
+              "type": "toastClosed",
+              "count": 0
+            }
+          ],
+          "passed": false,
+          "failure": "(2576, 5018)"
+        }
+      }
+    },
+    "java-f6-keeps-focus": {
+      "change": "RnbaseToastKeyboard.java does not clear focus when F6 was entered from nowhere",
+      "tarballs": {
+        "react": "659f1e82c9ee16bd2485adda37b4ee695b48b83301502665d7ffcd0eddbbfcb9",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "toast-f6-nowhere": {
+          "upstream": "src/toast/viewport/ToastViewport.test.tsx:503",
+          "scene": "toast-f6-nowhere",
+          "inputs": [
+            ["keyboard key", "F6"],
+            ["key", "TAB"],
+            ["keyboard key", "F6"]
+          ],
+          "marks": {
+            "initial": [],
+            "entered": ["viewport"],
+            "on-root": ["root"],
+            "left": ["root"]
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "viewport"
+            },
+            {
+              "n": 3,
+              "type": "blur",
+              "name": "viewport"
+            },
+            {
+              "n": 4,
+              "type": "focus",
+              "name": "root"
+            },
+            {
+              "n": 5,
+              "type": "focus",
+              "name": "viewport"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'left', 'after': 5, 'focusedInPopup': False, 'focused': ['root'], 'focusedClasses': ['android.view.ViewGroup'], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'outside', 'root', 'viewport']}"
+        }
+      }
+    },
+    "no-toast-handoff": {
+      "change": "ToastNativeParts.native.js hands no focus on when a focused toast closes",
+      "tarballs": {
+        "react": "eaedbb0d354e34f827c0a61b1b1ee6af0d6b12696266b09e438e1fcdd950d5f2",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "toast-index-key-focus": {
+          "upstream": "src/toast/root/ToastRoot.test.tsx:648",
+          "scene": "toast-index-key-focus",
+          "inputs": [
+            ["key", "TAB x1 to add"],
+            ["keyboard key", "ENTER"],
+            ["keyboard key", "ENTER"],
+            ["keyboard key", "ENTER"],
+            ["keyboard key", "F6"],
+            ["key", "TAB"],
+            ["keyboard key", "ESCAPE"]
+          ],
+          "marks": {
+            "on-root-0": ["root-0"],
+            "after-escape": ["root-0"]
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "add"
+            },
+            {
+              "n": 3,
+              "type": "blur",
+              "name": "add"
+            },
+            {
+              "n": 4,
+              "type": "focus",
+              "name": "viewport"
+            },
+            {
+              "n": 5,
+              "type": "blur",
+              "name": "viewport"
+            },
+            {
+              "n": 6,
+              "type": "focus",
+              "name": "root-0"
+            },
+            {
+              "n": 7,
+              "type": "focus",
+              "name": "viewport"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-escape', 'after': 7, 'focusedInPopup': False, 'focused': ['root-0'], 'focusedClasses': ['android.view.ViewGroup'], 'present': ['add', 'android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'root-0', 'root-1', 'root-2', 'viewport']}"
+        }
+      }
+    },
+    "ending-toast-takes-focus": {
+      "change": "An ending toast stays eligible to be the first one Tab enters",
+      "tarballs": {
+        "react": "a2467c26a780b28f79b1dbd50aa6b649c983c3615e81939a9b1bda6835553c66",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "toast-skip-exiting": {
+          "upstream": "src/toast/viewport/ToastViewport.test.tsx:1643",
+          "scene": "toast-skip-exiting",
+          "inputs": [
+            ["mouse", "add"],
+            ["mouse", "add"],
+            ["mouse", "close-newest"],
+            ["keyboard key", "F6"],
+            ["key", "TAB"]
+          ],
+          "marks": {
+            "after-tab": ["toast-2"]
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "viewport"
+            },
+            {
+              "n": 3,
+              "type": "blur",
+              "name": "viewport"
+            },
+            {
+              "n": 4,
+              "type": "focus",
+              "name": "toast-2"
+            },
+            {
+              "n": 5,
+              "type": "focus",
+              "name": "viewport"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-tab', 'after': 5, 'focusedInPopup': False, 'focused': ['toast-2'], 'focusedClasses': ['android.view.ViewGroup'], 'present': ['add', 'android:id/content', 'close-newest', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'toast-1', 'toast-2', 'viewport']}"
+        }
+      }
+    },
+    "java-tab-keeps-viewport": {
+      "change": "RnbaseToastKeyboard.java does not return to the origin when no toast takes Tab",
+      "tarballs": {
+        "react": "e8c23d3a856491d4595ce710ef4068d9ed9c3e9844882ce49e73f16a3088f44a",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "toast-limit-zero-return": {
+          "upstream": "src/toast/viewport/ToastViewport.test.tsx:1680",
+          "scene": "toast-limit-zero-return",
+          "inputs": [
+            ["key", "TAB x1 to add"],
+            ["keyboard key", "ENTER"],
+            ["keyboard key", "F6"],
+            ["key", "TAB"]
+          ],
+          "marks": {
+            "on-viewport": ["viewport"],
+            "returned": ["viewport"]
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "add"
+            },
+            {
+              "n": 3,
+              "type": "toastAdded"
+            },
+            {
+              "n": 4,
+              "type": "blur",
+              "name": "add"
+            },
+            {
+              "n": 5,
+              "type": "focus",
+              "name": "viewport"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'returned', 'after': 5, 'focusedInPopup': False, 'focused': ['viewport'], 'focusedClasses': ['android.view.ViewGroup'], 'present': ['add', 'android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'outside', 'viewport']}"
+        }
+      }
+    },
+    "toast-portal-inline": {
+      "change": "ToastPortal.native.js renders its children inline",
+      "tarballs": {
+        "react": "64601dfe0944bf8db488baf5c1d206122ab3fbcbe339def7cef38d95d6934eb8",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "toast-portal-escape": {
+          "upstream": "src/toast/root/ToastRoot.test.tsx:737",
+          "scene": "toast-portal-escape",
+          "inputs": [
+            ["mouse", "add"],
+            ["key", "TAB x3 to portaled"],
+            ["keyboard key", "ESCAPE"]
+          ],
+          "marks": {
+            "on-portaled": ["portaled"],
+            "after-escape": ["add"]
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "add"
+            },
+            {
+              "n": 3,
+              "type": "blur",
+              "name": "add"
+            },
+            {
+              "n": 4,
+              "type": "focus",
+              "name": "root"
+            },
+            {
+              "n": 5,
+              "type": "blur",
+              "name": "root"
+            },
+            {
+              "n": 6,
+              "type": "focus",
+              "name": "portaled"
+            },
+            {
+              "n": 7,
+              "type": "focus",
+              "name": "root"
+            },
+            {
+              "n": 8,
+              "type": "focus",
+              "name": "add"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-escape', 'after': 8, 'focusedInPopup': False, 'focused': ['add'], 'focusedClasses': ['android.widget.Button'], 'present': ['add', 'android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'viewport']}"
+        }
+      }
+    },
+    "no-toast-window-lifecycle": {
+      "change": "ToastNativeLifecycle.native.js ignores window blur",
+      "tarballs": {
+        "react": "bbac87919a3f120a43111d1585b54fb9010030b6e8fbea153bc1cdfbd88aa8f3",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "toast-hover-blur-leave": {
+          "upstream": "src/toast/viewport/ToastViewport.test.tsx:1456",
+          "scene": "toast-window-blur-pause",
+          "inputs": [
+            ["key", "TAB x1 to add"],
+            ["keyboard key", "ENTER"],
+            ["mouse hover", "root"],
+            ["shell", "expand notification shade"],
+            [
+              "mouse hover",
+              [
+                [0, [340, 700]],
+                [40, [350, 700]]
+              ]
+            ],
+            ["shell", "collapse notification shade"]
+          ],
+          "marks": {
+            "after-focus": ["add"]
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "add"
+            },
+            {
+              "n": 3,
+              "type": "toastAdded"
+            },
+            {
+              "n": 4,
+              "type": "pointerEnter",
+              "name": "root"
+            },
+            {
+              "n": 5,
+              "type": "window",
+              "state": "blur"
+            },
+            {
+              "n": 6,
+              "type": "pointerLeave",
+              "name": "root"
+            },
+            {
+              "n": 7,
+              "type": "toastClosed",
+              "count": 0
+            },
+            {
+              "n": 8,
+              "type": "window",
+              "state": "focus"
+            }
+          ],
+          "passed": false,
+          "failure": "([{'scene': 'toast-window-blur-pause', 'n': 7, 't': 1796756435513, 'type': 'toastClosed', 'count': 0}], {'scene': 'toast-window-blur-pause', 'n': 8, 't': 1796756445841, 'type': 'window', 'state': 'focus'})"
+        },
+        "toast-viewport-blur-window": {
+          "upstream": "src/toast/viewport/ToastViewport.test.tsx:1505",
+          "scene": "toast-window-blur-pause:move-focus",
+          "inputs": [
+            ["key", "TAB x1 to add"],
+            ["keyboard key", "ENTER"],
+            ["keyboard key", "F6"],
+            ["shell", "expand notification shade"],
+            ["shell", "collapse notification shade"]
+          ],
+          "marks": {
+            "viewport-focused": ["viewport"],
+            "after-focus": ["add"]
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "add"
+            },
+            {
+              "n": 3,
+              "type": "toastAdded"
+            },
+            {
+              "n": 4,
+              "type": "blur",
+              "name": "add"
+            },
+            {
+              "n": 5,
+              "type": "focus",
+              "name": "viewport"
+            },
+            {
+              "n": 6,
+              "type": "window",
+              "state": "blur"
+            },
+            {
+              "n": 7,
+              "type": "blur",
+              "name": "viewport"
+            },
+            {
+              "n": 8,
+              "type": "focus",
+              "name": "add"
+            },
+            {
+              "n": 9,
+              "type": "toastClosed",
+              "count": 0
+            },
+            {
+              "n": 10,
+              "type": "window",
+              "state": "focus"
+            }
+          ],
+          "passed": false,
+          "failure": "([{'scene': 'toast-window-blur-pause:move-focus', 'n': 9, 't': 1796756481046, 'type': 'toastClosed', 'count': 0}], {'scene': 'toast-window-blur-pause:move-focus', 'n': 10, 't': 1796756487306, 'type': 'window', 'state': 'focus'})"
+        }
+      }
+    },
+    "toast-focus-ignored": {
+      "change": "ToastNativeLifecycle.native.js ignores window focus",
+      "tarballs": {
+        "react": "9557c27b24dc380a940224e8ab4e2a55f6a617adcff07ec6be1e4f52dd9e5090",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "toast-blur-focus-timer": {
+          "upstream": "src/toast/viewport/ToastViewport.test.tsx:1262",
+          "scene": "toast-blur-focus-timer",
+          "inputs": [["shell", "expand and collapse notification shade"]],
+          "marks": {
+            "after-focus": [],
+            "after-timeout": []
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "window",
+              "state": "blur"
+            },
+            {
+              "n": 3,
+              "type": "toastWindow",
+              "event": "blur"
+            },
+            {
+              "n": 4,
+              "type": "window",
+              "state": "focus"
+            },
+            {
+              "n": 5,
+              "type": "toastWindow",
+              "event": "focus",
+              "sawBlur": true
+            }
+          ],
+          "passed": false,
+          "failure": "[]"
+        }
+      }
+    },
+    "java-no-origin-restore": {
+      "change": "RnbaseToastKeyboard.java never refocuses the origin of a Toast visit",
+      "tarballs": {
+        "react": "c768906bc0e28706b6bd3b1d2512ef1f0962cdf06e12e284e65226192a3040f9",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "toast-close-all-return": {
+          "upstream": "src/toast/viewport/ToastViewport.test.tsx:1705",
+          "scene": "toast-close-all-return",
+          "inputs": [
+            ["key", "TAB x2 to add"],
+            ["keyboard key", "ENTER"],
+            ["keyboard key", "F6"],
+            ["key", "TAB"]
+          ],
+          "marks": {
+            "on-root": ["root"],
+            "returned": ["decoy"]
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "decoy"
+            },
+            {
+              "n": 3,
+              "type": "blur",
+              "name": "decoy"
+            },
+            {
+              "n": 4,
+              "type": "focus",
+              "name": "add"
+            },
+            {
+              "n": 5,
+              "type": "blur",
+              "name": "add"
+            },
+            {
+              "n": 6,
+              "type": "focus",
+              "name": "viewport"
+            },
+            {
+              "n": 7,
+              "type": "blur",
+              "name": "viewport"
+            },
+            {
+              "n": 8,
+              "type": "focus",
+              "name": "root"
+            },
+            {
+              "n": 9,
+              "type": "focus",
+              "name": "viewport"
+            },
+            {
+              "n": 10,
+              "type": "closingAll"
+            },
+            {
+              "n": 11,
+              "type": "focus",
+              "name": "decoy"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'returned', 'after': 11, 'focusedInPopup': False, 'focused': ['decoy'], 'focusedClasses': ['android.widget.Button'], 'present': ['add', 'android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'decoy', 'viewport']}"
+        },
+        "toast-onclose-replacement": {
+          "upstream": "src/toast/viewport/ToastViewport.test.tsx:1813",
+          "scene": "toast-onclose-replacement",
+          "inputs": [
+            ["key", "TAB x2 to origin"],
+            ["keyboard key", "F6"],
+            ["key", "TAB"],
+            ["keyboard key", "ESCAPE"]
+          ],
+          "marks": {
+            "on-first": ["first"],
+            "after-escape": ["decoy"]
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "decoy"
+            },
+            {
+              "n": 3,
+              "type": "blur",
+              "name": "decoy"
+            },
+            {
+              "n": 4,
+              "type": "focus",
+              "name": "origin"
+            },
+            {
+              "n": 5,
+              "type": "blur",
+              "name": "origin"
+            },
+            {
+              "n": 6,
+              "type": "focus",
+              "name": "viewport"
+            },
+            {
+              "n": 7,
+              "type": "blur",
+              "name": "viewport"
+            },
+            {
+              "n": 8,
+              "type": "focus",
+              "name": "first"
+            },
+            {
+              "n": 9,
+              "type": "focus",
+              "name": "viewport"
+            },
+            {
+              "n": 10,
+              "type": "onCloseFirst"
+            },
+            {
+              "n": 11,
+              "type": "focus",
+              "name": "decoy"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-escape', 'after': 11, 'focusedInPopup': False, 'focused': ['decoy'], 'focusedClasses': ['android.widget.Button'], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'decoy', 'origin', 'replacement', 'viewport']}"
+        }
+      }
+    }
+  }
+}
