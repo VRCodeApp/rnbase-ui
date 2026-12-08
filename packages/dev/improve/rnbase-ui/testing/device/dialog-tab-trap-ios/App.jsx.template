@@ -1,0 +1,61 @@
+import * as React from "react";
+import { Settings, Text, View } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { Dialog } from "@rnbase-ui/react/dialog";
+import { Input } from "@rnbase-ui/react/input";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const scene = Settings.get("scene");
+let count = 0;
+const log = (type, detail) =>
+  console.log(`DIALOG_TAB ${JSON.stringify({ n: ++count, scene, type, ...detail })}`);
+const watch = (name) => ({
+  testID: name,
+  onFocus: () => log("focus", { name }),
+  onBlur: () => log("blur", { name }),
+});
+const box = { width: 220, height: 44, borderWidth: 1, justifyContent: "center" };
+
+function Control({ name }) {
+  return (
+    <Button {...watch(name)} style={box}>
+      <Text>{name}</Text>
+    </Button>
+  );
+}
+
+function Editor({ name }) {
+  return (
+    <Input
+      {...watch(name)}
+      autoCapitalize="none"
+      autoCorrect={false}
+      spellCheck={false}
+      onChangeText={(value) => log("text", { name, value })}
+      style={box}
+    />
+  );
+}
+
+// DialogPopup.test.tsx:193. The View stands for the display: contents form.
+export default function App() {
+  React.useEffect(() => log("ready", { fabric: !!global.nativeFabricUIManager }), []);
+  return (
+    <PortalHost>
+      <View style={{ paddingTop: 100, paddingHorizontal: 40, gap: 8 }}>
+        <Control name="outside-before" />
+        <Dialog.Root defaultOpen modal="trap-focus">
+          <Dialog.Portal>
+            <View style={{ display: "contents" }}>
+              <Dialog.Popup testID="popup" style={{ top: 320, marginHorizontal: 40, gap: 8 }}>
+                <Editor name="first" />
+                {scene === "editors" ? <Editor name="second" /> : <Control name="second" />}
+              </Dialog.Popup>
+            </View>
+          </Dialog.Portal>
+        </Dialog.Root>
+        <Control name="outside-after" />
+      </View>
+    </PortalHost>
+  );
+}

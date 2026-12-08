@@ -25,5 +25,5 @@ With nothing focused, F6 into the Toast viewport let Android's default focus lan
 
 - Nothing here ran on iPhone. The closed rows depend on a mouse, hardware keys, Android view focus, or Android's window focus and blur events, which React Native does not emit on iOS.
 - `dialog-drag-outside-*` passes here, but its row stays partial until the same drag is shown by touch on an iPhone.
-- `dialog-contents-trap` passes here, but its row stays partial: on an iPhone the Tab key does not cycle the Dialog's controls.
+- `dialog-contents-trap` covers the Android half of its row; [the iPhone half](../dialog-tab-trap-ios/README.md) is separate.
 - The `modal-tab-*` cases check a port bug (Tab leaving a modal Dialog for its backdrop) and close no catalog row by themselves.

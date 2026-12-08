@@ -49,4 +49,21 @@ const installedDialogToastRows = [
   },
 }));
 
+// DialogPopup.test.tsx:193 cycles Tab on both platforms. See ../device/dialog-tab-trap-ios.
+installedDialogToastRows.push({
+  file: popup,
+  line: 193,
+  platformEvidence: {
+    platform: "androidFabric",
+    status: "passed",
+    receipt: "../device/dialog-toast/dialog-toast.json",
+    scenes: ["dialog-contents-trap"],
+    ios: {
+      status: "passed",
+      receipt: "../device/dialog-tab-trap-ios/dialog-tab-trap-ios.json",
+      scenes: ["button"],
+    },
+  },
+});
+
 module.exports = { installedDialogToastRows };

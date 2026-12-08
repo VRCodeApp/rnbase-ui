@@ -1,0 +1,533 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstream": "src/dialog/popup/DialogPopup.test.tsx:193",
+  "packageCommit": "12a527cc",
+  "environment": {
+    "device": "iPhone simulator, iOS 27.2",
+    "reactNative": "0.88.1",
+    "fabric": true,
+    "hostFlags": ["enableImperativeFocus"],
+    "input": "idb simulator HID"
+  },
+  "ios": {
+    "modules": {
+      "tarballs": {
+        "react": "3a06355c248e130ec89e5ed2ab3f05c392e0826d25da18bafd5f8cea6d869d0e",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedModules": 190,
+      "dialogModules": {
+        "@rnbase-ui/react/dist/native/@exports/dialog/index.js": "c77c9aa00ca09b87a189ad26abf9aef8af68a896636c70aec9d6f09d63e737c6",
+        "@rnbase-ui/react/dist/native/dialog/backdrop/DialogBackdrop.native.js": "12f4be63581a76f49fb1ce085af103a9833dc63e28312d5ae51857bd8bc36e75",
+        "@rnbase-ui/react/dist/native/dialog/backdrop/DialogBackdropDataAttributes.js": "c8ce8fcaf01be0bb09c7e10b72bcd2d3e73f03f6c8bdec0646044b4886070194",
+        "@rnbase-ui/react/dist/native/dialog/close/DialogClose.native.js": "9a375758b7a7428a137bb30f4d2710a20ffecf0ef27b278781ce4911d5352573",
+        "@rnbase-ui/react/dist/native/dialog/close/DialogCloseDataAttributes.js": "88414bb5082a186c8431990c18116f9f467b7b535f43d07e8a4ecacc456835a4",
+        "@rnbase-ui/react/dist/native/dialog/description/DialogDescription.native.js": "1956056f1ecfea28f4540b8b57efc24397f48703b70bcabf6d8e81830580eee2",
+        "@rnbase-ui/react/dist/native/dialog/index.js": "992aa2e43be993515102f18f19a8e202a820bd3d752df32ee960648fb7ded137",
+        "@rnbase-ui/react/dist/native/dialog/index.parts.js": "f31483416fcc3e74563dcdd113c83baa6bc0f8eb3715826dfa522af15173e9ee",
+        "@rnbase-ui/react/dist/native/dialog/popup/DialogPopup.native.js": "6378a0237ad1996e922cd60121fbd37d537626e81faf61a31f665b7b34d57b3d",
+        "@rnbase-ui/react/dist/native/dialog/popup/DialogPopupCssVars.js": "013e4fb9491762259f31aea2d99350a10f03d315809b69d86f88ef00152543f5",
+        "@rnbase-ui/react/dist/native/dialog/popup/DialogPopupDataAttributes.js": "c71baeedc4cb202a8cadce349547622b5edefbca11682efded51c1f972e15d70",
+        "@rnbase-ui/react/dist/native/dialog/portal/DialogPortal.native.js": "3e4782a00c19baa01bcea6e8e3b1fc74d2fca79efce25a133c6a6083ff8ba6c0",
+        "@rnbase-ui/react/dist/native/dialog/portal/DialogPortalContext.js": "df7434132a8256d4f175ab76e666480daa1d2f4b12db72355c1f7005e6205263",
+        "@rnbase-ui/react/dist/native/dialog/root/DialogRoot.js": "5d430baf5d539752a436d2930dab6bc9b8a7eb92f4b8c61a509c881cd919239d",
+        "@rnbase-ui/react/dist/native/dialog/root/DialogRootContext.js": "dd7d8a6a51de4a55a92b42287df68914bf3263d5ca646581cc9adfc4b48ab575",
+        "@rnbase-ui/react/dist/native/dialog/root/useDialogRoot.native.js": "53d2796e5868c214eae921bcf18c526d0de14373f95b4c71f53bf44ce863ddca",
+        "@rnbase-ui/react/dist/native/dialog/root/useRenderDialogRoot.js": "598d95748c3d28c06219fd40bbdffae5dbe2fdf9d3ec19fd80ce8d763a4832e0",
+        "@rnbase-ui/react/dist/native/dialog/store/DialogHandle.js": "608323ed9cf5bf1d2f30fdf70a2b7c7c5944d290bebe5b8ccdd6e53ccbdf72de",
+        "@rnbase-ui/react/dist/native/dialog/store/DialogStore.native.js": "d01e6ad5c94725dfdf22e2ca650813cfdbd8bbd09f7e149b6777a2d339833771",
+        "@rnbase-ui/react/dist/native/dialog/title/DialogTitle.native.js": "779317fa010c6642e58ed315fc2194dd536c96eff2e91d565ce9c5eb41daf936",
+        "@rnbase-ui/react/dist/native/dialog/trigger/DialogTrigger.native.js": "f632fd0e6f50dfabfc7fa835de99bb0ed17c0fe704fb077546e12793d8017ae9",
+        "@rnbase-ui/react/dist/native/dialog/trigger/DialogTriggerDataAttributes.js": "63bfc5df59ad5aa898a0969b40725c39b59100229a0784120df861ea998641d2",
+        "@rnbase-ui/react/dist/native/dialog/utils/stateAttributesMapping.js": "ddcab5b86e48a27016d114d9d611b6e71401aaa7287058c2abd37e3b59e96da5",
+        "@rnbase-ui/react/dist/native/dialog/utils/useNativeDialogLabel.native.js": "695aea6b0334d592f0d5a00bcf1de4b48f7c4f92a4d240badb9a7e68f40b0827",
+        "@rnbase-ui/react/dist/native/dialog/viewport/DialogViewport.native.js": "c8fe6e030920366f9105d45522967e1d06822c3f9bef481a2dbbea3abb72ccc2",
+        "@rnbase-ui/react/dist/native/dialog/viewport/DialogViewportDataAttributes.js": "c71baeedc4cb202a8cadce349547622b5edefbca11682efded51c1f972e15d70",
+        "@rnbase-ui/react/dist/native/internals/useNativeAnchoredLayout.native.js": "1250aa9c2efb84204538812c05d03fa97fc08dacb2b35e2b5f2ef0a5760ad89e",
+        "@rnbase-ui/react/dist/native/utils/popups/interactions/useDismiss.native.js": "d71eb813072d8c7643037066d74066f2ed2c2b6708c8447a4ba6ec58fa43cb04",
+        "@rnbase-ui/react/dist/native/utils/popups/portal/NativeOverlayLayer.native.js": "baaad3c1ce5e18874f006b4df05cca0a4023ffc4ed76f96afc7767eb35c669ee"
+      }
+    },
+    "cases": {
+      "button": {
+        "scene": "button",
+        "marks": [
+          {
+            "name": "initial",
+            "after": 2
+          },
+          {
+            "name": "a",
+            "after": 3
+          },
+          {
+            "name": "tab-1",
+            "after": 5
+          },
+          {
+            "name": "tab-2",
+            "after": 7
+          },
+          {
+            "name": "shift-tab",
+            "after": 9
+          }
+        ],
+        "events": [
+          {
+            "n": 1,
+            "scene": "button",
+            "type": "ready",
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "scene": "button",
+            "type": "focus",
+            "name": "first"
+          },
+          {
+            "n": 3,
+            "scene": "button",
+            "type": "text",
+            "name": "first",
+            "value": "a"
+          },
+          {
+            "n": 4,
+            "scene": "button",
+            "type": "blur",
+            "name": "first"
+          },
+          {
+            "n": 5,
+            "scene": "button",
+            "type": "focus",
+            "name": "second"
+          },
+          {
+            "n": 6,
+            "scene": "button",
+            "type": "blur",
+            "name": "second"
+          },
+          {
+            "n": 7,
+            "scene": "button",
+            "type": "focus",
+            "name": "first"
+          },
+          {
+            "n": 8,
+            "scene": "button",
+            "type": "blur",
+            "name": "first"
+          },
+          {
+            "n": 9,
+            "scene": "button",
+            "type": "focus",
+            "name": "second"
+          }
+        ],
+        "passed": true
+      },
+      "editors": {
+        "scene": "editors",
+        "marks": [
+          {
+            "name": "initial",
+            "after": 2
+          },
+          {
+            "name": "a",
+            "after": 3
+          },
+          {
+            "name": "tab-1",
+            "after": 5
+          },
+          {
+            "name": "tab-2",
+            "after": 7
+          },
+          {
+            "name": "shift-tab",
+            "after": 9
+          }
+        ],
+        "events": [
+          {
+            "n": 1,
+            "scene": "editors",
+            "type": "ready",
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "scene": "editors",
+            "type": "focus",
+            "name": "first"
+          },
+          {
+            "n": 3,
+            "scene": "editors",
+            "type": "text",
+            "name": "first",
+            "value": "a"
+          },
+          {
+            "n": 4,
+            "scene": "editors",
+            "type": "blur",
+            "name": "first"
+          },
+          {
+            "n": 5,
+            "scene": "editors",
+            "type": "focus",
+            "name": "second"
+          },
+          {
+            "n": 6,
+            "scene": "editors",
+            "type": "blur",
+            "name": "second"
+          },
+          {
+            "n": 7,
+            "scene": "editors",
+            "type": "focus",
+            "name": "first"
+          },
+          {
+            "n": 8,
+            "scene": "editors",
+            "type": "blur",
+            "name": "first"
+          },
+          {
+            "n": 9,
+            "scene": "editors",
+            "type": "focus",
+            "name": "second"
+          }
+        ],
+        "passed": true
+      }
+    }
+  },
+  "controls": {
+    "no-tab-binding": {
+      "tarballs": {
+        "react": "e4465248aeb887badbb1404fb701e6b62f56778896088631a00224580b0f7fb4",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "button": {
+          "scene": "button",
+          "marks": [
+            {
+              "name": "initial",
+              "after": 2
+            },
+            {
+              "name": "a",
+              "after": 3
+            },
+            {
+              "name": "tab-1",
+              "after": 4
+            },
+            {
+              "name": "tab-2",
+              "after": 5
+            },
+            {
+              "name": "shift-tab",
+              "after": 6
+            }
+          ],
+          "events": [
+            {
+              "n": 1,
+              "scene": "button",
+              "type": "ready",
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "scene": "button",
+              "type": "focus",
+              "name": "first"
+            },
+            {
+              "n": 3,
+              "scene": "button",
+              "type": "text",
+              "name": "first",
+              "value": "a"
+            },
+            {
+              "n": 4,
+              "scene": "button",
+              "type": "text",
+              "name": "first",
+              "value": "a\t"
+            },
+            {
+              "n": 5,
+              "scene": "button",
+              "type": "text",
+              "name": "first",
+              "value": "a\t\t"
+            },
+            {
+              "n": 6,
+              "scene": "button",
+              "type": "text",
+              "name": "first",
+              "value": "a\t\t\t"
+            }
+          ],
+          "passed": false,
+          "failure": "['first', 'first', 'first', 'first', 'first']"
+        },
+        "editors": {
+          "scene": "editors",
+          "marks": [
+            {
+              "name": "initial",
+              "after": 2
+            },
+            {
+              "name": "a",
+              "after": 3
+            },
+            {
+              "name": "tab-1",
+              "after": 5
+            },
+            {
+              "name": "tab-2",
+              "after": 7
+            },
+            {
+              "name": "shift-tab",
+              "after": 9
+            }
+          ],
+          "events": [
+            {
+              "n": 1,
+              "scene": "editors",
+              "type": "ready",
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "scene": "editors",
+              "type": "focus",
+              "name": "first"
+            },
+            {
+              "n": 3,
+              "scene": "editors",
+              "type": "text",
+              "name": "first",
+              "value": "a"
+            },
+            {
+              "n": 4,
+              "scene": "editors",
+              "type": "blur",
+              "name": "first"
+            },
+            {
+              "n": 5,
+              "scene": "editors",
+              "type": "focus",
+              "name": "second"
+            },
+            {
+              "n": 6,
+              "scene": "editors",
+              "type": "blur",
+              "name": "second"
+            },
+            {
+              "n": 7,
+              "scene": "editors",
+              "type": "focus",
+              "name": "first"
+            },
+            {
+              "n": 8,
+              "scene": "editors",
+              "type": "blur",
+              "name": "first"
+            },
+            {
+              "n": 9,
+              "scene": "editors",
+              "type": "focus",
+              "name": "second"
+            }
+          ],
+          "passed": true
+        }
+      }
+    },
+    "no-view-tab": {
+      "tarballs": {
+        "react": "b3c70c1ba80401ca327379ae8a22ad465917fd55bb1940b95edfc075f8cf4750",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "button": {
+          "scene": "button",
+          "marks": [
+            {
+              "name": "initial",
+              "after": 2
+            },
+            {
+              "name": "a",
+              "after": 3
+            },
+            {
+              "name": "tab-1",
+              "after": 5
+            },
+            {
+              "name": "tab-2",
+              "after": 5
+            },
+            {
+              "name": "shift-tab",
+              "after": 5
+            }
+          ],
+          "events": [
+            {
+              "n": 1,
+              "scene": "button",
+              "type": "ready",
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "scene": "button",
+              "type": "focus",
+              "name": "first"
+            },
+            {
+              "n": 3,
+              "scene": "button",
+              "type": "text",
+              "name": "first",
+              "value": "a"
+            },
+            {
+              "n": 4,
+              "scene": "button",
+              "type": "blur",
+              "name": "first"
+            },
+            {
+              "n": 5,
+              "scene": "button",
+              "type": "focus",
+              "name": "second"
+            }
+          ],
+          "passed": false,
+          "failure": "['first', 'first', 'second', 'second', 'second']"
+        },
+        "editors": {
+          "scene": "editors",
+          "marks": [
+            {
+              "name": "initial",
+              "after": 2
+            },
+            {
+              "name": "a",
+              "after": 3
+            },
+            {
+              "name": "tab-1",
+              "after": 5
+            },
+            {
+              "name": "tab-2",
+              "after": 7
+            },
+            {
+              "name": "shift-tab",
+              "after": 9
+            }
+          ],
+          "events": [
+            {
+              "n": 1,
+              "scene": "editors",
+              "type": "ready",
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "scene": "editors",
+              "type": "focus",
+              "name": "first"
+            },
+            {
+              "n": 3,
+              "scene": "editors",
+              "type": "text",
+              "name": "first",
+              "value": "a"
+            },
+            {
+              "n": 4,
+              "scene": "editors",
+              "type": "blur",
+              "name": "first"
+            },
+            {
+              "n": 5,
+              "scene": "editors",
+              "type": "focus",
+              "name": "second"
+            },
+            {
+              "n": 6,
+              "scene": "editors",
+              "type": "blur",
+              "name": "second"
+            },
+            {
+              "n": 7,
+              "scene": "editors",
+              "type": "focus",
+              "name": "first"
+            },
+            {
+              "n": 8,
+              "scene": "editors",
+              "type": "blur",
+              "name": "first"
+            },
+            {
+              "n": 9,
+              "scene": "editors",
+              "type": "focus",
+              "name": "second"
+            }
+          ],
+          "passed": true
+        }
+      }
+    }
+  }
+}
