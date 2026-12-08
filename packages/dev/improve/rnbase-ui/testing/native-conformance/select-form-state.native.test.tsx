@@ -14,6 +14,7 @@ const {
   selectKeyboard,
   selectKeyboardPointer,
   selectKeyboardRef,
+  settleSelectKeyboardFocus,
 } = require("#select-keyboard-fixture");
 
 const host = (testID: string) => screen.getByTestId(testID, { includeHiddenElements: true });
@@ -427,9 +428,30 @@ describe("<Select.Root />", () => {
       if (id) expect(trigger()).toHaveProp("nativeID", id);
       expect(trigger()).toHaveProp("accessibilityLabelledBy", [host("label").props.nativeID]);
       expect(trigger()).toHaveAccessibleName("Font");
+      expect(queryNativeRole("queryByRole", "list")).toBeNull();
+      await user.press(host("label"));
+      // The label forwards its press to the trigger, which opens the list and moves focus into it.
+      await settleSelectKeyboardFocus();
+      expect(queryNativeRole("getByRole", "list")).toBe(host("popup"));
+      expectSelectKeyboardFocus(host("popup"));
+    }
+
+    it("a Field.Label that is not native focuses the trigger without opening", async () => {
+      const { user } = await renderSelectKeyboardFixture(
+        renderFixture,
+        <Field.Root>
+          <Field.Label testID="label" nativeLabel={false}>
+            Font
+          </Field.Label>
+          <Select.Root>
+            <StringChoices options={[["sans", "Sans-serif"]]} trackFocus />
+          </Select.Root>
+        </Field.Root>,
+      );
       await user.press(host("label"));
       expectSelectKeyboardFocus(trigger());
-    }
+      expect(screen.queryByRole("list")).toBeNull();
+    });
 
     it("Field.Label links to trigger and focuses it", () => assertFieldLabel());
     it("Field.Label links to trigger when trigger has an explicit id", () =>

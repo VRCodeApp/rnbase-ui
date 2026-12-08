@@ -178,13 +178,16 @@ function installNativeHostFocus(host: HTMLElement, request: (target: HTMLElement
   };
 }
 
-export function useNativeHostFocusRef(stockHost: boolean) {
+// \`withoutTabStop\` gives a View that Tab skips, such as a popup, the focus its ref asks for.
+export function useNativeHostFocusRef(stockHost: boolean, withoutTabStop = false) {
   const request = React.useContext(NativePopupViewFocusContext);
   const detach = React.useRef<(() => void) | undefined>(undefined);
   return React.useCallback((host: HTMLElement | null) => {
     detach.current?.();
-    detach.current = stockHost && request && host ? installNativeHostFocus(host, request) : undefined;
-  }, [request, stockHost]);
+    detach.current = stockHost && request && host
+      ? installNativeHostFocus(host, withoutTabStop ? (target) => request(target, false, true) : request)
+      : undefined;
+  }, [request, stockHost, withoutTabStop]);
 }
 export const NativeContextMenuFocusContext = React.createContext<{
   focus: (popupTag: number, targetTag: number, eventTime: number) => void;

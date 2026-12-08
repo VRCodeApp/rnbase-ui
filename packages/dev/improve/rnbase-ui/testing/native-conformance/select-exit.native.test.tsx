@@ -1,14 +1,17 @@
 import * as React from "react";
 import { Select } from "@rnbase-ui/react/select";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { TextInput } from "react-native";
 
 const { queryNativeRole, renderFixture } = require("#fixture");
 const {
   expectSelectKeyboardFocus,
   renderSelectKeyboardFixture,
   selectKeyboard,
+  selectKeyboardInstance,
   selectKeyboardPointer,
   selectKeyboardRef,
+  settleSelectKeyboardFocus,
 } = require("#select-keyboard-fixture");
 
 const items = [
@@ -141,16 +144,25 @@ describe("<Select.FilterProvider><Select.Root/></Select.FilterProvider>", () => 
         fireEvent(editor, "change", { nativeEvent: { text: "j", eventCount: 1, target: 0 } });
       expect(options().map(({ props }) => props.accessibilityLabel)).toContain("Japan");
 
+      // The focus manager asks TextInput which editor holds focus. Answer as the device does.
+      const focusedInput = jest
+        .spyOn(TextInput.State, "currentlyFocusedInput")
+        .mockImplementation(() => selectKeyboardInstance("input"));
       await selectKeyboard("{Escape}");
+      await settleSelectKeyboardFocus();
       expect(host("popup")).toHaveProp("data-ending-style", "");
-      expectSelectKeyboardFocus(host("trigger"));
+      // The editor keeps focus while the popup animates out.
+      expectSelectKeyboardFocus(host("input"));
       await edit(input);
 
       expect(onValueChange).not.toHaveBeenCalled();
       expect(input).toHaveProp("value", "");
       expect(host("popup")).toHaveProp("data-ending-style", "");
       await act(() => actionsRef.current?.unmount());
+      await settleSelectKeyboardFocus();
       expect(queryNativeRole("queryByRole", "dialog")).toBeNull();
+      expectSelectKeyboardFocus(host("trigger"));
+      focusedInput.mockRestore();
 
       await mouseOpen(user);
       await edit(host("input"));

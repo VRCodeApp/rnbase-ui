@@ -3425,6 +3425,8 @@ const nativeContracts = {
   ...selectFollowup.nativeContracts,
   ...selectAlignedResizing.nativeContracts,
   "select-alignment.native.test.tsx": {
+    "<Select.Popup /> native viewport margin › keeps a margin from the top of the window": 1,
+    "<Select.Popup /> native viewport margin › keeps a margin from the bottom of the window": 1,
     "<Select.Root /> › scroll locking › interaction type tracking (openMethod) › opens with a touch press after an unfinished mouse press": 1,
   },
   "select-focus-routing.native.test.tsx": {

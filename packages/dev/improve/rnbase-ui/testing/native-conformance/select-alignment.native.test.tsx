@@ -784,6 +784,37 @@ describe("<Select.Root />", () => {
   });
 });
 
+describe("<Select.Popup /> native viewport margin", () => {
+  it.each([
+    // The selected item is far down the list, so alignment would put the popup above the window.
+    { edge: "top", triggerY: 120, selected: "opt-30" },
+    // The trigger is near the bottom, so alignment would put the popup below the window.
+    { edge: "bottom", triggerY: 1290, selected: "opt-0" },
+  ])("keeps a margin from the $edge of the window", async ({ edge, triggerY, selected }) => {
+    const geometry: Geometry = {
+      trigger: [32, triggerY, 160, 36],
+      value: [44, triggerY + 9, 72, 18],
+      positioner: [32, 156, 172, 400],
+      options: Array.from({ length: 40 }, (_, index) => ({
+        value: `opt-${index}`,
+        label: `opt-${index}`,
+        text: [44, 156 + index * 10, 68, 10] as const,
+      })),
+    };
+    const { user } = await renderSelectKeyboardFixture(
+      renderFixture,
+      <Dimensions geometry={geometry} defaultValue={selected} />,
+    );
+    await openWithMouse(user);
+    const { height } = require("react-native").Dimensions.get("window");
+    // This host reports no status bar height, so only the 10-point margin applies.
+    const expected = (edge === "top" ? 10 : height - 10 - 400) - parentY;
+    await waitFor(() => {
+      expect(StyleSheet.flatten(node("positioner").props.style).top).toBe(expected);
+    });
+  });
+});
+
 describe("<Select.Trigger />", () => {
   it("closes an aligned popup when focus lands on the trigger so it is not obscured", async () => {
     const onOpenChange = jest.fn();

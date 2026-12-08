@@ -134,7 +134,14 @@ import { hasNativeSelectAutofill, NativeSelectAutofill, nativeSelectInputMethod,
       `
   const resolveBlurTarget = useNativeSelectBlurTarget();
   const touchScrollLockProps = useNativeSelectTouchScrollLock(store);
-  const fieldLabel = useNativeLabelAction(id, !disabled, () => triggerRef.current?.focus?.(), triggerRef);
+  // A \`<label>\` forwards its click to its button, which opens the list. A label that is not native
+  // only focuses the trigger.
+  const fieldLabel = useNativeLabelAction(id, !disabled, (event: any) => {
+    if (!store.select('open')) {
+      store.setOpen(true, createChangeEventDetails(
+        REASONS.triggerPress, event.nativeEvent, (triggerRef.current ?? undefined) as any));
+    }
+  }, triggerRef);
   const destination = React.useContext(NativePortalDestinationContext);
   useIsoLayoutEffect(() => () => resetNativeSelectMouse(store), [store, destination]);
   useIsoLayoutEffect(() => {

@@ -1178,9 +1178,9 @@ const filterRootFocusCases = [
 ].map(({ line, title }) => ({
   line,
   title: `<FilterDropdown.Root /> › ${title}`,
-  // The nested rows also run on the installed app, in its dispatchPointerEvents host.
+  // The entry and nested rows also run on the installed app, in its dispatchPointerEvents host.
   platformEvidence:
-    line === 105 || line === 133
+    line === 75 || line === 105 || line === 133
       ? {
           platform: "android-fabric-api-36",
           status: "passed",
@@ -1191,7 +1191,7 @@ const filterRootFocusCases = [
           platform: "android-jvm-api-35",
           status: "passed",
           nativeFile: "filter-popup-focus-window.native.test.tsx",
-          pointerDispatch: line === 53 ? "both" : "enabled for hover",
+          pointerDispatch: "both",
           scene: String(line),
           receipt: "android-focus-scope/filter-popup-focus.md",
         },
@@ -2023,6 +2023,10 @@ const nativeContracts = {
   ...(process.env.RNBASE_USE_BUTTON_EXCHANGE && {
     "use-button-window.native.test.tsx": nativeButtonWindowContracts(),
   }),
+  "filter-popup-ref-focus.native.test.tsx": {
+    "filterable popup ref focus › asks Android for focus on the Menu popup View without making it a Tab stop": 1,
+    "filterable popup ref focus › asks Android for focus on the Select popup View without making it a Tab stop": 1,
+  },
   [compositeEditorSuite]: {
     "leaves arrow keys with an unregistered stock editor inside a toolbar": 1,
   },
@@ -2243,23 +2247,12 @@ const behaviorResiduals = [
   },
 ];
 
-behaviorResiduals.push(
-  {
-    file: `src/${filterInputWebkit}`,
-    title: filterArrowTitle,
-    remaining:
-      "Both packed public inputs request editor focus, highlight the first item on ArrowDown and clear its active-descendant ID on ArrowUp. The same registered native editor accepts the next edit. Safari’s popup-to-input focusin sequence and the VoiceOver cursor require browser and assistive-technology observations.",
-  },
-  ...filterRootFocusCases
-    .filter(({ line }) => line === 75)
-    .map(({ line, title }) => ({
-      file: `src/${filterRoot}`,
-      line,
-      title,
-      remaining:
-        "The mounted Android Window focuses the editor when the popup itself receives focus, and the installed app focuses it on mouse entry with React Native pointer dispatch enabled; see testing/device/filter-popup-focus-android. The popup-focus half is unproven on an installed app, where no focus call moved focus to the popup View. Without pointer dispatch, mouse entry delivers no event.",
-    })),
-);
+behaviorResiduals.push({
+  file: `src/${filterInputWebkit}`,
+  title: filterArrowTitle,
+  remaining:
+    "Both packed public inputs request editor focus, highlight the first item on ArrowDown and clear its active-descendant ID on ArrowUp. The same registered native editor accepts the next edit. Safari’s popup-to-input focusin sequence and the VoiceOver cursor require browser and assistive-technology observations.",
+});
 
 module.exports = {
   behaviorCases,

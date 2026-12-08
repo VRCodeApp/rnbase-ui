@@ -78,6 +78,17 @@ async function deliverFocus() {
   }
 }
 
+/** The host instance registered for a test ID, as TextInput.State would report it. */
+export function selectKeyboardInstance(id) {
+  return fixture.refs.get(id)?.host ?? null;
+}
+
+/** Runs queued focus work, then delivers the blur and focus events it asked for. */
+export async function settleSelectKeyboardFocus() {
+  await waitForNativeTimer(0);
+  await deliverFocus();
+}
+
 export async function focusSelectKeyboardHost(node) {
   const entry = fixture.refs.get(node.props.testID);
   if (!entry) throw new Error("Select fixture could not find the requested native focus host");

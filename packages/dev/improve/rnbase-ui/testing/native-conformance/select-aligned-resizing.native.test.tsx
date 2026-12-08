@@ -189,7 +189,7 @@ describe("<Select.Popup />", () => {
       maxHeight: 225.538,
       fixedHeight: 225.538,
     });
-    expect(pinned.style().top + pinned.style().height).toBe(720);
+    expect(pinned.style().top + pinned.style().height).toBe(710);
     await pinned.drag();
     await pinned.event(14);
     expect(pinned.style().height).toBe(225.538);
@@ -241,14 +241,14 @@ describe("<Select.Popup />", () => {
 
     it("anchors the popup to the viewport bottom when the selection sits near the list top", async () => {
       const popup = await geometry();
-      expect(popup.style().top + 200).toBe(720);
+      expect(popup.style().top + 200).toBe(710);
     });
 
     it("grows a bottom-anchored popup as the list is scrolled and re-pins it to the top", async () => {
       const popup = await geometry();
       await popup.drag();
       await popup.event(100);
-      await waitFor(() => expect(popup.style()).toMatchObject({ top: 420, height: 300 }));
+      await waitFor(() => expect(popup.style()).toMatchObject({ top: 410, height: 300 }));
       expect(popup.commands()).toEqual([]);
       await popup.layout(300);
       expect(popup.commands()).toEqual([[0, 0, false]]);
@@ -258,7 +258,7 @@ describe("<Select.Popup />", () => {
       const popup = await geometry();
       await popup.drag();
       await popup.event(0.5);
-      await waitFor(() => expect(popup.style()).toMatchObject({ height: 200.5, top: 519.5 }));
+      await waitFor(() => expect(popup.style()).toMatchObject({ height: 200.5, top: 509.5 }));
       await popup.layout(200.5);
       expect(popup.commands()).toEqual([[0, 0, false]]);
     });
@@ -274,12 +274,12 @@ describe("<Select.Popup />", () => {
 
     it("grows a top-anchored popup upward and keeps the list pinned to the bottom", async () => {
       const popup = await geometry({ axis: "top", windowHeight: 400, viewportHeight: 300 });
-      expect(popup.style().top).toBe(0);
+      expect(popup.style().top).toBe(10);
       await popup.event(100);
       expect(popup.lastOffset()).toBe(100);
       await popup.drag();
       await popup.event(0);
-      await waitFor(() => expect(popup.style()).toMatchObject({ top: 0, height: 300 }));
+      await waitFor(() => expect(popup.style()).toMatchObject({ top: 10, height: 300 }));
       // The original viewport stays 300 points after its 200-point positioner grows.
       expect(popup.commands()).toEqual([[0, 100, false]]);
     });
@@ -294,7 +294,7 @@ describe("<Select.Popup />", () => {
       await popup.event(100);
       await popup.drag();
       await popup.event(0);
-      await waitFor(() => expect(popup.style()).toMatchObject({ top: 0, height: 380 }));
+      await waitFor(() => expect(popup.style()).toMatchObject({ top: 10, height: 380 }));
       await popup.event(50);
       expect(popup.style().height).toBe(380);
       expect(popup.lastOffset()).toBe(50);
@@ -308,7 +308,7 @@ describe("<Select.Popup />", () => {
         measuredHeight: 380,
         viewportHeight: 300,
       });
-      expect(popup.style().top).toBe(0);
+      expect(popup.style().top).toBe(10);
       const before = popup.style();
       await popup.drag();
       await popup.event(100);
@@ -401,7 +401,7 @@ describe("<Select.Popup />", () => {
       const popup = await geometry({ withList: false });
       await popup.drag();
       await popup.event(100);
-      await waitFor(() => expect(popup.style()).toMatchObject({ height: 300, top: 420 }));
+      await waitFor(() => expect(popup.style()).toMatchObject({ height: 300, top: 410 }));
       await popup.layout(300);
       expect(popup.commands()).toEqual([[0, 0, false]]);
     });

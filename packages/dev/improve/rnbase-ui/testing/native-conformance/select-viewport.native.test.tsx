@@ -628,7 +628,7 @@ describe("<Select.Root />", () => {
         expectSelectKeyboardFocus(node("growth-1"));
         await viewport.report(items.length * rowHeight);
         const initialHeight = height();
-        expect(initialHeight).toBeCloseTo(220, 3);
+        expect(initialHeight).toBeCloseTo(210, 3);
 
         const isInsidePopup = (index: number) => {
           const bounds = viewport.visibleBounds(index);

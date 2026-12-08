@@ -3,7 +3,7 @@ import { createModule } from "#patch";
 export default createModule(
   "Measure the selected native item to align the popup with its trigger.",
   `import * as React from "react";
-import { Dimensions, useWindowDimensions } from "react-native";
+import { Dimensions, Platform, StatusBar, TurboModuleRegistry, useWindowDimensions } from "react-native";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import { measureNativeRect, type NativeRect } from "../../internals/useNativeAnchoredLayout.native";
 import { useDirection } from "../../internals/direction-context/DirectionContext";
@@ -28,6 +28,21 @@ type ResizeViewport = (metrics: ScrollGeometry) => NativeSelectScrollCorrection 
 const viewportResize = new WeakMap<SelectStore, ResizeViewport>();
 const popupHeightLimits = new WeakMap<SelectStore, number>();
 const VIEWPORT_MARGIN = 10;
+interface StatusBarHeightModule {
+  getHeight?(callback: (frame: { height: number }) => void): void;
+}
+
+/** The height the status bar covers at the top of the window. React Native reports no other inset. */
+function useNativeTopInset(width: number, height: number) {
+  const [inset, setInset] = React.useState(() =>
+    Platform.OS === "android" ? (StatusBar.currentHeight ?? 0) : 0);
+  React.useEffect(() => {
+    if (Platform.OS !== "ios") return;
+    (TurboModuleRegistry.get("StatusBarManager") as StatusBarHeightModule | null)?.getHeight?.(
+      (frame) => setInset(frame.height));
+  }, [width, height]);
+  return inset;
+}
 
 export function getNativeSelectViewportGrowth(store: SelectStore) {
   return viewportGrowth.get(store);
@@ -57,6 +72,7 @@ export function useNativeSelectAlignment(
   style: React.CSSProperties,
 ): { positionerStyles: React.CSSProperties; popupOrigin: string | undefined } | null {
   const { width, height } = useWindowDimensions();
+  const topInset = useNativeTopInset(width, height);
   const rtl = useDirection() === "rtl";
   const open = store.useState("open");
   const keyboardOpen = store.useState("openMethod") === "keyboard";
@@ -109,7 +125,7 @@ export function useNativeSelectAlignment(
     const { offset, height: viewportHeight, content } = metrics;
     const maxOffset = getMaxScrollOffset(content, viewportHeight);
     const limit = Math.min(
-      Dimensions.get("window").height - VIEWPORT_MARGIN * 2,
+      Dimensions.get("window").height - VIEWPORT_MARGIN * 2 - topInset,
       popupHeightLimits.get(store) ?? Infinity,
     );
     if (Math.max(bounds.height, viewportHeight) >= limit - SCROLL_EDGE_TOLERANCE_PX) {
@@ -207,27 +223,30 @@ export function useNativeSelectAlignment(
       if (growth.current?.positioner !== positioner || growth.current.selected !== selected) {
         growth.current = null;
       }
-      const available = height - y;
+      // As on the web, the aligned popup keeps a margin from the edges of the usable window.
+      const minTop = VIEWPORT_MARGIN + topInset;
+      const maxBottom = height - VIEWPORT_MARGIN;
+      const available = maxBottom - y;
       if (
         !growth.current && open && keyboardOpen && selected !== null && value && target &&
         !store.state.listElement && available >= anchor.height && available < popup.height
       ) {
         // Start at the selected item's aligned position. When this reaches the window edge, let
         // keyboard navigation expose more rows by growing upward before scrolling the list away.
-        growth.current = { positioner, selected, bottom: height - parent.y, limit: popup.height, height: available };
+        growth.current = { positioner, selected, bottom: maxBottom - parent.y, limit: popup.height, height: available };
       }
       const viewport = growth.current;
-      if (viewport) viewport.bottom = height - parent.y;
-      const top = Math.min(Math.max(y, 0), height - popup.height);
+      if (viewport) viewport.bottom = maxBottom - parent.y;
+      const top = Math.max(minTop, Math.min(y, maxBottom - popup.height));
       if (
         open && !viewport && popup.height > 0 &&
         (scrollBounds.current?.positioner !== positioner || scrollBounds.current.selected !== selected)
       ) {
-        const edge = top <= 0 ? "top" :
-          top + popup.height >= height - SCROLL_EDGE_TOLERANCE_PX ? "bottom" : null;
+        const edge = top <= minTop ? "top" :
+          top + popup.height >= maxBottom - SCROLL_EDGE_TOLERANCE_PX ? "bottom" : null;
         scrollBounds.current = edge && {
           positioner, selected, edge, height: popup.height, saturated: false, resized: false,
-          inset: (edge === "top" ? top : height) - parent.y,
+          inset: (edge === "top" ? top : maxBottom) - parent.y,
         };
       }
       const resized = scrollBounds.current?.resized ? scrollBounds.current : null;
@@ -258,7 +277,7 @@ export function useNativeSelectAlignment(
     return () => {
       current = false;
     };
-  }, [active, height, keyboardOpen, left, opacity, open, positioner, rtl, selected, store, top, trigger, width]);
+  }, [active, height, keyboardOpen, left, opacity, open, positioner, rtl, selected, store, top, topInset, trigger, width]);
 
   if (!active || !offset) return null;
   const { popupOrigin, ...placement } = offset;

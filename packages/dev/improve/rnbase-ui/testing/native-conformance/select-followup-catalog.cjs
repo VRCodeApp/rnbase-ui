@@ -492,7 +492,7 @@ const formData =
 const readOnly =
   "Checks read-only state or refused selection through the public native hosts. The original aria-readonly attribute has no React Native projection.";
 const labelFocus =
-  "Checks the native label association and the trigger focus request. The upstream label click also opens the list and focuses it, which the native label does not do.";
+  "A native Field.Label press opens the list and focuses it, in the renderer and on an installed Android app (select-state root_4676, root_4707). The literal HTML `for` and `id` attributes remain browser-specific.";
 
 const behaviorResiduals = [
   ...selectFocusEvidence.cases
@@ -592,7 +592,7 @@ const behaviorResiduals = [
   ...residual(
     filterPath,
     [inputDuringExit],
-    "Focus returns to the native trigger during retained exit. The replay delivers a queued text edit to the mounted editor, verifies that the query and selection stay unchanged, and selects successfully after reopening. Browser exit-time focus and physical keyboard delivery remain unverified.",
+    "The renderer fixture reports no focused editor, so it sees focus return to the trigger during retained exit; the installed filter_1318 case keeps it in the input. The replay delivers a queued text edit to the mounted editor, verifies that the query and selection stay unchanged, and selects successfully after reopening. Browser exit-time focus and physical keyboard delivery remain unverified.",
   ),
   ...residual(
     itemPath,
@@ -708,6 +708,9 @@ const nativeContracts = {
   [embeddedFixture]: {
     "<Select.Root /> › keeps its list exposed when a second portal of the popup mounts above it": 1,
   },
+  [formFixture]: {
+    "<Select.Root /> › Field › a Field.Label that is not native focuses the trigger without opening": 1,
+  },
   [scrollLockFixture]: {
     "checks the iOS responder at width 370 with modal=true": 1,
     "checks the iOS responder at width 369 with modal=true": 1,
@@ -731,8 +734,11 @@ const installedState = new Map(
     [popupAlignment[3], 472, "popup_472"],
     [popupAlignment[4], 528, "popup_528"],
     [rootViewport[2], 2450, "root_2450"],
+    [touchPositioning, 2109, "root_2109"],
+    [touchReposition, 2201, "root_2201"],
     [fieldFocus[0], 4247, "root_4247"],
     [fieldFocus[1], 4288, "root_4288"],
+    [inputDuringExit, 1318, "filter_1318"],
     [rootHighlight[1], 7019, "root_7019"],
     [alignedHover, 7326, "root_7326"],
     [interruptedExit, 490, "filter_490"],
