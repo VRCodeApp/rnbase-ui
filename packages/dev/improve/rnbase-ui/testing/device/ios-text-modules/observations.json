@@ -1230,5 +1230,114 @@
         }
       }
     }
+  },
+  "relinkedNative": {
+    "reason": "Android app builds behind the earlier sections compiled the library's Java from another scratch app, number-picker-0988feaa/candidate-app, through a copied autolinking cache. Their JavaScript was the recorded package. Their native code was not, and their appSha256 values name those builds. This section reran the scenes on an app whose autolinking points at its own installed package.",
+    "androidAppSha256": "005e217dde4f6401c00e0aeb746eabcf864775d187b69a5b5da85fd5305b049b",
+    "results": {
+      "number": "passed"
+    },
+    "packages": {
+      "react": "ee5da621f3369beeca45f7d5b23e87b5e2aebae584e6d4fa0e584fe21ad6bb32",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "servedModules": {
+      "number-field/input/useNativeNumberFieldInput.native.js": "3125bf801943c6f342e041041fccf51fc18ba80cec14f394caa4a1f0f0930e34",
+      "number-field/input/NumberFieldInput.native.js": "3c74b6310ba8f4b9f9a364fa1ee752657f300bc68bf3581376c408c4e78c2da5"
+    },
+    "steps": [
+      {
+        "action": "tap reset"
+      },
+      {
+        "action": "tap copy-Persian"
+      },
+      {
+        "action": "tap number"
+      },
+      {
+        "action": "Ctrl+A"
+      },
+      {
+        "action": "Ctrl+V"
+      },
+      {
+        "step": "Persian",
+        "number": "۱۲۳",
+        "change": {
+          "value": 123,
+          "reason": "input-paste"
+        }
+      },
+      {
+        "action": "tap reset"
+      },
+      {
+        "action": "tap copy-Arabic-Indic"
+      },
+      {
+        "action": "tap number"
+      },
+      {
+        "action": "Ctrl+A"
+      },
+      {
+        "action": "Ctrl+V"
+      },
+      {
+        "step": "Arabic-Indic",
+        "number": "١٢٣",
+        "change": {
+          "value": 123,
+          "reason": "input-paste"
+        }
+      },
+      {
+        "action": "tap reset"
+      },
+      {
+        "action": "tap copy-fullwidth"
+      },
+      {
+        "action": "tap number"
+      },
+      {
+        "action": "Ctrl+A"
+      },
+      {
+        "action": "Ctrl+V"
+      },
+      {
+        "step": "fullwidth",
+        "number": "１２３",
+        "change": {
+          "value": 123,
+          "reason": "input-paste"
+        }
+      },
+      {
+        "action": "tap reset"
+      },
+      {
+        "action": "tap copy-Han"
+      },
+      {
+        "action": "tap number"
+      },
+      {
+        "action": "Ctrl+A"
+      },
+      {
+        "action": "Ctrl+V"
+      },
+      {
+        "step": "Han",
+        "number": "一二三",
+        "change": {
+          "value": 123,
+          "reason": "input-paste"
+        }
+      }
+    ]
   }
 }

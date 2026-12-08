@@ -1,6 +1,6 @@
 # Combobox Field and Form focus on installed Android and iPhone
 
-React Native 0.88.1 Fabric apps replay four upstream cases on an API 36 emulator and an iPhone 17e simulator running iOS 27.2. The app records each `data-focused`, `data-touched`, `data-invalid` and `aria-invalid` value handed to the native host, along with focus events and callbacks. [Steps, package hashes and controls](observations.json)
+React Native 0.88.1 Fabric apps replay four upstream cases, plus two Android regression scenes, on an API 36 emulator and an iPhone 17e simulator running iOS 27.2. The app records each `data-focused`, `data-touched`, `data-invalid` and `aria-invalid` value handed to the native host, along with focus events and callbacks. [Steps, package hashes and controls](observations.json)
 
 | Upstream line      | Scene           | Android                                                                                                                 | iPhone                                                     |
 | ------------------ | --------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
@@ -17,7 +17,27 @@ Android primary mouse presses come from [`MouseInput.java`](../slider-otp/MouseI
 
 A mouse press on a keyboard-focused trigger puts Android into touch mode, which drops the trigger's focus before the popup takes it. The trigger then marked the field touched and validated it on entry. It now leaves that decision to the popup while a popup holding its input is open. The `parent` control is the package without this change. That package also includes the [kept popup focus fix](../combobox-keys/README.md#android-kept-popup-focus), without which the popup itself did not always take focus.
 
-Opening this trigger with Enter on installed Android left focus on the trigger. Upstream moves it into the popup. No row here depends on that, and it remains to be fixed.
+Enter on the focused trigger also left focus on the trigger. Android reports that key as a bare view click, which was classified as touch, and a stock focus command does nothing on a View. The click now counts as keyboard opening and the popup takes focus through the keyboard scope. The `keyboard-entry` scene fails on the parent package.
+
+## Mouse press on an item
+
+A mouse button going down puts Android into touch mode, which blurs the focused popup before the press is delivered. The popup then closed with `focus-out` on the next frame and validated `null` before the value arrived. A press that starts inside the popup now cancels that pending close.
+
+The `item-press` scene holds the button for 150ms. An instant release can hide the race.
+
+| Package                        | Runs passed |
+| ------------------------------ | ----------- |
+| Parent                         | 0 of 3      |
+| Without the press cancellation | 0 of 3      |
+| Fixed                          | 3 of 3      |
+
+After the item press the trigger has native focus again and `data-focused` agrees with it, so the earlier suspicion of a stale `data-focused` was not borne out.
+
+A press on a non-item part of the popup now leaves it open, and the popup View stays without keyboard focus afterward. That path has no installed check.
+
+## Native code correction
+
+Until 2026-12-08 the Android app here compiled the library's Java from a different scratch app, because a copied autolinking cache named it. The JavaScript was the recorded package. All Android scenes passed again on a correctly linked app. See `relinkedNative` in `observations.json`.
 
 ## Controls
 

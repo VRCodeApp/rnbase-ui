@@ -2929,7 +2929,9 @@ const dedicatedCases = {
     ],
     "autocomplete-server-form.native.test.tsx": autocompleteServerForm.map(({ title }) => title),
     "autocomplete-interactions.native.test.tsx": [
-      "<Autocomplete.Root /> › keyboard interactions › closes popup on Tab after selecting with Enter and typing again",
+      comboboxKeys.dedicated(
+        "<Autocomplete.Root /> › keyboard interactions › closes popup on Tab after selecting with Enter and typing again",
+      ),
       "<Autocomplete.Root /> › opens the list with the arrow keys but does not commit on item press when readOnly",
       "<Autocomplete.Root /> › should pass autoComplete to the visible input",
       "<Autocomplete.Root /> › prop: onItemHighlighted › passes native mouse and pointer events for pointer highlights",

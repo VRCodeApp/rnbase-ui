@@ -35,7 +35,7 @@ class FieldReplay(keys.KeysReplay):
                      "--output", work / "mouse.jar", work / "MouseInput.class")
             self.adb("push", str(work / "mouse.jar"), self.MOUSE)
 
-    def tap(self, identifier):
+    def tap(self, identifier, hold_ms=0):
         if self.ios:
             return super().tap(identifier)
         deadline = time.monotonic() + 12
@@ -43,8 +43,8 @@ class FieldReplay(keys.KeysReplay):
             require(time.monotonic() < deadline, f"No {identifier} to tap")
         rect = node["rect"]
         self.adb("shell", "CLASSPATH=" + self.MOUSE, "app_process", "/data/local/tmp", "MouseInput", "primary",
-                 str(int(rect["x"] + rect["width"] / 2)), str(int(rect["y"] + rect["height"] / 2)))
-        self.note("primary mouse press " + identifier)
+                 str(int(rect["x"] + rect["width"] / 2)), str(int(rect["y"] + rect["height"] / 2)), str(hold_ms))
+        self.note(f"primary mouse press {identifier} held {hold_ms}ms")
         time.sleep(1)
 
     def await_state(self, step, **wanted):
@@ -92,6 +92,45 @@ class FieldReplay(keys.KeysReplay):
                                                    {"open": False,
                                                     "reason": "outside-press" if self.ios else "focus-out"}])
 
+    def keyboard_entry(self):
+        # Enter on the focused trigger moves focus into the popup, as upstream's keyboard opening does.
+        self.key("tab")
+        self.await_state("trigger focused", triggerFocused=True,
+                         triggerAttributes=self.attributes(focused=""))
+        self.key("enter")
+        self.await_state("focus entered the popup", popupFocused=True, triggerFocused=False)
+        time.sleep(1.5)
+        self.check_calls("no validation on entry", "validate", [])
+        self.await_state("entry", triggerAttributes=self.attributes(focused=""))
+        self.key("down")
+        self.await_state("focus left the popup", outsideFocused=True, popupFocused=False,
+                         triggerAttributes=self.attributes(touched="", invalid="", aria=True))
+        self.check_calls("one validation", "validate", [{"value": None}])
+
+    def item_press(self):
+        # A mouse press on an item closes the popup. The field may stay focused only with the trigger.
+        self.key("tab")
+        self.await_state("trigger focused", triggerFocused=True)
+        self.tap("trigger")
+        self.await_state("focus entered the popup", popupFocused=True)
+        # A person holds the button for longer than a frame. An instant release can hide the race.
+        self.tap("option-1", hold_ms=150)
+        deadline = time.monotonic() + 20
+        while self.node("option-1", self.nodes()) is not None:
+            require(time.monotonic() < deadline, "The popup stayed open")
+        time.sleep(2)
+        state = self.state()
+        observed = {"triggerFocused": bool(state.get("triggerFocused")),
+                    "popupFocused": bool(state.get("popupFocused")),
+                    "triggerAttributes": state.get("triggerAttributes")}
+        self.steps.append({"step": "after the item press", **observed, "validateCalls": self.calls("validate")})
+        self.check_calls("selected", "value", [{"value": "1", "reason": "item-press"}])
+        self.check_calls("open requests", "open", [{"open": True, "reason": "trigger-press"},
+                                                   {"open": False, "reason": "item-press"}])
+        self.check_calls("validation", "validate", [])
+        focused = observed["triggerAttributes"]["focused"] == ""
+        require(focused == observed["triggerFocused"], f"data-focused disagrees with focus: {observed}")
+
     def form_trigger(self):
         require(self.node("error", self.nodes()) is None, "The error rendered before submission")
         self.tap("submit")
@@ -134,7 +173,9 @@ class FieldReplay(keys.KeysReplay):
         self.steps.append({"step": "open calls", "openCalls": self.calls("open")})
 
 
-SCENES = ["popup-boundary", "form-trigger", "exit-validation"]
+SCENES = ["popup-boundary", "keyboard-entry", "item-press", "form-trigger", "exit-validation"]
+# The other two scenes send Android keys and mouse presses.
+IOS_SCENES = ["popup-boundary", "form-trigger", "exit-validation"]
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
@@ -150,5 +191,5 @@ if __name__ == "__main__":
     parser.add_argument("scenes", nargs="*")
     args = parser.parse_args()
     runner = FieldReplay(args)
-    results = [runner.scene(scene) for scene in args.scenes or SCENES]
+    results = [runner.scene(scene) for scene in args.scenes or (IOS_SCENES if args.platform == "ios" else SCENES)]
     sys.exit(0 if all(results) else 1)

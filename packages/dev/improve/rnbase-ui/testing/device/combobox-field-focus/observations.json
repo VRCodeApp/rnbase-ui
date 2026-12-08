@@ -479,5 +479,340 @@
       "combobox/popup/ComboboxPopup.native.js": "0b82702f2beb1ee874a4d55c1883a78468647af1131b79feaee079cbdeffc990",
       "utils/popups/focus/FloatingFocusManager.native.js": "d3852481921e1f81278fe29f7772534d65bff3266ca453c8bddd84481b0dbf99"
     }
+  },
+  "relinkedNative": {
+    "reason": "Android app builds behind the earlier sections compiled the library's Java from another scratch app, number-picker-0988feaa/candidate-app, through a copied autolinking cache. Their JavaScript was the recorded package. Their native code was not, and their appSha256 values name those builds. This section reran the scenes on an app whose autolinking points at its own installed package.",
+    "androidAppSha256": "005e217dde4f6401c00e0aeb746eabcf864775d187b69a5b5da85fd5305b049b",
+    "results": {
+      "popup-boundary": "passed",
+      "keyboard-entry": "passed",
+      "item-press": "passed",
+      "form-trigger": "passed",
+      "exit-validation": "passed"
+    },
+    "packages": {
+      "react": "ee5da621f3369beeca45f7d5b23e87b5e2aebae584e6d4fa0e584fe21ad6bb32",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "servedFixtureSha256": "cd7c66eab3ce6fbaf249a7b6775b3354183eef16dd0438ec45fe20138ce9c4cd",
+    "servedModules": {
+      "combobox/trigger/ComboboxTrigger.native.js": "1ed568c3d4d569a6cff87ec12dbef7d497eb3e54b7e65a02b2130af2a70af39b",
+      "combobox/popup/ComboboxPopup.native.js": "e59e04f560b4acc83a0d91c41cafbe97a9d891934538095106a85258b9070c2b",
+      "utils/popups/focus/FloatingFocusManager.native.js": "a9c9793d9c005633ad40e2b50d6518ef84b37f4d1866f8d233a49baf7ba994a9"
+    },
+    "scenes": {
+      "popup-boundary": {
+        "steps": [
+          {
+            "action": "key tab",
+            "afterRecord": 6
+          },
+          {
+            "step": "trigger focused",
+            "triggerFocused": true,
+            "triggerAttributes": {
+              "focused": "",
+              "touched": null,
+              "invalid": null,
+              "ariaInvalid": null
+            }
+          },
+          {
+            "action": "primary mouse press trigger held 0ms",
+            "afterRecord": 11
+          },
+          {
+            "step": "focus entered the popup",
+            "popupFocused": true
+          },
+          {
+            "step": "no validation on entry",
+            "validateCalls": []
+          },
+          {
+            "step": "entry",
+            "triggerAttributes": {
+              "focused": "",
+              "touched": null,
+              "invalid": null,
+              "ariaInvalid": null
+            }
+          },
+          {
+            "screenshot": "android-popup-entry.png"
+          },
+          {
+            "action": "key down",
+            "afterRecord": 18
+          },
+          {
+            "step": "focus left the popup",
+            "outsideFocused": true,
+            "popupFocused": false
+          },
+          {
+            "step": "left",
+            "triggerAttributes": {
+              "focused": null,
+              "touched": "",
+              "invalid": "",
+              "ariaInvalid": true
+            }
+          },
+          {
+            "step": "one validation",
+            "validateCalls": [
+              {
+                "value": null
+              }
+            ]
+          },
+          {
+            "step": "closed by focus",
+            "openCalls": [
+              {
+                "open": true,
+                "reason": "trigger-press"
+              },
+              {
+                "open": false,
+                "reason": "focus-out"
+              }
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "open",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "event": "open",
+            "open": false,
+            "reason": "focus-out"
+          }
+        ]
+      },
+      "keyboard-entry": {
+        "steps": [
+          {
+            "action": "key tab",
+            "afterRecord": 6
+          },
+          {
+            "step": "trigger focused",
+            "triggerFocused": true,
+            "triggerAttributes": {
+              "focused": "",
+              "touched": null,
+              "invalid": null,
+              "ariaInvalid": null
+            }
+          },
+          {
+            "action": "key enter",
+            "afterRecord": 11
+          },
+          {
+            "step": "focus entered the popup",
+            "popupFocused": true,
+            "triggerFocused": false
+          },
+          {
+            "step": "no validation on entry",
+            "validateCalls": []
+          },
+          {
+            "step": "entry",
+            "triggerAttributes": {
+              "focused": "",
+              "touched": null,
+              "invalid": null,
+              "ariaInvalid": null
+            }
+          },
+          {
+            "action": "key down",
+            "afterRecord": 18
+          },
+          {
+            "step": "focus left the popup",
+            "outsideFocused": true,
+            "popupFocused": false,
+            "triggerAttributes": {
+              "focused": null,
+              "touched": "",
+              "invalid": "",
+              "ariaInvalid": true
+            }
+          },
+          {
+            "step": "one validation",
+            "validateCalls": [
+              {
+                "value": null
+              }
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "open",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "event": "open",
+            "open": false,
+            "reason": "focus-out"
+          }
+        ]
+      },
+      "item-press": {
+        "steps": [
+          {
+            "action": "key tab",
+            "afterRecord": 6
+          },
+          {
+            "step": "trigger focused",
+            "triggerFocused": true
+          },
+          {
+            "action": "primary mouse press trigger held 0ms",
+            "afterRecord": 11
+          },
+          {
+            "step": "focus entered the popup",
+            "popupFocused": true
+          },
+          {
+            "action": "primary mouse press option-1 held 150ms",
+            "afterRecord": 17
+          },
+          {
+            "step": "after the item press",
+            "triggerFocused": true,
+            "popupFocused": false,
+            "triggerAttributes": {
+              "focused": "",
+              "touched": null,
+              "invalid": null,
+              "ariaInvalid": null
+            },
+            "validateCalls": []
+          },
+          {
+            "step": "selected",
+            "valueCalls": [
+              {
+                "value": "1",
+                "reason": "item-press"
+              }
+            ]
+          },
+          {
+            "step": "open requests",
+            "openCalls": [
+              {
+                "open": true,
+                "reason": "trigger-press"
+              },
+              {
+                "open": false,
+                "reason": "item-press"
+              }
+            ]
+          },
+          {
+            "step": "validation",
+            "validateCalls": []
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "open",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "event": "value",
+            "value": "1",
+            "reason": "item-press"
+          },
+          {
+            "event": "open",
+            "open": false,
+            "reason": "item-press"
+          }
+        ]
+      }
+    }
+  },
+  "heldItemPress": {
+    "platform": "android-fabric-api-36",
+    "holdMs": 150,
+    "parent": {
+      "reactPackageSha256": "7f67a7f87188e0d7277ec8564aa9f2be4733cceecf123c42fe2e305ce36b4af0",
+      "runs": {
+        "item-press": {
+          "runs": 3,
+          "passed": 0,
+          "failures": [
+            "open requests: expected open calls [{'open': True, 'reason': 'trigger-press'}, {'open': False, 'reason': 'item-press'}], observed [{'open': True, 'reason': 'trigger-press'}, {'open': False, 'reason': 'focus-out'}]",
+            "open requests: expected open calls [{'open': True, 'reason': 'trigger-press'}, {'open': False, 'reason': 'item-press'}], observed [{'open': True, 'reason': 'trigger-press'}, {'open': False, 'reason': 'focus-out'}]",
+            "open requests: expected open calls [{'open': True, 'reason': 'trigger-press'}, {'open': False, 'reason': 'item-press'}], observed [{'open': True, 'reason': 'trigger-press'}, {'open': False, 'reason': 'focus-out'}]"
+          ]
+        }
+      }
+    },
+    "withoutTouchStartCancel": {
+      "reactPackageSha256": "a171777c6dfb8bb3a20bcc184d093310bf4ba76951bdf8b7e4f5782c6b6f0807",
+      "runs": {
+        "item-press": {
+          "runs": 3,
+          "passed": 0,
+          "failures": [
+            "open requests: expected open calls [{'open': True, 'reason': 'trigger-press'}, {'open': False, 'reason': 'item-press'}], observed [{'open': True, 'reason': 'trigger-press'}, {'open': False, 'reason': 'focus-out'}]",
+            "open requests: expected open calls [{'open': True, 'reason': 'trigger-press'}, {'open': False, 'reason': 'item-press'}], observed [{'open': True, 'reason': 'trigger-press'}, {'open': False, 'reason': 'focus-out'}]",
+            "open requests: expected open calls [{'open': True, 'reason': 'trigger-press'}, {'open': False, 'reason': 'item-press'}], observed [{'open': True, 'reason': 'trigger-press'}, {'open': False, 'reason': 'focus-out'}]"
+          ]
+        }
+      }
+    },
+    "fixed": {
+      "reactPackageSha256": "0710afc0dd9af41c852fcc5b84e888c023c31affe2a1f21cd500e854bbddcd84",
+      "runs": {
+        "item-press": {
+          "runs": 3,
+          "passed": 3,
+          "failures": []
+        }
+      }
+    },
+    "keyboardEntryParent": {
+      "reactPackageSha256": "7f67a7f87188e0d7277ec8564aa9f2be4733cceecf123c42fe2e305ce36b4af0",
+      "results": {
+        "keyboard-entry": "focus entered the popup: expected {'popupFocused': True, 'triggerFocused': False}, observed {'popupFocused': None, 'triggerFocused': True}"
+      }
+    }
+  },
+  "relinkedIos": {
+    "results": {
+      "popup-boundary": "passed",
+      "form-trigger": "passed",
+      "exit-validation": "passed"
+    },
+    "packages": {
+      "react": "ee5da621f3369beeca45f7d5b23e87b5e2aebae584e6d4fa0e584fe21ad6bb32",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "servedFixtureSha256": "644fac8991156dd425ce3da3b8d3e6f0b25e9c6a5d02c1c2819020403aae8ce6",
+    "servedModules": {
+      "combobox/trigger/ComboboxTrigger.native.js": "1ed568c3d4d569a6cff87ec12dbef7d497eb3e54b7e65a02b2130af2a70af39b",
+      "combobox/popup/ComboboxPopup.native.js": "e59e04f560b4acc83a0d91c41cafbe97a9d891934538095106a85258b9070c2b",
+      "utils/popups/focus/FloatingFocusManager.native.js": "a9c9793d9c005633ad40e2b50d6518ef84b37f4d1866f8d233a49baf7ba994a9"
+    }
   }
 }

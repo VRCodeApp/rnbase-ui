@@ -34,6 +34,10 @@ Packed files share one fixed timestamp, and Metro then reuses a previous transfo
 
 ComboboxRoot 5084 and 5127 are not part of this replay: upstream fills while the popup editor is unmounted, and Android needs a mounted editor.
 
+## Native code correction
+
+Until 2026-12-08 the Android app here compiled the library's Java from a different scratch app, because a copied autolinking cache named it. The JavaScript was the recorded package. All matched scenes passed again on a correctly linked app. See `relinkedNative` in `observations.json`.
+
 ## Replay
 
 Stage a React Native 0.88.1 Fabric app with matched tarballs as in the [installed Android harness](../upstream-e2e/navigation-hover-android.md), on a dedicated API 36 emulator. Set `FIXTURE` to this directory, `APP` to the staged app, `RUN` to an empty scratch directory and `SERIAL` to the emulator.

@@ -1279,5 +1279,36 @@
         "outside-release": "reopened: expected {'phase': 'open', 'editor': '', 'options': ['apple', 'apricot', 'banana']}, observed {'editor': 'app', 'options': ['apple']}"
       }
     }
+  },
+  "relinkedNative": {
+    "reason": "Android app builds behind the earlier sections compiled the library's Java from another scratch app, number-picker-0988feaa/candidate-app, through a copied autolinking cache. Their JavaScript was the recorded package. Their native code was not, and their appSha256 values name those builds. This section reran the scenes on an app whose autolinking points at its own installed package.",
+    "androidAppSha256": "005e217dde4f6401c00e0aeb746eabcf864775d187b69a5b5da85fd5305b049b",
+    "results": {
+      "typed-query": "passed",
+      "mirrored-clear": "passed",
+      "refetch": "passed",
+      "typing-reopens": "passed",
+      "multiple-reclose": "passed",
+      "sync-refresh": "passed",
+      "controlled-reopen": "passed",
+      "mirrored-blank": "passed",
+      "preset": "passed",
+      "selection-reopens": "passed",
+      "pending-clear": "passed",
+      "outside-release": "passed",
+      "stable-content": "passed",
+      "deferred-clear": "passed",
+      "controlled-empty": "passed"
+    },
+    "packages": {
+      "react": "ee5da621f3369beeca45f7d5b23e87b5e2aebae584e6d4fa0e584fe21ad6bb32",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "servedFixtureSha256": "daf2c1f514ef9e93fa6500145e736355bfcf7686c579e2c9a89d7674e9894b97",
+    "servedModules": {
+      "combobox/root/AriaCombobox.native.js": "0de8da7af7f4c8ec3226ce2f9ec94341e7382e4341d1162f447bf55f24ffc8ae",
+      "combobox/input/ComboboxInput.native.js": "bf9ad4f571d5655583d595d26f73210951974d78b0832d7a2327bf6bb80c3e22",
+      "combobox/popup/ComboboxPopup.native.js": "e59e04f560b4acc83a0d91c41cafbe97a9d891934538095106a85258b9070c2b"
+    }
   }
 }

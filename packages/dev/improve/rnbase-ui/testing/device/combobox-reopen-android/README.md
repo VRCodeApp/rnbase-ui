@@ -33,6 +33,10 @@ Two arrangements differ from upstream. The 6293 popup has no trigger or outside 
 - `clear-always` clears the input on every interrupted reopen.
 - `keep-closed-input` keeps an outside editor's text when a multiple Combobox closes.
 
+## Native code correction
+
+Until 2026-12-08 the Android app here compiled the library's Java from a different scratch app, because a copied autolinking cache named it. The JavaScript was the recorded package. All matched scenes passed again on a correctly linked app. See `relinkedNative` in `observations.json`.
+
 ## Replay
 
 Stage the app as for the [autofill replay](../combobox-autofill-android/README.md), then copy this directory's fixture and run the driver.

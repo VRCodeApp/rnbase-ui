@@ -1,6 +1,7 @@
 """Replay Combobox and Autocomplete keyboard cases on installed Android and iPhone apps."""
 import argparse
 import json
+import os
 import subprocess
 import sys
 import threading
@@ -53,7 +54,8 @@ class KeysReplay(Replay):
     def __init__(self, args):
         super().__init__(args)
         self.ios = args.platform == "ios"
-        self.collector = Collector(8896)
+        # Parallel replays on one host need their own collector. Stage the app with the same port.
+        self.collector = Collector(int(os.environ.get("RNBASE_COLLECTOR_PORT", 8896)))
         self.report["platform"] = args.platform
 
     def run(self, *command):
@@ -234,13 +236,12 @@ class KeysReplay(Replay):
         self.type("a")
         self.expect("typed again", editor="a", list=True)
         self.key("tab")
+        self.expect("Tab", list=False)
         if self.ios:
-            # An iPhone editor inserts the tab character and keeps focus. See stock_tab.
-            self.expect("Tab", list=True, inputFocused=True)
-            require(self.calls("value")[-1]["value"] == "a\t", f"Tab calls: {self.calls('value')}")
-            self.steps.append({"step": "Tab inserted", "value": "a\t"})
-        else:
-            self.expect("Tab", list=False)
+            # UIKit would insert a tab character, as stock_tab shows. The binding leaves instead.
+            self.expect("editor left", inputFocused=False)
+            require("\t" not in self.calls("value")[-1]["value"], f"Tab calls: {self.calls('value')}")
+            self.steps.append({"step": "value calls", "valueCalls": self.calls("value")})
 
     def stock_tab(self):
         self.tap("input")
@@ -289,6 +290,46 @@ class KeysReplay(Replay):
         item = self.state()["item-Banana"]
         require(item["selected"], f"Banana is not selected: {item}")
         self.steps.append({"step": "selected", "item": "Banana", "selected": True})
+
+    def escape_query(self):
+        self.open_popup_editor()
+        self.type("ban")
+        self.expect("typed", options=["Banana"])
+        self.key("escape")
+        self.expect("Escape", popup="closed", options=[], triggerText="Apple")
+        self.expect_trigger_focus()
+        self.check_calls("no change", "value", [])
+        self.tap("trigger")
+        self.expect("reopened", popup="open", editor="", options=["Apple", "Banana", "Cherry"])
+        item = self.state()["item-Apple"]
+        require(item["selected"], f"Apple is not selected: {item}")
+        self.steps.append({"step": "selected", "item": "Apple", "selected": True})
+
+    # A finger tap. The mouse tap above reports no pressed button.
+    def touch(self, identifier):
+        if self.ios:
+            return self.tap(identifier)
+        deadline = time.monotonic() + 12
+        while (node := self.node(identifier, self.nodes())) is None:
+            require(time.monotonic() < deadline, f"No {identifier} to tap")
+        rect = node["rect"]
+        self.adb("shell", "input", "tap", str(int(rect["x"] + rect["width"] / 2)),
+                 str(int(rect["y"] + rect["height"] / 2)))
+        self.note("touch " + identifier)
+        time.sleep(1)
+
+    def remove_focus(self):
+        self.expect("before removal", inputFocused=False)
+        self.touch("remove")
+        self.expect("removed", inputFocused=True, list=False)
+        self.check_calls("removal", "value", [{"value": [], "reason": "chip-remove-press"}])
+
+    def remove_open(self):
+        self.touch("trigger")
+        self.expect("opened", popup="open", list=True)
+        self.touch("remove")
+        self.expect("removed", popup="open", list=True, inputFocused=True)
+        self.check_calls("removal", "value", [{"value": [], "reason": "chip-remove-press"}])
 
     def exit_ends(self, since):
         return [e for e in self.calls("exit", since) if e["phase"] == "end"]
@@ -427,7 +468,8 @@ class KeysReplay(Replay):
 
 
 SCENES = ["tab-after-enter", "popup-enter", "popup-escape", "select-restore", "reopen-during-close",
-          "filtered-exit", "async-interrupted", "read-only-browse", "read-only-enter"]
+          "filtered-exit", "async-interrupted", "read-only-browse", "read-only-enter",
+          "escape-query", "remove-focus", "remove-open"]
 IOS_SCENES = ["stock-tab", *SCENES]
 
 if __name__ == "__main__":

@@ -358,6 +358,71 @@ function ReadOnly() {
   );
 }
 
+// ComboboxRoot 870
+function EscapeQuery() {
+  return (
+    <Combobox.Root items={fruit} defaultValue="Apple" {...callbacks()}>
+      <Combobox.Trigger testID="trigger" style={button} {...focusProps("trigger")}>
+        <Text testID="trigger-value">
+          <Combobox.Value>{(value) => (observe("triggerText", value ?? ""), value)}</Combobox.Value>
+        </Text>
+      </Combobox.Trigger>
+      <Combobox.Portal>
+        <Combobox.Positioner>
+          <Combobox.Popup aria-label="Fruits" testID="popup" style={popupStyle} render={popupRender()}>
+            <Combobox.Input {...inputProps} />
+            <List Parts={Combobox} />
+          </Combobox.Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </Combobox.Root>
+  );
+}
+
+function AppleChip() {
+  return (
+    <Combobox.Chips>
+      <Combobox.Chip testID="chip" style={{ flexDirection: "row", borderWidth: 1 }}>
+        <Text style={{ padding: 10 }}>apple</Text>
+        <Combobox.ChipRemove testID="remove" aria-label="remove" style={{ padding: 10 }}>
+          <Text>x</Text>
+        </Combobox.ChipRemove>
+      </Combobox.Chip>
+    </Combobox.Chips>
+  );
+}
+
+// ComboboxChipRemove 181
+function RemoveFocus() {
+  return (
+    <Combobox.Root multiple defaultValue={["apple"]} {...callbacks()}>
+      <Combobox.Input {...inputProps} />
+      <AppleChip />
+    </Combobox.Root>
+  );
+}
+
+// ComboboxChipRemove 202
+function RemoveOpen() {
+  return (
+    <Combobox.Root items={["apple", "banana"]} multiple defaultValue={["apple"]} {...callbacks()}>
+      {/* The chip sits above the editor, so the open list does not cover it. */}
+      <AppleChip />
+      <Combobox.Input {...inputProps} />
+      <Combobox.Trigger testID="trigger" style={button}>
+        <Text>Open</Text>
+      </Combobox.Trigger>
+      <Combobox.Portal>
+        <Combobox.Positioner>
+          <Combobox.Popup testID="popup" style={popupStyle} render={popupRender()}>
+            <List Parts={Combobox} />
+          </Combobox.Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </Combobox.Root>
+  );
+}
+
 // The platform's own editor, to attribute what a hardware Tab does without the library.
 function StockEditor() {
   return <TextInput {...inputProps} />;
@@ -373,6 +438,9 @@ const scenes = {
   "filtered-exit": () => <FilteredExit />,
   "async-interrupted": () => <AsyncInterrupted />,
   "read-only": () => <ReadOnly />,
+  "escape-query": () => <EscapeQuery />,
+  "remove-focus": () => <RemoveFocus />,
+  "remove-open": () => <RemoveOpen />,
 };
 
 export default function App() {

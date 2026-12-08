@@ -205,6 +205,8 @@ function ExitValidation() {
 
 const scenes = {
   "popup-boundary": () => <PopupBoundary />,
+  "keyboard-entry": () => <PopupBoundary />,
+  "item-press": () => <PopupBoundary />,
   "form-trigger": () => <FormTrigger />,
   "exit-validation": () => <ExitValidation />,
 };

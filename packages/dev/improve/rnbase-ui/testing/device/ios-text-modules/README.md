@@ -26,6 +26,10 @@ The OTP composition cases use `setMarkedText` and `unmarkText` from the probe, n
 
 The parent package is the iPhone control. On Android, `make-control.py` removes the NumberField clipboard boundary handler, and the same replay reports `input-change`.
 
+## Native code correction
+
+Until 2026-12-08 the Android app here compiled the library's Java from a different scratch app, because a copied autolinking cache named it. The JavaScript was the recorded package. The Android number paste scene passed again on a correctly linked app. See `relinkedNative` in `observations.json`.
+
 ## Replay
 
 Build a React Native 0.88.1 community template app with the packed packages, run `pod install`, and build it. Copy `App.jsx.template` to `App.jsx` and `metro.config.cjs.template` to `metro.config.cjs`. Start `idb_companion` as for the [dialog Tab replay](../dialog-ios-trap-tab/README.md).
