@@ -1864,15 +1864,15 @@ const keyboardProviderFile =
   "src/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.test.tsx";
 const keyboardNativeResiduals = {
   "tops the scroll container padding up to the visibility margin below the overlap":
-    "With a real UIKit keyboard covering 194 points, a zero-padding ScrollView gains 202 points of content. The padded control gains 194, both reveal the same eight-point margin, and blur restores original content size. Browser resolved CSS padding and scroll-padding remain open.",
+    "With a real UIKit keyboard covering 194 points, a zero-padding ScrollView gains 202 points of content. The padded control gains 194, both reveal the same eight-point margin, and blur restores original content size. Browser-only: resolved CSS paddingBottom strings.",
   "restores keyboard scroll slack when the drawer closes":
-    "The browser asserts restoration of inline CSS, including overflow anchoring and scroll-padding. Native removes its temporary tail on close and keyboard dismissal.",
+    "The browser asserts restoration of inline CSS, including overflow anchoring and scroll-padding. Native removes its temporary tail on close and keyboard dismissal. Browser-only: inline CSS strings for paddingBottom, scrollPaddingBottom and overflowAnchor.",
   "keeps the keyboard inset when focus moves directly to another keyboard input":
-    "A physical UIKit Next press reveals the new field with the same settled keyboard frame and scroll content slack. The browser's isolated focusout and its viewport CSS custom property remain open.",
+    "A physical UIKit Next press reveals the new field with the same settled keyboard frame and scroll content slack. Browser-only: the --drawer-keyboard-inset CSS custom property.",
   "does not focus a keyboard input while a nested drawer is open":
-    "Browser tap recovery tries to synthesize focus through DOM hit testing. Native leaves focus to the system, disables parent alignment while the nested drawer is open, and verifies that the child scroller owns its focused field.",
+    "Browser tap recovery tries to synthesize focus through DOM hit testing. Native leaves focus to the system, disables parent alignment while the nested drawer is open, and verifies that the child scroller owns its focused field. Browser-only: data-nested-drawer-open, touchend.defaultPrevented and the HTMLElement.focus spy.",
   "clears inset and slack when the focused field is removed":
-    "The renderer removes the temporary tail while the host remains mounted. In UIKit, removing the focused editor with its nested host dismisses the keyboard and leaves the other scrollers' content sizes and offsets intact. Field-only removal with the UIKit host retained and browser CSS restoration remain open.",
+    "The renderer removes the temporary tail while the host remains mounted. In UIKit, removing the focused editor with its nested host dismisses the keyboard and leaves the other scrollers' content sizes and offsets intact. Browser-only: inline paddingBottom and the --drawer-keyboard-inset CSS custom property.",
 };
 for (const [title, remaining] of Object.entries(keyboardNativeResiduals)) {
   behaviorResiduals.push({

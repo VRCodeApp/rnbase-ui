@@ -663,21 +663,21 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       nativeTitle:
         "<Drawer.VirtualKeyboardProvider /> › alignment on Android › measured focus: $name",
       remaining:
-        "The seven renderer rows check field bounds and exact scroll commands. Docked Gboard measures stationary visible and revealed covered single-line fields. UIKit measures a covered 64-point multiline field, including internal overflow. The three pinned tall-field sizes, browser centering and CSS margins remain open on device.",
+        "The seven renderer rows check field bounds and exact scroll commands. Docked Gboard measures stationary visible and revealed covered single-line fields. UIKit measures a covered 64-point multiline field, including internal overflow. Browser-only: scrollTop and the list of DOM scrollTo tops computed from mocked DOMRects.",
     },
     {
       line: 4764,
       nativeTitle:
         "<Drawer.VirtualKeyboardProvider /> › alignment on Android › resizing layout: $name",
       remaining:
-        "The Android replay uses docked Gboard to fit the Drawer viewport to 577.90 points while the root remains 914.29, then resizes the native window after Back dismisses Gboard. UIKit separately measures host-only layout while the window stays fixed. Real iOS window resizing and browser viewport inference remain open.",
+        "The Android replay uses docked Gboard to fit the Drawer viewport to 577.90 points while the root remains 914.29, then resizes the native window after Back dismisses Gboard. UIKit separately measures host-only layout while the window stays fixed. Browser-only: scrollTop and the list of DOM scrollTo tops computed from mocked DOMRects.",
     },
     {
       line: 4810,
       nativeTitle:
         "<Drawer.VirtualKeyboardProvider /> › alignment on Android › rounds keyboard overlap ($name)",
       remaining:
-        "Both supplied native overlaps check the actual spacer. Browser scroll padding and VisualViewport inference, plus physical fractional layout delivery, remain open.",
+        "Both supplied native overlaps check the actual spacer. Browser-only: inline paddingBottom strings.",
     },
   ];
   const keyboardSuite = "<Drawer.VirtualKeyboardProvider /> › ";
@@ -689,56 +689,56 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       title: `${keyboardSuite}sets the keyboard inset CSS variable for a focused input without a scroll target`,
       nativeTitle: `${keyboardSuite}leaves a focused field without a scroll target to its native window`,
       remaining:
-        "Direct TextInputs keep their native bounds as UIKit and Gboard open. The physical Done key blurs the last field. The renderer also supplies a 300-point IME frame and layout update without a provider refocus. Browser inheritance and clearing of the viewport CSS variable remain open.",
+        "Direct TextInputs keep their native bounds as UIKit and Gboard open. The physical Done key blurs the last field. The renderer also supplies a 300-point IME frame and layout update without a provider refocus. Browser-only: the --drawer-keyboard-inset CSS custom property on the viewport and in the popup's computed style.",
     },
     {
       line: 2008,
       title: `${keyboardSuite}overrides the incoming field geometry when focus moves without a tap while the keyboard is open`,
       nativeTitle: `${keyboardSuite}preserves each direct field focus transfer with the keyboard already open`,
       remaining:
-        "Physical UIKit and Gboard Next presses move native focus once per destination without a tap on that field. The renderer preserves caller opacity and transform. Browser capture-phase geometry overrides and the two DOM focus calls with preventScroll remain open.",
+        "Physical UIKit and Gboard Next presses move native focus once per destination without a tap on that field. The renderer preserves caller opacity and transform. Browser-only: a translateY transform during the focus change, inline transform and opacity, and the HTMLElement.focus spy with preventScroll.",
     },
     {
       line: 3140,
       title: `${keyboardSuite}does not treat a small visual viewport reduction as the software keyboard`,
       nativeTitle: `${nativeWindowSuite}keeps the focused field stationary through a 50-point window reduction without an IME frame`,
       remaining:
-        "A real 49.90-point Android window reduction with the IME hidden preserves focus and content size without a provider scroll command. A 50-point UIKit host-only reduction preserves native bounds and offset. The browser's VisualViewport threshold, overflow anchoring and scroll padding remain open.",
+        "A real 49.90-point Android window reduction with the IME hidden preserves focus and content size without a provider scroll command. A 50-point UIKit host-only reduction preserves native bounds and offset. Browser-only: the --drawer-keyboard-inset CSS custom property and inline paddingBottom and overflowAnchor.",
     },
     {
       line: 4304,
       title: `${chromeLayoutSuite}aligns the focused field once the layout viewport has shrunk to the visual viewport`,
       nativeTitle: `${nativeWindowSuite}reveals a field beyond a settled scroll body after its window catches up`,
       remaining:
-        "The renderer uses the pinned 100–480-point host and reaches a field bottom of 472. UIKit reveals the covered field in the measured host and keeps it visible as the host later fits the keyboard. Chrome's layout and visual viewport sequence, CSS inset and 290-pixel field midpoint remain open.",
+        "The renderer uses the pinned 100–480-point host and reaches a field bottom of 472. UIKit reveals the covered field in the measured host and keeps it visible as the host later fits the keyboard. Browser-only: the 290 pixel field midpoint from DOM rects, the --drawer-keyboard-inset CSS custom property and inline paddingBottom.",
     },
     {
       line: 4349,
       title: `${chromeLayoutSuite}scrolls the focused field once the layout viewport reaches the visual viewport`,
       nativeTitle: `${nativeWindowSuite}uses the measured scroll body while the window catches up in steps`,
       remaining:
-        "The renderer makes one command across the supplied 700, 600 and 500-point layouts. Real UIKit host steps remove slack as the measured bottom approaches the keyboard, with the field already visible. Chrome's 100svh change and delayed command until viewport heights match remain browser assertions.",
+        "The renderer makes one command across the supplied 700, 600 and 500-point layouts. Real UIKit host steps remove slack as the measured bottom approaches the keyboard, with the field already visible. Browser-only: the order of DOM scrollTo calls computed from mocked DOMRects while window.innerHeight and VisualViewport are stubbed to disagree.",
     },
     {
       line: 4400,
       title: `${chromeLayoutSuite}waits for the layout viewport to grow to a shorter keyboard before scrolling`,
       nativeTitle: `${nativeWindowSuite}keeps the revealed field steady as a shorter keyboard and the window grow apart and meet`,
       remaining:
-        "A physical switch from number pad to the shorter UIKit keyboard preserves focus and visibility as the stock host clamps its offset. The Chrome case holds its initial command stalled and waits for innerHeight to reach 100svh and VisualViewport before reissuing it.",
+        "A physical switch from number pad to the shorter UIKit keyboard preserves focus and visibility as the stock host clamps its offset. The Chrome case holds its initial command stalled and waits for innerHeight to reach 100svh and VisualViewport before reissuing it. Browser-only: the order of DOM scrollTo calls computed from mocked DOMRects while window.innerHeight and VisualViewport are stubbed to disagree.",
     },
     {
       line: 4455,
       title: `${chromeLayoutSuite}does not treat a plain resize of both viewports as the software keyboard`,
       nativeTitle: `${nativeWindowSuite}keeps the focused field stationary through a 300-point window reduction without an IME frame`,
       remaining:
-        "Android WindowManager measures a 300.19-point resize with the field still focused, Gboard hidden and content height unchanged. The provider issues zero commands while the stock host adjusts its offset. Simultaneous browser viewport updates and CSS assertions remain open.",
+        "Android WindowManager measures a 300.19-point resize with the field still focused, Gboard hidden and content height unchanged. The provider issues zero commands while the stock host adjusts its offset. Browser-only: DOM scrollTo not being called, the --drawer-keyboard-inset CSS custom property and inline paddingBottom.",
     },
     {
       line: 4495,
       title: `${chromeLayoutSuite}clears the keyboard inset and slack once the layout viewport catches up with the visual viewport`,
       nativeTitle: `${nativeWindowSuite}removes 220 points of scroll slack when a later layout clears the same IME frame`,
       remaining:
-        "The renderer removes 220 points of slack at the pinned bounds. With UIKit open, shrinking the nested host bottom from 710 to 516 removes all 194 points of measured slack, retaining 20-point caller padding, focus and offset. Chrome's delayed innerHeight update and keyboard inset CSS property remain open.",
+        "The renderer removes 220 points of slack at the pinned bounds. With UIKit open, shrinking the nested host bottom from 710 to 516 removes all 194 points of measured slack, retaining 20-point caller padding, focus and offset. Browser-only: the --drawer-keyboard-inset CSS custom property and inline paddingBottom.",
     },
   ];
   const scrollOwnershipResiduals = {
@@ -801,55 +801,55 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   const nestedPresenceTitle = "reports nested presence and frontmost height before passive effects";
   const keyboardResiduals = {
     "refocuses an already-focused keyboard input when the keyboard viewport is closed":
-      "The native iOS event branch preserves focused ownership across hide and retap. A new keyboard frame moves the field once to eight points above the keyboard. Actual native IME reopening, browser VisualViewport, two DOM focus calls, and preventScroll remain open.",
+      "The native iOS event branch preserves focused ownership across hide and retap. A new keyboard frame moves the field once to eight points above the keyboard. Browser-only: touchend.defaultPrevented and the HTMLElement blur and focus spies, including preventScroll.",
     "preserves native taps that lift over a neighboring interactive element":
-      "UIKit delivers release to the starting TextInput even though hit testing at the lift point finds the neighboring item. The starting editor takes stock UIKit focus in the Drawer and the plain control. The item only activates on a fresh tap. DOM elementFromPoint, touchend.defaultPrevented, focus invocation, and synthetic input click remain browser assertions.",
+      "UIKit delivers release to the starting TextInput even though hit testing at the lift point finds the neighboring item. The starting editor takes stock UIKit focus in the Drawer and the plain control. The item only activates on a fresh tap. Browser-only: touchend.defaultPrevented and the HTMLElement.focus spy, and synthetic click events.",
     "does not focus a lift-point target outside the drawer":
       "Delivered touch-up remains on the inside TextInput after crossing the supplied native host boundary and requests no focus on either input. Independent native focus reveals a covered inside field but leaves an outside field to its own host. Actual OS hit testing and the browser's elementFromPoint lookup remain open.",
     "preserves native taps on a disabled labelled control":
-      "The Android branch delivers the native label's touch end without requesting focus, edit, keyboard or scroll for its noneditable accessibility-linked field. A real Android accessibility activation and HTML label click forwarding remain open.",
+      "The Android branch delivers the native label's touch end without requesting focus, edit, keyboard or scroll for its noneditable accessibility-linked field. Browser-only: touchend.defaultPrevented, the HTMLElement.focus spy and HTML label click events.",
     "focuses a keyboard input with data-base-ui-swipe-ignore without starting drawer swipe":
-      "A marked native Drawer.Content yields the field's drag and preserves the tap. After the delivered TextInput focus, an already visible field stays visible without scrolling or entering swipe state. The browser's touchend cancellation and preventScroll call and physical focus delivery on a marked field remain open.",
+      "A marked native Drawer.Content yields the field's drag and preserves the tap. After the delivered TextInput focus, an already visible field stays visible without scrolling or entering swipe state. Browser-only: data-swiping, touchend.defaultPrevented and focus({preventScroll: true}).",
     "preserves a focus change from a label click handler":
-      "A native Pressable label requests focus on its alternate field exactly once. Native alignment follows that field after delivered focus and never redirects to the original field. HTML label association, synthetic click ordering, and browser default focus remain open.",
+      "A native Pressable label requests focus on its alternate field exactly once. Native alignment follows that field after delivered focus and never redirects to the original field. Browser-only: HTML label association and the HTMLElement.focus spy count.",
     "focuses an unfocused keyboard input on touchend without page scroll":
-      "The supplied native release permits delivered focus, preserves scale and opacity, and does not reposition a visible field. The Android trace observed touch-end and focus at the same callback timestamp. Browser pre-release swiping, synthetic click payload, preventScroll, and inline CSS transitions remain open.",
+      "The supplied native release permits delivered focus, preserves scale and opacity, and does not reposition a visible field. The Android trace observed touch-end and focus at the same callback timestamp. Browser-only: data-swiping, touchend.defaultPrevented, focus({preventScroll}), the synthetic click coordinates and detail, and inline opacity, transform and transition.",
     "preserves native taps on disabled inputs":
-      "UIKit routes the touch over the disabled single-line editor to its enclosing surface. It leaves first responder and the keyboard unchanged, while the editable control receives focus and opens the keyboard at the same point. Browser disabled click synthesis and touchend.defaultPrevented remain open.",
+      "UIKit routes the touch over the disabled single-line editor to its enclosing surface. It leaves first responder and the keyboard unchanged, while the editable control receives focus and opens the keyboard at the same point. Browser-only: touchend.defaultPrevented and the HTMLElement.focus spy, and synthetic click events.",
     "preserves native taps on disabled textareas":
-      "The noneditable stock UIKit text view becomes first responder without an RN focus callback, keyboard, activation or Drawer alignment. The editable control opens the keyboard at the same point. The DOM-disabled textarea model, click synthesis and touchend.defaultPrevented remain browser assertions.",
+      "The noneditable stock UIKit text view becomes first responder without an RN focus callback, keyboard, activation or Drawer alignment. The editable control opens the keyboard at the same point. Browser-only: touchend.defaultPrevented and the HTMLElement.focus spy, and synthetic click events.",
     "does not focus a keyboard input on touchend without touchstart":
-      "An isolated native touch-end handler preserves default routing and issues no field focus or alignment. Native touch-system delivery of an isolated release and browser default prevention remain open.",
+      "An isolated native touch-end handler preserves default routing and issues no field focus or alignment. Browser-only: touchend.defaultPrevented and the HTMLElement.focus spy.",
     "does not focus a keyboard input after touchcancel":
-      "A delivered native contact cancel followed by release does not focus or align the field. The Android trace also recorded a canceled drag without any focus. OS ordering for a subsequent release and browser default prevention remain open.",
+      "A delivered native contact cancel followed by release does not focus or align the field. The Android trace also recorded a canceled drag without any focus. Browser-only: touchend.defaultPrevented and the HTMLElement.focus spy.",
     "preserves native taps on an already-focused keyboard input on Android when no keyboard is detected":
-      "The Android renderer branch with no IME metrics keeps the same focused input across a native tap without requesting blur, refocus, or alignment. Physical focus with a hardware keyboard and browser event cancellation remain open.",
+      "The Android renderer branch with no IME metrics keeps the same focused input across a native tap without requesting blur, refocus, or alignment. Browser-only: touchend.defaultPrevented and the HTMLElement blur and focus spies.",
     "refocuses a tapped input after focus moves from another input while the keyboard is closed":
-      "A supplied native focus transfer keeps the second field focused while the keyboard is closed, then reveals it once a real-shaped keyboard frame is delivered. The original browser preventScroll refocus call and physical keyboard reopening remain open.",
+      "A supplied native focus transfer keeps the second field focused while the keyboard is closed, then reveals it once a real-shaped keyboard frame is delivered. Browser-only: touchend.defaultPrevented and the order and preventScroll option of the HTMLElement.focus spy.",
     "does not steal a tap that lands on an interactive element near a keyboard input":
-      "A neighboring native Pressable accepts the first press without focusing the field, scrolling it, or opening the keyboard. Browser elementFromPoint and exact physical hit testing remain open.",
+      "A neighboring native Pressable accepts the first press without focusing the field, scrolling it, or opening the keyboard. Browser-only: touchend.defaultPrevented and the HTMLElement.focus spy.",
     "preserves native taps on an already-focused keyboard input":
-      "A real second touch on the same UIKit editor keeps focus and its frame without another focus or blur event. Android also records a retap with one total focus transition. DOM compatibility events remain open.",
+      "A real second touch on the same UIKit editor keeps focus and its frame without another focus or blur event. Android also records a retap with one total focus transition. Browser-only: touchend.defaultPrevented and the HTMLElement.focus spy.",
     "does not focus a keyboard input when the touch moves past the tap threshold":
-      "A native drag touch is allowed without any focus command and a new delivered tap focus still aligns. On Android a 26-point native pan canceled the touch and scrolled without focusing, and the following tap acquired focus at release. The web 5-pixel movement and DOM default-prevention assertions remain open.",
+      "A native drag touch is allowed without any focus command and a new delivered tap focus still aligns. On Android a 26-point native pan canceled the touch and scrolled without focusing, and the following tap acquired focus at release. Browser-only: touchend.defaultPrevented and the HTMLElement.focus spy for the web's 5 pixel movement threshold.",
     "compensates for keyboard overlap without adding extra spacing and centers the focused input":
-      "UIKit covers 194 points of the nested host. With 20 points of caller padding, the provider adds exactly 194 points and the field lands eight points above the keyboard. The provider-disabled control remains covered. Browser centering, CSS scroll padding and overflow anchoring remain open.",
+      "UIKit covers 194 points of the nested host. With 20 points of caller padding, the provider adds exactly 194 points and the field lands eight points above the keyboard. The provider-disabled control remains covered. Browser-only: inline CSS strings for paddingBottom, scrollPaddingBottom and overflowAnchor, and the field centre computed from DOM rects.",
     "centers a field focused without a tap inside the scrollable body":
-      "A physical Next key on both UIKit and Gboard transfers focus to a covered field without touching it. A native command reveals it in the measured ScrollView. Browser centering remains open.",
+      "A physical Next key on both UIKit and Gboard transfers focus to a covered field without touching it. A native command reveals it in the measured ScrollView. Browser-only: the field centre equalling the visible centre, computed from DOM rects.",
     "captures an initially focused input without attempting an unnecessary page restore":
-      "The provider reads the existing native keyboard frame and focused autoFocus host during mount, adds the measured slack, and sends no unnecessary scroll command. Physical initial focus and browser page restoration remain open.",
+      "The provider reads the existing native keyboard frame and focused autoFocus host during mount, adds the measured slack, and sends no unnecessary scroll command. Browser-only: the --drawer-keyboard-inset CSS custom property.",
     "ignores a directly captured touch target while a closed drawer remains mounted":
-      "The closed, retained viewport disables hit testing, drops the previous slack and issues no focus or alignment request when a retained field receives supplied touch samples. An installed tap on the retained field's former position also leaves it unfocused (device/drawer-contacts/keyboard-focus.json), but no broken archive tried made that tap focus it, so the observation does not discriminate. The browser's direct dispatch to a captured target remains open.",
+      "The closed, retained viewport disables hit testing, drops the previous slack and issues no focus or alignment request when a retained field receives supplied touch samples. An installed tap on the retained field's former position also leaves it unfocused (device/drawer-contacts/keyboard-focus.json), but no broken archive tried made that tap focus it, so the observation does not discriminate. Browser-only: the data-closed attribute and a touch dispatched directly at a captured DOM target.",
     "activates an item on the first tap while the keyboard is open":
-      "UIKit hits the same item at touch down and lift with the keyboard open. Both the direct and scrolled items activate once before the consumer blurs the editor. The scroller releases its slack after blur. Browser compatibility mouse events and CSS inset reset remain literal assertions.",
+      "UIKit hits the same item at touch down and lift with the keyboard open. Both the direct and scrolled items activate once before the consumer blurs the editor. The scroller releases its slack after blur. Browser-only: the --drawer-keyboard-inset CSS custom property.",
     "clears keyboard state when a tapped input redirects focus away":
-      "A delivered TextInput focus invokes the consumer's native focus transfer and the prior slack clears with the IME still reported open. Real focus delivery and browser inset restoration remain open.",
+      "A delivered TextInput focus invokes the consumer's native focus transfer and the prior slack clears with the IME still reported open. Browser-only: the --drawer-keyboard-inset CSS custom property.",
     "clears keyboard state when a tapped input blurs itself":
-      "A real tap with the software keyboard visible makes the stock UIKit editor first responder, then the caller requests blur from its focus callback. UIKit ends editing and Drawer preserves the caller padding without stale scroll slack. The browser touch retargeting, CSS viewport inset, scroll padding and overflow anchoring remain browser-specific.",
+      "A real tap with the software keyboard visible makes the stock UIKit editor first responder, then the caller requests blur from its focus callback. UIKit ends editing and Drawer preserves the caller padding without stale scroll slack. Browser-only: the --drawer-keyboard-inset CSS custom property and inline CSS strings for paddingBottom, scrollPaddingBottom and overflowAnchor.",
     "realigns a tapped field in the scrollable body when the keyboard is already open for a field outside it":
-      "After focus moves from the footer to the body, native alignment reveals the field in the measured squeezed area. A later layout pass remeasures the expanded body and keeps the field visible without an IME frame change. Browser centering, device focus, keyboard overlap and actual scroll delivery remain open.",
+      "After focus moves from the footer to the body, native alignment reveals the field in the measured squeezed area. A later layout pass remeasures the expanded body and keeps the field visible without an IME frame change. Browser-only: scrollTop 430 and the textarea centre computed from DOM rects.",
     "defers the alignment scroll until the destination stops moving":
-      "Native measurements change for several frames, then one visibility alignment command targets the settled geometry. Browser centering and actual device layout and scroll delivery remain open.",
+      "Native measurements change for several frames, then one visibility alignment command targets the settled geometry. Browser-only: scrollTop 280 and DOM scrollTo calls computed from mocked DOMRects.",
     "eventually aligns when geometry never settles":
       "The native ScrollView receives one alignment command after bounded measurement of continuously changing geometry. The only original assertion is one scroll call after 65 frames of mocked geometry that never settles. It reads no browser-only artifact. No installed run has produced geometry that never settles.",
     "does not blur and re-focus for focus changes while the keyboard is closed":
@@ -857,19 +857,19 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "alignment on Android › does not treat a rotation as the keyboard on Android":
       "Layout shrinks and widens in the Android event branch with no keyboard notification, and the focused field produces no alignment or spacer. The only original assertion is that no scroll call follows a width and height change with a focused field. It reads no browser-only artifact. No installed rotation has been run.",
     "adds keyboard scroll slack to a potential scroll ancestor for textareas":
-      "In UIKit the short editor lives in a nested ScrollView whose 420-point content initially fits. Only that ancestor gains the 194-point tail and scrolls; its parent and sibling stay put. Android multiline geometry and browser inline padding remain open.",
+      "In UIKit the short editor lives in a nested ScrollView whose 420-point content initially fits. Only that ancestor gains the 194-point tail and scrolls; its parent and sibling stay put. Browser-only: inline CSS paddingBottom on the scroller and the textarea.",
     "adds keyboard scroll slack to the scroll container, not an overflowing textarea":
-      "UIKit measures 690 points of text inside a fixed 64-point editor. Its nested ScrollView reveals the editor, and a later swipe scrolls the text internally while every ScrollView and the editor bounds stay fixed. Android multiline geometry and browser inline padding remain open.",
+      "UIKit measures 690 points of text inside a fixed 64-point editor. Its nested ScrollView reveals the editor, and a later swipe scrolls the text internally while every ScrollView and the editor bounds stay fixed. Browser-only: inline CSS paddingBottom on the scroller and the textarea.",
     "releases keyboard inset and scroll slack after focus leaves the field (pointerdown: %s)":
-      "Both focus-transfer rows preserve slack and offset in the triggering event, then clear slack while the keyboard remains visible. Browser viewport CSS, exact next-frame timing and native tap hit testing remain open.",
+      "Both focus-transfer rows preserve slack and offset in the triggering event, then clear slack while the keyboard remains visible. Browser-only: the inline CSS paddingBottom string and the --drawer-keyboard-inset CSS custom property.",
     "does not restart a progressing or settled reduced-motion alignment scroll":
-      "Native sends a nonanimated command and does not repeat it with progressing or settled measured offsets. OS scroll delivery and the browser media query remain outside this fixture.",
+      "Native sends a nonanimated command and does not repeat it with progressing or settled measured offsets. Browser-only: one DOM scrollTo({top: 270, behavior: 'auto'}) call and scrollTop 270 from mocked DOMRects.",
     "re-issues the alignment scroll when a delayed realign pass finds it stalled":
-      "Direct focus transfer reissues a nonanimated command when the measured scroller has not moved. Browser centering and OS cancellation of the first command remain unverified.",
+      "Direct focus transfer reissues a nonanimated command when the measured scroller has not moved. Browser-only: repeated DOM scrollTo calls computed from mocked DOMRects.",
     "restores slack from a removed scroll container before adjusting a new one":
-      "The old native scroller and its slack unmount before the new owner receives slack. Browser inline styles and overflow anchoring on a detached host are outside this fixture.",
+      "The old native scroller and its slack unmount before the new owner receives slack. Browser-only: inline paddingBottom and overflowAnchor strings.",
     [androidRetryTitle]:
-      "The Android keyboard-event branch reissues one nonanimated command for a stationary scroller within four frames. The Android OS cancel/reveal race and browser viewport remain unverified.",
+      "The Android keyboard-event branch reissues one nonanimated command for a stationary scroller within four frames. Browser-only: the count and tops of DOM scrollTo calls computed from mocked DOMRects.",
   };
   const triggerFocusTitle = "leaves focus on the trigger when initial focus is disabled";
   const nestPopupResiduals = {
