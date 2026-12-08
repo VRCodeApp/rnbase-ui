@@ -90,6 +90,15 @@ The guard cannot restore the repeated `pointerenter` at the press, and it does n
 handlers an app puts on its own views. Those need a change in React Native: count
 `ACTION_HOVER_ENTER`, and keep a mouse counted after its release.
 
+## Wrapped PreviewCard triggers (Positioner 237, 721, 771)
+
+[lines.json](lines.json) (`receipt_lines.py`) measures a trigger wrapped onto four lines. A copy of
+the label under `pointerEvents="none"` reports the line boxes; without that wrapper it takes the
+injected hover. 237 (hover on the second line after a scroll) and 771 (an ignored hover, then Tab)
+pass and each has a failing control. 721 passes but stays open: `top-takes-last-line` changes only
+the width of the anchor rect, not the y the row checks. A control that anchors a top card to the
+last line's own box should fail it.
+
 ## Pixel rounding
 
 The first run on a 420 dpi emulator found that an open Popover never settled. Android rounds a

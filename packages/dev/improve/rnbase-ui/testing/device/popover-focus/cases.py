@@ -204,3 +204,15 @@ CASES += [
           PAUSE, mark("first"), ("hover", ((0, "popup", "d"), (60, "popup", "u"))), PAUSE, mark("second"),
           hover(EMPTY), PAUSE, mark("end"))),
 ]
+
+CARD_POSITIONER = "src/preview-card/positioner/PreviewCardPositioner.test.tsx"
+# A point on the second line of the wrapped trigger, which starts at (100, 300) in both layouts.
+SECOND_LINE = (150, 328)
+
+CASES += [
+    case("card-lines-scroll", CARD_POSITIONER, 237, "card-lines-scroll",
+         (PAUSE, hover((130, 328), SECOND_LINE), ("wait", 3), mark("end"))),
+    case("card-lines-focus", CARD_POSITIONER, 721, "card-lines-focus", (("tab-to", "trigger"), ("wait", 3), mark("end"))),
+    case("card-lines-hover-focus", CARD_POSITIONER, 771, "card-lines-hover-focus",
+         (hover((130, 328), SECOND_LINE), PAUSE, mark("hovered"), ("tab-to", "trigger"), ("wait", 3), mark("end"))),
+]

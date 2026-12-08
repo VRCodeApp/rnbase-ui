@@ -173,6 +173,51 @@ def release_leave(record):
     assert changes(record) == [(True, "trigger-hover"), (False, "trigger-hover")], changes(record)
 
 
+def line_geometry(record):
+    """The window rects the app logged: the positioner's, and each wrapped line of the trigger."""
+    event = [e for e in record["events"] if e["type"] == "geometry"][-1]
+    trigger = event["trigger"]
+    lines = [{"left": trigger["x"] + line["x"], "top": trigger["y"] + line["y"],
+              "right": trigger["x"] + line["x"] + line["width"],
+              "bottom": trigger["y"] + line["y"] + line["height"]} for line in event["lines"]]
+    return event["positioner"], lines
+
+
+def against_line(positioner, line, y):
+    # expectWithin's one pixel, and the pinned 10 either side of the line.
+    assert abs(positioner["y"] - y) <= 1, (positioner["y"], y, line)
+    assert line["left"] - 10 <= positioner["x"] <= line["right"] + 10, (positioner["x"], line)
+
+
+def card_lines_scroll(record):
+    """237: after a scroll, a hover on the second line puts the card 5 under that line."""
+    assert [e["y"] for e in record["events"] if e["type"] == "scroll"][-1] == 1000
+    assert changes(record) == [(True, "trigger-hover")], changes(record)
+    positioner, lines = line_geometry(record)
+    assert len(lines) > 1
+    against_line(positioner, lines[1], lines[1]["bottom"] + 5)
+
+
+def card_lines_focus(record):
+    """721: a focus open puts a top card 5 above the first line."""
+    assert changes(record) == [(True, "trigger-focus")], changes(record)
+    positioner, lines = line_geometry(record)
+    assert len(lines) > 1
+    against_line(positioner, lines[0], lines[0]["top"] - positioner["height"] - 5)
+    assert positioner["height"] == 40
+
+
+def card_lines_hover_focus(record):
+    """771: a hover on the second line that the owner ignores leaves a later focus open on the first."""
+    requests = [(e["open"], e["reason"]) for e in record["events"] if e["type"] == "request"]
+    assert requests[0] == (True, "trigger-hover"), requests
+    assert changes(record) == [(True, "trigger-focus")], changes(record)
+    positioner, lines = line_geometry(record)
+    assert len(lines) > 2
+    against_line(positioner, lines[0], lines[0]["top"] - positioner["height"] - 5)
+    assert positioner["height"] == 40
+
+
 def hint_escape(record):
     """1688, 885: one Escape close, reporting the trigger of a popup that was open by default."""
     seen = marks(record)
@@ -329,6 +374,9 @@ CHECKS = {
     "trigger-unmount": trigger_unmount,
     "virtual-click": virtual_click,
     "release-leave": release_leave,
+    "card-lines-scroll": card_lines_scroll,
+    "card-lines-focus": card_lines_focus,
+    "card-lines-hover-focus": card_lines_hover_focus,
     "dialog-after.button": dialog_button,
     "dialog-after.enter": dialog_enter,
     "focus-parent": focus_parent,

@@ -57,14 +57,10 @@ const dedicatedCases = {
 
 const residuals = {
   [positionerFile]: {
-    "keeps the popup aligned after page scroll":
-      "The renderer changes native viewport and window measurements and observes tracking. Unproven: on an installed app, alignment under the second line of a wrapped trigger after a real scroll.",
     "re-anchors to a newly entered line while reopening during close transition":
       "The renderer reverses a caller-retained native exit and checks new line geometry. The browser CSS transition is specific to web.",
     "positions the popup relative to the side-aligned rect when opened via focus":
-      "The renderer delivers a focus event and verifies top placement. Unproven: on an installed app, Tab focus and the popup position against the first line of a wrapped trigger.",
-    "clears hovered-line coords when opened via focus":
-      "The renderer sends hover and focus notifications and checks that the focus open clears the hover anchor. Unproven: on an installed app, a hover on the second line followed by Tab, and the popup position against the first line.",
+      "The renderer delivers a focus event and verifies top placement. An installed Android app opens from Tab with the card 5 above the first of four lines (../device/popover-focus/lines.json, card-lines-focus). Unproven: that the installed check can fail. Its control changed the anchor width but not the y it reads.",
   },
   [detached]: {
     "keeps a default-open root open while a detached trigger migrates after the initial commit":
@@ -124,6 +120,31 @@ dedicatedCases[rootFile]["hover-overlay-close-ownership.native.test.tsx"] = dedi
   title,
   platformEvidence: installedHover("card-escape"),
 }));
+
+// Wrapped-line geometry measured on an installed Android app (../device/popover-focus/lines.json).
+for (const [file, mappings] of Object.entries(dedicatedCases)) {
+  if (file !== positionerFile) continue;
+  for (const entries of Object.values(mappings)) {
+    for (const [index, entry] of entries.entries()) {
+      const title = typeof entry === "string" ? entry : entry.title;
+      const scene = {
+        "keeps the popup aligned after page scroll": "card-lines-scroll",
+        "clears hovered-line coords when opened via focus": "card-lines-hover-focus",
+      }[title.split(" › ").at(-1)];
+      if (scene) {
+        entries[index] = {
+          title,
+          platformEvidence: {
+            platform: "androidFabric",
+            status: "passed",
+            receipt: "../device/popover-focus/lines.json",
+            scene,
+          },
+        };
+      }
+    }
+  }
+}
 
 const nativeContracts = {
   [geometry]: {
