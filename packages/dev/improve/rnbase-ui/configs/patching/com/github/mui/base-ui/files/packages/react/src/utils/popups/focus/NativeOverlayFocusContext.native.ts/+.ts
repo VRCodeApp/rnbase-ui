@@ -184,7 +184,16 @@ export function getPreviousNativeOverlayFocus(event: { nativeEvent: object }) {
 }
 
 export function wasLastNativeOverlayFocus(scope: NativeOverlayFocusScope, target: NativeFocusTarget) {
-  return lastCapturedFocus.get(scope) === target;
+  const last = lastCapturedFocus.get(scope);
+  return last != null && (last === target || last.contains?.(target) === true);
+}
+
+export function getLastNativeOverlayFocus(
+  scope: NativeOverlayFocusScope,
+  target: unknown,
+): NativeFocusTarget | null {
+  const last = lastCapturedFocus.get(scope);
+  return last && (last === target || last.contains?.(target)) ? last : null;
 }
 
 export function useNativeInitialFocusRef(

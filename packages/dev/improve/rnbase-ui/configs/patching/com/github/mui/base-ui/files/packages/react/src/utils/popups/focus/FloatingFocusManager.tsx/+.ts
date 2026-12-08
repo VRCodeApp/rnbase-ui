@@ -373,6 +373,7 @@ import {
   deferNativeOverlayFocus,
   firstNativePopupInitialFocus,
   getClosedNativeOverlayTrigger,
+  getLastNativeOverlayFocus,
   getNativeParentModalFocus,
   getNativeFocusTarget,
   getNativeReferenceFocusTarget,
@@ -382,7 +383,6 @@ import {
   NativeOverlayFocusContext,
   recordNativeItemClose,
   subscribeNativeOverlayFocus,
-  wasLastNativeOverlayFocus,
   type NativeOverlayFocusScope,
   type NativeFocusTarget,
 } from "./NativeOverlayFocusContext.native";
@@ -475,12 +475,15 @@ export function useRestoreNativePopupFocusOnRemoval(
     const popup = getNativeFocusTarget(event.currentTarget);
     const focused = getNativeFocusTarget(TextInput.State.currentlyFocusedInput() ?? scope?.current.focused);
     const pressed = getNativeFocusTarget(event.target);
-    // Android can enter touch mode and blur the pressed View before React receives pointerdown.
-    const active = focused ?? (Platform.OS === "android" && scope && pressed &&
-      wasLastNativeOverlayFocus(scope.current, pressed) ? pressed : null);
+    // Android can enter touch mode and blur the pressed View before React receives pointerdown,
+    // and Fabric delivers pointerdown on a child Text inside the focused Button.
+    const active = focused ?? (Platform.OS === "android" && scope
+      ? getLastNativeOverlayFocus(scope.current, pressed ?? event.target)
+      : null);
     const pointer = event.nativeEvent;
     if (isPopover && pointer?.pointerType === "mouse" && typeof pointer.pointerId === "number") {
-      mousePress.current = active && active === pressed && active !== popup
+      mousePress.current = active && active !== popup &&
+          (active === event.target || active === pressed || active.contains?.(event.target))
         ? { target: active, pointerId: pointer.pointerId }
         : null;
     }
@@ -500,7 +503,7 @@ export function useRestoreNativePopupFocusOnRemoval(
       const popupTag = isPopover && popoverFocus ? nativeHardwareMenuTag(popup as HTMLElement) : null;
       const scoped = popupTag != null
         ? popoverFocus?.focus(popupTag, popupTag)
-        : focusNativeDialogTarget(store, popup as HTMLElement, popup);
+        : focusNativeDialogTarget(store, popup as HTMLElement, popup, true);
       focusNativeOverlayTarget(popup, scoped);
     };
     frame.request(() => restore(3));
