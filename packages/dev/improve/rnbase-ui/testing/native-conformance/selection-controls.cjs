@@ -93,6 +93,14 @@ function scrollbarWheelTitle(title) {
   return `<ScrollArea.Scrollbar /> › wheel › ${title}`;
 }
 
+/** The installed receipt for the NumberField paste and OTP iPhone modules. */
+const iosTextModulesEvidence = (scene, platform = "ios-fabric-27.2") => ({
+  platform,
+  status: "passed",
+  receipt: "../device/ios-text-modules/observations.json",
+  scene,
+});
+
 function otpPasteEvidence(part, line) {
   return {
     platform: "android-jvm-api-35",
@@ -1856,7 +1864,12 @@ const dedicatedCases = {
     ],
     "number-field-input.native.test.tsx": [
       "<NumberField /> › typing behavior (parseable changes) › does not fire onValueChange for non-numeric composition/partial input",
-      "<NumberField /> › integration: exotic inputs and IME › pastes %s numerals through the input contract",
+      {
+        title:
+          "<NumberField /> › integration: exotic inputs and IME › pastes %s numerals through the input contract",
+        line: 2686,
+        platformEvidence: iosTextModulesEvidence("number", "android-and-ios-fabric"),
+      },
       "<NumberField /> › pasting › should allow pasting a valid number",
       "<NumberField /> › pasting › should not allow pasting an invalid number",
       "<NumberField /> › pasting at the caret › ignores a paste that does not parse to a number",
@@ -2403,13 +2416,14 @@ const behaviorResiduals = [
     line: 235,
     title: "<OTPField.Input /> › ignores keyboard commands while a composition is buffered",
     remaining:
-      "Stock Android InputConnection erases marked a in same-message and later-message batches. The opt-in editor bridge identifies the deferred Backspace and preserves 12 and focus on slot three. Independent Backspace removes 2 once, including a keyless replacement and fresh edits within the open batch. The retained iOS Fabric receipt shows the mark clearing with zero callbacks. Installed Android transport, release builds, OEM keyboards and browser key ordering remain open.",
+      "Stock Android InputConnection erases marked a in same-message and later-message batches. The opt-in editor bridge identifies the deferred Backspace and preserves 12 and focus on slot three. Independent Backspace removes 2 once, including a keyless replacement and fresh edits within the open batch. An ordinarily autolinked iPhone app keeps slot three focused with no callback while a HID Backspace deletes UIKit marked text. Installed Android transport, release builds, OEM keyboards and browser key ordering remain open.",
     platformEvidence: {
       platform: "android-jvm-api-35",
       status: "passed",
       nativeFile: "otp-editor-window.native.test.tsx",
       receipt: "android-focus-scope/otp-split-composition.ndjson",
       scenes: ["input-235-together", "input-235-split"],
+      ios: iosTextModulesEvidence("otp-235"),
     },
   },
   {
@@ -2418,23 +2432,24 @@ const behaviorResiduals = [
     title:
       "<OTPField.Input /> › commits an IME composition once on compositionend instead of per intermediate change",
     remaining:
-      "In both mounted Android key profiles the first stock editor holds d, dd and ddd with zero callbacks. Finishing the unchanged mark commits ddd once, fills the first three slots and focuses slot four. The retained UIKit receipt matches that sequence. Camoufox verifies the dispatched non-Android DOM events. Installed Fabric and OS keyboard delivery remain open.",
+      "In both mounted Android key profiles the first stock editor holds d, dd and ddd with zero callbacks. Finishing the unchanged mark commits ddd once, fills the first three slots and focuses slot four. An ordinarily autolinked iPhone app matches the whole sequence with UIKit marked text. Camoufox verifies the dispatched non-Android DOM events. Installed Android Fabric and OS keyboard delivery remain open.",
     platformEvidence: {
       platform: "android-jvm-api-35",
       status: "passed",
       nativeFile: "otp-editor-window.native.test.tsx",
       receipt: "android-focus-scope/otp-android-marked-policy.ndjson",
       scene: "input-174",
+      ios: iosTextModulesEvidence("otp-174"),
     },
   },
   ...[
     [
       "reports characters rejected from a committed IME composition",
-      "The packed Android OTP and iOS Fabric OTP buffer 1a without callbacks. Finishing the composition reports 1a as invalid once, commits 1 once and focuses slot two. The iPhone simulator used UIKit marked text. Installed IME delivery and Safari composition events remain open.",
+      "The packed Android OTP and an ordinarily autolinked iPhone app buffer 1a without callbacks. Finishing the composition reports 1a as invalid once, commits 1 once and focuses slot two. The iPhone used UIKit marked text. Installed Android Fabric, OS keyboard delivery and Safari composition events remain open.",
     ],
     [
       "does not commit a composition that ends after the field becomes $prop",
-      "The Android renderer buffered abc and iOS Fabric buffered a in slot one. Switching to disabled or readOnly cleared the marked input on iOS. Finishing after either transition left six empty slots and zero value callbacks on both. Installed IME delivery and browser composition events remain open.",
+      "The Android renderer and an ordinarily autolinked iPhone app buffer abc in slot one. Finishing after the field becomes disabled or readOnly leaves six empty slots with zero value callbacks. Installed Android Fabric, OS keyboard delivery and browser composition events remain open.",
     ],
     [
       "selects the slot value on mousedown",
@@ -2475,6 +2490,12 @@ const behaviorResiduals = [
     title: "<OTPField.Input /> › " + title,
     remaining,
     ...(scene && { platformEvidence: otpLabelEvidence(scene) }),
+    ...(title === "reports characters rejected from a committed IME composition" && {
+      platformEvidence: iosTextModulesEvidence("otp-206"),
+    }),
+    ...(title === "does not commit a composition that ends after the field becomes $prop" && {
+      platformEvidence: iosTextModulesEvidence("otp-270-disabled"),
+    }),
   })),
   {
     file: "src/otp-field/input/OTPFieldInput.android.test.tsx",
@@ -2700,12 +2721,6 @@ const behaviorResiduals = [
       "The iPhone displayed NaN before and after blur with no change or commit. The original also checks a React DOM warning about the NaN value attribute.",
   },
   ...[
-    [
-      2686,
-      "integration: exotic inputs and IME › pastes %s numerals through the input contract",
-      "Mounted Android API 35 and the retained iPhone both replay the four clipboard strings over the selected zero, retain the source glyphs while focused, and report 123 once as input-paste. The iPhone route requires classifyNativePaste and the version-matched Fabric module, dynamically loaded for this replay. The retained binary alone reports input-change. Installed Android Fabric and an installed ordinarily linked iOS consumer remain open.",
-      ["2686-Persian", "2686-Arabic-Indic", "2686-fullwidth", "2686-Han"],
-    ],
     [
       2965,
       "pasting at the caret › does not paste into a readOnly field",

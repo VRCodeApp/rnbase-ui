@@ -1,0 +1,1234 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "packageSource": "73fae7b3f10dd7b3 (parent), and the same plus the three iOS module fixes committed with this receipt",
+  "hosts": {
+    "ios": {
+      "device": "iPhone 17e simulator, iOS 27.2",
+      "reactNative": "0.88.1 Fabric debug, ordinary CocoaPods autolinking",
+      "appDylibSha256": {
+        "parent": "b20ee3a5c13a6953227ba87db4fd5779165ac473d6e6b37e3a2cae06c3b2b086",
+        "fixed": "59d4985174161b4809856caf380b8afe1dee985884f0f1c39d77d62692c655e4"
+      },
+      "input": "XCTest taps and HID keys through idb_companion. A probe dylib reads the UIKit editors, sets the pasteboard, selects text and sets or ends marked text."
+    },
+    "android": {
+      "device": "API 36 emulator",
+      "reactNative": "0.88.1 Fabric debug",
+      "appSha256": "cd756fa830ef9de979ed4a82865fbf62e2337bb15fde854ad425f8431bc87f71",
+      "input": "adb mouse taps and Ctrl+A, Ctrl+V key combinations"
+    }
+  },
+  "upstreamCases": {
+    "number": "number-field/root/NumberFieldRoot.test.tsx:2686",
+    "otp-174": "otp-field/input/OTPFieldInput.test.tsx:174",
+    "otp-206": "otp-field/input/OTPFieldInput.test.tsx:206",
+    "otp-235": "otp-field/input/OTPFieldInput.test.tsx:235",
+    "otp-270-disabled": "otp-field/input/OTPFieldInput.test.tsx:270",
+    "otp-270-readonly": "otp-field/input/OTPFieldInput.test.tsx:270",
+    "otp-paste": "otp-field/root/OTPFieldRoot.test.tsx:440",
+    "otp-paste-autofocus": "no upstream case; paste into an autofocused slot"
+  },
+  "ios": {
+    "parent": {
+      "packages": {
+        "react": "734f21086f4025c6833ce48ee72dd50e09b624223cf732eb87ee724d03acacb1",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedFixtureSha256": "f9579cce442d25bf0545cce4046d81c5280c23d559deec5fe0a8fd78a0f9f785",
+      "servedModules": {
+        "number-field/input/useNativeNumberFieldInput.native.js": "3125bf801943c6f342e041041fccf51fc18ba80cec14f394caa4a1f0f0930e34",
+        "otp-field/input/OTPFieldInput.native.js": "bcd86305ca4978d2cb2dca1da29135ed70c796bebb71765b7cd360cc78c38bfc",
+        "otp-field/root/nativeOTPFocus.native.js": "e2cd9be6d0a51a8332dc5f6ebb3c2626c509236baf3a10c732e8fdb24ec39651"
+      },
+      "scenes": {
+        "number": {
+          "steps": [
+            {
+              "action": "tap reset"
+            },
+            {
+              "action": "tap number"
+            },
+            {
+              "step": "Persian focused",
+              "focus": "number",
+              "slots": [],
+              "number": "0",
+              "marked": [],
+              "pasteDelegates": [],
+              "calls": {}
+            },
+            {
+              "action": "select-all"
+            },
+            {
+              "action": "copy",
+              "text": "۱۲۳"
+            },
+            {
+              "action": "HID 25 --meta"
+            }
+          ],
+          "status": "failed",
+          "failure": "Persian pasted: expected {'number': '۱۲۳'} {'change': [{'value': 123, 'reason': 'input-paste'}]}, observed {'number': '۱۲۳'} {'change': [{'value': 123, 'reason': 'input-change'}]}",
+          "callbacks": [
+            {
+              "event": "change",
+              "value": 123,
+              "reason": "input-change"
+            }
+          ]
+        },
+        "otp-174": {
+          "steps": [
+            {
+              "action": "tap slot-0"
+            },
+            {
+              "action": "mark",
+              "text": "d"
+            },
+            {
+              "action": "mark",
+              "text": "dd"
+            },
+            {
+              "action": "mark",
+              "text": "ddd"
+            }
+          ],
+          "status": "failed",
+          "failure": "composing: expected {'slots': ['ddd', '', '', '', '', ''], 'marked': ['slot-0']} {'change': []}, observed {'slots': ['d', 'd', 'd', 'd', 'd', 'd'], 'marked': ['slot-0']} {'change': [{'value': 'd', 'reason': 'input-change'}, {'value': 'ddd', 'reason': 'input-change'}, {'value': 'dddddd', 'reason': 'input-change'}]}",
+          "callbacks": [
+            {
+              "event": "change",
+              "value": "d",
+              "reason": "input-change"
+            },
+            {
+              "event": "change",
+              "value": "ddd",
+              "reason": "input-change"
+            },
+            {
+              "event": "change",
+              "value": "dddddd",
+              "reason": "input-change"
+            },
+            {
+              "event": "complete",
+              "value": "dddddd",
+              "reason": "input-change"
+            }
+          ]
+        },
+        "otp-206": {
+          "steps": [
+            {
+              "action": "tap slot-0"
+            },
+            {
+              "action": "mark",
+              "text": "1a"
+            }
+          ],
+          "status": "failed",
+          "failure": "composing: expected {'slots': ['1a', '', '', '', '', '']} {'change': [], 'invalid': []}, observed {'slots': ['1', '', '', '', '', '']} {'change': [{'value': '1', 'reason': 'input-change'}], 'invalid': [{'value': '1a', 'reason': 'input-change'}]}",
+          "callbacks": [
+            {
+              "event": "invalid",
+              "value": "1a",
+              "reason": "input-change"
+            },
+            {
+              "event": "change",
+              "value": "1",
+              "reason": "input-change"
+            }
+          ]
+        },
+        "otp-235": {
+          "steps": [
+            {
+              "action": "tap slot-2"
+            },
+            {
+              "action": "mark",
+              "text": "a"
+            }
+          ],
+          "status": "failed",
+          "failure": "composing: expected {'slots': ['1', '2', 'a', '', '', ''], 'focus': 'slot-2'} {'change': []}, observed {'slots': ['1', '2', 'a', '', '', ''], 'focus': 'slot-3'} {'change': [{'value': '12a', 'reason': 'input-change'}]}",
+          "callbacks": [
+            {
+              "event": "change",
+              "value": "12a",
+              "reason": "input-change"
+            }
+          ]
+        },
+        "otp-270-disabled": {
+          "steps": [
+            {
+              "action": "tap slot-0"
+            },
+            {
+              "action": "mark",
+              "text": "abc"
+            }
+          ],
+          "status": "failed",
+          "failure": "composing: expected {'slots': ['abc', '', '', '', '', '']} {'change': []}, observed {'slots': ['a', 'b', 'c', '', '', '']} {'change': [{'value': 'abc', 'reason': 'input-change'}]}",
+          "callbacks": [
+            {
+              "event": "change",
+              "value": "abc",
+              "reason": "input-change"
+            }
+          ]
+        },
+        "otp-270-readonly": {
+          "steps": [
+            {
+              "action": "tap slot-0"
+            },
+            {
+              "action": "mark",
+              "text": "abc"
+            }
+          ],
+          "status": "failed",
+          "failure": "composing: expected {'slots': ['abc', '', '', '', '', '']} {'change': []}, observed {'slots': ['a', 'b', 'c', '', '', '']} {'change': [{'value': 'abc', 'reason': 'input-change'}]}",
+          "callbacks": [
+            {
+              "event": "change",
+              "value": "abc",
+              "reason": "input-change"
+            }
+          ]
+        },
+        "otp-paste": {
+          "steps": [
+            {
+              "action": "tap slot-0"
+            },
+            {
+              "step": "focused",
+              "focus": "slot-0",
+              "slots": ["", "", "", "", "", ""],
+              "number": null,
+              "marked": [],
+              "pasteDelegates": ["RnbaseOtpPaste"],
+              "calls": {}
+            },
+            {
+              "action": "copy",
+              "text": "123456"
+            },
+            {
+              "action": "HID 25 --meta"
+            },
+            {
+              "step": "pasted",
+              "focus": "slot-5",
+              "slots": ["1", "2", "3", "4", "5", "6"],
+              "number": null,
+              "marked": [],
+              "pasteDelegates": ["RnbaseOtpPaste"],
+              "calls": {
+                "change": [
+                  {
+                    "value": "123456",
+                    "reason": "input-paste"
+                  }
+                ],
+                "complete": [
+                  {
+                    "value": "123456",
+                    "reason": "input-paste"
+                  }
+                ]
+              }
+            }
+          ],
+          "status": "passed",
+          "callbacks": [
+            {
+              "event": "change",
+              "value": "123456",
+              "reason": "input-paste"
+            },
+            {
+              "event": "complete",
+              "value": "123456",
+              "reason": "input-paste"
+            }
+          ]
+        },
+        "otp-paste-autofocus": {
+          "steps": [
+            {
+              "step": "autofocused",
+              "focus": "slot-0",
+              "slots": ["", "", "", "", "", ""],
+              "number": null,
+              "marked": [],
+              "pasteDelegates": ["RnbaseOtpPaste"],
+              "calls": {}
+            },
+            {
+              "action": "copy",
+              "text": "123456"
+            },
+            {
+              "action": "HID 25 --meta"
+            },
+            {
+              "step": "pasted",
+              "focus": "slot-5",
+              "slots": ["1", "2", "3", "4", "5", "6"],
+              "number": null,
+              "marked": [],
+              "pasteDelegates": ["RnbaseOtpPaste"],
+              "calls": {
+                "change": [
+                  {
+                    "value": "123456",
+                    "reason": "input-paste"
+                  }
+                ],
+                "complete": [
+                  {
+                    "value": "123456",
+                    "reason": "input-paste"
+                  }
+                ]
+              }
+            }
+          ],
+          "status": "passed",
+          "callbacks": [
+            {
+              "event": "change",
+              "value": "123456",
+              "reason": "input-paste"
+            },
+            {
+              "event": "complete",
+              "value": "123456",
+              "reason": "input-paste"
+            }
+          ]
+        }
+      }
+    },
+    "parentPasteWithPresenterReading": {
+      "packages": {
+        "react": "734f21086f4025c6833ce48ee72dd50e09b624223cf732eb87ee724d03acacb1",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedFixtureSha256": "f9579cce442d25bf0545cce4046d81c5280c23d559deec5fe0a8fd78a0f9f785",
+      "servedModules": {
+        "number-field/input/useNativeNumberFieldInput.native.js": "3125bf801943c6f342e041041fccf51fc18ba80cec14f394caa4a1f0f0930e34",
+        "otp-field/input/OTPFieldInput.native.js": "bcd86305ca4978d2cb2dca1da29135ed70c796bebb71765b7cd360cc78c38bfc",
+        "otp-field/root/nativeOTPFocus.native.js": "e2cd9be6d0a51a8332dc5f6ebb3c2626c509236baf3a10c732e8fdb24ec39651"
+      },
+      "scenes": {
+        "otp-paste": {
+          "steps": [
+            {
+              "action": "tap slot-0"
+            },
+            {
+              "step": "focused",
+              "focus": "slot-0",
+              "slots": ["", "", "", "", "", ""],
+              "number": null,
+              "marked": [],
+              "pasteDelegates": ["RnbaseOtpPaste"],
+              "presenterAttached": [0],
+              "calls": {}
+            },
+            {
+              "action": "copy",
+              "text": "123456"
+            },
+            {
+              "action": "HID 25 --meta"
+            },
+            {
+              "step": "pasted",
+              "focus": "slot-5",
+              "slots": ["1", "2", "3", "4", "5", "6"],
+              "number": null,
+              "marked": [],
+              "pasteDelegates": ["RnbaseOtpPaste"],
+              "presenterAttached": [0],
+              "calls": {
+                "change": [
+                  {
+                    "value": "123456",
+                    "reason": "input-paste"
+                  }
+                ],
+                "complete": [
+                  {
+                    "value": "123456",
+                    "reason": "input-paste"
+                  }
+                ]
+              }
+            }
+          ],
+          "status": "passed",
+          "callbacks": [
+            {
+              "event": "change",
+              "value": "123456",
+              "reason": "input-paste"
+            },
+            {
+              "event": "complete",
+              "value": "123456",
+              "reason": "input-paste"
+            }
+          ]
+        },
+        "otp-paste-autofocus": {
+          "steps": [
+            {
+              "step": "autofocused",
+              "focus": "slot-0",
+              "slots": ["", "", "", "", "", ""],
+              "number": null,
+              "marked": [],
+              "pasteDelegates": ["RnbaseOtpPaste"],
+              "presenterAttached": [0],
+              "calls": {}
+            },
+            {
+              "action": "copy",
+              "text": "123456"
+            },
+            {
+              "action": "HID 25 --meta"
+            },
+            {
+              "step": "pasted",
+              "focus": "slot-5",
+              "slots": ["1", "2", "3", "4", "5", "6"],
+              "number": null,
+              "marked": [],
+              "pasteDelegates": ["RnbaseOtpPaste"],
+              "presenterAttached": [0],
+              "calls": {
+                "change": [
+                  {
+                    "value": "123456",
+                    "reason": "input-paste"
+                  }
+                ],
+                "complete": [
+                  {
+                    "value": "123456",
+                    "reason": "input-paste"
+                  }
+                ]
+              }
+            }
+          ],
+          "status": "passed",
+          "callbacks": [
+            {
+              "event": "change",
+              "value": "123456",
+              "reason": "input-paste"
+            },
+            {
+              "event": "complete",
+              "value": "123456",
+              "reason": "input-paste"
+            }
+          ]
+        }
+      }
+    },
+    "fixed": {
+      "packages": {
+        "react": "75399cb040a440d87728dc9037448946926022558bb6b3e984b9af1c7b843df6",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedFixtureSha256": "f9579cce442d25bf0545cce4046d81c5280c23d559deec5fe0a8fd78a0f9f785",
+      "servedModules": {
+        "number-field/input/useNativeNumberFieldInput.native.js": "3125bf801943c6f342e041041fccf51fc18ba80cec14f394caa4a1f0f0930e34",
+        "otp-field/input/OTPFieldInput.native.js": "bcd86305ca4978d2cb2dca1da29135ed70c796bebb71765b7cd360cc78c38bfc",
+        "otp-field/root/nativeOTPFocus.native.js": "e2cd9be6d0a51a8332dc5f6ebb3c2626c509236baf3a10c732e8fdb24ec39651"
+      },
+      "scenes": {
+        "number": {
+          "steps": [
+            {
+              "action": "tap reset"
+            },
+            {
+              "action": "tap number"
+            },
+            {
+              "step": "Persian focused",
+              "focus": "number",
+              "slots": [],
+              "number": "0",
+              "marked": [],
+              "pasteDelegates": ["RnbaseNumberPasteDelegate"],
+              "presenterAttached": [],
+              "calls": {}
+            },
+            {
+              "action": "select-all"
+            },
+            {
+              "action": "copy",
+              "text": "۱۲۳"
+            },
+            {
+              "action": "HID 25 --meta"
+            },
+            {
+              "step": "Persian pasted",
+              "focus": "number",
+              "slots": [],
+              "number": "۱۲۳",
+              "marked": [],
+              "pasteDelegates": ["RnbaseNumberPasteDelegate"],
+              "presenterAttached": [],
+              "calls": {
+                "change": [
+                  {
+                    "value": 123,
+                    "reason": "input-paste"
+                  }
+                ]
+              }
+            },
+            {
+              "action": "tap reset"
+            },
+            {
+              "action": "tap number"
+            },
+            {
+              "step": "Arabic-Indic focused",
+              "focus": "number",
+              "slots": [],
+              "number": "0",
+              "marked": [],
+              "pasteDelegates": ["RnbaseNumberPasteDelegate"],
+              "presenterAttached": [],
+              "calls": {}
+            },
+            {
+              "action": "select-all"
+            },
+            {
+              "action": "copy",
+              "text": "١٢٣"
+            },
+            {
+              "action": "HID 25 --meta"
+            },
+            {
+              "step": "Arabic-Indic pasted",
+              "focus": "number",
+              "slots": [],
+              "number": "١٢٣",
+              "marked": [],
+              "pasteDelegates": ["RnbaseNumberPasteDelegate"],
+              "presenterAttached": [],
+              "calls": {
+                "change": [
+                  {
+                    "value": 123,
+                    "reason": "input-paste"
+                  },
+                  {
+                    "value": 123,
+                    "reason": "input-paste"
+                  }
+                ]
+              }
+            },
+            {
+              "action": "tap reset"
+            },
+            {
+              "action": "tap number"
+            },
+            {
+              "step": "fullwidth focused",
+              "focus": "number",
+              "slots": [],
+              "number": "0",
+              "marked": [],
+              "pasteDelegates": ["RnbaseNumberPasteDelegate"],
+              "presenterAttached": [],
+              "calls": {}
+            },
+            {
+              "action": "select-all"
+            },
+            {
+              "action": "copy",
+              "text": "１２３"
+            },
+            {
+              "action": "HID 25 --meta"
+            },
+            {
+              "step": "fullwidth pasted",
+              "focus": "number",
+              "slots": [],
+              "number": "１２３",
+              "marked": [],
+              "pasteDelegates": ["RnbaseNumberPasteDelegate"],
+              "presenterAttached": [],
+              "calls": {
+                "change": [
+                  {
+                    "value": 123,
+                    "reason": "input-paste"
+                  },
+                  {
+                    "value": 123,
+                    "reason": "input-paste"
+                  },
+                  {
+                    "value": 123,
+                    "reason": "input-paste"
+                  }
+                ]
+              }
+            },
+            {
+              "action": "tap reset"
+            },
+            {
+              "action": "tap number"
+            },
+            {
+              "step": "Han focused",
+              "focus": "number",
+              "slots": [],
+              "number": "0",
+              "marked": [],
+              "pasteDelegates": ["RnbaseNumberPasteDelegate"],
+              "presenterAttached": [],
+              "calls": {}
+            },
+            {
+              "action": "select-all"
+            },
+            {
+              "action": "copy",
+              "text": "一二三"
+            },
+            {
+              "action": "HID 25 --meta"
+            },
+            {
+              "step": "Han pasted",
+              "focus": "number",
+              "slots": [],
+              "number": "一二三",
+              "marked": [],
+              "pasteDelegates": ["RnbaseNumberPasteDelegate"],
+              "presenterAttached": [],
+              "calls": {
+                "change": [
+                  {
+                    "value": 123,
+                    "reason": "input-paste"
+                  },
+                  {
+                    "value": 123,
+                    "reason": "input-paste"
+                  },
+                  {
+                    "value": 123,
+                    "reason": "input-paste"
+                  },
+                  {
+                    "value": 123,
+                    "reason": "input-paste"
+                  }
+                ]
+              }
+            }
+          ],
+          "status": "passed",
+          "callbacks": [
+            {
+              "event": "change",
+              "value": 123,
+              "reason": "input-paste"
+            },
+            {
+              "event": "change",
+              "value": 123,
+              "reason": "input-paste"
+            },
+            {
+              "event": "change",
+              "value": 123,
+              "reason": "input-paste"
+            },
+            {
+              "event": "change",
+              "value": 123,
+              "reason": "input-paste"
+            }
+          ]
+        },
+        "otp-174": {
+          "steps": [
+            {
+              "action": "tap slot-0"
+            },
+            {
+              "action": "mark",
+              "text": "d"
+            },
+            {
+              "action": "mark",
+              "text": "dd"
+            },
+            {
+              "action": "mark",
+              "text": "ddd"
+            },
+            {
+              "step": "composing",
+              "focus": "slot-0",
+              "slots": ["ddd", "", "", "", "", ""],
+              "number": null,
+              "marked": ["slot-0"],
+              "pasteDelegates": ["RnbaseOtpPaste"],
+              "presenterAttached": [1],
+              "calls": {
+                "change": []
+              }
+            },
+            {
+              "action": "unmark",
+              "editor": "slot-0"
+            },
+            {
+              "step": "finished",
+              "focus": "slot-3",
+              "slots": ["d", "d", "d", "", "", ""],
+              "number": null,
+              "marked": [],
+              "pasteDelegates": ["RnbaseOtpPaste"],
+              "presenterAttached": [1],
+              "calls": {
+                "change": [
+                  {
+                    "value": "ddd",
+                    "reason": "input-change"
+                  }
+                ]
+              }
+            }
+          ],
+          "status": "passed",
+          "callbacks": [
+            {
+              "event": "change",
+              "value": "ddd",
+              "reason": "input-change"
+            }
+          ]
+        },
+        "otp-206": {
+          "steps": [
+            {
+              "action": "tap slot-0"
+            },
+            {
+              "action": "mark",
+              "text": "1a"
+            },
+            {
+              "step": "composing",
+              "focus": "slot-0",
+              "slots": ["1a", "", "", "", "", ""],
+              "number": null,
+              "marked": ["slot-0"],
+              "pasteDelegates": ["RnbaseOtpPaste"],
+              "presenterAttached": [1],
+              "calls": {
+                "change": [],
+                "invalid": []
+              }
+            },
+            {
+              "action": "unmark",
+              "editor": "slot-0"
+            },
+            {
+              "step": "finished",
+              "focus": "slot-1",
+              "slots": ["1", "", "", "", "", ""],
+              "number": null,
+              "marked": [],
+              "pasteDelegates": ["RnbaseOtpPaste"],
+              "presenterAttached": [1],
+              "calls": {
+                "invalid": [
+                  {
+                    "value": "1a",
+                    "reason": "input-change"
+                  }
+                ],
+                "change": [
+                  {
+                    "value": "1",
+                    "reason": "input-change"
+                  }
+                ]
+              }
+            }
+          ],
+          "status": "passed",
+          "callbacks": [
+            {
+              "event": "change",
+              "value": "1",
+              "reason": "input-change"
+            },
+            {
+              "event": "invalid",
+              "value": "1a",
+              "reason": "input-change"
+            }
+          ]
+        },
+        "otp-235": {
+          "steps": [
+            {
+              "action": "tap slot-2"
+            },
+            {
+              "action": "mark",
+              "text": "a"
+            },
+            {
+              "step": "composing",
+              "focus": "slot-2",
+              "slots": ["1", "2", "a", "", "", ""],
+              "number": null,
+              "marked": ["slot-2"],
+              "pasteDelegates": ["RnbaseOtpPaste"],
+              "presenterAttached": [1],
+              "calls": {
+                "change": []
+              }
+            },
+            {
+              "action": "HID 42"
+            },
+            {
+              "step": "Backspace",
+              "focus": "slot-2",
+              "slots": ["1", "2", "", "", "", ""],
+              "number": null,
+              "marked": [],
+              "pasteDelegates": ["RnbaseOtpPaste"],
+              "presenterAttached": [1],
+              "calls": {
+                "change": []
+              }
+            }
+          ],
+          "status": "passed",
+          "callbacks": []
+        },
+        "otp-270-disabled": {
+          "steps": [
+            {
+              "action": "tap slot-0"
+            },
+            {
+              "action": "mark",
+              "text": "abc"
+            },
+            {
+              "step": "composing",
+              "focus": "slot-0",
+              "slots": ["abc", "", "", "", "", ""],
+              "number": null,
+              "marked": ["slot-0"],
+              "pasteDelegates": ["RnbaseOtpPaste"],
+              "presenterAttached": [1],
+              "calls": {
+                "change": []
+              }
+            },
+            {
+              "action": "tap lock"
+            },
+            {
+              "action": "unmark",
+              "editor": "slot-0"
+            },
+            {
+              "step": "finished",
+              "focus": null,
+              "slots": ["", "", "", "", "", ""],
+              "number": null,
+              "marked": [],
+              "pasteDelegates": [],
+              "presenterAttached": [],
+              "calls": {
+                "change": []
+              }
+            }
+          ],
+          "status": "passed",
+          "callbacks": []
+        },
+        "otp-270-readonly": {
+          "steps": [
+            {
+              "action": "tap slot-0"
+            },
+            {
+              "action": "mark",
+              "text": "abc"
+            },
+            {
+              "step": "composing",
+              "focus": "slot-0",
+              "slots": ["abc", "", "", "", "", ""],
+              "number": null,
+              "marked": ["slot-0"],
+              "pasteDelegates": ["RnbaseOtpPaste"],
+              "presenterAttached": [1],
+              "calls": {
+                "change": []
+              }
+            },
+            {
+              "action": "tap lock"
+            },
+            {
+              "action": "unmark",
+              "editor": "slot-0"
+            },
+            {
+              "step": "finished",
+              "focus": null,
+              "slots": ["", "", "", "", "", ""],
+              "number": null,
+              "marked": [],
+              "pasteDelegates": [],
+              "presenterAttached": [],
+              "calls": {
+                "change": []
+              }
+            }
+          ],
+          "status": "passed",
+          "callbacks": []
+        },
+        "otp-paste": {
+          "steps": [
+            {
+              "action": "tap slot-0"
+            },
+            {
+              "step": "focused",
+              "focus": "slot-0",
+              "slots": ["", "", "", "", "", ""],
+              "number": null,
+              "marked": [],
+              "pasteDelegates": ["RnbaseOtpPaste"],
+              "presenterAttached": [1],
+              "calls": {}
+            },
+            {
+              "action": "copy",
+              "text": "123456"
+            },
+            {
+              "action": "HID 25 --meta"
+            },
+            {
+              "step": "pasted",
+              "focus": "slot-5",
+              "slots": ["1", "2", "3", "4", "5", "6"],
+              "number": null,
+              "marked": [],
+              "pasteDelegates": ["RnbaseOtpPaste"],
+              "presenterAttached": [1],
+              "calls": {
+                "change": [
+                  {
+                    "value": "123456",
+                    "reason": "input-paste"
+                  }
+                ],
+                "complete": [
+                  {
+                    "value": "123456",
+                    "reason": "input-paste"
+                  }
+                ]
+              }
+            }
+          ],
+          "status": "passed",
+          "callbacks": [
+            {
+              "event": "change",
+              "value": "123456",
+              "reason": "input-paste"
+            },
+            {
+              "event": "complete",
+              "value": "123456",
+              "reason": "input-paste"
+            }
+          ]
+        },
+        "otp-paste-autofocus": {
+          "steps": [
+            {
+              "step": "autofocused",
+              "focus": "slot-0",
+              "slots": ["", "", "", "", "", ""],
+              "number": null,
+              "marked": [],
+              "pasteDelegates": ["RnbaseOtpPaste"],
+              "presenterAttached": [1],
+              "calls": {}
+            },
+            {
+              "action": "copy",
+              "text": "123456"
+            },
+            {
+              "action": "HID 25 --meta"
+            },
+            {
+              "step": "pasted",
+              "focus": "slot-5",
+              "slots": ["1", "2", "3", "4", "5", "6"],
+              "number": null,
+              "marked": [],
+              "pasteDelegates": ["RnbaseOtpPaste"],
+              "presenterAttached": [1],
+              "calls": {
+                "change": [
+                  {
+                    "value": "123456",
+                    "reason": "input-paste"
+                  }
+                ],
+                "complete": [
+                  {
+                    "value": "123456",
+                    "reason": "input-paste"
+                  }
+                ]
+              }
+            }
+          ],
+          "status": "passed",
+          "callbacks": [
+            {
+              "event": "change",
+              "value": "123456",
+              "reason": "input-paste"
+            },
+            {
+              "event": "complete",
+              "value": "123456",
+              "reason": "input-paste"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "android": {
+    "matched": {
+      "packages": {
+        "react": "75399cb040a440d87728dc9037448946926022558bb6b3e984b9af1c7b843df6",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedFixtureSha256": "ae8eaa04dbedcbea405ce632a80f4c86de399818a062f7c17970b00f2298f8e8",
+      "servedModules": {
+        "number-field/input/useNativeNumberFieldInput.native.js": "3125bf801943c6f342e041041fccf51fc18ba80cec14f394caa4a1f0f0930e34",
+        "number-field/input/NumberFieldInput.native.js": "3c74b6310ba8f4b9f9a364fa1ee752657f300bc68bf3581376c408c4e78c2da5"
+      },
+      "scenes": {
+        "number": {
+          "steps": [
+            {
+              "action": "tap reset"
+            },
+            {
+              "action": "tap copy-Persian"
+            },
+            {
+              "action": "tap number"
+            },
+            {
+              "action": "Ctrl+A"
+            },
+            {
+              "action": "Ctrl+V"
+            },
+            {
+              "step": "Persian",
+              "number": "۱۲۳",
+              "change": {
+                "value": 123,
+                "reason": "input-paste"
+              }
+            },
+            {
+              "action": "tap reset"
+            },
+            {
+              "action": "tap copy-Arabic-Indic"
+            },
+            {
+              "action": "tap number"
+            },
+            {
+              "action": "Ctrl+A"
+            },
+            {
+              "action": "Ctrl+V"
+            },
+            {
+              "step": "Arabic-Indic",
+              "number": "١٢٣",
+              "change": {
+                "value": 123,
+                "reason": "input-paste"
+              }
+            },
+            {
+              "action": "tap reset"
+            },
+            {
+              "action": "tap copy-fullwidth"
+            },
+            {
+              "action": "tap number"
+            },
+            {
+              "action": "Ctrl+A"
+            },
+            {
+              "action": "Ctrl+V"
+            },
+            {
+              "step": "fullwidth",
+              "number": "１２３",
+              "change": {
+                "value": 123,
+                "reason": "input-paste"
+              }
+            },
+            {
+              "action": "tap reset"
+            },
+            {
+              "action": "tap copy-Han"
+            },
+            {
+              "action": "tap number"
+            },
+            {
+              "action": "Ctrl+A"
+            },
+            {
+              "action": "Ctrl+V"
+            },
+            {
+              "step": "Han",
+              "number": "一二三",
+              "change": {
+                "value": 123,
+                "reason": "input-paste"
+              }
+            }
+          ],
+          "status": "passed",
+          "callbacks": [
+            {
+              "value": 123,
+              "reason": "input-paste"
+            },
+            {
+              "value": 123,
+              "reason": "input-paste"
+            },
+            {
+              "value": 123,
+              "reason": "input-paste"
+            },
+            {
+              "value": 123,
+              "reason": "input-paste"
+            }
+          ]
+        }
+      }
+    },
+    "negativeControl": {
+      "change": "NumberField.Input omits onNumberFieldPaste",
+      "packages": {
+        "react": "dfaf65fa859d37687be3a041dfc83e1cb94a2ddafce617005e57322f41ed486d",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedFixtureSha256": "ae8eaa04dbedcbea405ce632a80f4c86de399818a062f7c17970b00f2298f8e8",
+      "servedModules": {
+        "number-field/input/useNativeNumberFieldInput.native.js": "3125bf801943c6f342e041041fccf51fc18ba80cec14f394caa4a1f0f0930e34",
+        "number-field/input/NumberFieldInput.native.js": "afa0bbfa469155ab027f4a589f3331925dba7e640102e8bc926444c70212c791"
+      },
+      "scenes": {
+        "number": {
+          "steps": [
+            {
+              "action": "tap reset"
+            },
+            {
+              "action": "tap copy-Persian"
+            },
+            {
+              "action": "tap number"
+            },
+            {
+              "action": "Ctrl+A"
+            },
+            {
+              "action": "Ctrl+V"
+            }
+          ],
+          "status": "failed",
+          "failure": "Persian: expected ۱۲۳ [{'value': 123, 'reason': 'input-paste'}], observed ۱۲۳ [{'value': 123, 'reason': 'input-change'}]",
+          "callbacks": [
+            {
+              "value": 123,
+              "reason": "input-change"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

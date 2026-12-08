@@ -1,0 +1,109 @@
+import * as React from "react";
+import { Platform, Pressable, Text, TurboModuleRegistry, View } from "react-native";
+import { NumberField } from "@rnbase-ui/react/number-field";
+import { OTPField } from "@rnbase-ui/react/otp-field";
+
+const collector = `http://${Platform.OS === "android" ? "10.0.2.2" : "localhost"}:8896`;
+const editor = { width: 44, height: 46, borderWidth: 1, marginRight: 3, textAlign: "center", color: "black" };
+const button = { padding: 10, borderWidth: 1, marginBottom: 6 };
+
+let scene = null;
+let sequence = 0;
+// Names this JavaScript runtime, so the replay never reads records from an earlier launch.
+const runtime = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function record(event, fields = {}) {
+  const body = JSON.stringify({ runtime, seq: ++sequence, scene, event, ...fields });
+  const send = (attempt) =>
+    fetch(collector, { method: "POST", body }).catch(() => attempt < 5 && setTimeout(send, 200, attempt + 1));
+  send(0);
+}
+const callback = (event) => (value, details) => record(event, { value, reason: details.reason });
+
+function Button({ id, onPress }) {
+  return (
+    <Pressable testID={id} accessibilityRole="button" onPress={onPress} style={button}>
+      <Text>{id}</Text>
+    </Pressable>
+  );
+}
+
+// NumberFieldRoot 2686.
+function Numbers() {
+  const [generation, setGeneration] = React.useState(0);
+  return (
+    <>
+      <Button id="reset" onPress={() => setGeneration(generation + 1)} />
+      <NumberField.Root key={generation} defaultValue={0} onValueChange={callback("change")}>
+        <NumberField.Input
+          testID="number"
+          classifyNativePaste
+          style={[editor, { width: 220 }]}
+          onFocus={() => record("focus", { generation })}
+        />
+      </NumberField.Root>
+    </>
+  );
+}
+
+function Otp({ lockable, autoFocus, ...props }) {
+  const [locked, setLocked] = React.useState(false);
+  return (
+    <>
+      {lockable && <Button id="lock" onPress={() => setLocked(true)} />}
+      <OTPField.Root
+        length={6}
+        {...props}
+        {...(lockable && { [lockable]: locked })}
+        onValueChange={callback("change")}
+        onValueInvalid={callback("invalid")}
+        onValueComplete={callback("complete")}
+        style={{ flexDirection: "row" }}
+      >
+        {Array.from({ length: 6 }, (_, index) => (
+          <OTPField.Input
+            key={index}
+            testID={"slot-" + index}
+            autoFocus={autoFocus && index === 0}
+            autoCorrect={false}
+            spellCheck={false}
+            style={editor}
+          />
+        ))}
+      </OTPField.Root>
+    </>
+  );
+}
+
+const alphanumeric = { validationType: "alphanumeric" };
+const scenes = {
+  number: () => <Numbers />,
+  "otp-174": () => <Otp {...alphanumeric} />,
+  "otp-206": () => <Otp />,
+  "otp-235": () => <Otp {...alphanumeric} defaultValue="12" />,
+  "otp-270-disabled": () => <Otp {...alphanumeric} lockable="disabled" />,
+  "otp-270-readonly": () => <Otp {...alphanumeric} lockable="readOnly" />,
+  "otp-paste": () => <Otp />,
+  "otp-paste-autofocus": () => <Otp autoFocus />,
+};
+
+export default function App() {
+  const [current, setScene] = React.useState(null);
+  scene = current;
+  React.useEffect(() => {
+    record("ready", { bundle: TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL });
+  }, [current]);
+  return (
+    <View style={{ flex: 1, paddingTop: 80, paddingHorizontal: 20, alignItems: "flex-start" }}>
+      {current === null ? (
+        Object.keys(scenes).map((name) => <Button key={name} id={"scene-" + name} onPress={() => setScene(name)} />)
+      ) : (
+        <>
+          <Text testID="trial-marker" accessibilityLabel={current}>
+            {current}
+          </Text>
+          {scenes[current]()}
+        </>
+      )}
+    </View>
+  );
+}

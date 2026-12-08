@@ -1,0 +1,53 @@
+import * as React from "react";
+import { Clipboard, Pressable, Text, TurboModuleRegistry, View } from "react-native";
+import { NumberField } from "@rnbase-ui/react/number-field";
+
+// NumberFieldRoot 2686 on installed Android. Records go to the same collector as the iPhone run.
+const collector = "http://10.0.2.2:8896";
+const numerals = { Persian: "۱۲۳", "Arabic-Indic": "١٢٣", fullwidth: "１２３", Han: "一二三" };
+const button = { padding: 10, borderWidth: 1, marginBottom: 6 };
+
+let sequence = 0;
+const runtime = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function record(event, fields = {}) {
+  const body = JSON.stringify({ runtime, seq: ++sequence, scene: "number", event, ...fields });
+  const send = (attempt) =>
+    fetch(collector, { method: "POST", body }).catch(() => attempt < 5 && setTimeout(send, 200, attempt + 1));
+  send(0);
+}
+
+function Button({ id, onPress }) {
+  return (
+    <Pressable testID={id} accessibilityLabel={id} accessibilityRole="button" onPress={onPress} style={button}>
+      <Text>{id}</Text>
+    </Pressable>
+  );
+}
+
+export default function App() {
+  const [generation, setGeneration] = React.useState(0);
+  React.useEffect(() => {
+    record("ready", { bundle: TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL });
+  }, []);
+  return (
+    <View style={{ flex: 1, paddingTop: 80, paddingHorizontal: 20, alignItems: "flex-start" }}>
+      <Button id="reset" onPress={() => setGeneration(generation + 1)} />
+      {Object.entries(numerals).map(([label, text]) => (
+        <Button key={label} id={"copy-" + label} onPress={() => Clipboard.setString(text)} />
+      ))}
+      <NumberField.Root
+        key={generation}
+        defaultValue={0}
+        onValueChange={(value, details) => record("change", { value, reason: details.reason })}
+      >
+        <NumberField.Input
+          testID="number"
+          classifyNativePaste
+          style={{ width: 220, height: 46, borderWidth: 1, color: "black" }}
+          onChangeText={(text) => record("text", { value: text })}
+          onFocus={() => record("focus")}
+        />
+      </NumberField.Root>
+    </View>
+  );
+}
