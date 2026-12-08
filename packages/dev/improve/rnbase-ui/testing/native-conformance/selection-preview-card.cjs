@@ -94,20 +94,20 @@ const behaviorResiduals = Object.entries(dedicatedCases).flatMap(([file, mapping
     }),
   ),
 );
-behaviorResiduals.push({
-  file: `src/${detached}`,
-  line: 271,
-  title: `${root} › multiple triggers within Root › should open again after escape when focusing another trigger`,
-  remaining:
-    "The renderer verifies the original trigger-to-trigger sequence. The API 35 Window closes a card whose editor held focus, leaves it closed when A regains focus, then moves focus from a separate button to B by Tab. B issues its own opening request and shows a new popup host. DOM focus and installed key delivery remain separate.",
-  platformEvidence: {
-    platform: "android-jvm-api-35",
-    status: "passed",
-    nativeFile: "hover-popup-dismissal-focus-window.native.test.tsx",
-    receipt: "android-focus-scope/hover-popup-dismissal-focus.md",
-    scene: "preview-card-veto",
-  },
-});
+dedicatedCases[detached][lifecycle] = detachedTitles.map((title) =>
+  title ===
+  `${root} › multiple triggers within Root › should open again after escape when focusing another trigger`
+    ? {
+        title,
+        platformEvidence: {
+          platform: "androidFabric",
+          status: "passed",
+          receipt: "../device/popover-focus/popover-focus.json",
+          scene: "card-two-triggers",
+        },
+      }
+    : title,
+);
 
 const nativeContracts = {
   [geometry]: {

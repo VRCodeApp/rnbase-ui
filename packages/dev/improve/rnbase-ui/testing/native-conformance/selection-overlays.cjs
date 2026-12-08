@@ -2505,7 +2505,7 @@ behaviorResiduals.push(
     title: `<${family}.Root /> › close requests › reports the active trigger for an Escape close`,
     line: family === "PreviewCard" ? 885 : 1688,
     remaining:
-      "The renderer checks BackHandler, and the API 35 Window checks one accepted Escape request against the original trigger ref. With a focused popup editor, the same trigger receives focus as the popup detaches and stays closed. A veto retains the editor and popup hosts. Literal DOM and installed key delivery remain separate.",
+      "The renderer checks BackHandler, and the API 35 Window checks one accepted Escape request against the original trigger ref. With a focused popup editor, the same trigger receives focus as the popup detaches and stays closed. A veto retains the editor and popup hosts. The original presses Escape on a defaultOpen popup while nothing holds focus. An installed Android app delivered no Escape to the popup in that state.",
     platformEvidence: {
       platform: "android-jvm-api-35",
       status: "passed",
@@ -2898,7 +2898,7 @@ behaviorResiduals.push({
   file: "src/popover/popup/PopoverPopup.test.tsx",
   title: "<Popover.Popup /> › focuses the popup when the active element becomes display:none",
   remaining:
-    "The stock Android API 35 Window focuses the original Hide button, blurs it on mouse down, and focuses the same Popover popup after mouse release hides the still-attached button. A button that stays visible and a later focus on the editor do not take this recovery path. The older retained Android API 36 observation moved focus to Open. Installed Fabric delivery of the repaired behavior and the original CSS display:none and DOM active element assertions remain open.",
+    "An installed Android app outside touch mode focuses the popup after a mouse press hides the focused button, in every run where the button first held focus. The original first asserts that opening focuses that button. In 6 of 12 launches Android's own default focus reached the trigger and the popup's initial focus did not replace it. See ../device/popover-focus/popover-focus.json.",
 });
 dedicatedCases[popoverGeometryFile] = {
   ...dedicatedCases[popoverGeometryFile],
@@ -3747,12 +3747,12 @@ const toolbarPopupKeyChecks = {
   "does not relay composite keys from the popup to the toolbar": {
     line: 210,
     remaining:
-      "The packed Android API 35 Window replay uses stock Tab, ArrowRight, and Enter through a public Toolbar and PortalHost in all three key configurations. Inside receives default focus and retains the same Window host through ArrowRight, while Last never takes focus. React DOM portal propagation and installed keyboard transport remain outside this replay.",
+      "The packed Android API 35 Window replay uses stock Tab, ArrowRight, and Enter through a public Toolbar and PortalHost in all three key configurations. Inside receives default focus and retains the same Window host through ArrowRight, while Last never takes focus. React DOM portal propagation and installed keyboard transport remain outside this replay. An installed Android app behaves the same, but also did so with the port's toolbar shields removed, so that run closes nothing.",
   },
   "keeps composite keys working inside the popup content": {
     line: 242,
     remaining:
-      "A verified primary mouse contact opens the packed Popover in all three Android API 35 configurations. The focused ReactEditText keeps the same host and text, advances its caret from zero to one on ArrowRight, and leaves Last unfocused. The browser selection API, React DOM portal propagation, and installed keyboard transport remain outside this replay.",
+      "A verified primary mouse contact opens the packed Popover in all three Android API 35 configurations. The focused ReactEditText keeps the same host and text, advances its caret from zero to one on ArrowRight, and leaves Last unfocused. The browser selection API, React DOM portal propagation, and installed keyboard transport remain outside this replay. An installed Android app behaves the same, but also did so with the port's toolbar shields removed, so that run closes nothing.",
   },
 };
 dedicatedCases["popover/popup/PopoverPopup.test.tsx"]["popover-toolbar.native.test.tsx"] = cases(
@@ -3849,7 +3849,7 @@ for (const [family, root] of [
     remaining:
       family === "dialog"
         ? "In all three trigger arrangements, a stock Android API 35 mouse down blurs and removes the focused button. The same Dialog popup View takes window focus before release and a fresh outside press dismisses exactly once. The iPhone touch run recorded a focus request. Installed Android delivery and actual UIKit fallback focus remain unverified."
-        : "In all three trigger arrangements, stock Android API 35 blurs and detaches the original button on mouse down. The same Popover popup View receives active input focus before release and an independent outside press dismisses once. Installed Fabric input delivery, actual UIKit focus, and the original browser pointerdown, DOM active element, and document.body assertions remain open.",
+        : "In all three trigger arrangements, stock Android API 35 blurs and detaches the original button on mouse down. The same Popover popup View receives active input focus before release and an independent outside press dismisses once. On an installed Android app outside touch mode, the original's first assertion, initial focus on that button, did not hold in every launch: Android's own default focus sometimes reached the trigger first. See ../device/popover-focus/popover-focus.json.",
   });
 }
 
@@ -4325,6 +4325,84 @@ behaviorResiduals.push(
     anchoredTouchScroll.popoverRows,
   ),
 );
+
+// Rows whose pinned assertions are all focus destinations and popup presence, replayed on an installed Android app. See ../device/popover-focus/README.md.
+for (const [path, titles, scene] of [
+  [popoverRootFile, popoverForwardTraversal, "after-target"],
+  [popoverRootFile, popoverReverseReentry, "after-plain, after-between"],
+  [popoverRootFile, popoverReverseExit, "before-trigger, before-between"],
+  [popoverRootFile, popoverPrecedingTraversal, "preceding-target, preceding-plain"],
+  [
+    popoverRootFile,
+    [
+      "<Popover.Root /> › when using $name › nested menu interactions › keeps the popover open when a nested menu opens via Enter using a shared container",
+    ],
+    "nested-menu-keys",
+  ],
+  [popoverRootFile, [popoverFocusOut], "outside-focus"],
+  [popoverRootFile, [popoverMenuFocus], "menu-tab-out"],
+]) {
+  for (const title of titles) {
+    for (let index = behaviorResiduals.length - 1; index >= 0; index -= 1) {
+      const residual = behaviorResiduals[index];
+      if (residual.file === `src/${String(path)}` && residual.title === title) {
+        behaviorResiduals.splice(index, 1);
+      }
+    }
+    const platformEvidence = {
+      platform: "androidFabric",
+      status: "passed",
+      receipt: "../device/popover-focus/popover-focus.json",
+      scene,
+    };
+    let registered = false;
+    for (const entries of Object.values(dedicatedCases[path])) {
+      const index = entries.findIndex((entry) => (entry.title ?? entry) === title);
+      if (index < 0) continue;
+      const entry = typeof entries[index] === "string" ? { title } : entries[index];
+      entries[index] = { ...entry, platformEvidence };
+      registered = true;
+    }
+    if (!registered) throw new Error(`Missing Popover row for installed evidence: ${title}`);
+  }
+}
+for (const title of popoverEmptyFocus) {
+  const residual = behaviorResiduals.find(
+    (entry) => entry.file === `src/${popoverRootFile}` && entry.title === title,
+  );
+  residual.remaining =
+    "An installed Android app focuses the mouse-opened popup, closes it on Tab or Shift+Tab and leaves the trigger focused. The original also asserts that no element carrying data-base-ui-focus-guard receives focus twice. Native renders no DOM focus guards.";
+}
+
+{
+  // 3781 is generated, so its installed evidence is keyed by line.
+  const popupTree = "<Popover.Root /> › popup tree membership › ";
+  const closesAfterPortal = `${popupTree}closes on Escape after a nested popover closes once its portal unmounted while open`;
+  const index = behaviorResiduals.findIndex(
+    (entry) => entry.file === `src/${popoverRootFile}` && entry.title === closesAfterPortal,
+  );
+  if (index < 0) throw new Error("Missing Popover popup tree residual");
+  behaviorResiduals.splice(index, 1);
+  behaviorCases[popoverRootFile] = {
+    ...behaviorCases[popoverRootFile],
+    platformEvidenceByLine: {
+      ...behaviorCases[popoverRootFile].platformEvidenceByLine,
+      3781: {
+        platform: "androidFabric",
+        status: "passed",
+        receipt: "../device/popover-focus/popover-focus.json",
+        scene: "portal-gone",
+      },
+    },
+  };
+  behaviorResiduals.find(
+    (entry) =>
+      entry.file === `src/${popoverRootFile}` &&
+      entry.title ===
+        `${popupTree}closes only a kept-mounted nested popover on Escape from the parent while it is open, then the parent`,
+  ).remaining =
+    "The browser focuses the Inside parent button programmatically while the child stays open. On an installed Android app, reaching that button with Tab closes the nonmodal child first, so the state the original dispatches Escape from was not reproduced.";
+}
 
 module.exports = {
   behaviorCases,

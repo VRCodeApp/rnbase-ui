@@ -19,7 +19,7 @@
     "tooltip": {
       "line": 148,
       "title": "<Tooltip.Trigger /> › once the tooltip has unmounted › stays closed when focus returns to the trigger after leaving the window",
-      "remaining": "Stock Tab focuses the trigger and Escape unmounts its popup. An Android Window focus round trip while the Activity stays active keeps that same trigger closed. A separate stock blur and immediate restoration also stays closed, while a later Tab from the outside button opens. Browser DOM sequencing, installed Fabric and iOS keyboard delivery remain open.",
+      "remaining": "Stock Tab focuses the trigger and Escape unmounts its popup. An Android Window focus round trip while the Activity stays active keeps that same trigger closed. A separate stock blur and immediate restoration also stays closed, while a later Tab from the outside button opens. An installed Android app also keeps the popup closed after the notification shade covers and uncovers the window, but Android delivers the view no new focus event there, so that run cannot fail. The original blur-then-focus event sequence is browser behavior, and iOS keyboard delivery is unchecked.",
       "platformEvidence": {
         "platform": "android-jvm-api-35",
         "status": "passed",
@@ -31,7 +31,7 @@
     "preview": {
       "line": 28,
       "title": "<PreviewCard.Trigger /> › stays closed when focus returns to the trigger after leaving the window, once the card has unmounted",
-      "remaining": "Stock Tab focuses the trigger and Escape unmounts its popup. An Android Window focus round trip while the Activity stays active keeps that same trigger closed. A separate stock blur and immediate restoration also stays closed, while a later Tab from the outside button opens. Browser DOM sequencing, installed Fabric and iOS keyboard delivery remain open.",
+      "remaining": "Stock Tab focuses the trigger and Escape unmounts its popup. An Android Window focus round trip while the Activity stays active keeps that same trigger closed. A separate stock blur and immediate restoration also stays closed, while a later Tab from the outside button opens. An installed Android app also keeps the popup closed after the notification shade covers and uncovers the window, but Android delivers the view no new focus event there, so that run cannot fail. The original blur-then-focus event sequence is browser behavior, and iOS keyboard delivery is unchecked.",
       "platformEvidence": {
         "platform": "android-jvm-api-35",
         "status": "passed",

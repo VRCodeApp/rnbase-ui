@@ -37,10 +37,13 @@ def main():
         if packed[path].decode() != content:
             raise SystemExit(f"Served module differs from its tarball member: {path}")
         served[path] = hashlib.sha256(content.encode()).hexdigest()
-    drawer = {p: h for p, h in sorted(served.items()) if "/drawer/" in p or "/dialog/viewport/" in p}
+    family = sys.argv[4] if len(sys.argv) > 4 else "drawer"
+    extra = ("/useNativeAnchoredLayout", "/NativeOverlayLayer.", "/useDismiss.")
+    parts = (f"/{family}/", *(("/dialog/viewport/",) if family == "drawer" else extra))
+    listed = {p: h for p, h in sorted(served.items()) if any(part in p for part in parts)}
     if not served:
         raise SystemExit("The source map lists no @rnbase-ui module")
-    print(json.dumps({"tarballs": tarballs, "servedModules": len(served), "drawerModules": drawer}, indent=1))
+    print(json.dumps({"tarballs": tarballs, "servedModules": len(served), f"{family}Modules": listed}, indent=1))
 
 
 if __name__ == "__main__":

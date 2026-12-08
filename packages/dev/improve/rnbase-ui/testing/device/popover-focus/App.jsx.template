@@ -1,0 +1,510 @@
+import * as React from "react";
+import { AppState, Linking, Platform, StyleSheet, Text, TextInput, View } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Popover } from "@rnbase-ui/react/popover";
+import { PreviewCard } from "@rnbase-ui/react/preview-card";
+import { Tooltip } from "@rnbase-ui/react/tooltip";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Toolbar } from "@rnbase-ui/react/toolbar";
+
+let sequence = 0;
+let scene = "";
+function log(type, payload) {
+  console.log(`POPOVER_FOCUS ${JSON.stringify({ scene, n: ++sequence, type, ...payload })}`);
+}
+const focusLog = (name) => ({
+  onFocus: () => log("focus", { name }),
+  onBlur: () => log("blur", { name }),
+});
+function change(open, details) {
+  log("openChange", { open, reason: details.reason });
+}
+
+function Field({ name, ...props }) {
+  return (
+    <TextInput testID={name} accessibilityLabel={name} style={styles.input} {...focusLog(name)} {...props} />
+  );
+}
+
+function Content({ children, popupProps }) {
+  return (
+    <Popover.Portal>
+      <Popover.Positioner>
+        <Popover.Popup testID="popup" style={styles.popup} {...focusLog("popup")} {...popupProps}>
+          {children}
+        </Popover.Popup>
+      </Popover.Positioner>
+    </Popover.Portal>
+  );
+}
+
+/** Upstream's TestPopover in its three trigger arrangements. */
+function TestPopover({ arrangement, placement = "before", afterTrigger, rootProps, popupProps, children }) {
+  const [handle] = React.useState(() => Popover.createHandle());
+  const detached = arrangement !== "contained";
+  const trigger = (
+    <Popover.Trigger
+      testID="trigger"
+      handle={detached ? handle : undefined}
+      style={styles.item}
+      {...focusLog("trigger")}
+    >
+      <Text>Toggle</Text>
+    </Popover.Trigger>
+  );
+  const triggers = (
+    <>
+      {trigger}
+      {afterTrigger}
+      {arrangement === "multi" && (
+        <Popover.Trigger testID="trigger-2" handle={handle} style={styles.item} {...focusLog("trigger-2")}>
+          <Text>Toggle another</Text>
+        </Popover.Trigger>
+      )}
+    </>
+  );
+  const root = (inside) => (
+    <Popover.Root
+      handle={detached ? handle : undefined}
+      onOpenChange={(open, details) => change(open, details)}
+      {...rootProps}
+    >
+      {inside}
+    </Popover.Root>
+  );
+  const content = <Content popupProps={popupProps}>{children}</Content>;
+  if (!detached) {
+    return root(
+      placement === "before" ? (
+        <>
+          {triggers}
+          {content}
+        </>
+      ) : (
+        <>
+          {content}
+          {triggers}
+        </>
+      ),
+    );
+  }
+  return (
+    <>
+      {placement === "before" && triggers}
+      {root(content)}
+      {placement === "after" && triggers}
+    </>
+  );
+}
+
+function Tabs({ arrangement, placement, extra, target = "lead" }) {
+  return (
+    <View style={styles.column}>
+      <Field name={target === "lead" ? "focus-target" : "lead"} />
+      <TestPopover
+        arrangement={arrangement}
+        placement={placement}
+        rootProps={{ defaultOpen: true }}
+        afterTrigger={extra ? <Field name={extra} /> : null}
+      >
+        <Field name="input-inside" />
+      </TestPopover>
+      <Field name="trail" />
+    </View>
+  );
+}
+
+/** A Popover with nothing else tabbable on the page. */
+function OnlyTrigger({ arrangement }) {
+  return (
+    <View style={styles.column}>
+      <TestPopover arrangement={arrangement}>
+        <Text>Content</Text>
+      </TestPopover>
+    </View>
+  );
+}
+
+/** A focused button that hides itself with display: none. */
+function HiddenButton() {
+  const [hidden, setHidden] = React.useState(false);
+  return (
+    <View style={styles.column}>
+      <Popover.Root open>
+        <Popover.Trigger testID="trigger" style={styles.item} {...focusLog("trigger")}>
+          <Text>Open</Text>
+        </Popover.Trigger>
+        <Content>
+          <Button
+            testID="hide-button"
+            style={[styles.item, { display: hidden ? "none" : "flex" }]}
+            onClick={() => {
+              log("click", { name: "hide-button" });
+              setHidden(true);
+            }}
+            {...focusLog("hide-button")}
+          >
+            <Text>Hide</Text>
+          </Button>
+          <Field name="popup-input" />
+        </Content>
+      </Popover.Root>
+    </View>
+  );
+}
+
+/** A focused child that is removed on pointer down. */
+function PointerRemoval({ arrangement }) {
+  const [shown, setShown] = React.useState(true);
+  return (
+    <View style={styles.column}>
+      <TestPopover arrangement={arrangement} rootProps={{ defaultOpen: true, modal: "trap-focus" }}>
+        {shown && (
+          <Button
+            testID="remove"
+            style={styles.item}
+            onPointerDown={() => {
+              log("pointerdown", { name: "remove" });
+              setShown(false);
+            }}
+            {...focusLog("remove")}
+          >
+            <Text>Remove on pointer down</Text>
+          </Button>
+        )}
+      </TestPopover>
+    </View>
+  );
+}
+
+function ToolbarPopover({ children }) {
+  return (
+    <View style={styles.column}>
+      <Toolbar.Root style={styles.row}>
+        <Toolbar.Button testID="First" style={styles.item} {...focusLog("First")}>
+          <Text>First</Text>
+        </Toolbar.Button>
+        <Popover.Root onOpenChange={change}>
+          <Toolbar.Button render={<Popover.Trigger />} testID="Open" style={styles.item} {...focusLog("Open")}>
+            <Text>Open</Text>
+          </Toolbar.Button>
+          <Content>{children}</Content>
+        </Popover.Root>
+        <Toolbar.Button testID="Last" style={styles.item} {...focusLog("Last")}>
+          <Text>Last</Text>
+        </Toolbar.Button>
+      </Toolbar.Root>
+    </View>
+  );
+}
+
+function CaretField() {
+  const ref = React.useRef(null);
+  return (
+    <TextInput
+      ref={ref}
+      testID="caret-input"
+      accessibilityLabel="caret-input"
+      style={styles.input}
+      defaultValue="ab"
+      onFocus={() => {
+        log("focus", { name: "caret-input" });
+        // Upstream moves the caret to the start before pressing ArrowRight.
+        setTimeout(() => ref.current?.setSelection(0, 0), 300);
+      }}
+      onSelectionChange={({ nativeEvent }) => log("selection", nativeEvent.selection)}
+    />
+  );
+}
+
+function Action({ name, children = name, ...props }) {
+  return (
+    <Button testID={name} style={styles.item} {...focusLog(name)} {...props}>
+      <Text>{children}</Text>
+    </Button>
+  );
+}
+
+function NestedMenu({ trigger = "nested-trigger" }) {
+  return (
+    <Menu.Root onOpenChange={(open) => log("menuChange", { open })}>
+      <Menu.Trigger testID={trigger} style={styles.item} {...focusLog(trigger)}>
+        <Text>Open nested</Text>
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner>
+          <Menu.Popup testID="menu-popup" style={styles.popup} {...focusLog("menu-popup")}>
+            <Menu.Item testID="menu-item" style={styles.item} {...focusLog("menu-item")}>
+              <Text>Item</Text>
+            </Menu.Item>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  );
+}
+
+/** The parent popover's nested child loses its portal while open, then closes. */
+function PortalGone() {
+  const [child, setChild] = React.useState({ open: true, portal: true });
+  React.useEffect(() => {
+    const unmount = setTimeout(() => setChild({ open: true, portal: false }), 1500);
+    const close = setTimeout(() => setChild({ open: false, portal: false }), 2500);
+    return () => {
+      clearTimeout(unmount);
+      clearTimeout(close);
+    };
+  }, []);
+  return (
+    <View style={styles.column}>
+      <Popover.Root defaultOpen onOpenChange={change}>
+        <Popover.Trigger testID="trigger" style={styles.item}>
+          <Text>Parent</Text>
+        </Popover.Trigger>
+        <Content>
+          <Action name="inside-parent" />
+          <Popover.Root open={child.open}>
+            <Popover.Trigger testID="child-trigger" style={styles.item}>
+              <Text>Child</Text>
+            </Popover.Trigger>
+            {child.portal && (
+              <Popover.Portal>
+                <Popover.Positioner>
+                  <Popover.Popup testID="child" style={styles.popup}>
+                    <Text>Child</Text>
+                  </Popover.Popup>
+                </Popover.Positioner>
+              </Popover.Portal>
+            )}
+          </Popover.Root>
+        </Content>
+      </Popover.Root>
+    </View>
+  );
+}
+
+function KeptChild() {
+  return (
+    <View style={styles.column}>
+      <Popover.Root onOpenChange={change}>
+        <Popover.Trigger testID="trigger" style={styles.item} {...focusLog("trigger")}>
+          <Text>Parent</Text>
+        </Popover.Trigger>
+        <Content>
+          <Action name="inside-parent" />
+          <Popover.Root onOpenChange={(open) => log("childChange", { open })}>
+            <Popover.Trigger testID="child-trigger" style={styles.item} {...focusLog("child-trigger")}>
+              <Text>Child</Text>
+            </Popover.Trigger>
+            <Popover.Portal keepMounted>
+              <Popover.Positioner>
+                <Popover.Popup testID="child" style={styles.popup}>
+                  <Text>Child</Text>
+                </Popover.Popup>
+              </Popover.Positioner>
+            </Popover.Portal>
+          </Popover.Root>
+        </Content>
+      </Popover.Root>
+    </View>
+  );
+}
+
+function ModalClose({ modal, close }) {
+  return (
+    <View style={styles.column}>
+      <Action name="outside" />
+      <Popover.Root defaultOpen modal={modal}>
+        <Popover.Trigger testID="trigger" style={styles.item}>
+          <Text>Trigger</Text>
+        </Popover.Trigger>
+        <Content>
+          {close ? (
+            <Popover.Close testID="close" aria-label="Close popover" style={styles.item} />
+          ) : (
+            <Text>Content</Text>
+          )}
+        </Content>
+      </Popover.Root>
+    </View>
+  );
+}
+
+/** A Tooltip or PreviewCard with one or two triggers, logging the trigger each change reports. */
+function Hint({ Family, defaultOpen, triggers = 1 }) {
+  const first = React.useRef(null);
+  return (
+    <View style={styles.column}>
+      {triggers === 2 && <Action name="initial" />}
+      <Family.Root
+        defaultOpen={defaultOpen}
+        onOpenChange={(open, details) =>
+          log("openChange", { open, reason: details.reason, firstTrigger: details.trigger === first.current })
+        }
+      >
+        {Array.from({ length: triggers }, (_, index) => {
+          const name = index === 0 ? "trigger" : "trigger-2";
+          return (
+            <Family.Trigger
+              key={name}
+              ref={index === 0 ? first : undefined}
+              testID={name}
+              style={styles.item}
+              {...(Family === PreviewCard && { delay: 0 })}
+              {...focusLog(name)}
+            >
+              <Text>{`Trigger ${index + 1}`}</Text>
+            </Family.Trigger>
+          );
+        })}
+        <Family.Portal>
+          <Family.Positioner>
+            <Family.Popup testID="popup" style={styles.popup}>
+              <Text>Content</Text>
+            </Family.Popup>
+          </Family.Positioner>
+        </Family.Portal>
+      </Family.Root>
+    </View>
+  );
+}
+
+function render(name) {
+  const [kind, arrangement] = name.split(".");
+  switch (kind) {
+    // The popup follows the only trigger, with and without an editor right after it.
+    case "after-target":
+      return <Tabs arrangement={arrangement} target="after" extra="focus-target" />;
+    case "after-plain":
+      return <Tabs arrangement={arrangement} target="after" />;
+    case "before-trigger":
+      return <Tabs arrangement={arrangement} />;
+    case "after-between":
+      return <Tabs arrangement={arrangement} target="after" extra="between" />;
+    case "before-between":
+      return <Tabs arrangement={arrangement} extra="between" />;
+    case "preceding-target":
+      return <Tabs arrangement={arrangement} placement="after" target="after" extra="focus-target" />;
+    case "preceding-plain":
+      return <Tabs arrangement={arrangement} placement="after" target="after" />;
+    case "only-trigger":
+      return <OnlyTrigger arrangement={arrangement} />;
+    case "hidden-button":
+      return <HiddenButton />;
+    case "pointer-removal":
+      return <PointerRemoval arrangement={arrangement} />;
+    case "toolbar-button":
+      return (
+        <ToolbarPopover>
+          <Button testID="Inside" style={styles.item} {...focusLog("Inside")}>
+            <Text>Inside</Text>
+          </Button>
+        </ToolbarPopover>
+      );
+    case "toolbar-input":
+      return (
+        <ToolbarPopover>
+          <CaretField />
+        </ToolbarPopover>
+      );
+    case "nested-menu-keys":
+      return (
+        <View style={styles.column}>
+          <TestPopover arrangement={arrangement} rootProps={{ onOpenChange: change }}>
+            <NestedMenu />
+          </TestPopover>
+        </View>
+      );
+    case "outside-focus":
+      return (
+        <View style={styles.column}>
+          <TestPopover arrangement={arrangement} rootProps={{ defaultOpen: true }}>
+            <Field name="inside" />
+          </TestPopover>
+          <View style={styles.spacer} />
+          <Field name="outside" />
+        </View>
+      );
+    case "menu-tab-out":
+      return (
+        <View style={styles.column}>
+          <TestPopover arrangement={arrangement} rootProps={{ defaultOpen: true }}>
+            <Action name="before" />
+            <NestedMenu />
+            <Action name="after" />
+          </TestPopover>
+        </View>
+      );
+    case "portal-gone":
+      return <PortalGone />;
+    case "kept-child":
+      return <KeptChild />;
+    case "close-modal":
+      return <ModalClose modal close />;
+    case "close-trap":
+      return <ModalClose modal="trap-focus" close />;
+    case "close-none":
+      return <ModalClose modal close={false} />;
+    case "tooltip-escape":
+      return <Hint Family={Tooltip} defaultOpen />;
+    case "card-escape":
+      return <Hint Family={PreviewCard} defaultOpen />;
+    case "tooltip-return":
+      return <Hint Family={Tooltip} />;
+    case "card-return":
+      return <Hint Family={PreviewCard} />;
+    case "card-two-triggers":
+      return <Hint Family={PreviewCard} triggers={2} />;
+    default:
+      return <Text>Unknown scene</Text>;
+  }
+}
+
+export default function App() {
+  const [name, setName] = React.useState(null);
+  React.useEffect(() => {
+    // Android reports window focus separately from the activity state.
+    const subscriptions = ["blur", "focus"].map((type) =>
+      AppState.addEventListener(type, () => log("window", { state: type })),
+    );
+    return () => subscriptions.forEach((subscription) => subscription.remove());
+  }, []);
+  React.useEffect(() => {
+    Linking.getInitialURL().then((url) => {
+      scene = url?.split("scene/")[1] ?? "";
+      log("ready", { platform: Platform.OS, version: Platform.Version, fabric: !!global.nativeFabricUIManager });
+      setName(scene);
+    });
+  }, []);
+  // A first tap puts the window in touch mode, so Android focuses nothing when the scene mounts.
+  // A button cannot take default focus in touch mode, so that scene mounts without the tap.
+  const [tapped, setStarted] = React.useState(false);
+  // Mounting them later lets the Window gain focus first, as a browser page already has it.
+  const [settled, setSettled] = React.useState(false);
+  React.useEffect(() => {
+    if (name !== "hidden-button" && !name?.startsWith("pointer-removal")) return undefined;
+    const timer = setTimeout(() => setSettled(true), 2000);
+    return () => clearTimeout(timer);
+  }, [name]);
+  const started = tapped || settled;
+  return (
+    <View style={styles.screen} onTouchEnd={() => setStarted(true)}>
+      <PortalHost style={styles.screen}>
+        <Text style={styles.title}>{`scene ${name}`}</Text>
+        {name && started ? render(name) : null}
+      </PortalHost>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "#f3f1eb" },
+  title: { position: "absolute", top: 60, left: 16 },
+  column: { position: "absolute", left: 16, right: 16, top: 120, gap: 8 },
+  input: { height: 40, borderWidth: 1, backgroundColor: "#fff" },
+  item: { height: 40 },
+  row: { flexDirection: "row", gap: 24 },
+  spacer: { height: 200 },
+  popup: { width: 260, backgroundColor: "#fff", borderWidth: 1 },
+});
