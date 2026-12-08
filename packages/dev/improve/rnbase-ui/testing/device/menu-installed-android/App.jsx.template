@@ -3,6 +3,8 @@ import { Pressable, ScrollView, Text, TextInput, TurboModuleRegistry, View } fro
 import { ContextMenu } from "@rnbase-ui/react/context-menu";
 import { Menu } from "@rnbase-ui/react/menu";
 import { Popover } from "@rnbase-ui/react/popover";
+import { Dialog } from "@rnbase-ui/react/dialog";
+import { AlertDialog } from "@rnbase-ui/react/alert-dialog";
 import { PortalHost } from "@rnbase-ui/react/host";
 
 const source = TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL;
@@ -293,7 +295,54 @@ function ItemPress({ nativeButton }) {
   );
 }
 
+// Reports whether a popup's content stays mounted, even while a modal hides it from accessibility.
+function Mounted({ id }) {
+  React.useEffect(() => {
+    log("mounted", { id });
+    return () => log("unmounted", { id });
+  }, [id]);
+  return null;
+}
+
+// The pinned menus with a Dialog or AlertDialog behind a persistent item.
+function NestedDialog({ parts = Dialog, viewTrigger, button }) {
+  const Parts = parts;
+  return (
+    <Menu.Root onOpenChange={change("menu")}>
+      <Menu.Trigger {...part("trigger")}><Text>Open Menu</Text></Menu.Trigger>
+      <Popup id="menu">
+        <Mounted id="menu" />
+        <Item id="First" />
+        <Parts.Root onOpenChange={change("dialog")}>
+          <Menu.Item {...part("dialog-trigger")} {...pointerProbe("dialog-trigger")} closeOnClick={false}
+            nativeButton={!viewTrigger}
+            render={viewTrigger ? <Parts.Trigger render={<View />} nativeButton={false} /> : <Parts.Trigger />}>
+            <Text>Open Dialog</Text>
+          </Menu.Item>
+          <Parts.Portal>
+            <Parts.Popup testID="dialog" style={[popupStyle, { position: "absolute", top: 420, left: 40, width: 220 }]}>
+              <Mounted id="dialog" />
+              {button ? (
+                <Pressable testID="dialog-button" focusable accessibilityRole="button" style={buttonStyle}
+                  onFocus={() => log("focus", { id: "dialog-button" })}>
+                  <Text>Dialog Button</Text>
+                </Pressable>
+              ) : (
+                <Parts.Close {...part("dialog-close")}><Text>Close</Text></Parts.Close>
+              )}
+            </Parts.Popup>
+          </Parts.Portal>
+        </Parts.Root>
+        <Item id="Last" />
+      </Popup>
+    </Menu.Root>
+  );
+}
+
 const scenes = {
+  "nested-tab": () => <NestedDialog button />,
+  "nested-alert": () => <NestedDialog parts={AlertDialog} />,
+  "nested-pending": () => <NestedDialog viewTrigger />,
   "fsub-plain-filter": () => <FilterSubmenuCombo submenuFilterable />,
   "fsub-filter-plain": () => <FilterSubmenuCombo parentFilterable />,
   "fsub-filter-filter": () => <FilterSubmenuCombo parentFilterable submenuFilterable />,

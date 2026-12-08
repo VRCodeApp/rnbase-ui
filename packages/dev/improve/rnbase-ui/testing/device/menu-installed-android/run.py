@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import sys
 import tarfile
 import time
@@ -239,6 +240,65 @@ class Menus:
         after = d.wait_focus("surface")
         return {"focusBefore": surface, "focusInMenu": popup, "focusAfter": after, "menuShown": False}
 
+    # Nested dialog rows.
+
+    def open_nested_dialog(self):
+        d = self.d
+        d.click("trigger")
+        self.expect(menu=True)
+        d.click("dialog-trigger")
+
+    def popups_mounted(self):
+        events = self.d.events()
+        require(not [e for e in events if e["event"] == "open" and not e["open"]], "A popup requested closing")
+        return {name: [e["event"] for e in events if e["event"] in ("mounted", "unmounted") and e["id"] == name]
+                == ["mounted"] for name in ("menu", "dialog")}
+
+    def nested_shift_tab(self):
+        d = self.d
+        self.open_nested_dialog()
+        before = d.wait_focus("dialog-button")
+        d.key("SHIFT_LEFT", "TAB")
+        time.sleep(1.5)
+        mounted = self.popups_mounted()
+        require(mounted == {"menu": True, "dialog": True}, f"Both popups should stay open: {mounted}")
+        # Upstream asserts that both popups survive one press. Where focus lands is only recorded.
+        return {"focusBefore": before, "focusAfter": d.focused(), "menuMounted": True, "dialogMounted": True}
+
+    def nested_leave(self):
+        d = self.d
+        self.open_nested_dialog()
+        before = d.wait_focus("dialog-close")
+        count = len(d.events())
+        d.move((900, 2000))
+        time.sleep(1)
+        left = [e for e in d.events()[count:] if e["event"] == "pointer-out"]
+        require(left, "The pointer never left the triggering item")
+        after = d.focused()
+        require(after == ["dialog-close"], f"Focus should stay in the dialog: {after}")
+        require(self.popups_mounted() == {"menu": True, "dialog": True}, "Both popups should stay open")
+        return {"focusBefore": before, "focusAfter": after, "pointerOut": True}
+
+    def nested_pending_leave(self):
+        d = self.d
+        d.click("trigger")
+        self.expect(menu=True)
+        d.move("dialog-trigger")
+        leave = d.fling((900, 2000))
+        d.press(LEFT, pause=0.08)
+        d.release(pause=0)
+        leave()
+        focus = d.wait_focus("dialog-close")
+        events = d.events()
+        order = [(e["event"], e.get("id")) for e in events
+                 if (e["event"], e.get("id")) in (("pointer-out", "dialog-trigger"), ("focus", "dialog-close"))]
+        require(order[:2] == [("pointer-out", "dialog-trigger"), ("focus", "dialog-close")],
+                f"The leave should precede the Dialog's focus: {order}")
+        time.sleep(1)
+        after = d.focused()
+        require(after == ["dialog-close"], f"Focus should stay in the dialog: {after}")
+        return {"order": order, "focus": focus, "focusAfter": after}
+
     def context_sub_trigger(self):
         d = self.d
         d.move("surface")
@@ -359,6 +419,9 @@ C = "context-menu/root/ContextMenuRoot.test.tsx:"
 T = "context-menu/trigger/ContextMenuTrigger.test.tsx:"
 S = "menu/filter-submenu-root/MenuFilterSubmenuRoot.test.tsx:695"
 CASES = {
+    "nested-tab": ("nested-tab", "nested_shift_tab", [], ["menu/root/MenuRoot.test.tsx:1506"]),
+    "nested-alert": ("nested-alert", "nested_leave", [], ["menu/root/MenuRoot.test.tsx:1575"]),
+    "nested-pending": ("nested-pending", "nested_pending_leave", [], ["menu/root/MenuRoot.test.tsx:1638"]),
     "fsub-plain-filter": ("fsub-plain-filter", "filter_submenu", [False], [S]),
     "fsub-filter-plain": ("fsub-filter-plain", "filter_submenu", [True], [S]),
     "fsub-filter-filter": ("fsub-filter-filter", "filter_submenu", [True], [S]),
@@ -441,7 +504,7 @@ def main():
     failed = []
     for name in args.cases or CASES:
         scene, method, arguments, upstream = CASES[name]
-        entry = {"upstream": upstream}
+        entry = {"upstream": upstream, "loadAverage": [round(load, 1) for load in os.getloadavg()]}
         try:
             device.launch(scene)
             entry["observed"] = getattr(Menus(device), method)(*arguments)
@@ -455,7 +518,7 @@ def main():
         events = device.events()
         entry["inputs"] = device.inputs
         entry["callbacks"] = [{k: v for k, v in e.items() if k not in ("order", "bundle")}
-                              for e in events if e["event"] in ("open", "final-focus", "query", "handle", "item-up",
+                              for e in events if e["event"] in ("open", "final-focus", "query", "mounted", "unmounted", "handle", "item-up",
                                                                "item-click", "down", "cancel", "release", "trigger-unmounted")]
         if "servedModules" not in report and events:
             ready = next(e for e in events if e["event"] == "ready")
