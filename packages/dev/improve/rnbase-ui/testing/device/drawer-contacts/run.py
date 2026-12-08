@@ -97,24 +97,50 @@ class Android:
     def key(self, name):
         run(*self.adb, "shell", "input", "keyevent", f"KEYCODE_{name}")
 
-    def visible_text(self):
+    def nodes(self):
         for _ in range(3):
             run(*self.adb, "shell", "uiautomator", "dump", "/data/local/tmp/window.xml", check=False)
             xml = run(*self.adb, "shell", "cat", "/data/local/tmp/window.xml", check=False)
             if "<hierarchy" in xml:
                 import xml.etree.ElementTree as tree
 
-                root = tree.fromstring(xml)
-                return sorted(
-                    {
-                        value
-                        for node in root.iter("node")
-                        for value in (node.get("text"), node.get("content-desc"))
-                        if value
-                    }
-                )
+                return list(tree.fromstring(xml).iter("node"))
             time.sleep(1)
         raise RuntimeError("No accessibility dump")
+
+    def visible_text(self):
+        return sorted(
+            {
+                value
+                for node in self.nodes()
+                for value in (node.get("text"), node.get("content-desc"))
+                if value
+            }
+        )
+
+    def focused(self):
+        """The test ids of the nodes that Android reports as holding input focus."""
+        return [n.get("resource-id", "") for n in self.nodes() if n.get("focused") == "true"]
+
+    def center(self, test_id):
+        import re
+
+        node = next(n for n in self.nodes() if n.get("resource-id", "") == test_id)
+        left, top, right, bottom = (int(v) / self.scale for v in re.findall(r"\d+", node.get("bounds")))
+        return (left + right) / 2, (top + bottom) / 2
+
+    def disable_ime(self):
+        """Disable every enabled input method, and return them so they can be restored."""
+        enabled = run(*self.adb, "shell", "ime", "list", "-s").split()
+        for name in enabled:
+            run(*self.adb, "shell", "ime", "disable", name)
+        return enabled
+
+    def restore_ime(self, enabled):
+        for name in enabled:
+            run(*self.adb, "shell", "ime", "enable", name)
+        if enabled:
+            run(*self.adb, "shell", "ime", "set", enabled[0])
 
 
 class IOS:
@@ -206,20 +232,31 @@ def scroll_list(device):
 
 def replay(device, case):
     device.launch(case["scene"])
-    ready = "area" if case["scene"] in ("swipe-open", "swipe-open-content", "swipe-area-only") else "popup-layout"
+    ready = "ready" if case["scene"] == "focus-disabled" else "area" if case["scene"] in ("swipe-open", "swipe-open-content", "swipe-area-only") else "popup-layout"
     wait_for(device, lambda e: e["type"] == ready, f"{case['key']} {ready}")
     time.sleep(1.5)
     record = {"key": case["key"], "file": case["file"], "line": case["line"], "scene": case["scene"]}
     marks = []
+    ime = []
     for step in case["steps"]:
         if step[0] == "contact":
             samples = device.place(case["scene"], step[2])
             device.contact(step[1], samples)
             record.setdefault("contacts", []).append({"tool": step[1], "samples": samples})
             time.sleep(0.8)
+        elif step[0] == "without-ime":
+            ime = device.disable_ime()
+            record["disabledInputMethods"] = ime
+            time.sleep(1.0)
+        elif step[0] == "press-node":
+            x, y = device.center(step[2])
+            samples = [(0, x, y), (60, x, y)]
+            device.contact(step[1], samples)
+            record.setdefault("contacts", []).append({"tool": step[1], "samples": samples})
+            time.sleep(1.5)
         elif step[0] == "key":
             device.key(step[1])
-            record["key_event"] = step[1]
+            record.setdefault("keys", []).append(step[1])
             time.sleep(1.0)
         elif step[0] == "wait":
             time.sleep(step[1])
@@ -227,10 +264,13 @@ def replay(device, case):
             record["list"] = scroll_list(device)
         else:
             events = device.events()
-            marks.append(
-                {"name": step[1], "after": events[-1]["n"], "visible": device.visible_text()}
-            )
+            mark = {"name": step[1], "after": events[-1]["n"], "visible": device.visible_text()}
+            if case["file"].endswith("DrawerPopup.test.tsx"):
+                mark["focused"] = device.focused()
+            marks.append(mark)
     time.sleep(0.8)
+    if ime:
+        device.restore_ime(ime)
     record["marks"] = marks
     record["visible"] = device.visible_text()
     record["events"] = device.events()

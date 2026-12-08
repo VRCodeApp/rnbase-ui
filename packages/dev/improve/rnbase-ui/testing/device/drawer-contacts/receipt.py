@@ -4,6 +4,7 @@
 receipt.py scratch-dir android-fingerprint > contacts.json
 receipt.py scratch-dir android-fingerprint --measure commit > size-threshold.json
 receipt.py scratch-dir android-fingerprint --ignore commit > swipe-ignore.json
+receipt.py scratch-dir android-fingerprint --focus commit > popup-focus.json
 
 scratch-dir holds android.json, ios.json, modules-<platform>.json, one control-<name>.json,
 modules-control-<name>.json and control-<name>/ tarballs for each control, packs-fix2/ with the
@@ -53,6 +54,22 @@ def observed(record):
         ],
         "backdropSwiping": [e["swiping"] for e in of("backdrop")],
         "visibleAtMarks": {m["name"]: m["visible"] for m in record["marks"]},
+        **(
+            {"focusedAtMarks": {m["name"]: m["focused"] for m in record["marks"]}}
+            if any("focused" in m for m in record["marks"])
+            else {}
+        ),
+        **(
+            {
+                "keys": [
+                    {"type": e["type"], "name": e["name"]}
+                    for e in events
+                    if e["type"] in ("fieldKey", "outerKey")
+                ]
+            }
+            if of("fieldKey")
+            else {}
+        ),
         "visible": record["visible"],
         "failedChecks": [name for name, passed in judge(record).items() if not passed],
     }
@@ -92,6 +109,30 @@ def against_parent(scratch, host, commit, run, control):
     return receipt
 
 
+def focus(scratch, host, commit):
+    """The popup focus replays with enableKeyEvents on, and one broken archive for each."""
+    controls = {}
+    for name in ("ignore-initial-false", "let-navigation-bubble"):
+        records = load(scratch / f"control-{name}.json")
+        controls[name] = {
+            "tarballs": load(scratch / f"modules-control-{name}.json")["tarballs"],
+            "cases": {key: observed(record) for key, record in records.items()},
+        }
+    records = load(scratch / "focus.json")
+    host["android"]["featureFlags"] = {"enableKeyEvents": True}
+    del host["ios"]
+    return {
+        "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+        "packageSource": commit,
+        "host": host,
+        "android": {
+            "modules": load(scratch / "modules-android-focus.json"),
+            "cases": {key: observed(record) for key, record in records.items()},
+        },
+        "controls": controls,
+    }
+
+
 def main():
     scratch, fingerprint = pathlib.Path(sys.argv[1]), sys.argv[2]
     receipt = {
@@ -114,6 +155,10 @@ def main():
             },
         },
     }
+    if "--focus" in sys.argv:
+        json.dump(focus(scratch, receipt["host"], sys.argv[-1]), sys.stdout, indent=1)
+        print()
+        return
     for mode, run, control in (("--measure", "measure", "ctl"), ("--ignore", "ignore", "ig-ctl")):
         if mode in sys.argv:
             replay = against_parent(scratch, receipt["host"], sys.argv[-1], run, control)

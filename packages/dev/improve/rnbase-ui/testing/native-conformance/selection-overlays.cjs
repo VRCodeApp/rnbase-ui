@@ -2533,7 +2533,7 @@ behaviorResiduals.push(
     line: 145,
     title: "<Drawer.Popup /> › stops composite navigation keys from escaping the popup",
     remaining:
-      "With generic native key delivery enabled, stock API 35 ArrowDown reaches the focused ReactEditText and stops at the public Drawer Popup, while a reaches the outer callback. Both profiles insert a and preserve editor focus. The generic-off profile emits neither key to Fabric and supplies no propagation assertion. Installed native delivery remains separate.",
+      "With generic native key delivery enabled, stock API 35 ArrowDown reaches the focused ReactEditText and stops at the public Drawer Popup, while a reaches the outer callback. Both profiles insert a and preserve editor focus. The generic-off profile emits neither key to Fabric and supplies no propagation assertion. The installed replay in device/drawer-contacts/popup-focus.json passes both assertions with an inline portal. Under a PortalHost the wrapping View is no native ancestor and receives neither key, so the hosted case remains open.",
     platformEvidence: {
       platform: "android-jvm-api-35",
       status: "passed",

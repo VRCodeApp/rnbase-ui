@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pack a React tarball with exactly one member broken.
 
-control.py never-claim|claim-all|capture-start|no-height-guard source.tgz output.tgz
+control.py NAME source.tgz output.tgz
 """
 
 import io
@@ -10,6 +10,7 @@ import tarfile
 
 PAN = "package/dist/native/drawer/viewport/useNativeDrawerPan.native.js"
 VIEWPORT = "package/dist/native/drawer/viewport/DrawerViewport.native.js"
+POPUP = "package/dist/native/drawer/popup/DrawerPopup.native.js"
 
 CONTROLS = {
     # No drawer surface ever becomes the responder.
@@ -37,6 +38,16 @@ CONTROLS = {
     "no-height-guard": (
         VIEWPORT,
         [("if (!horizontal && snapPoints?.length && popupHeight <= 0) {", "if (false) {")],
+    ),
+    # initialFocus={false} falls back to the default popup target.
+    "ignore-initial-false": (
+        POPUP,
+        [("initialFocus: initialFocus ?? popupRef", "initialFocus: initialFocus || popupRef")],
+    ),
+    # Composite keys are read only from the DOM field, which a native key event lacks.
+    "let-navigation-bubble": (
+        POPUP,
+        [("COMPOSITE_KEYS.has(event.key ?? event.nativeEvent.key)", "COMPOSITE_KEYS.has(event.key)")],
     ),
 }
 

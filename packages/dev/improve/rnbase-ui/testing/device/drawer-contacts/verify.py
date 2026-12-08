@@ -154,6 +154,46 @@ CHECKS = {
 }
 
 
+def opened_by_trigger(v):
+    return {
+        "one trigger open": v.opens == [(True, "trigger-press")],
+        "popup is visible": v.shows("Drawer popup", "opened"),
+    }
+
+
+CHECKS["focus-disabled"] = lambda v: {
+    **opened_by_trigger(v),
+    "trigger holds input focus": v.marks["opened"]["focused"] == ["trigger"],
+    "nothing in the popup takes focus": not [
+        e for e in v.of("focus") if e["name"] in ("popup", "popup-input")
+    ],
+}
+
+
+def keys(v, kind, after, until):
+    return [e["name"] for e in v.of(kind, after=after, until=until)]
+
+
+def key_propagation(v):
+    focused, arrow, letter = (v.marks[name] for name in ("focused", "arrow", "letter"))
+    return {
+        "popup editor holds input focus": focused["focused"] == ["popup-input"],
+        "editor receives ArrowDown": keys(v, "fieldKey", focused["after"], arrow["after"])
+        == ["ArrowDown"],
+        "ArrowDown stays inside the popup": "ArrowDown" not in keys(v, "outerKey", 0, float("inf")),
+        "editor receives a": keys(v, "fieldKey", arrow["after"], letter["after"]) == ["a"],
+        "a reaches the outer View": keys(v, "outerKey", arrow["after"], letter["after"]) == ["a"],
+    }
+
+
+CHECKS["focus-keys"] = key_propagation
+# Under a PortalHost the wrapping View is no native ancestor of the popup, so no key reaches it.
+CHECKS["focus-keys-hosted"] = lambda v: {
+    "editor receives both keys": keys(v, "fieldKey", 0, float("inf")) == ["ArrowDown", "a"],
+    "no key reaches the View around the root": keys(v, "outerKey", 0, float("inf")) == [],
+}
+
+
 def judge(record):
     view = View(record)
     ready = view.of("ready")

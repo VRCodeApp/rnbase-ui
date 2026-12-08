@@ -23,6 +23,14 @@ The port now mounts the popup invisibly under the drag, requires half its height
 
 The `ignore-drawer-axis`, `ignore-cross-axis` and `ignore-nested` records show the behavior behind lines 841, 939 and 982. Those declarations also assert a `defaultPrevented` result, so they stay partial.
 
+## Popup focus and keys
+
+[popup-focus.json](popup-focus.json) replays `DrawerPopup.test.tsx` lines 124 and 145 on Android with `enableKeyEvents` on and the soft keyboard disabled. No declaration here is counted as complete.
+
+- Line 145 passes with an inline portal: ArrowDown stays inside the popup and `a` reaches the View around the root. Removing the native key fallback lets ArrowDown escape. Under a `PortalHost` that View is no native ancestor of the popup, so neither key reaches it.
+- Line 124's trigger keeps focus after a mouse press, but so does an archive that ignores `initialFocus={false}`. A mouse-opened nonmodal drawer with the default `initialFocus` also leaves focus on the trigger, where upstream focuses the popup: the shared mouse focus command refuses a popup View that is not focusable.
+- Line 97 uses a scripted `.click()`. An accessibility click arrives as the `activate` action, not as a bare `View.performClick()`, so no installed route reproduces it.
+
 ## Limits
 
 - The Android host sets `ReactFeatureFlags.dispatchPointerEvents` to true. Stock React Native leaves it false and delivers no pointer type, so there `Drawer.Content` cannot tell a mouse or stylus from a finger (lines 1010 and 1216 were not observed in that configuration).

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Linking, Platform, Pressable, ScrollView, Settings, StyleSheet, Text, View } from "react-native";
+import { Linking, Platform, Pressable, ScrollView, Settings, StyleSheet, Text, TextInput, View } from "react-native";
 import { Combobox } from "@rnbase-ui/react/combobox";
 import { Drawer } from "@rnbase-ui/react/drawer";
 import { PortalHost } from "@rnbase-ui/react/host";
@@ -227,7 +227,63 @@ function CanceledSnap() {
   );
 }
 
+/** Report native focus changes of one host by name. */
+const focusLog = (name) => ({
+  onFocus: () => log("focus", { name }),
+  onBlur: () => log("blur", { name }),
+});
+
+/** A nonmodal drawer opened from its own trigger. */
+function FocusOpen({ popupProps }) {
+  return (
+    <View style={styles.focusColumn}>
+      <Drawer.Root modal={false} onOpenChange={change}>
+        <Drawer.Trigger testID="trigger" style={styles.item} {...focusLog("trigger")}>
+          <Text>Open drawer</Text>
+        </Drawer.Trigger>
+        <Drawer.Portal>
+          <Drawer.Viewport>
+            <Popup {...focusLog("popup")} {...popupProps}>
+              <Text>Drawer popup</Text>
+            </Popup>
+          </Drawer.Viewport>
+        </Drawer.Portal>
+      </Drawer.Root>
+    </View>
+  );
+}
+
+/** An open nonmodal drawer inside a View that listens for keys. */
+function FocusKeys() {
+  return (
+    <View
+      style={styles.screen}
+      onKeyDown={(event) => log("outerKey", { name: event.key ?? event.nativeEvent.key })}
+    >
+      <Drawer.Root open modal={false}>
+        <Drawer.Portal>
+          <Drawer.Viewport>
+            <Popup>
+              <TextInput
+                testID="popup-input"
+                accessibilityLabel="popup-input"
+                style={styles.input}
+                {...focusLog("popup-input")}
+                onKeyDown={(event) => log("fieldKey", { name: event.key ?? event.nativeEvent.key })}
+                onChangeText={(text) => log("text", { text })}
+              />
+            </Popup>
+          </Drawer.Viewport>
+        </Drawer.Portal>
+      </Drawer.Root>
+    </View>
+  );
+}
+
 const scenes = {
+  "focus-disabled": () => <FocusOpen popupProps={{ initialFocus: false }} />,
+  "focus-keys": () => <FocusKeys />,
+  "focus-keys-hosted": () => <FocusKeys />,
   "swipe-open": () => <SwipeOpen />,
   // Upstream's popup is sized by its content.
   "swipe-open-content": () => <SwipeOpen popupStyle={{ height: "auto" }} />,
@@ -365,6 +421,8 @@ export default function App() {
     });
   }, []);
   const content = scenes[name]?.();
+  // A portal renders inline without a host, which keeps a drawer's logical ancestors native ones.
+  const Host = name === "focus-keys" ? View : PortalHost;
   const touch = (phase) => ({ nativeEvent }) =>
     log("touch", {
       phase,
@@ -385,12 +443,12 @@ export default function App() {
       onPointerUpCapture={pointer("up")}
       onClickCapture={({ nativeEvent }) => log("clickEvent", { pointerType: nativeEvent.pointerType })}
     >
-      <PortalHost style={styles.screen}>
+      <Host style={styles.screen}>
         <Text testID="scene-title" style={styles.title}>
           {`scene ${name}`}
         </Text>
         {content}
-      </PortalHost>
+      </Host>
     </View>
   );
 }
@@ -408,4 +466,5 @@ const styles = StyleSheet.create({
   input: { height: 40, borderWidth: 1, backgroundColor: "#fff" },
   comboPopup: { width: 300, backgroundColor: "#fff", borderWidth: 1 },
   item: { height: 40 },
+  focusColumn: { position: "absolute", left: 16, right: 16, top: 120, gap: 16 },
 });

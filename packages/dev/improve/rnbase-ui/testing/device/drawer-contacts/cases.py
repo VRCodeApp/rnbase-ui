@@ -6,6 +6,7 @@ The file path and line name the pinned Base UI declaration at ecd391a1.
 
 AREA = "src/drawer/swipe-area/DrawerSwipeArea.test.tsx"
 VIEWPORT = "src/drawer/viewport/DrawerViewport.test.tsx"
+POPUP = "src/drawer/popup/DrawerPopup.test.tsx"
 
 
 def line(start, end, duration=160, steps=8, hold=20):
@@ -291,6 +292,45 @@ CASES = [
             ("contact", "mouse", line((200, 730), (200, 770), duration=300, steps=10, hold=100)),
             ("mark", "mouse"),
             ("contact", "finger", line((200, 730), (200, 770), duration=300, steps=10, hold=100)),
+        ],
+    ),
+    # Upstream's user.click() is a mouse press, which gives the trigger focus before the drawer opens.
+    case(
+        "focus-disabled",
+        POPUP,
+        124,
+        "focus-disabled",
+        [("press-node", "mouse", "trigger"), ("mark", "opened")],
+    ),
+    case(
+        "focus-keys",
+        POPUP,
+        145,
+        "focus-keys",
+        [
+            # A soft keyboard turns a hardware letter into committed text before the app sees a key.
+            ("without-ime",),
+            ("press-node", "finger", "popup-input"),
+            ("mark", "focused"),
+            ("key", "DPAD_DOWN"),
+            ("mark", "arrow"),
+            ("key", "A"),
+            ("mark", "letter"),
+        ],
+    ),
+    case(
+        "focus-keys-hosted",
+        POPUP,
+        145,
+        "focus-keys-hosted",
+        [
+            ("without-ime",),
+            ("press-node", "finger", "popup-input"),
+            ("mark", "focused"),
+            ("key", "DPAD_DOWN"),
+            ("mark", "arrow"),
+            ("key", "A"),
+            ("mark", "letter"),
         ],
     ),
 ]

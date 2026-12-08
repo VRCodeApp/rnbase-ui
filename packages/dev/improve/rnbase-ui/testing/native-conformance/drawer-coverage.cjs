@@ -837,7 +837,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "clears parent nested drawer state when a nested drawer starts closing before unmount":
       "Native asserts the ending state, clears parent ownership and completes the caller-owned exit. The pinned CSS animation timing is browser-specific.",
     [triggerFocusTitle]:
-      "Both stock API 35 mouse hits reach the nonmodal Drawer trigger. The trigger opens the visible popup once and keeps the same native focus identity across the opening commit and four frames with zero popup focus commands, in both key profiles. Installed React Native delivery and browser click timing remain separate.",
+      "Both stock API 35 mouse hits reach the nonmodal Drawer trigger. The trigger opens the visible popup once and keeps the same native focus identity across the opening commit and four frames with zero popup focus commands, in both key profiles. On an installed app the trigger also keeps focus when the popup ignores initialFocus={false}, so that observation in device/drawer-contacts/popup-focus.json does not discriminate: a mouse-opened drawer never focuses its popup there. Installed popup focus by mouse and browser click timing remain open.",
   };
   const gestureTargetResiduals = {
     "allows clicks on non-interactive elements without data-base-ui-swipe-ignore": null,
