@@ -64,7 +64,7 @@ Android reads them from logcat.
 `6b5d1b95`, iOS on those from `12942bde`, with its iOS controls.
 
 [`android-pointer.json`](android-pointer.json) holds the Android rerun on the
-packages from `1c9a5543`. All thirteen scenes passed in the pointer-event host,
+packages from `5b0a604f` plus the fix in `b31f4ff1`. All thirteen scenes passed in the pointer-event host,
 and the twelve other than `popover-drag` passed in the stock host. Controls failed
 the Popover scenes, the replacement scenes, `side-aligned`, `first-selected` and
 `release-later`. The replacement control ran in the stock host, the others in the
