@@ -405,6 +405,7 @@ const nativeContracts = {
     "asks Android's scope to focus a popup editor once it is shown": 1,
     "treats Android's bare view click as keyboard opening and focuses the popup": 1,
     "keeps the popup open when a press inside it follows its blur": 1,
+    "focuses the popup again after a press inside it took its focus": 1,
   },
   "ios-surface-presenter-modules.native.test.tsx": {
     "creates every presenter-bound iOS module through the TurboModule host": 1,
@@ -417,6 +418,7 @@ const nativeContracts = {
     "binds list arrows only to the open editable single-line Combobox and honors caller cancellation": 1,
     "binds list arrows to a Combobox editor inside its popup and closes once per Escape": 1,
     "closes an external editor's popup on its Tab binding unless the caller cancels": 1,
+    "closes a popup editor's popup on Tab and Shift+Tab": 1,
   },
   ...(process.env.RNBASE_MODAL_INSIDE_EXCHANGE && {
     "floating-focus-modal-android.native.test.tsx": {
@@ -428,6 +430,7 @@ const nativeContracts = {
   [combobox]: {
     "keeps Android Space in an empty open Combobox from changing text without a highlight": 1,
     "native Combobox focus transitions › reports a single canceled focus-out and leaves the accepted outside control focused": 1,
+    "native Combobox focus transitions › places a popup editor's popup after its trigger in the Tab order": 1,
   },
   [triggerClose]: {
     "native floating trigger close › returns %s after a paired pointer and responder release": 3,

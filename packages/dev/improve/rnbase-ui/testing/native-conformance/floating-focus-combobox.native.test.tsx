@@ -320,6 +320,30 @@ describe("native Combobox focus transitions", () => {
     expect(node("floating")).toBe(popup);
     expect(combo.requests).not.toHaveBeenCalled();
   });
+
+  it("places a popup editor's popup after its trigger in the Tab order", async () => {
+    await renderUnderPortalHost(
+      <Combobox.Root defaultOpen items={["one"]}>
+        <Combobox.Trigger testID="trigger">Open</Combobox.Trigger>
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup testID="floating">
+              <Combobox.Input testID="input" />
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>,
+    );
+    await waitFor(() => {
+      const scopes = screen.getAllByTestId("hardware-scope", hidden);
+      expect(scopes.flatMap((scope) => scope.props.comboboxTabBindings ?? [])).toEqual([
+        {
+          inputTag: findNodeHandle(nativePublicHost(node("trigger"))),
+          popupTag: findNodeHandle(nativePublicHost(node("floating"))),
+        },
+      ]);
+    });
+  });
 });
 
 const droppedMarkKey = require("#popup-dropped-mark-key") as {

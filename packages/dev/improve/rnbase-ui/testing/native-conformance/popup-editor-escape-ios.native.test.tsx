@@ -293,6 +293,45 @@ it("closes an external editor's popup on its Tab binding unless the caller cance
   expect(changes).toEqual(["focus-out"]);
 });
 
+it("closes a popup editor's popup on Tab and Shift+Tab", async () => {
+  const changes: string[] = [];
+  const shifted: boolean[] = [];
+  await mount(
+    <View testID="root">
+      <PortalHost>
+        <Combobox.Root
+          open
+          items={["Apple", "Banana"]}
+          onOpenChange={(_, details) => changes.push(details.reason)}
+        >
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.Input
+                  testID="combo"
+                  onKeyDown={(event) => shifted.push(event.shiftKey)}
+                />
+                <Combobox.List>{() => null}</Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      </PortalHost>
+    </View>,
+  );
+  const editor = fabric.find(surface, "combo")!;
+  const press = (shiftKey: boolean) =>
+    fabric.dispatchNode(editor, "topKeyPress", {
+      key: "Tab",
+      shiftKey,
+      rnbasePopupEditorTab: true,
+    });
+  await press(false);
+  await press(true);
+  expect(shifted).toEqual([false, true]);
+  expect(changes).toEqual(["focus-out", "focus-out"]);
+});
+
 it("arms only the innermost open popup and rearms the parent after a separate close", async () => {
   const changes: string[] = [];
   function Nested() {

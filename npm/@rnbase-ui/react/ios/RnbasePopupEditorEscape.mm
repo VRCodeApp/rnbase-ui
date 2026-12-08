@@ -87,10 +87,12 @@ NSArray<UIKeyCommand *> *editorCommands(NSArray<UIKeyCommand *> *ancestors)
 
 void sendEditorKey(RCTTextInputComponentView *host, NSString *token, UIKeyCommand *command)
 {
-  if (!host || command.modifierFlags != 0) return;
+  if (!host) return;
   const bool down = [command.input isEqualToString:UIKeyInputDownArrow];
   const bool up = [command.input isEqualToString:UIKeyInputUpArrow];
   const bool tab = [command.input isEqualToString:@"\t"];
+  const bool shift = tab && command.modifierFlags == UIKeyModifierShift;
+  if (command.modifierFlags != 0 && !shift) return;
   if (!up && !down && !tab && ![command.input isEqualToString:UIKeyInputEscape]) return;
   RCTSurfacePresenter *presenter;
   @synchronized (presenters()) { presenter = [presenters() objectForKey:token]; }
@@ -104,7 +106,7 @@ void sendEditorKey(RCTTextInputComponentView *host, NSString *token, UIKeyComman
     // The stock editor's keyPress path runs caller cancellation before navigation.
     node->getEventEmitter()->dispatchEvent("keyPress", folly::dynamic::object
         ("target", host.tag)("key", tab ? "Tab" : up ? "ArrowUp" : "ArrowDown")
-        ("rnbasePopupEditorTab", tab), RawEvent::Category::Discrete);
+        ("shiftKey", shift)("rnbasePopupEditorTab", tab), RawEvent::Category::Discrete);
     return;
   }
 
@@ -246,6 +248,11 @@ void releaseEditor(RCTTextInputComponentView *view)
     command.wantsPriorityOverSystemBehavior = YES;
     [result addObject:command];
   }
+  UIKeyCommand *backwardTab = [UIKeyCommand keyCommandWithInput:@"\t"
+                                                  modifierFlags:UIKeyModifierShift
+                                                         action:@selector(handleListKey:)];
+  backwardTab.wantsPriorityOverSystemBehavior = YES;
+  [result addObject:backwardTab];
   return result;
 }
 

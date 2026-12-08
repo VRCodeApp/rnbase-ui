@@ -162,3 +162,42 @@ it("keeps the popup open when a press inside it follows its blur", async () => {
     expect.objectContaining({ reason: "focus-out" }),
   );
 });
+
+// Upstream's popup takes focus when a press lands on a part of it that cannot.
+it("focuses the popup again after a press inside it took its focus", async () => {
+  const popupRef = React.createRef<React.ComponentRef<typeof Combobox.Popup>>();
+  await renderUnderPortalHost(
+    <Combobox.Root defaultOpen>
+      <Combobox.Trigger>
+        <Text>Open</Text>
+      </Combobox.Trigger>
+      <Combobox.Portal>
+        <Combobox.Positioner>
+          <Combobox.Popup ref={popupRef} testID="popup">
+            <Text testID="heading">Fruits</Text>
+          </Combobox.Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </Combobox.Root>,
+  );
+  containEverything();
+  const popup = screen.getByTestId("popup", { includeHiddenElements: true });
+  const host = nativePublicHost(popup);
+  const heading = screen.getByTestId("heading");
+  const frames = () => new Promise((resolve) => setTimeout(resolve, 100));
+  const press = async () => {
+    await nativeBubble(heading, "onTouchStart", { nativeEvent: {} });
+    await nativeBubble(heading, "onTouchEnd", { nativeEvent: {} });
+    await frames();
+  };
+
+  await frames();
+  mockFocusPopupView.mockClear();
+  // A press that took no focus asks for none.
+  await press();
+  expect(requestedTags()).toEqual([]);
+
+  await fireEvent(popup, "blur", { target: host, currentTarget: host, nativeEvent: {} });
+  await press();
+  expect(requestedTags()).toEqual([findNodeHandle(popupRef.current)]);
+});
