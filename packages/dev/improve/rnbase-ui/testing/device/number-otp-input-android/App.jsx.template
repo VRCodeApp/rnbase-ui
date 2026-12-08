@@ -1,0 +1,311 @@
+import * as React from "react";
+import { Clipboard, Platform, Pressable, ScrollView, Text, TextInput, TurboModuleRegistry, View } from "react-native";
+import { NumberField } from "@rnbase-ui/react/number-field";
+import { OTPField } from "@rnbase-ui/react/otp-field";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const collector = `http://${Platform.OS === "android" ? "10.0.2.2" : "localhost"}:8896`;
+const control = { height: 44, width: 220, borderWidth: 1, paddingHorizontal: 8 };
+const button = { padding: 12, borderWidth: 1, width: 220 };
+
+let scene = null;
+let sequence = 0;
+// Names this JavaScript runtime, so the replay never reads records from an earlier launch.
+const runtime = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function record(event, fields = {}) {
+  const body = JSON.stringify({ runtime, seq: ++sequence, scene, event, ...fields });
+  const send = (attempt) =>
+    fetch(collector, { method: "POST", body }).catch(() => attempt < 5 && setTimeout(send, 200, attempt + 1));
+  send(0);
+}
+const state = (name, value) => record("state", { name, value });
+
+// Records focus, text and selection of one editor.
+function editorProps(name) {
+  return {
+    testID: name,
+    onFocus: () => state(name + "Focused", true),
+    onBlur: () => state(name + "Focused", false),
+    onSelectionChange: (event) => {
+      const { start, end } = event.nativeEvent.selection;
+      state(name + "Selection", [start, end]);
+    },
+  };
+}
+
+function Button({ id, onPress = () => {}, children = id }) {
+  return (
+    <Pressable
+      testID={id}
+      style={button}
+      onPress={onPress}
+      onFocus={() => state(id + "Focused", true)}
+      onBlur={() => state(id + "Focused", false)}
+    >
+      <Text>{children}</Text>
+    </Pressable>
+  );
+}
+
+const callbacks = {
+  onValueChange: (value, details) => record("value", { value, reason: details.reason }),
+  onValueCommitted: (value, details) => record("committed", { value, reason: details.reason }),
+};
+
+// OTPFieldInput 93, 298 and 672
+function Otp({ defaultValue, focusSlot }) {
+  const refs = React.useRef([]);
+  return (
+    <View>
+      <Button id="focus-slot" onPress={() => refs.current[focusSlot]?.focus()} />
+      <OTPField.Root
+        length={6}
+        defaultValue={defaultValue}
+        onValueChange={callbacks.onValueChange}
+        style={{ flexDirection: "row" }}
+      >
+        {[0, 1, 2, 3, 4, 5].map((index) => (
+          <OTPField.Input
+            key={index}
+            ref={(node) => {
+              refs.current[index] = node;
+            }}
+            {...editorProps("slot" + index)}
+            onChangeText={(value) => state("slot" + index + "Text", value)}
+            style={{ width: 48, height: 48, borderWidth: 1, textAlign: "center" }}
+          />
+        ))}
+      </OTPField.Root>
+      <Button id="next" />
+    </View>
+  );
+}
+
+// NumberFieldRoot 3014 and 3027, with a stock editor as the reference
+function Keys({ stock, defaultValue }) {
+  const ref = React.useRef(null);
+  const [text, setText] = React.useState(defaultValue == null ? "" : String(defaultValue));
+  React.useEffect(() => state("targetText", text), [text]);
+  return (
+    <View>
+      <Button id="focus-target" onPress={() => ref.current?.focus()} />
+      {stock ? (
+        <TextInput
+          ref={ref}
+          {...editorProps("target")}
+          value={text}
+          onChangeText={setText}
+          onSubmitEditing={() => record("submitted")}
+          style={control}
+        />
+      ) : (
+        <NumberField.Root defaultValue={defaultValue}>
+          <NumberField.Input
+            ref={ref}
+            {...editorProps("target")}
+            onChangeText={(value) => setText(value)}
+            onSubmitEditing={() => record("submitted")}
+            style={control}
+          />
+        </NumberField.Root>
+      )}
+      <Button id="next" />
+    </View>
+  );
+}
+
+// NumberFieldIncrement 34 and 133
+function Stepper({ defaultValue, stopPointerUp }) {
+  return (
+    <View
+      onPointerUp={
+        stopPointerUp
+          ? (event) => {
+              record("ancestor-pointerup");
+              event.stopPropagation();
+            }
+          : undefined
+      }
+    >
+      <Button id="anchor" />
+      <NumberField.Root defaultValue={defaultValue} {...callbacks}>
+        <NumberField.Increment testID="increment" style={button}>
+          <Text>+</Text>
+        </NumberField.Increment>
+        <NumberField.Input
+          {...editorProps("target")}
+          onChangeText={(value) => state("targetText", value)}
+          style={control}
+          render={(props) => {
+            state("targetValue", props.value);
+            return <TextInput {...props} />;
+          }}
+        />
+      </NumberField.Root>
+    </View>
+  );
+}
+
+// NumberFieldScrubArea 128
+function SelectOnFocus() {
+  const ref = React.useRef(null);
+  const props = editorProps("target");
+  return (
+    <View>
+      <NumberField.Root defaultValue={100}>
+        <NumberField.Input
+          ref={ref}
+          {...props}
+          onFocus={() => {
+            props.onFocus();
+            ref.current?.setSelection(0, 3);
+          }}
+          style={control}
+        />
+        <NumberField.ScrubArea testID="scrub" style={button}>
+          <Text>Scrub</Text>
+        </NumberField.ScrubArea>
+      </NumberField.Root>
+    </View>
+  );
+}
+
+// NumberFieldRoot 1502 and 1519
+function Wheel({ defaultValue }) {
+  const ref = React.useRef(null);
+  return (
+    <ScrollView
+      style={{ height: 400, width: 260, borderWidth: 1 }}
+      onScroll={(event) => state("scrollY", Math.round(event.nativeEvent.contentOffset.y))}
+      scrollEventThrottle={1}
+    >
+      <Button id="focus-target" onPress={() => ref.current?.focus()} />
+      <NumberField.Root defaultValue={defaultValue} largeStep={10} allowWheelScrub {...callbacks}>
+        <NumberField.Input
+          ref={ref}
+          {...editorProps("target")}
+          style={control}
+          render={(props) => {
+            state("targetValue", props.value);
+            return <TextInput {...props} />;
+          }}
+        />
+      </NumberField.Root>
+      <View testID="peer" style={{ height: 120, width: 220, backgroundColor: "#ddd" }} />
+      <View style={{ height: 900 }} />
+    </ScrollView>
+  );
+}
+
+// NumberFieldScrubArea 641 and 667
+function Click({ label }) {
+  return (
+    <NumberField.Root defaultValue={0} {...callbacks}>
+      <NumberField.ScrubArea testID="scrub" onClick={() => record("area-click")} style={button}>
+        {label ? (
+          <Text testID="label" onPress={() => record("label-click")} style={{ fontSize: 22 }}>
+            Amount
+          </Text>
+        ) : (
+          <NumberField.ScrubAreaCursor>
+            <Text>cursor</Text>
+          </NumberField.ScrubAreaCursor>
+        )}
+      </NumberField.ScrubArea>
+      <NumberField.Input style={control} />
+    </NumberField.Root>
+  );
+}
+
+// NumberFieldScrubArea 75 and 83
+function Scroll() {
+  return (
+    <ScrollView
+      style={{ height: 420, width: 300, borderWidth: 1 }}
+      onScroll={(event) => state("scrollY", Math.round(event.nativeEvent.contentOffset.y))}
+      scrollEventThrottle={1}
+    >
+      <View style={{ height: 200 }} />
+      <NumberField.Root defaultValue={0} {...callbacks}>
+        <NumberField.ScrubArea
+          testID="scrub"
+          direction="horizontal"
+          style={{ height: 80, width: 280, backgroundColor: "#ddd" }}
+        >
+          <Text>Scrub</Text>
+        </NumberField.ScrubArea>
+        <NumberField.Input style={control} />
+      </NumberField.Root>
+      <View testID="peer" style={{ height: 80, width: 280, backgroundColor: "#bbb" }} />
+      <View style={{ height: 900 }} />
+    </ScrollView>
+  );
+}
+
+// NumberFieldRoot 2965
+function Paste({ readOnly }) {
+  const ref = React.useRef(null);
+  React.useEffect(() => Clipboard.setString("9"), []);
+  return (
+    <View>
+      <Button
+        id="focus-target"
+        onPress={() => {
+          ref.current?.focus();
+          setTimeout(() => ref.current?.setSelection(0, 1), 300);
+        }}
+      />
+      <NumberField.Root defaultValue={1} readOnly={readOnly} {...callbacks}>
+        <NumberField.Input
+          ref={ref}
+          {...editorProps("target")}
+          onChange={(event) => record("text", { value: event.nativeEvent.text })}
+          style={control}
+        />
+      </NumberField.Root>
+    </View>
+  );
+}
+
+const scenes = {
+  "otp-93": () => <Otp defaultValue="12" focusSlot={4} />,
+  "otp-298": () => <Otp defaultValue="1" focusSlot={0} />,
+  "otp-672": () => <Otp defaultValue="" focusSlot={0} />,
+  "stock-keys": () => <Keys stock />,
+  "number-keys": () => <Keys />,
+  "stock-ends": () => <Keys stock defaultValue={5} />,
+  "number-ends": () => <Keys defaultValue={5} />,
+  "inc-34": () => <Stepper defaultValue={0} stopPointerUp />,
+  "inc-133": () => <Stepper defaultValue={100} />,
+  "inc-133-digit": () => <Stepper defaultValue={9} />,
+  "scrub-128": () => <SelectOnFocus />,
+  "wheel-1502": () => <Wheel defaultValue={5} />,
+  "wheel-1519": () => <Wheel defaultValue={0} />,
+  "click-641": () => <Click />,
+  "click-667": () => <Click label />,
+  "touch-75": () => <Scroll />,
+  "touch-83": () => <Scroll />,
+  "paste-readonly": () => <Paste readOnly />,
+  "paste-editable": () => <Paste />,
+};
+
+export default function App() {
+  const [current, setScene] = React.useState(null);
+  scene = current;
+  React.useEffect(() => {
+    record("ready", { bundle: TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL });
+  }, [current]);
+  return (
+    <PortalHost>
+      <View style={{ flex: 1, paddingTop: 60, paddingHorizontal: 24, alignItems: "flex-start" }}>
+        {current === null
+          ? Object.keys(scenes).map((name) => (
+              <Pressable key={name} testID={"scene-" + name} onPress={() => setScene(name)} style={{ padding: 5 }}>
+                <Text>{name}</Text>
+              </Pressable>
+            ))
+          : scenes[current]()}
+      </View>
+    </PortalHost>
+  );
+}

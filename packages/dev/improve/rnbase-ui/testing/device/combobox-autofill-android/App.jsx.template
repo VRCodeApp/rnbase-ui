@@ -5,6 +5,7 @@ import { Combobox } from "@rnbase-ui/react/combobox";
 import { Field } from "@rnbase-ui/react/field";
 import { Form } from "@rnbase-ui/react/form";
 import { NumberField } from "@rnbase-ui/react/number-field";
+import { OTPField } from "@rnbase-ui/react/otp-field";
 import { PortalHost } from "@rnbase-ui/react/host";
 
 const control = { height: 48, width: 240, borderWidth: 1 };
@@ -295,6 +296,78 @@ for (const lock of ["readOnly", "disabled", "unlocked"]) {
             </FieldState>
           ) : (
             number
+          )}
+        </Locked>
+      );
+    };
+  }
+}
+
+// OTPFieldRoot 1228, 1263, 1300 and 1344
+function Otp({ scene, rootProps, hint }) {
+  const log = (event) => (value, details) => record(scene, event, { value, reason: details.reason });
+  return (
+    <OTPField.Root
+      length={6}
+      onValueChange={log("value")}
+      onValueInvalid={log("rejected")}
+      onValueComplete={log("complete")}
+      style={{ flexDirection: "row" }}
+      {...rootProps}
+    >
+      {[0, 1, 2, 3, 4, 5].map((index) => (
+        <OTPField.Input
+          key={index}
+          testID={index === 0 ? "target" : "slot" + index}
+          placeholder={index === 0 ? hint : undefined}
+          onFocus={() => record(scene, "slot-focus", { index })}
+          style={{ width: 40, height: 48, borderWidth: 1 }}
+          render={(props) => {
+            record(scene, "invalid", { index, ariaInvalid: props["aria-invalid"] ?? null });
+            return <TextInput {...props} />;
+          }}
+        />
+      ))}
+    </OTPField.Root>
+  );
+}
+scenes["otp-complete"] = () => (
+  <Otp scene="otp-complete" hint="Fixture fill 12a34b56" rootProps={{ name: "otp" }} />
+);
+scenes["otp-normalize"] = () => (
+  <Otp
+    scene="otp-normalize"
+    hint="Fixture fill ab-12 cd!"
+    rootProps={{
+      name: "otp",
+      validationType: "alphanumeric",
+      normalizeValue: (value) => value.toUpperCase(),
+    }}
+  />
+);
+for (const lock of ["readOnly", "disabled", "unlocked"]) {
+  for (const place of ["field", "plain"]) {
+    const scene = `otp-${lock}-${place}`;
+    scenes[scene] = () => {
+      const field = (
+        <Otp
+          scene={scene}
+          hint="Fixture locked otp"
+          rootProps={{
+            name: place === "field" ? undefined : "otp",
+            readOnly: lock === "readOnly",
+            disabled: lock === "disabled",
+          }}
+        />
+      );
+      return (
+        <Locked scene={scene} fill="12a34b56">
+          {place === "field" ? (
+            <FieldState scene={scene} name="otp" errors={{ otp: "test" }}>
+              {field}
+            </FieldState>
+          ) : (
+            field
           )}
         </Locked>
       );

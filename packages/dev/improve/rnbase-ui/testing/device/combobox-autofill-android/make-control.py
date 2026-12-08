@@ -10,6 +10,8 @@ HOST = "package/dist/native/rn-host.native.js"
 SCOPE = "package/dist/native/internals/NativeHardwareKeyScope.native.js"
 GUARD = "if (disabled || readOnly || multiple)\n            return;"
 NUMBER = "package/dist/native/number-field/input/NumberFieldInput.native.js"
+OTP = "package/dist/native/otp-field/input/OTPFieldInput.native.js"
+OTP_INVALID = "'aria-invalid': !disabled && invalid ? true : undefined,"
 HOST_UNLOCKED = [("editable: inputEditable,", "editable: true,"),
                  ("const isDisabled = getDisabled(disabled, ariaDisabled, accessibilityState?.disabled);",
                   "const isDisabled = false;")]
@@ -42,6 +44,16 @@ CONTROLS = {
         ("validation.getValidationProps(disabled, props)",
          "validation.getValidationProps(disabled || readOnly, props)"),
     ]},
+    # An OTP slot drops text that arrives in one change, which is how a fill arrives.
+    "drop-otp-fill": {OTP: [("if (!ignore)\n                commitValue(", "if (!ignore && text.length < 2)\n                commitValue(")]},
+    # Locked OTP slots stay editable and commit what they receive.
+    "unlock-otp": {
+        HOST: HOST_UNLOCKED,
+        SCOPE: SCOPE_UNLOCKED,
+        OTP: [("if (prevented || disabled || readOnly)\n                return;", "if (prevented)\n                return;")],
+    },
+    "otp-inverted-invalid": {OTP: [(OTP_INVALID, "'aria-invalid': disabled && invalid ? true : undefined,")]},
+    "otp-readonly-not-invalid": {OTP: [(OTP_INVALID, "'aria-invalid': !disabled && !readOnly && invalid ? true : undefined,")]},
     # Read-only and disabled editors stay editable and registered.
     "unlock": {
         HOST: [("editable: inputEditable,", "editable: true,"),

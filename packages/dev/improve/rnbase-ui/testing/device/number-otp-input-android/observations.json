@@ -1,0 +1,2199 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "host": {
+    "device": "API 36 emulator (google/sdk_gphone64_arm64), AVD rn-sonnet-combobox",
+    "reactNative": "0.88.1 Fabric debug",
+    "androidAppSha256": "6f25e9287da84b4d8c5330adaaec52b2f61e7d8f8d19905d0ba2bd14c95a9e66",
+    "sourceCommit": "4623341c63a5c59fb2bc4f791a24699a1194e56e"
+  },
+  "android": {
+    "packages": {
+      "react": "40f272af81476450711e43872d370160a9429c5092805e2c81faf758f9b3a188",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "servedFixtureSha256": "b7bb083af3bc7bab324394ff9a65c0eb5b46b16dbd9080309297e214d36b8ebf",
+    "servedModules": {
+      "number-field/input/NumberFieldInput.native.js": "3c74b6310ba8f4b9f9a364fa1ee752657f300bc68bf3581376c408c4e78c2da5",
+      "number-field/input/useNativeNumberFieldInput.native.js": "3125bf801943c6f342e041041fccf51fc18ba80cec14f394caa4a1f0f0930e34",
+      "number-field/root/NumberFieldRoot.native.js": "481a3c9ed8ec968f0126795cc738c77d6a285cd29a7dad0d637f17d90057c844",
+      "number-field/root/useNumberFieldStepperButton.native.js": "4c4bb02eb5be9a6e45f88cdea69b6ca2072d3a5536a73e5d81cb266439ff6d81",
+      "number-field/scrub-area/NumberFieldScrubArea.native.js": "a637801003c59e90e46edfef437d51ade7e6e2f539ee05c46e614a43f9f9f7db",
+      "otp-field/root/OTPFieldRoot.native.js": "765c10b28edc1645ecec160a541cdcca1253e689cde553d5aab649c5bb4d2068",
+      "otp-field/input/OTPFieldInput.native.js": "bcd86305ca4978d2cb2dca1da29135ed70c796bebb71765b7cd360cc78c38bfc",
+      "otp-field/root/nativeOTPFocus.native.js": "e2cd9be6d0a51a8332dc5f6ebb3c2626c509236baf3a10c732e8fdb24ec39651"
+    },
+    "results": {
+      "otp-93": "passed",
+      "otp-298": "passed",
+      "otp-672": "passed",
+      "stock-keys": "passed",
+      "number-keys": "passed",
+      "stock-ends": "passed",
+      "number-ends": "passed",
+      "inc-34": "passed",
+      "inc-133": "passed",
+      "inc-133-digit": "passed",
+      "scrub-128": "passed",
+      "wheel-1502": "passed",
+      "wheel-1519": "passed",
+      "click-641": "passed",
+      "click-667": "passed",
+      "touch-75": "passed",
+      "touch-83": "passed",
+      "paste-readonly": "passed",
+      "paste-editable": "passed"
+    },
+    "cases": {
+      "otp-93": {
+        "steps": [
+          {
+            "action": "primary mouse press focus-slot held 0ms",
+            "afterRecord": 4
+          },
+          {
+            "step": "the fifth slot ref lands on the third slot",
+            "focused": "slot2"
+          },
+          {
+            "step": "no value change",
+            "valueCalls": []
+          }
+        ],
+        "callbacks": []
+      },
+      "otp-298": {
+        "steps": [
+          {
+            "action": "primary mouse down slot0 for 12000ms",
+            "afterRecord": 2
+          },
+          {
+            "step": "selected while the button is down",
+            "slot0Selection": [0, 1]
+          }
+        ],
+        "callbacks": []
+      },
+      "otp-672": {
+        "steps": [
+          {
+            "action": "primary mouse press focus-slot held 0ms",
+            "afterRecord": 3
+          },
+          {
+            "step": "first slot",
+            "focused": "slot0"
+          },
+          {
+            "action": "type 1",
+            "afterRecord": 3
+          },
+          {
+            "step": "typing advanced",
+            "focused": "slot1"
+          },
+          {
+            "action": "key tab",
+            "afterRecord": 8
+          },
+          {
+            "step": "Tab left the field",
+            "focused": "next"
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "value",
+            "value": "1",
+            "reason": "input-change"
+          }
+        ]
+      },
+      "stock-keys": {
+        "steps": [
+          {
+            "action": "primary mouse press focus-target held 0ms",
+            "afterRecord": 4
+          },
+          {
+            "step": "editor",
+            "focused": "target"
+          },
+          {
+            "action": "type 123",
+            "afterRecord": 4
+          },
+          {
+            "step": "typed",
+            "targetText": "123",
+            "targetSelection": [3, 3]
+          },
+          {
+            "action": "key left",
+            "afterRecord": 10
+          },
+          {
+            "step": "ArrowLeft",
+            "targetSelection": [2, 2]
+          },
+          {
+            "action": "key backspace",
+            "afterRecord": 12
+          },
+          {
+            "step": "Backspace",
+            "targetText": "13",
+            "targetSelection": [1, 1]
+          },
+          {
+            "action": "key forward-delete",
+            "afterRecord": 13
+          },
+          {
+            "step": "Delete",
+            "targetText": "1",
+            "targetSelection": [1, 1]
+          },
+          {
+            "action": "key left",
+            "afterRecord": 14
+          },
+          {
+            "step": "ArrowLeft again",
+            "targetSelection": [0, 0]
+          },
+          {
+            "action": "key right",
+            "afterRecord": 15
+          },
+          {
+            "step": "ArrowRight",
+            "targetSelection": [1, 1]
+          },
+          {
+            "action": "key tab",
+            "afterRecord": 17
+          },
+          {
+            "step": "Tab",
+            "focused": "next"
+          },
+          {
+            "action": "primary mouse press focus-target held 0ms",
+            "afterRecord": 19
+          },
+          {
+            "step": "editor again",
+            "focused": "target"
+          },
+          {
+            "step": "no submit before Enter",
+            "submittedCalls": []
+          },
+          {
+            "action": "key enter",
+            "afterRecord": 22
+          },
+          {
+            "step": "Enter submitted once",
+            "submittedCalls": [{}]
+          }
+        ],
+        "callbacks": []
+      },
+      "number-keys": {
+        "steps": [
+          {
+            "action": "primary mouse press focus-target held 0ms",
+            "afterRecord": 4
+          },
+          {
+            "step": "editor",
+            "focused": "target"
+          },
+          {
+            "action": "type 123",
+            "afterRecord": 4
+          },
+          {
+            "step": "typed",
+            "targetText": "123",
+            "targetSelection": [3, 3]
+          },
+          {
+            "action": "key left",
+            "afterRecord": 9
+          },
+          {
+            "step": "ArrowLeft",
+            "targetSelection": [2, 2]
+          },
+          {
+            "action": "key backspace",
+            "afterRecord": 11
+          },
+          {
+            "step": "Backspace",
+            "targetText": "13",
+            "targetSelection": [1, 1]
+          },
+          {
+            "action": "key forward-delete",
+            "afterRecord": 12
+          },
+          {
+            "step": "Delete",
+            "targetText": "1",
+            "targetSelection": [1, 1]
+          },
+          {
+            "action": "key left",
+            "afterRecord": 13
+          },
+          {
+            "step": "ArrowLeft again",
+            "targetSelection": [0, 0]
+          },
+          {
+            "action": "key right",
+            "afterRecord": 14
+          },
+          {
+            "step": "ArrowRight",
+            "targetSelection": [1, 1]
+          },
+          {
+            "action": "key tab",
+            "afterRecord": 16
+          },
+          {
+            "step": "Tab",
+            "focused": "next"
+          },
+          {
+            "action": "primary mouse press focus-target held 0ms",
+            "afterRecord": 18
+          },
+          {
+            "step": "editor again",
+            "focused": "target"
+          },
+          {
+            "step": "no submit before Enter",
+            "submittedCalls": []
+          },
+          {
+            "action": "key enter",
+            "afterRecord": 21
+          },
+          {
+            "step": "Enter submitted once",
+            "submittedCalls": [{}]
+          }
+        ],
+        "callbacks": []
+      },
+      "stock-ends": {
+        "steps": [
+          {
+            "action": "primary mouse press focus-target held 0ms",
+            "afterRecord": 5
+          },
+          {
+            "step": "editor",
+            "focused": "target"
+          },
+          {
+            "action": "key home",
+            "afterRecord": 6
+          },
+          {
+            "step": "Home",
+            "targetSelection": [0, 0],
+            "targetText": "5"
+          },
+          {
+            "action": "key end",
+            "afterRecord": 7
+          },
+          {
+            "step": "End",
+            "targetSelection": [1, 1],
+            "targetText": "5"
+          }
+        ],
+        "callbacks": []
+      },
+      "number-ends": {
+        "steps": [
+          {
+            "action": "primary mouse press focus-target held 0ms",
+            "afterRecord": 5
+          },
+          {
+            "step": "editor",
+            "focused": "target"
+          },
+          {
+            "action": "key home",
+            "afterRecord": 6
+          },
+          {
+            "step": "Home",
+            "targetSelection": [0, 0],
+            "targetText": "5"
+          },
+          {
+            "action": "key end",
+            "afterRecord": 7
+          },
+          {
+            "step": "End",
+            "targetSelection": [1, 1],
+            "targetText": "5"
+          }
+        ],
+        "callbacks": []
+      },
+      "inc-34": {
+        "steps": [
+          {
+            "action": "primary mouse press increment held 150ms",
+            "afterRecord": 9
+          },
+          {
+            "step": "stepped once",
+            "targetValue": "1"
+          },
+          {
+            "step": "one change",
+            "valueCalls": [
+              {
+                "value": 1,
+                "reason": "increment-press"
+              }
+            ]
+          },
+          {
+            "step": "one commit",
+            "committedCalls": [
+              {
+                "value": 1,
+                "reason": "increment-press"
+              }
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "value",
+            "value": 1,
+            "reason": "increment-press"
+          }
+        ]
+      },
+      "inc-133": {
+        "steps": [
+          {
+            "action": "primary mouse press anchor held 0ms",
+            "afterRecord": 3
+          },
+          {
+            "action": "primary mouse down increment for 9000ms",
+            "afterRecord": 3
+          },
+          {
+            "step": "focused with the caret at the end while the button is down",
+            "targetFocused": true,
+            "targetSelection": [3, 3]
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "value",
+            "value": 101,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 102,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 103,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 104,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 105,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 106,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 107,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 108,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 109,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 110,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 111,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 112,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 113,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 114,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 115,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 116,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 117,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 118,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 119,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 120,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 121,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 122,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 123,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 124,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 125,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 126,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 127,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 128,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 129,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 130,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 131,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 132,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 133,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 134,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 135,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 136,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 137,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 138,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 139,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 140,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 141,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 142,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 143,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 144,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 145,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 146,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 147,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 148,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 149,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 150,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 151,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 152,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 153,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 154,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 155,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 156,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 157,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 158,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 159,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 160,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 161,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 162,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 163,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 164,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 165,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 166,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 167,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 168,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 169,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 170,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 171,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 172,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 173,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 174,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 175,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 176,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 177,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 178,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 179,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 180,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 181,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 182,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 183,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 184,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 185,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 186,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 187,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 188,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 189,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 190,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 191,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 192,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 193,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 194,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 195,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 196,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 197,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 198,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 199,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 200,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 201,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 202,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 203,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 204,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 205,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 206,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 207,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 208,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 209,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 210,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 211,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 212,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 213,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 214,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 215,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 216,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 217,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 218,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 219,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 220,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 221,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 222,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 223,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 224,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 225,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 226,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 227,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 228,
+            "reason": "increment-press"
+          }
+        ]
+      },
+      "inc-133-digit": {
+        "steps": [
+          {
+            "action": "primary mouse press anchor held 0ms",
+            "afterRecord": 3
+          },
+          {
+            "action": "primary mouse down increment for 9000ms",
+            "afterRecord": 3
+          },
+          {
+            "step": "focused with the caret at the end while the button is down",
+            "targetFocused": true,
+            "targetSelection": [2, 2]
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "value",
+            "value": 10,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 11,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 12,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 13,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 14,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 15,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 16,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 17,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 18,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 19,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 20,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 21,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 22,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 23,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 24,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 25,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 26,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 27,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 28,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 29,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 30,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 31,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 32,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 33,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 34,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 35,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 36,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 37,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 38,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 39,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 40,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 41,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 42,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 43,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 44,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 45,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 46,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 47,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 48,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 49,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 50,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 51,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 52,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 53,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 54,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 55,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 56,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 57,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 58,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 59,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 60,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 61,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 62,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 63,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 64,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 65,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 66,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 67,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 68,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 69,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 70,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 71,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 72,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 73,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 74,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 75,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 76,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 77,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 78,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 79,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 80,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 81,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 82,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 83,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 84,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 85,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 86,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 87,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 88,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 89,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 90,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 91,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 92,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 93,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 94,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 95,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 96,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 97,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 98,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 99,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 100,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 101,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 102,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 103,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 104,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 105,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 106,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 107,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 108,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 109,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 110,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 111,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 112,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 113,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 114,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 115,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 116,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 117,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 118,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 119,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 120,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 121,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 122,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 123,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 124,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 125,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 126,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 127,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 128,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 129,
+            "reason": "increment-press"
+          },
+          {
+            "event": "value",
+            "value": 130,
+            "reason": "increment-press"
+          }
+        ]
+      },
+      "scrub-128": {
+        "steps": [
+          {
+            "action": "primary mouse down scrub for 9000ms",
+            "afterRecord": 2
+          },
+          {
+            "step": "the onFocus selection stays while the button is down",
+            "targetFocused": true,
+            "targetSelection": [0, 3]
+          }
+        ],
+        "callbacks": []
+      },
+      "wheel-1502": {
+        "steps": [
+          {
+            "action": "primary mouse press focus-target held 0ms",
+            "afterRecord": 5
+          },
+          {
+            "step": "editor",
+            "focused": "target"
+          },
+          {
+            "step": "initial",
+            "targetValue": "5"
+          },
+          {
+            "action": "inject wheel 355 338 -1 0.5 0",
+            "afterRecord": 8
+          },
+          {
+            "step": "down with horizontal noise",
+            "targetValue": "4"
+          },
+          {
+            "step": "down with horizontal noise",
+            "scrollY": 0
+          },
+          {
+            "action": "inject wheel 355 338 1 -0.5 0",
+            "afterRecord": 11
+          },
+          {
+            "step": "up with horizontal noise",
+            "targetValue": "5"
+          },
+          {
+            "step": "up with horizontal noise",
+            "scrollY": 0
+          },
+          {
+            "action": "inject wheel 355 338 -1 0 0",
+            "afterRecord": 14
+          },
+          {
+            "step": "down",
+            "targetValue": "4"
+          },
+          {
+            "step": "down",
+            "scrollY": 0
+          },
+          {
+            "action": "inject wheel 354 553 -1 0 0",
+            "afterRecord": 15
+          },
+          {
+            "step": "the same wheel beside the editor scrolls the page",
+            "scrollY": 64
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "value",
+            "value": 4,
+            "reason": "wheel"
+          },
+          {
+            "event": "value",
+            "value": 5,
+            "reason": "wheel"
+          },
+          {
+            "event": "value",
+            "value": 4,
+            "reason": "wheel"
+          }
+        ]
+      },
+      "wheel-1519": {
+        "steps": [
+          {
+            "action": "primary mouse press focus-target held 0ms",
+            "afterRecord": 5
+          },
+          {
+            "step": "editor",
+            "focused": "target"
+          },
+          {
+            "step": "initial",
+            "targetValue": "0"
+          },
+          {
+            "action": "inject wheel 355 338 0 1 1",
+            "afterRecord": 9
+          },
+          {
+            "step": "shift left",
+            "targetValue": "10"
+          },
+          {
+            "step": "shift left",
+            "scrollY": 0
+          },
+          {
+            "action": "inject wheel 355 338 0 -1 1",
+            "afterRecord": 13
+          },
+          {
+            "step": "shift right",
+            "targetValue": "0"
+          },
+          {
+            "step": "shift right",
+            "scrollY": 0
+          },
+          {
+            "action": "inject wheel 355 338 -0.5 1 1",
+            "afterRecord": 17
+          },
+          {
+            "step": "shift left with opposing noise",
+            "targetValue": "10"
+          },
+          {
+            "step": "shift left with opposing noise",
+            "scrollY": 0
+          },
+          {
+            "action": "inject wheel 355 338 0.5 -1 1",
+            "afterRecord": 21
+          },
+          {
+            "step": "shift right with opposing noise",
+            "targetValue": "0"
+          },
+          {
+            "step": "shift right with opposing noise",
+            "scrollY": 0
+          },
+          {
+            "action": "inject wheel 354 553 -1 0 0",
+            "afterRecord": 22
+          },
+          {
+            "step": "the same wheel beside the editor scrolls the page",
+            "scrollY": 64
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "value",
+            "value": 10,
+            "reason": "wheel"
+          },
+          {
+            "event": "value",
+            "value": 0,
+            "reason": "wheel"
+          },
+          {
+            "event": "value",
+            "value": 10,
+            "reason": "wheel"
+          },
+          {
+            "event": "value",
+            "value": 0,
+            "reason": "wheel"
+          }
+        ]
+      },
+      "click-641": {
+        "steps": [
+          {
+            "action": "primary mouse press scrub held 100ms",
+            "afterRecord": 4
+          },
+          {
+            "step": "one click",
+            "area-clickCalls": [{}]
+          },
+          {
+            "step": "no change",
+            "valueCalls": []
+          }
+        ],
+        "callbacks": []
+      },
+      "click-667": {
+        "steps": [
+          {
+            "action": "primary mouse press label held 100ms",
+            "afterRecord": 5
+          },
+          {
+            "step": "one child click",
+            "label-clickCalls": [{}]
+          },
+          {
+            "step": "one area click",
+            "area-clickCalls": [{}]
+          }
+        ],
+        "callbacks": []
+      },
+      "touch-75": {
+        "steps": [
+          {
+            "action": "inject drag 1 373 791 90 -180",
+            "afterRecord": 13
+          },
+          {
+            "step": "scrubbed without scrolling",
+            "scrollY": 0,
+            "valueCalls": [
+              {
+                "value": 1.7142791748046875,
+                "reason": "scrub"
+              },
+              {
+                "value": 3.428558349609375,
+                "reason": "scrub"
+              },
+              {
+                "value": 5.1428375244140625,
+                "reason": "scrub"
+              },
+              {
+                "value": 6.85711669921875,
+                "reason": "scrub"
+              },
+              {
+                "value": 8.5714111328125,
+                "reason": "scrub"
+              },
+              {
+                "value": 10.28570556640625,
+                "reason": "scrub"
+              },
+              {
+                "value": 12,
+                "reason": "scrub"
+              },
+              {
+                "value": 13.714279174804688,
+                "reason": "scrub"
+              },
+              {
+                "value": 15.428558349609375,
+                "reason": "scrub"
+              },
+              {
+                "value": 17.142837524414062,
+                "reason": "scrub"
+              }
+            ]
+          },
+          {
+            "action": "inject drag 1 373 1117 90 -180",
+            "afterRecord": 30
+          },
+          {
+            "step": "the same drag beside the area scrolls",
+            "scrollY": 58
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "value",
+            "value": 1.7142791748046875,
+            "reason": "scrub"
+          },
+          {
+            "event": "value",
+            "value": 3.428558349609375,
+            "reason": "scrub"
+          },
+          {
+            "event": "value",
+            "value": 5.1428375244140625,
+            "reason": "scrub"
+          },
+          {
+            "event": "value",
+            "value": 6.85711669921875,
+            "reason": "scrub"
+          },
+          {
+            "event": "value",
+            "value": 8.5714111328125,
+            "reason": "scrub"
+          },
+          {
+            "event": "value",
+            "value": 10.28570556640625,
+            "reason": "scrub"
+          },
+          {
+            "event": "value",
+            "value": 12,
+            "reason": "scrub"
+          },
+          {
+            "event": "value",
+            "value": 13.714279174804688,
+            "reason": "scrub"
+          },
+          {
+            "event": "value",
+            "value": 15.428558349609375,
+            "reason": "scrub"
+          },
+          {
+            "event": "value",
+            "value": 17.142837524414062,
+            "reason": "scrub"
+          }
+        ]
+      },
+      "touch-83": {
+        "steps": [
+          {
+            "action": "inject drag 2 373 791 0 -180",
+            "afterRecord": 19
+          },
+          {
+            "step": "no scrub change",
+            "valueCalls": []
+          },
+          {
+            "step": "no scrub commit",
+            "committedCalls": []
+          },
+          {
+            "step": "two fingers scrolled the page",
+            "scrollY": 58
+          }
+        ],
+        "callbacks": []
+      },
+      "paste-readonly": {
+        "steps": [
+          {
+            "action": "primary mouse press focus-target held 0ms",
+            "afterRecord": 4
+          },
+          {
+            "step": "editor",
+            "focused": "target"
+          },
+          {
+            "step": "selected",
+            "targetSelection": [0, 1]
+          },
+          {
+            "action": "key paste",
+            "afterRecord": 4
+          },
+          {
+            "step": "no text change",
+            "textCalls": []
+          },
+          {
+            "step": "no value change",
+            "valueCalls": []
+          },
+          {
+            "step": "unchanged",
+            "editor": "1"
+          }
+        ],
+        "callbacks": []
+      },
+      "paste-editable": {
+        "steps": [
+          {
+            "action": "primary mouse press focus-target held 0ms",
+            "afterRecord": 4
+          },
+          {
+            "step": "editor",
+            "focused": "target"
+          },
+          {
+            "step": "selected",
+            "targetSelection": [0, 1]
+          },
+          {
+            "action": "key paste",
+            "afterRecord": 8
+          },
+          {
+            "step": "value pasted",
+            "valueCalls": [
+              {
+                "value": 9,
+                "reason": "input-paste"
+              }
+            ]
+          },
+          {
+            "step": "pasted",
+            "editor": "9"
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "value",
+            "value": 9,
+            "reason": "input-paste"
+          }
+        ]
+      }
+    }
+  },
+  "negativeControls": {
+    "no-focus-redirect": {
+      "reactPackageSha256": "4064450e01204ceabb4239cef3b02c748a28ff95dd987c001054fd8b889a8f6c",
+      "results": {
+        "otp-93": "the fifth slot ref lands on the third slot: expected slot2 focused, observed ['slot4']"
+      }
+    },
+    "slot-caret": {
+      "reactPackageSha256": "977eb881d96e900e432adfd35182bc32be5739f2318d454d54c4d6aad9e2549b",
+      "results": {
+        "otp-298": "selected while the button is down: expected {'slot0Selection': [0, 1]}, observed {'slot0Selection': [1, 1]}"
+      }
+    },
+    "trap-focus": {
+      "reactPackageSha256": "a4b74c8279270c2761a3043234cc45658de511e4e8345d631d3c08ca2c36c365",
+      "results": {
+        "otp-672": "Tab left the field: expected next focused, observed ['slot1']"
+      }
+    },
+    "capture-keys": {
+      "reactPackageSha256": "7160ba5d36c22e0444dfd53d4baea304961de4a874f4f8ca146529c11545210f",
+      "results": {
+        "number-keys": "ArrowLeft: expected {'targetSelection': [2, 2]}, observed {'targetSelection': [3, 3]}",
+        "number-ends": "Home: expected {'targetSelection': [0, 0], 'targetText': '5'}, observed {'targetSelection': [1, 1], 'targetText': '5'}"
+      }
+    },
+    "keep-hold": {
+      "reactPackageSha256": "d38ee085ed28eee6c5a46be32d95bdff35b808a15e2e46826ccab9018641857e",
+      "results": {
+        "inc-34": "stepped once: expected {'targetValue': '1'}, observed {'targetValue': '398'}"
+      }
+    },
+    "caret-at-start": {
+      "reactPackageSha256": "1fd0e3f9fce69382a63341b8aa95e7e23937848808409597ddce6fe5fd7e1690",
+      "results": {
+        "inc-133": "focused with the caret at the end while the button is down: expected {'targetFocused': True, 'targetSelection': [3, 3]}, observed {'targetFocused': True, 'targetSelection': None}",
+        "inc-133-digit": "focused with the caret at the end while the button is down: expected {'targetFocused': True, 'targetSelection': [2, 2]}, observed {'targetFocused': True, 'targetSelection': None}"
+      }
+    },
+    "reapply-caret": {
+      "reactPackageSha256": "04c5a7aa742d59f451a0bc252d4982c5858c3e8e6d49ee2cd73eb5ed650f2caf",
+      "results": {
+        "scrub-128": "the onFocus selection stays while the button is down: moved on to {'targetFocused': True, 'targetSelection': [3, 3]}"
+      }
+    },
+    "no-wheel": {
+      "reactPackageSha256": "fc7a41c3593d0e118033dc6ac84a05ec6c59010258b012790cc7c8db9863e2fc",
+      "results": {
+        "wheel-1502": "down with horizontal noise: expected {'targetValue': '4'}, observed {'targetValue': '5'}",
+        "wheel-1519": "shift left: expected {'targetValue': '10'}, observed {'targetValue': '0'}"
+      }
+    },
+    "double-click": {
+      "reactPackageSha256": "c13082137ed7e0e5487da8d5c2022475e203ff44a30459c429db6b1721f06920",
+      "results": {
+        "click-641": "one click: expected area-click calls [{}], observed [{}, {}]",
+        "click-667": "one area click: expected area-click calls [{}], observed [{}, {}]"
+      }
+    },
+    "no-block": {
+      "reactPackageSha256": "9f6f2146b3e1965350564df50c488e8475f3d7d81befea5405e90dfd86b72d02",
+      "results": {
+        "touch-75": "The page scrolled to 58 under a single-finger scrub"
+      }
+    },
+    "no-handoff": {
+      "reactPackageSha256": "a103a38f9a0cb5f9a62fe4eb05abcc0362ab713d0d4c96052dc529b634b37959",
+      "results": {
+        "touch-83": "Two fingers on the area did not scroll the page"
+      }
+    },
+    "unlock-number": {
+      "reactPackageSha256": "2bbf830d887b8c302a71c3676b795874c23e28c4a66bde871b046c8b04aa73ac",
+      "results": {
+        "paste-readonly": "no text change: expected text calls [], observed [{'value': '9'}]"
+      }
+    }
+  },
+  "weakerPackagesThatPassed": {
+    "no-slot-select": {
+      "reactPackageSha256": "2561de791c00f62120e061bf79544aa11457eb5fe9a543aada047cfef257570d",
+      "results": {
+        "otp-298": "passed"
+      }
+    },
+    "no-roving-stop": {
+      "reactPackageSha256": "53d628d7d5b19ff63214240ccd160a77142b6f88b50fbb2cf469a57a0a4abe54",
+      "results": {
+        "otp-672": "passed"
+      }
+    }
+  }
+}

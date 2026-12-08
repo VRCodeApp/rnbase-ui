@@ -2420,12 +2420,6 @@ const behaviorResiduals = [
     remaining:
       "The packed input registration matches its public props. On the Android JVM each excluded motion reaches the actual ScrollView parent without a bridge event. Physical gestures, browser zoom and document scrolling remain unverified.",
   },
-  ...numberFieldWheelCases.map((title) => ({
-    file: "src/number-field/root/NumberFieldRoot.test.tsx",
-    title,
-    remaining:
-      "The packed field consumes wheel payloads captured from a focused Android ReactEditText in the JVM. Delivery through a rebuilt Fabric app with a physical mouse or trackpad and browser wheel dispatch remain open.",
-  })),
   {
     file: "src/fieldset/legend/FieldsetLegend.test.tsx",
     title: fieldsetLegendHydration,
@@ -2438,25 +2432,7 @@ const behaviorResiduals = [
     remaining:
       "Checks the public TextInput mode on Android and iOS: text when minus entry is allowed, decimal for a nonnegative enforced range, and an explicit numeric override. The original requires the HTML numeric hint on the unbounded default. Actual software keyboard layout is platform-owned.",
   },
-  {
-    file: "src/number-field/scrub-area/NumberFieldScrubArea.test.tsx",
-    line: 667,
-    title: "<NumberField.ScrubArea /> › should fire onClick on child elements",
-    remaining:
-      "One mounted Android mouse contact on the Amount label calls both the child and the scrub area once. The child receives the stock click and the scrub area reports its click from pointer-up. The separate Pressable touch stays with its native responder. Installed pointer capture and the browser's bubbling click and Pointer Lock synthesis remain open.",
-    platformEvidence: {
-      platform: "android-jvm-api-35",
-      status: "passed",
-      nativeFile: "number-field-scrub-window.native.test.tsx",
-      receipt: "android-drawer-text-selection/number-field-wheel-child-click-observations.json",
-      scene: "child-click",
-    },
-  },
   ...[
-    [
-      "selects the slot value on mousedown",
-      "A stock API 35 ReactEditText selects the filled digit after a real mouse-down and before release. A second press on an already focused editor selects its collapsed caret again. The fixture measures both native selection endpoints, retains stock release focus timing, and checks selection restoration after release. Installed Fabric transport, iOS pointer delivery and the browser mousedown remain open.",
-    ],
     [
       "allows a composed mousedown handler to prevent focus",
       "The composed press-in veto keeps input focus off the empty first slot on window mouse-down. Stock Android independently focuses it on mouse-up. When pressing a later empty slot, the veto preserves the current filled slot through down and the stock release briefly focuses the pressed slot before OTP redirects to the earliest reachable slot. The browser event return value and installed input delivery remain open.",
@@ -2468,14 +2444,6 @@ const behaviorResiduals = [
     [
       "allows a composed blur handler to preserve internal focus state",
       "The public Input ref first focuses the stock editor and sets OTP and Field focused state. Android window focus moves to the outside Pressable and the delivered blur veto preserves both states. Installed Fabric transport and literal browser focus attributes remain open.",
-    ],
-    [
-      "redirects focus to the first empty slot when a later empty slot is focused",
-      "With 12 in the field, the public fifth-slot ref briefly focuses its stock ReactEditText. The delivered native focus event redirects to the third slot with caret 0–0, unchanged digits and no value callback. Installed Fabric transport and iOS focus remain open.",
-    ],
-    [
-      "allows tabbing out of the field from the active slot",
-      "The Android window types 1 into slot one and focuses slot two. Real Tab advances directly to the stock Next control and Shift+Tab traverses the one OTP stop. Installed Fabric transport and iOS key delivery remain open.",
     ],
     [
       "applies the Field label to every slot",
@@ -2520,22 +2488,6 @@ const behaviorResiduals = [
     [
       "Form › accepts valid hidden-input autofill and moves focus to the first slot when autofill is cleared",
       "Checks the complete replacement and last-slot focus command. Native TextInput has no hidden field or whole-code clear notification.",
-    ],
-    [
-      "Form › handles password manager autofill through the hidden input",
-      "Checks the original text, matching reason, normalization, sequence, and final focus command on the visible TextInput. Password manager and OS delivery remain unverified.",
-    ],
-    [
-      "Form › composes validation and custom normalization during hidden input autofill",
-      "Checks the original payload, normalized text, reason, and callbacks at the native event boundary. OS autofill delivery remains unverified.",
-    ],
-    [
-      "Form › ignores hidden-input autofill when $lockState inside Field",
-      "Checks both lock states and retains the original server error when the native text payload arrives. OS autofill delivery remains unverified.",
-    ],
-    [
-      "Form › ignores hidden-input autofill when $lockState outside Field",
-      "Checks both lock states, callback suppression and values without Field. OS autofill delivery remains unverified.",
     ],
     [
       "[data-focused] without a blur event › is kept when a previously focused slot unmounts after focus moves to a sibling",
@@ -2597,36 +2549,11 @@ const behaviorResiduals = [
   })),
   ...[
     [
-      "increment/NumberFieldIncrement.test.tsx",
-      "<NumberField.Increment /> › places the caret at the end of the input when a mouse press focuses it",
-      "The Android API 35 window replay moves focus from another View to the stock editor and puts the caret at the end before mouse release, including when a step adds a digit. Installed Fabric and physical mouse delivery remain unverified.",
-    ],
-    [
       "root/useNumberFieldStepperButton.test.tsx",
       "useNumberFieldStepperButton › <$name /> › press and hold › removes the global release listener when unmounted during a hold",
       "Checks cancellation of the specific native hold timer during unmount. The browser installs a separate global release listener.",
     ],
-    [
-      "scrub-area/NumberFieldScrubArea.test.tsx",
-      "<NumberField.ScrubArea /> › pointerdown guards › keeps a selection the consumer sets in onFocus when a mouse press focuses the input",
-      "The Android API 35 window replay focuses the stock editor and honors the selection made by the consumer's onFocus before mouse release. Without that callback the caret stays at the end. Installed Fabric and physical mouse delivery remain unverified.",
-    ],
   ].map(([path, title, remaining]) => ({ file: "src/number-field/" + path, title, remaining })),
-  {
-    file: "src/number-field/increment/NumberFieldIncrement.test.tsx",
-    line: 34,
-    title:
-      "<NumberField.Increment /> › press and hold › stops the hold on release when an ancestor stops pointerup propagation",
-    remaining:
-      "In both Android API 35 pointer modes the stock primary down changes 0 to 1 and the same View's release commits 1 once. No repeat runs after release. With pointers enabled the button and stopping ancestor see pointer-up while the outer View does not. Stock mode has only the responder phases. Literal browser mouseup ordering and installed delivery remain open.",
-    platformEvidence: {
-      platform: "android-jvm-api-35",
-      status: "passed",
-      nativeFile: "number-field-increment-window.native.test.tsx",
-      receipt: "android-focus-scope/number-field-increment-observations.json",
-      scenes: ["default/34-release", "pointer/34-release"],
-    },
-  },
   {
     file: "src/number-field/root/NumberFieldRoot.test.tsx",
     line: 938,
@@ -2641,25 +2568,7 @@ const behaviorResiduals = [
       scene: "938-read-only",
     },
   },
-  {
-    file: "src/number-field/root/NumberFieldRoot.test.tsx",
-    line: 3014,
-    title: "<NumberField /> › should allow navigation keys and not prevent their default behavior",
-    remaining:
-      "All six native key pairs match a stock Android editor. The generic profile reports forward Delete as Unidentified and stock key flags omit generic callbacks. The browser keydown return value and installed Android input delivery remain open.",
-    platformEvidence: {
-      platform: "android-jvm-api-35",
-      status: "passed",
-      nativeFile: "number-field-caret-window.native.test.tsx",
-      receipt: "android-focus-scope/number-field-caret-window.md",
-      scene: "root-3014",
-    },
-  },
   ...[
-    [
-      "does not prevent native caret movement for Home/End without min/max",
-      "The Android API 35 window replay moves the stock editor caret to both endpoints without a value change. The bounded control takes the NumberField keyboard path. Installed Fabric and the DOM cancellation assertion remain unverified by this replay.",
-    ],
     [
       "does not swallow non-printing keys it does not handle",
       "All four keys have the same Android API 35 window handling as a plain stock editor. With generic key events enabled, the consumer receives both phases with Unidentified key and code. The default profile emits no generic callbacks. Installed Fabric and the DOM cancellation assertion remain unverified by this replay.",
@@ -2696,37 +2605,11 @@ const behaviorResiduals = [
     remaining,
   })),
   {
-    file: "src/number-field/scrub-area/NumberFieldScrubArea.test.tsx",
-    title: "<NumberField.ScrubArea /> › should fire onClick once when clicked without scrubbing",
-    remaining:
-      "Checks one click from a native responder tap and the absence of a second View click handler. Physical mouse and compatibility click delivery remain unverified.",
-  },
-  {
     file: "src/number-field/input/NumberFieldInput.test.tsx",
     title: "<NumberField.Input /> › does not report a change when blurring a NaN value",
     remaining:
       "The iPhone displayed NaN before and after blur with no change or commit. The original also checks a React DOM warning about the NaN value attribute.",
   },
-  ...[
-    [
-      2965,
-      "pasting at the caret › does not paste into a readOnly field",
-      "The mounted read-only Android editor focuses through its public ref, selects 1 and retains it when the stock Paste action is requested. On iPhone a paste left the read-only editor at 1 with no change callback. The stock read-only UITextField did not acquire focus or select the text.",
-      ["2965-read-only"],
-    ],
-  ].map(([line, title, remaining, scenes]) => ({
-    file: "src/number-field/root/NumberFieldRoot.test.tsx",
-    line,
-    title: "<NumberField /> › " + title,
-    remaining,
-    platformEvidence: {
-      platform: "android-jvm-api-35",
-      status: "passed",
-      nativeFile: "number-field-paste-window.native.test.tsx",
-      receipt: "android-focus-scope/number-field-paste.ndjson",
-      scenes,
-    },
-  })),
   ...[
     [
       "Form › omits a radio associated to another form via the `form` prop",
@@ -2766,37 +2649,6 @@ const behaviorResiduals = [
     remaining:
       "Delivers two mouse moves with the same sample deltas through stock Fabric. The packed cursor's center wraps to surface x=50 and x=170. Physical movement, native painting, and browser Pointer Lock remain outside the renderer.",
   },
-  ...[
-    [
-      75,
-      "blocks scrolling for a single-touch scrub",
-      "In a mounted Android ScrollView the single finger keeps the offset at zero and changes and commits the value, while the same movement on a nearby peer scrolls. A stock cancellation clears the scrub without committing. The original DOM touchstart cancellation result and installed input delivery remain open.",
-      ["75-single-responder", "75-single-pointer", "75-cancel-responder", "75-cancel-pointer"],
-    ],
-    [
-      83,
-      "leaves multi-touch gestures such as pinch-zoom to the browser",
-      "Android reports one down and then a second contact. The packed field yields before movement, the stock ScrollView scrolls, and a quick second release cannot resume the scrub or commit. The DOM touchstart dispatch result, browser pinch zoom, and installed input delivery remain open.",
-      [
-        "83-handoff-responder",
-        "83-handoff-pointer",
-        "83-quick-lift-responder",
-        "83-quick-lift-pointer",
-      ],
-    ],
-  ].map(([line, title, remaining, scenes]) => ({
-    file: "src/number-field/scrub-area/NumberFieldScrubArea.test.tsx",
-    line,
-    title: "<NumberField.ScrubArea /> › touch input › " + title,
-    remaining,
-    platformEvidence: {
-      platform: "android-jvm-api-35",
-      status: "passed",
-      nativeFile: "number-field-scrub-scroll-window.native.test.tsx",
-      receipt: "android-drawer-text-selection/number-field-scrub-scroll-observations.json",
-      scenes,
-    },
-  })),
   ...["renders when using mouse input", "only renders a cursor for the active scrub area"].map(
     (title) => ({
       file: "src/number-field/scrub-area-cursor/NumberFieldScrubAreaCursor.test.tsx",

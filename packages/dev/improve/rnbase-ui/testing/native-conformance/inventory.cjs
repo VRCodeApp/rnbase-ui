@@ -25,6 +25,7 @@ const { sharedCases, sharedGaps } = require("#shared-selection");
 const { temporalRows } = require("#temporal-cases");
 const { installedMenuRows } = require("#menu-installed-android-catalog");
 const { installedRows: installedComboboxRows } = require("#combobox-keys-cases");
+const { installedRows: installedNumberOtpRows } = require("#number-otp-installed-cases");
 const {
   arrayLiteralOf,
   callName,
@@ -824,7 +825,11 @@ function inventory() {
     return [...behaviorRows(path, source), ...apiRows(path, source)];
   });
   classifyBehaviorDispositions(rows);
-  for (const { file, line, platformEvidence } of [...installedMenuRows, ...installedComboboxRows]) {
+  for (const { file, line, platformEvidence } of [
+    ...installedMenuRows,
+    ...installedComboboxRows,
+    ...installedNumberOtpRows,
+  ]) {
     const matches = rows.filter((row) => row.file === file && row.line === line);
     if (matches.length !== 1 || !["generated-behavior", "dedicated"].includes(matches[0].status)) {
       throw new Error(`Expected one completed row for ${file}:${line}`);

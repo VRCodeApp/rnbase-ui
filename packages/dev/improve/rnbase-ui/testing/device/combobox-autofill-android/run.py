@@ -39,6 +39,16 @@ for lock in ("readOnly", "disabled", "unlocked"):
     for place in ("field", "plain"):
         SCENES[f"number-{lock}-{place}"] = dict(fill="42", focus="anchor", lock=lock, number=True,
                                                 value=42 if lock == "unlocked" else None)
+OTP_FILL = "12a34b56"
+OTP = {
+    "otp-complete": dict(fill=OTP_FILL, focus="tap", value="123456"),
+    "otp-normalize": dict(fill="ab-12 cd!", focus="tap", value="AB12CD"),
+}
+for lock in ("readOnly", "disabled", "unlocked"):
+    for place in ("field", "plain"):
+        OTP[f"otp-{lock}-{place}"] = dict(fill=OTP_FILL, focus="anchor", lock=lock,
+                                          value="123456" if lock == "unlocked" else None)
+SCENES.update({name: dict(spec, otp=True) for name, spec in OTP.items()})
 
 
 class AutofillReplay(Replay):
@@ -110,7 +120,8 @@ class AutofillReplay(Replay):
         offers = [line.split("RnFixtureFill: ", 1)[1] for line in log.splitlines() if "RnFixtureFill: " in line]
         require("eventType=0 datasetId=" not in self.adb("shell", "dumpsys", "autofill"), "Stale dataset selection")
         before = self.events(pid)
-        require(not any(e["event"] in ("value", "input", "validate", "anchor") for e in before), str(before))
+        require(not any(e["event"] in ("value", "input", "validate", "anchor", "rejected", "complete") for e in before),
+                str(before))
         rect = row["rect"]
         self.adb("shell", "input", "tap", str(int(rect["x"] + rect["width"] / 2)), str(int(rect["y"] + rect["height"] / 2)))
         # FillEventHistory.Event.TYPE_DATASET_SELECTED is 0.
@@ -121,7 +132,54 @@ class AutofillReplay(Replay):
         time.sleep(1.5)
         return offers, before
 
+    def slots(self, nodes):
+        return [self.editor(nodes, "target" if index == 0 else f"slot{index}") for index in range(6)]
+
+    @staticmethod
+    def invalid_slots(events):
+        latest = {e["index"]: e["ariaInvalid"] for e in events if e["event"] == "invalid"}
+        return [latest.get(index, "unrendered") for index in range(6)]
+
+    def check_otp(self, scene, spec, initial, before, pid):
+        events = self.events(pid)
+        after = events[len(before):]
+        calls = {name: [(e["value"], e["reason"]) for e in after if e["event"] == name]
+                 for name in ("value", "rejected", "complete")}
+        reason = "input-change"
+        filled = spec.get("lock") in (None, "unlocked")
+        # Callbacks come first: a dropped fill leaves the system picker covering the editors.
+        if filled:
+            require(calls["value"] == [(spec["value"], reason)], f"Value calls: {calls}")
+            require(calls["complete"] == [(spec["value"], reason)], f"Complete calls: {calls}")
+            require(calls["rejected"] == [(spec["fill"], reason)], f"Invalid calls: {calls}")
+        nodes = self.app_nodes()
+        focus = [e["index"] for e in after if e["event"] == "slot-focus"]
+        result = {"callbacks": [e for e in events if e["event"] not in ("ready", "invalid")],
+                  "slots": self.slots(nodes), "focus": focus, "visible": self.texts(nodes),
+                  "ariaInvalid": {"beforeFill": self.invalid_slots(before), "afterFill": self.invalid_slots(events)}}
+        require(self.slots(initial) == [""] * 6, f"Initial slots: {self.slots(initial)}")
+        lock = spec.get("lock")
+        if lock:
+            require([e["value"] for e in after if e["event"] == "anchor"] == [spec["fill"]], str(after))
+            if lock != "unlocked":
+                # A read-only slot under a Form error is invalid. A disabled one is not marked.
+                expected = [True if lock == "readOnly" and scene.endswith("-field") else None] * 6
+                require(self.invalid_slots(before) == expected, f"Invalid before the fill: {self.invalid_slots(before)}")
+                if scene.endswith("-field"):
+                    require("test" in self.texts(initial), f"No error before the fill: {initial}")
+                    require("test" in result["visible"], f"The error did not stay: {result['visible']}")
+                require(self.invalid_slots(events) == expected, f"Invalid after the fill: {self.invalid_slots(events)}")
+                require(result["slots"] == [""] * 6, f"Slots: {result['slots']}")
+                require(calls == {"value": [], "rejected": [], "complete": []}, f"Calls: {calls}")
+                return result
+        require(result["slots"] == list(spec["value"]), f"Slots: {result['slots']}")
+        if not lock:
+            require(focus and focus[-1] == 5, f"Focus: {focus}")
+        return result
+
     def check(self, scene, spec, initial, before, pid):
+        if spec.get("otp"):
+            return self.check_otp(scene, spec, initial, before, pid)
         events = self.events(pid)
         after = events[len(before):]
         nodes = self.app_nodes()
@@ -220,7 +278,8 @@ class AutofillReplay(Replay):
                                ["combobox/input/ComboboxInput.native.js", "combobox/root/AriaCombobox.native.js",
                                 "combobox/input/nativeComboboxInputProps.native.js",
                                 "autocomplete/root/AutocompleteRoot.native.js",
-                                "number-field/input/NumberFieldInput.native.js"],
+                                "number-field/input/NumberFieldInput.native.js",
+                                "otp-field/input/OTPFieldInput.native.js", "otp-field/root/OTPFieldRoot.native.js"],
                                platform="android", metro_host="10.0.2.2")
         print(scene, entry["status"], entry.get("failure", "")[:600], flush=True)
         return entry["status"] == "passed"

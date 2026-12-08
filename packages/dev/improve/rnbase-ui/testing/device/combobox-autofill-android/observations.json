@@ -997,5 +997,310 @@
         "number-disabled-field": "passed"
       }
     }
+  },
+  "otp": {
+    "packages": {
+      "react": "40f272af81476450711e43872d370160a9429c5092805e2c81faf758f9b3a188",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "servedFixtureSha256": "d1dccde329b1654cef01b9443381fe5b68cf73eddb71e7b6adf83cc064518414",
+    "servedModules": {
+      "combobox/input/ComboboxInput.native.js": "ea04d9009d6a79bc570c867e1710a2abf1c25111a3dd4e520e7e080889bea666",
+      "combobox/root/AriaCombobox.native.js": "0de8da7af7f4c8ec3226ce2f9ec94341e7382e4341d1162f447bf55f24ffc8ae",
+      "combobox/input/nativeComboboxInputProps.native.js": "96a14d03a9e709ffbddebfb5d13181777afef2d2bddd926315a4180b3a865bd5",
+      "autocomplete/root/AutocompleteRoot.native.js": "07b4a0ecd72a87a70e41e503ccccb87d94cbe7df93cb9abad2a0530a22b54288",
+      "number-field/input/NumberFieldInput.native.js": "3c74b6310ba8f4b9f9a364fa1ee752657f300bc68bf3581376c408c4e78c2da5",
+      "otp-field/input/OTPFieldInput.native.js": "bcd86305ca4978d2cb2dca1da29135ed70c796bebb71765b7cd360cc78c38bfc",
+      "otp-field/root/OTPFieldRoot.native.js": "765c10b28edc1645ecec160a541cdcca1253e689cde553d5aab649c5bb4d2068"
+    },
+    "results": {
+      "otp-complete": "passed",
+      "otp-normalize": "passed",
+      "otp-readOnly-field": "passed",
+      "otp-disabled-field": "passed",
+      "otp-unlocked-field": "passed",
+      "otp-readOnly-plain": "passed",
+      "otp-disabled-plain": "passed",
+      "otp-unlocked-plain": "passed"
+    },
+    "cases": {
+      "otp-complete": {
+        "status": "passed",
+        "callbacks": [
+          {
+            "scene": "otp-complete",
+            "event": "slot-focus",
+            "index": 0
+          },
+          {
+            "scene": "otp-complete",
+            "event": "rejected",
+            "value": "12a34b56",
+            "reason": "input-change"
+          },
+          {
+            "scene": "otp-complete",
+            "event": "value",
+            "value": "123456",
+            "reason": "input-change"
+          },
+          {
+            "scene": "otp-complete",
+            "event": "complete",
+            "value": "123456",
+            "reason": "input-change"
+          },
+          {
+            "scene": "otp-complete",
+            "event": "slot-focus",
+            "index": 5
+          }
+        ],
+        "slots": ["1", "2", "3", "4", "5", "6"],
+        "focus": [5],
+        "ariaInvalid": {
+          "beforeFill": [null, null, null, null, null, null],
+          "afterFill": [null, null, null, null, null, null]
+        },
+        "visible": ["1", "2", "3", "4", "5", "6"],
+        "provider": ["offer 12a34b56 type=1 locked=0"]
+      },
+      "otp-normalize": {
+        "status": "passed",
+        "callbacks": [
+          {
+            "scene": "otp-normalize",
+            "event": "slot-focus",
+            "index": 0
+          },
+          {
+            "scene": "otp-normalize",
+            "event": "rejected",
+            "value": "ab-12 cd!",
+            "reason": "input-change"
+          },
+          {
+            "scene": "otp-normalize",
+            "event": "value",
+            "value": "AB12CD",
+            "reason": "input-change"
+          },
+          {
+            "scene": "otp-normalize",
+            "event": "complete",
+            "value": "AB12CD",
+            "reason": "input-change"
+          },
+          {
+            "scene": "otp-normalize",
+            "event": "slot-focus",
+            "index": 5
+          }
+        ],
+        "slots": ["A", "B", "1", "2", "C", "D"],
+        "focus": [5],
+        "ariaInvalid": {
+          "beforeFill": [null, null, null, null, null, null],
+          "afterFill": [null, null, null, null, null, null]
+        },
+        "visible": ["A", "B", "1", "2", "C", "D"],
+        "provider": ["offer ab-12 cd! type=1 locked=0"]
+      },
+      "otp-readOnly-field": {
+        "status": "passed",
+        "callbacks": [
+          {
+            "scene": "otp-readOnly-field",
+            "event": "anchor",
+            "value": "12a34b56"
+          }
+        ],
+        "slots": ["", "", "", "", "", ""],
+        "focus": [],
+        "ariaInvalid": {
+          "beforeFill": [true, true, true, true, true, true],
+          "afterFill": [true, true, true, true, true, true]
+        },
+        "visible": ["12a34b56", "Fixture locked otp", "test", "Clean"],
+        "provider": ["offer 12a34b56 type=1 locked=0"]
+      },
+      "otp-disabled-field": {
+        "status": "passed",
+        "callbacks": [
+          {
+            "scene": "otp-disabled-field",
+            "event": "anchor",
+            "value": "12a34b56"
+          }
+        ],
+        "slots": ["", "", "", "", "", ""],
+        "focus": [],
+        "ariaInvalid": {
+          "beforeFill": [null, null, null, null, null, null],
+          "afterFill": [null, null, null, null, null, null]
+        },
+        "visible": ["12a34b56", "Fixture locked otp", "test", "Clean"],
+        "provider": ["locked-target type=1 enabled=false", "offer 12a34b56 type=1 locked=1"]
+      },
+      "otp-unlocked-field": {
+        "status": "passed",
+        "callbacks": [
+          {
+            "scene": "otp-unlocked-field",
+            "event": "anchor",
+            "value": "12a34b56"
+          },
+          {
+            "scene": "otp-unlocked-field",
+            "event": "rejected",
+            "value": "12a34b56",
+            "reason": "input-change"
+          },
+          {
+            "scene": "otp-unlocked-field",
+            "event": "value",
+            "value": "123456",
+            "reason": "input-change"
+          },
+          {
+            "scene": "otp-unlocked-field",
+            "event": "validate",
+            "value": "123456"
+          },
+          {
+            "scene": "otp-unlocked-field",
+            "event": "complete",
+            "value": "123456",
+            "reason": "input-change"
+          },
+          {
+            "scene": "otp-unlocked-field",
+            "event": "slot-focus",
+            "index": 5
+          }
+        ],
+        "slots": ["1", "2", "3", "4", "5", "6"],
+        "focus": [5],
+        "ariaInvalid": {
+          "beforeFill": [true, true, true, true, true, true],
+          "afterFill": [null, null, null, null, null, null]
+        },
+        "visible": ["12a34b56", "1", "2", "3", "4", "5", "6", "Dirty"],
+        "provider": ["locked-target type=1 enabled=true", "offer 12a34b56 type=1 locked=1"]
+      },
+      "otp-readOnly-plain": {
+        "status": "passed",
+        "callbacks": [
+          {
+            "scene": "otp-readOnly-plain",
+            "event": "anchor",
+            "value": "12a34b56"
+          }
+        ],
+        "slots": ["", "", "", "", "", ""],
+        "focus": [],
+        "ariaInvalid": {
+          "beforeFill": [null, null, null, null, null, null],
+          "afterFill": [null, null, null, null, null, null]
+        },
+        "visible": ["12a34b56", "Fixture locked otp"],
+        "provider": ["offer 12a34b56 type=1 locked=0"]
+      },
+      "otp-disabled-plain": {
+        "status": "passed",
+        "callbacks": [
+          {
+            "scene": "otp-disabled-plain",
+            "event": "anchor",
+            "value": "12a34b56"
+          }
+        ],
+        "slots": ["", "", "", "", "", ""],
+        "focus": [],
+        "ariaInvalid": {
+          "beforeFill": [null, null, null, null, null, null],
+          "afterFill": [null, null, null, null, null, null]
+        },
+        "visible": ["12a34b56", "Fixture locked otp"],
+        "provider": ["locked-target type=1 enabled=false", "offer 12a34b56 type=1 locked=1"]
+      },
+      "otp-unlocked-plain": {
+        "status": "passed",
+        "callbacks": [
+          {
+            "scene": "otp-unlocked-plain",
+            "event": "anchor",
+            "value": "12a34b56"
+          },
+          {
+            "scene": "otp-unlocked-plain",
+            "event": "rejected",
+            "value": "12a34b56",
+            "reason": "input-change"
+          },
+          {
+            "scene": "otp-unlocked-plain",
+            "event": "value",
+            "value": "123456",
+            "reason": "input-change"
+          },
+          {
+            "scene": "otp-unlocked-plain",
+            "event": "complete",
+            "value": "123456",
+            "reason": "input-change"
+          },
+          {
+            "scene": "otp-unlocked-plain",
+            "event": "slot-focus",
+            "index": 5
+          }
+        ],
+        "slots": ["1", "2", "3", "4", "5", "6"],
+        "focus": [5],
+        "ariaInvalid": {
+          "beforeFill": [null, null, null, null, null, null],
+          "afterFill": [null, null, null, null, null, null]
+        },
+        "visible": ["12a34b56", "1", "2", "3", "4", "5", "6"],
+        "provider": ["locked-target type=1 enabled=true", "offer 12a34b56 type=1 locked=1"]
+      }
+    },
+    "host": {
+      "device": "API 36 emulator (google/sdk_gphone64_arm64), AVD rn-sonnet-combobox",
+      "reactNative": "0.88.1 Fabric debug",
+      "androidAppSha256": "6f25e9287da84b4d8c5330adaaec52b2f61e7d8f8d19905d0ba2bd14c95a9e66",
+      "sourceCommit": "4623341c63a5c59fb2bc4f791a24699a1194e56e"
+    },
+    "negativeControls": {
+      "drop-otp-fill": {
+        "reactPackageSha256": "c7aed8d4b6ca2b5ca3aa924eeafaf8b9559ac741d0203882cde23424f8e96bbc",
+        "results": {
+          "otp-complete": "Value calls: {'value': [], 'rejected': [], 'complete': []}",
+          "otp-normalize": "Value calls: {'value': [], 'rejected': [], 'complete': []}"
+        }
+      },
+      "unlock-otp": {
+        "reactPackageSha256": "cd412711fd1c6174fd2f0f9940b41ee50c18e3bb297a7cabbab757b002ba73c6",
+        "results": {
+          "otp-readOnly-field": "The error did not stay: ['12a34b56', '1', '2', '3', '4', '5', '6', 'Dirty']",
+          "otp-disabled-field": "The error did not stay: ['12a34b56', '1', '2', '3', '4', '5', '6', 'Dirty']",
+          "otp-readOnly-plain": "Slots: ['1', '2', '3', '4', '5', '6']",
+          "otp-disabled-plain": "Slots: ['1', '2', '3', '4', '5', '6']"
+        }
+      },
+      "otp-inverted-invalid": {
+        "reactPackageSha256": "483ee3f5e2971e1f71a0640454eb51f18e8b7c08b105cecdf23f9caf1984b382",
+        "results": {
+          "otp-disabled-field": "Invalid before the fill: [True, True, True, True, True, True]"
+        }
+      },
+      "otp-readonly-not-invalid": {
+        "reactPackageSha256": "e4ee63ab8e0408d774d2ef199fc674e8a29c932139496a4a8fd572360bd0c520",
+        "results": {
+          "otp-readOnly-field": "Invalid before the fill: [None, None, None, None, None, None]"
+        }
+      }
+    }
   }
 }
