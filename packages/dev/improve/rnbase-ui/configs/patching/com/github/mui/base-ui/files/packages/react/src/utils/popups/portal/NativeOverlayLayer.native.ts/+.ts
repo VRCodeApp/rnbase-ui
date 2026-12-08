@@ -17,6 +17,12 @@ export const NativeOverlayContext = React.createContext<{
   insideModal: boolean;
 }>({ insideModal: false });
 
+// An accessibility service can activate a Button without a click that bubbles. The Button asks the
+// nearest portal host before it runs, then hands it the activation as a click would have arrived.
+export const NativeAccessibilityActivationContext = React.createContext<
+  ((target: unknown, owner: PopupInteractionStore | undefined) => ((sample: object) => void) | undefined) | null
+>(null);
+
 interface Layer {
   store: PopupInteractionStore;
   parent?: PopupInteractionStore | undefined;

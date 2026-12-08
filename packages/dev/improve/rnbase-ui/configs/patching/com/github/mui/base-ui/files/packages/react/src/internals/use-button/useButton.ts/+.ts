@@ -8,6 +8,7 @@ export default definePatch({
         `import { Platform, type PressableProps } from "react-native";
 
 import { isNativeEventPrevented } from "../nativeEventPrevented.native";
+import { NativeAccessibilityActivationContext, NativeOverlayContext } from "../../utils/popups/portal/NativeOverlayLayer.native";
 import { applyNativeMouseModifiers, getNativeMouseModifiers, isNativeNonPrimaryMouseRelease } from "../nativeMouseModifiers.native";`,
       );
       module.remove(
@@ -50,6 +51,9 @@ export type { UseButtonParameters, UseButtonReturnValue, UseButtonState } from "
 const composite = compositeProp ?? compositeContext !== undefined;
 
 const relayKeyboardEvent = compositeContext?.relayKeyboardEvent;
+
+const announceActivation = React.useContext(NativeAccessibilityActivationContext);
+const activationOwner = React.useContext(NativeOverlayContext).store;
 
 const suppressFocus = disabled && !(focusableWhenDisabled ?? (composite && !native));
 
@@ -120,6 +124,18 @@ React.useLayoutEffect(() => {
         }
       }
 
+      function activateFromAccessibility(event: React.SyntheticEvent) {
+        if (!canActivate || isNativeEventPrevented(event)) {
+          return;
+        }
+        // Read the open popup before the activation can change it.
+        const finish = announceActivation?.(buttonRef.current, activationOwner);
+        activate(event);
+        if (!isNativeEventPrevented(event)) {
+          finish?.(event.nativeEvent as object);
+        }
+      }
+
       function activateKey(event: BaseUIEvent<React.KeyboardEvent>) {
         event.preventDefault();
         if (activateKeyboardClick) {
@@ -185,7 +201,7 @@ React.useLayoutEffect(() => {
           onAccessibilityAction(event: React.SyntheticEvent<unknown, { actionName: string }>) {
             onAccessibilityAction?.(event as never);
             if (event.nativeEvent.actionName === "activate") {
-              activate(event);
+              activateFromAccessibility(event);
             }
           },
           onAccessibilityTap: canActivate
@@ -193,7 +209,7 @@ React.useLayoutEffect(() => {
                 onAccessibilityTap?.();
                 // React Native's accessibilityTap callback carries no event.
                 let defaultPrevented = false;
-                activate({
+                activateFromAccessibility({
                   nativeEvent: { actionName: "activate" },
                   get defaultPrevented() {
                     return defaultPrevented;
@@ -326,8 +342,10 @@ React.useLayoutEffect(() => {
     },
     [
       activateKeyboardClick,
+      activationOwner,
       androidChoiceKeys,
       androidStockSpaceClick,
+      announceActivation,
       composite,
       disabled,
       focusableWhenDisabled,

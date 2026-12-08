@@ -2863,6 +2863,17 @@ dedicatedCases["popover/popup/PopoverPopup.test.tsx"] = {
     "<Popover.Popup /> › openOnHover: delay + click › returns focus to the trigger if opened by click before the hover delay completes",
   ],
 };
+nativeContracts["popover-accessibility-outside.native.test.tsx"] = Object.fromEntries(
+  ["accessibility action", "accessibility tap"].flatMap((kind) =>
+    [
+      "dismisses once for a Button outside, after running it",
+      "stays open for a Button inside",
+      "leaves the trigger to toggle the popover itself",
+      "keeps a nonmodal dialog open for its own Button and dismisses it for one outside",
+      "closes only a nested popover for a Button in its parent",
+    ].map((title) => [`native ${kind} around a popover › ${title}`, 1]),
+  ),
+);
 nativeContracts["popover-mouse-popup-focus.native.test.tsx"] = {
   "asks a mouse-opened nonmodal popup to take focus without becoming a Tab stop": 1,
   "leaves a popup with an explicit initial focus on the ordinary command": 1,

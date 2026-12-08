@@ -41,6 +41,7 @@ import {
   getNativeDismissalLayer,
   getNativeDismissalStore,
   getNativePositionerStore,
+  NativeAccessibilityActivationContext,
   nativePressScopeOf,
   nativeOverlayDescendantContains,
   nativeOverlayOwnsStore,
@@ -597,6 +598,21 @@ export const PortalHost = React.forwardRef(function PortalHost(
     });
   }
 
+  const parentActivation = React.useContext(NativeAccessibilityActivationContext);
+  // The same outside rules as a click that no pointer made.
+  const announceActivation = useStableCallback(
+    (target: unknown, owner: PopupInteractionStore | undefined) => {
+      const layer = hostedOrInlineLayer() ?? getNativeDismissalLayer(destination.containsStore);
+      if (!layer) return parentActivation?.(target, owner);
+      const triggerId = layer.outsidePressTriggerId?.();
+      return (sample: object) => {
+        if (layer !== getNativeDismissalLayer() || isAnchorTarget(layer, target)) return;
+        if (owner) portalEvents.set(sample, owner);
+        dismissAfterPress(layer, triggerId, sample as MouseEvent, pressOwner({ nativeEvent: sample, target }));
+      };
+    },
+  );
+
   function hostedLayer() {
     const hosted = destination.snapshot();
     // An inline overlay shares the portal entry of its nearest hosted ancestor.
@@ -918,6 +934,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
   };
 
   return (
+    <NativeAccessibilityActivationContext.Provider value={announceActivation}>
     <NativePortalDestinationContext.Provider value={destination}>
       <NativeToastKeyboardHost
         {...props}
@@ -986,6 +1003,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
         </View>
       </NativeToastKeyboardHost>
     </NativePortalDestinationContext.Provider>
+    </NativeAccessibilityActivationContext.Provider>
   );
 });
 
