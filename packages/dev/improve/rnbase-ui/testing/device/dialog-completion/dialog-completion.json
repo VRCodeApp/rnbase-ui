@@ -1,0 +1,2081 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamFile": "src/dialog/root/DialogRoot.test.tsx",
+  "packageCommit": "95b91ff5",
+  "environment": {
+    "android": "API 36 emulator, injected finger contacts",
+    "ios": "iOS 27.2 simulator, idb HID touches",
+    "reactNative": "0.88.1",
+    "fabric": true
+  },
+  "android": {
+    "modules": {
+      "tarballs": {
+        "react": "9d7a6188e9868916ddc951b239cacfe99f2f6cf2b1c1b099306cfba2ce1f9246",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedModules": 170,
+      "dialogModules": {
+        "@rnbase-ui/react/dist/native/@exports/dialog/index.js": "c77c9aa00ca09b87a189ad26abf9aef8af68a896636c70aec9d6f09d63e737c6",
+        "@rnbase-ui/react/dist/native/dialog/backdrop/DialogBackdrop.native.js": "12f4be63581a76f49fb1ce085af103a9833dc63e28312d5ae51857bd8bc36e75",
+        "@rnbase-ui/react/dist/native/dialog/backdrop/DialogBackdropDataAttributes.js": "c8ce8fcaf01be0bb09c7e10b72bcd2d3e73f03f6c8bdec0646044b4886070194",
+        "@rnbase-ui/react/dist/native/dialog/close/DialogClose.native.js": "9a375758b7a7428a137bb30f4d2710a20ffecf0ef27b278781ce4911d5352573",
+        "@rnbase-ui/react/dist/native/dialog/close/DialogCloseDataAttributes.js": "88414bb5082a186c8431990c18116f9f467b7b535f43d07e8a4ecacc456835a4",
+        "@rnbase-ui/react/dist/native/dialog/description/DialogDescription.native.js": "1956056f1ecfea28f4540b8b57efc24397f48703b70bcabf6d8e81830580eee2",
+        "@rnbase-ui/react/dist/native/dialog/index.js": "992aa2e43be993515102f18f19a8e202a820bd3d752df32ee960648fb7ded137",
+        "@rnbase-ui/react/dist/native/dialog/index.parts.js": "f31483416fcc3e74563dcdd113c83baa6bc0f8eb3715826dfa522af15173e9ee",
+        "@rnbase-ui/react/dist/native/dialog/popup/DialogPopup.native.js": "6378a0237ad1996e922cd60121fbd37d537626e81faf61a31f665b7b34d57b3d",
+        "@rnbase-ui/react/dist/native/dialog/popup/DialogPopupCssVars.js": "013e4fb9491762259f31aea2d99350a10f03d315809b69d86f88ef00152543f5",
+        "@rnbase-ui/react/dist/native/dialog/popup/DialogPopupDataAttributes.js": "c71baeedc4cb202a8cadce349547622b5edefbca11682efded51c1f972e15d70",
+        "@rnbase-ui/react/dist/native/dialog/portal/DialogPortal.native.js": "3e4782a00c19baa01bcea6e8e3b1fc74d2fca79efce25a133c6a6083ff8ba6c0",
+        "@rnbase-ui/react/dist/native/dialog/portal/DialogPortalContext.js": "df7434132a8256d4f175ab76e666480daa1d2f4b12db72355c1f7005e6205263",
+        "@rnbase-ui/react/dist/native/dialog/root/DialogRoot.js": "5d430baf5d539752a436d2930dab6bc9b8a7eb92f4b8c61a509c881cd919239d",
+        "@rnbase-ui/react/dist/native/dialog/root/DialogRootContext.js": "dd7d8a6a51de4a55a92b42287df68914bf3263d5ca646581cc9adfc4b48ab575",
+        "@rnbase-ui/react/dist/native/dialog/root/useDialogRoot.native.js": "53d2796e5868c214eae921bcf18c526d0de14373f95b4c71f53bf44ce863ddca",
+        "@rnbase-ui/react/dist/native/dialog/root/useRenderDialogRoot.js": "598d95748c3d28c06219fd40bbdffae5dbe2fdf9d3ec19fd80ce8d763a4832e0",
+        "@rnbase-ui/react/dist/native/dialog/store/DialogHandle.js": "608323ed9cf5bf1d2f30fdf70a2b7c7c5944d290bebe5b8ccdd6e53ccbdf72de",
+        "@rnbase-ui/react/dist/native/dialog/store/DialogStore.native.js": "d01e6ad5c94725dfdf22e2ca650813cfdbd8bbd09f7e149b6777a2d339833771",
+        "@rnbase-ui/react/dist/native/dialog/title/DialogTitle.native.js": "779317fa010c6642e58ed315fc2194dd536c96eff2e91d565ce9c5eb41daf936",
+        "@rnbase-ui/react/dist/native/dialog/trigger/DialogTrigger.native.js": "f632fd0e6f50dfabfc7fa835de99bb0ed17c0fe704fb077546e12793d8017ae9",
+        "@rnbase-ui/react/dist/native/dialog/trigger/DialogTriggerDataAttributes.js": "63bfc5df59ad5aa898a0969b40725c39b59100229a0784120df861ea998641d2",
+        "@rnbase-ui/react/dist/native/dialog/utils/stateAttributesMapping.js": "ddcab5b86e48a27016d114d9d611b6e71401aaa7287058c2abd37e3b59e96da5",
+        "@rnbase-ui/react/dist/native/dialog/utils/useNativeDialogLabel.native.js": "695aea6b0334d592f0d5a00bcf1de4b48f7c4f92a4d240badb9a7e68f40b0827",
+        "@rnbase-ui/react/dist/native/dialog/viewport/DialogViewport.native.js": "c8fe6e030920366f9105d45522967e1d06822c3f9bef481a2dbbea3abb72ccc2",
+        "@rnbase-ui/react/dist/native/dialog/viewport/DialogViewportDataAttributes.js": "c71baeedc4cb202a8cadce349547622b5edefbca11682efded51c1f972e15d70",
+        "@rnbase-ui/react/dist/native/internals/useNativeAnchoredLayout.native.js": "1250aa9c2efb84204538812c05d03fa97fc08dacb2b35e2b5f2ef0a5760ad89e",
+        "@rnbase-ui/react/dist/native/utils/popups/interactions/useDismiss.native.js": "d71eb813072d8c7643037066d74066f2ed2c2b6708c8447a4ba6ec58fa43cb04",
+        "@rnbase-ui/react/dist/native/utils/popups/portal/NativeOverlayLayer.native.js": "baaad3c1ce5e18874f006b4df05cca0a4023ffc4ed76f96afc7767eb35c669ee"
+      }
+    },
+    "cases": {
+      "drag:contained": {
+        "scene": "drag:contained",
+        "line": 705,
+        "inputs": [
+          [
+            "finger drag",
+            "popup to backdrop",
+            [
+              [160, 440],
+              [200, 700]
+            ]
+          ],
+          ["finger tap", "backdrop", [200, 700]]
+        ],
+        "marks": [
+          {
+            "name": "after-drag",
+            "after": 2
+          }
+        ],
+        "events": [
+          {
+            "n": 1,
+            "t": 1796765823219,
+            "type": "ready",
+            "scene": "drag:contained",
+            "platform": "android",
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "t": 1796765823356,
+            "type": "shown"
+          },
+          {
+            "n": 3,
+            "t": 1796765829967,
+            "type": "openChange",
+            "open": false,
+            "reason": "outside-press"
+          }
+        ],
+        "passed": true
+      },
+      "drag:detached": {
+        "scene": "drag:detached",
+        "line": 705,
+        "inputs": [
+          [
+            "finger drag",
+            "popup to backdrop",
+            [
+              [160, 440],
+              [200, 700]
+            ]
+          ],
+          ["finger tap", "backdrop", [200, 700]]
+        ],
+        "marks": [
+          {
+            "name": "after-drag",
+            "after": 2
+          }
+        ],
+        "events": [
+          {
+            "n": 1,
+            "t": 1796765839711,
+            "type": "ready",
+            "scene": "drag:detached",
+            "platform": "android",
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "t": 1796765839862,
+            "type": "shown"
+          },
+          {
+            "n": 3,
+            "t": 1796765846314,
+            "type": "openChange",
+            "open": false,
+            "reason": "outside-press"
+          }
+        ],
+        "passed": true
+      },
+      "drag:multi": {
+        "scene": "drag:multi",
+        "line": 705,
+        "inputs": [
+          [
+            "finger drag",
+            "popup to backdrop",
+            [
+              [160, 440],
+              [200, 700]
+            ]
+          ],
+          ["finger tap", "backdrop", [200, 700]]
+        ],
+        "marks": [
+          {
+            "name": "after-drag",
+            "after": 2
+          }
+        ],
+        "events": [
+          {
+            "n": 1,
+            "t": 1796765853909,
+            "type": "ready",
+            "scene": "drag:multi",
+            "platform": "android",
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "t": 1796765854274,
+            "type": "shown"
+          },
+          {
+            "n": 3,
+            "t": 1796765860753,
+            "type": "openChange",
+            "open": false,
+            "reason": "outside-press"
+          }
+        ],
+        "passed": true
+      },
+      "restart:contained": {
+        "scene": "restart:contained",
+        "line": 1267,
+        "inputs": [
+          ["finger tap", "open externally", [140, 144]],
+          ["finger tap", "swap animation", [160, 364]]
+        ],
+        "marks": [
+          {
+            "name": "before-swap",
+            "after": 2
+          },
+          {
+            "name": "after-swap",
+            "after": 4
+          }
+        ],
+        "events": [
+          {
+            "n": 1,
+            "t": 1796765866173,
+            "type": "ready",
+            "scene": "restart:contained",
+            "platform": "android",
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "t": 1796765869518,
+            "type": "start",
+            "variant": "a"
+          },
+          {
+            "n": 3,
+            "t": 1796765871562,
+            "type": "ended",
+            "variant": "a",
+            "finished": false
+          },
+          {
+            "n": 4,
+            "t": 1796765871563,
+            "type": "start",
+            "variant": "b"
+          },
+          {
+            "n": 5,
+            "t": 1796765877580,
+            "type": "ended",
+            "variant": "b",
+            "finished": true
+          },
+          {
+            "n": 6,
+            "t": 1796765877581,
+            "type": "complete",
+            "open": true
+          }
+        ],
+        "passed": true
+      },
+      "restart:detached": {
+        "scene": "restart:detached",
+        "line": 1267,
+        "inputs": [
+          ["finger tap", "open externally", [140, 144]],
+          ["finger tap", "swap animation", [160, 364]]
+        ],
+        "marks": [
+          {
+            "name": "before-swap",
+            "after": 2
+          },
+          {
+            "name": "after-swap",
+            "after": 4
+          }
+        ],
+        "events": [
+          {
+            "n": 1,
+            "t": 1796765884768,
+            "type": "ready",
+            "scene": "restart:detached",
+            "platform": "android",
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "t": 1796765888228,
+            "type": "start",
+            "variant": "a"
+          },
+          {
+            "n": 3,
+            "t": 1796765890288,
+            "type": "ended",
+            "variant": "a",
+            "finished": false
+          },
+          {
+            "n": 4,
+            "t": 1796765890289,
+            "type": "start",
+            "variant": "b"
+          },
+          {
+            "n": 5,
+            "t": 1796765896301,
+            "type": "ended",
+            "variant": "b",
+            "finished": true
+          },
+          {
+            "n": 6,
+            "t": 1796765896301,
+            "type": "complete",
+            "open": true
+          }
+        ],
+        "passed": true
+      },
+      "restart:multi": {
+        "scene": "restart:multi",
+        "line": 1267,
+        "inputs": [
+          ["finger tap", "open externally", [140, 144]],
+          ["finger tap", "swap animation", [160, 364]]
+        ],
+        "marks": [
+          {
+            "name": "before-swap",
+            "after": 2
+          },
+          {
+            "name": "after-swap",
+            "after": 4
+          }
+        ],
+        "events": [
+          {
+            "n": 1,
+            "t": 1796765903787,
+            "type": "ready",
+            "scene": "restart:multi",
+            "platform": "android",
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "t": 1796765907108,
+            "type": "start",
+            "variant": "a"
+          },
+          {
+            "n": 3,
+            "t": 1796765909181,
+            "type": "ended",
+            "variant": "a",
+            "finished": false
+          },
+          {
+            "n": 4,
+            "t": 1796765909183,
+            "type": "start",
+            "variant": "b"
+          },
+          {
+            "n": 5,
+            "t": 1796765915205,
+            "type": "ended",
+            "variant": "b",
+            "finished": true
+          },
+          {
+            "n": 6,
+            "t": 1796765915205,
+            "type": "complete",
+            "open": true
+          }
+        ],
+        "passed": true
+      },
+      "dismiss:contained": {
+        "scene": "dismiss:contained",
+        "line": 1338,
+        "inputs": [
+          ["finger tap", "open externally", [140, 144]],
+          ["finger tap", "outside", [200, 700]]
+        ],
+        "marks": [],
+        "events": [
+          {
+            "n": 1,
+            "t": 1796765924253,
+            "type": "ready",
+            "scene": "dismiss:contained",
+            "platform": "android",
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "t": 1796765927697,
+            "type": "start",
+            "variant": "entry"
+          },
+          {
+            "n": 3,
+            "t": 1796765927726,
+            "type": "shown"
+          },
+          {
+            "n": 4,
+            "t": 1796765929736,
+            "type": "openChange",
+            "open": false,
+            "reason": "outside-press"
+          },
+          {
+            "n": 5,
+            "t": 1796765929763,
+            "type": "ended",
+            "variant": "entry",
+            "finished": false
+          },
+          {
+            "n": 6,
+            "t": 1796765930161,
+            "type": "ended",
+            "variant": "exit",
+            "finished": true
+          },
+          {
+            "n": 7,
+            "t": 1796765930168,
+            "type": "complete",
+            "open": false
+          }
+        ],
+        "passed": true
+      },
+      "dismiss:detached": {
+        "scene": "dismiss:detached",
+        "line": 1338,
+        "inputs": [
+          ["finger tap", "open externally", [140, 144]],
+          ["finger tap", "outside", [200, 700]]
+        ],
+        "marks": [],
+        "events": [
+          {
+            "n": 1,
+            "t": 1796765942736,
+            "type": "ready",
+            "scene": "dismiss:detached",
+            "platform": "android",
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "t": 1796765946365,
+            "type": "start",
+            "variant": "entry"
+          },
+          {
+            "n": 3,
+            "t": 1796765946373,
+            "type": "shown"
+          },
+          {
+            "n": 4,
+            "t": 1796765948482,
+            "type": "openChange",
+            "open": false,
+            "reason": "outside-press"
+          },
+          {
+            "n": 5,
+            "t": 1796765948498,
+            "type": "ended",
+            "variant": "entry",
+            "finished": false
+          },
+          {
+            "n": 6,
+            "t": 1796765948903,
+            "type": "ended",
+            "variant": "exit",
+            "finished": true
+          },
+          {
+            "n": 7,
+            "t": 1796765948904,
+            "type": "complete",
+            "open": false
+          }
+        ],
+        "passed": true
+      },
+      "dismiss:multi": {
+        "scene": "dismiss:multi",
+        "line": 1338,
+        "inputs": [
+          ["finger tap", "open externally", [140, 144]],
+          ["finger tap", "outside", [200, 700]]
+        ],
+        "marks": [],
+        "events": [
+          {
+            "n": 1,
+            "t": 1796765963073,
+            "type": "ready",
+            "scene": "dismiss:multi",
+            "platform": "android",
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "t": 1796765966344,
+            "type": "start",
+            "variant": "entry"
+          },
+          {
+            "n": 3,
+            "t": 1796765966351,
+            "type": "shown"
+          },
+          {
+            "n": 4,
+            "t": 1796765968356,
+            "type": "openChange",
+            "open": false,
+            "reason": "outside-press"
+          },
+          {
+            "n": 5,
+            "t": 1796765968370,
+            "type": "ended",
+            "variant": "entry",
+            "finished": false
+          },
+          {
+            "n": 6,
+            "t": 1796765968771,
+            "type": "ended",
+            "variant": "exit",
+            "finished": true
+          },
+          {
+            "n": 7,
+            "t": 1796765968772,
+            "type": "complete",
+            "open": false
+          }
+        ],
+        "passed": true
+      }
+    },
+    "controls": {
+      "ignore-enter-animation": {
+        "tarballs": {
+          "react": "036c2c076e1c37fd279d936dccda14e24c43af6bbe2a7291337b529d1fc5bf42",
+          "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+        },
+        "cases": {
+          "restart:contained": {
+            "scene": "restart:contained",
+            "line": 1267,
+            "inputs": [
+              ["finger tap", "open externally", [140, 144]],
+              ["finger tap", "swap animation", [160, 364]]
+            ],
+            "marks": [
+              {
+                "name": "before-swap",
+                "after": 4
+              },
+              {
+                "name": "after-swap",
+                "after": 4
+              }
+            ],
+            "events": [
+              {
+                "n": 1,
+                "t": 1796766893071,
+                "type": "ready",
+                "scene": "restart:contained",
+                "platform": "android",
+                "fabric": true
+              },
+              {
+                "n": 2,
+                "t": 1796766896851,
+                "type": "start",
+                "variant": "a"
+              },
+              {
+                "n": 3,
+                "t": 1796766896858,
+                "type": "complete",
+                "open": true
+              },
+              {
+                "n": 4,
+                "t": 1796766896941,
+                "type": "ended",
+                "variant": "a",
+                "finished": false
+              }
+            ],
+            "passed": false,
+            "failure": "[{'n': 3, 't': 1796766896858, 'type': 'complete', 'open': True}]"
+          },
+          "restart:detached": {
+            "scene": "restart:detached",
+            "line": 1267,
+            "inputs": [
+              ["finger tap", "open externally", [140, 144]],
+              ["finger tap", "swap animation", [160, 364]]
+            ],
+            "marks": [
+              {
+                "name": "before-swap",
+                "after": 4
+              },
+              {
+                "name": "after-swap",
+                "after": 4
+              }
+            ],
+            "events": [
+              {
+                "n": 1,
+                "t": 1796766942797,
+                "type": "ready",
+                "scene": "restart:detached",
+                "platform": "android",
+                "fabric": true
+              },
+              {
+                "n": 2,
+                "t": 1796766946503,
+                "type": "start",
+                "variant": "a"
+              },
+              {
+                "n": 3,
+                "t": 1796766946509,
+                "type": "complete",
+                "open": true
+              },
+              {
+                "n": 4,
+                "t": 1796766946532,
+                "type": "ended",
+                "variant": "a",
+                "finished": false
+              }
+            ],
+            "passed": false,
+            "failure": "[{'n': 3, 't': 1796766946509, 'type': 'complete', 'open': True}]"
+          },
+          "restart:multi": {
+            "scene": "restart:multi",
+            "line": 1267,
+            "inputs": [
+              ["finger tap", "open externally", [140, 144]],
+              ["finger tap", "swap animation", [160, 364]]
+            ],
+            "marks": [
+              {
+                "name": "before-swap",
+                "after": 4
+              },
+              {
+                "name": "after-swap",
+                "after": 4
+              }
+            ],
+            "events": [
+              {
+                "n": 1,
+                "t": 1796766992835,
+                "type": "ready",
+                "scene": "restart:multi",
+                "platform": "android",
+                "fabric": true
+              },
+              {
+                "n": 2,
+                "t": 1796766996374,
+                "type": "start",
+                "variant": "a"
+              },
+              {
+                "n": 3,
+                "t": 1796766996381,
+                "type": "complete",
+                "open": true
+              },
+              {
+                "n": 4,
+                "t": 1796766996417,
+                "type": "ended",
+                "variant": "a",
+                "finished": false
+              }
+            ],
+            "passed": false,
+            "failure": "[{'n': 3, 't': 1796766996381, 'type': 'complete', 'open': True}]"
+          },
+          "dismiss:contained": {
+            "scene": "dismiss:contained",
+            "line": 1338,
+            "inputs": [
+              ["finger tap", "open externally", [140, 144]],
+              ["finger tap", "outside", [200, 700]]
+            ],
+            "marks": [],
+            "events": [
+              {
+                "n": 1,
+                "t": 1796767044143,
+                "type": "ready",
+                "scene": "dismiss:contained",
+                "platform": "android",
+                "fabric": true
+              },
+              {
+                "n": 2,
+                "t": 1796767048159,
+                "type": "start",
+                "variant": "entry"
+              },
+              {
+                "n": 3,
+                "t": 1796767048177,
+                "type": "complete",
+                "open": true
+              },
+              {
+                "n": 4,
+                "t": 1796767048185,
+                "type": "shown"
+              },
+              {
+                "n": 5,
+                "t": 1796767048277,
+                "type": "ended",
+                "variant": "entry",
+                "finished": false
+              },
+              {
+                "n": 6,
+                "t": 1796767050382,
+                "type": "openChange",
+                "open": false,
+                "reason": "outside-press"
+              },
+              {
+                "n": 7,
+                "t": 1796767050802,
+                "type": "ended",
+                "variant": "exit",
+                "finished": true
+              },
+              {
+                "n": 8,
+                "t": 1796767050803,
+                "type": "complete",
+                "open": false
+              }
+            ],
+            "passed": false,
+            "failure": "[{'n': 1, 't': 1796767044143, 'type': 'ready', 'scene': 'dismiss:contained', 'platform': 'android', 'fabric': True}, {'n': 2, 't': 1796767048159, 'type': 'start', 'variant': 'entry'}, {'n': 3, 't': 1796767048177, 'type': 'complete', 'open': True}, {'n': 4, 't': 1796767048185, 'type': 'shown'}, {'n':"
+          },
+          "dismiss:detached": {
+            "scene": "dismiss:detached",
+            "line": 1338,
+            "inputs": [
+              ["finger tap", "open externally", [140, 144]],
+              ["finger tap", "outside", [200, 700]]
+            ],
+            "marks": [],
+            "events": [
+              {
+                "n": 1,
+                "t": 1796767068639,
+                "type": "ready",
+                "scene": "dismiss:detached",
+                "platform": "android",
+                "fabric": true
+              },
+              {
+                "n": 2,
+                "t": 1796767072220,
+                "type": "start",
+                "variant": "entry"
+              },
+              {
+                "n": 3,
+                "t": 1796767072224,
+                "type": "complete",
+                "open": true
+              },
+              {
+                "n": 4,
+                "t": 1796767072232,
+                "type": "ended",
+                "variant": "entry",
+                "finished": false
+              },
+              {
+                "n": 5,
+                "t": 1796767072241,
+                "type": "shown"
+              },
+              {
+                "n": 6,
+                "t": 1796767074196,
+                "type": "openChange",
+                "open": false,
+                "reason": "outside-press"
+              },
+              {
+                "n": 7,
+                "t": 1796767074612,
+                "type": "ended",
+                "variant": "exit",
+                "finished": true
+              },
+              {
+                "n": 8,
+                "t": 1796767074613,
+                "type": "complete",
+                "open": false
+              }
+            ],
+            "passed": false,
+            "failure": "[{'n': 1, 't': 1796767068639, 'type': 'ready', 'scene': 'dismiss:detached', 'platform': 'android', 'fabric': True}, {'n': 2, 't': 1796767072220, 'type': 'start', 'variant': 'entry'}, {'n': 3, 't': 1796767072224, 'type': 'complete', 'open': True}, {'n': 4, 't': 1796767072232, 'type': 'ended', 'varian"
+          },
+          "dismiss:multi": {
+            "scene": "dismiss:multi",
+            "line": 1338,
+            "inputs": [
+              ["finger tap", "open externally", [140, 144]],
+              ["finger tap", "outside", [200, 700]]
+            ],
+            "marks": [],
+            "events": [
+              {
+                "n": 1,
+                "t": 1796767089086,
+                "type": "ready",
+                "scene": "dismiss:multi",
+                "platform": "android",
+                "fabric": true
+              },
+              {
+                "n": 2,
+                "t": 1796767092687,
+                "type": "start",
+                "variant": "entry"
+              },
+              {
+                "n": 3,
+                "t": 1796767092691,
+                "type": "complete",
+                "open": true
+              },
+              {
+                "n": 4,
+                "t": 1796767092696,
+                "type": "ended",
+                "variant": "entry",
+                "finished": false
+              },
+              {
+                "n": 5,
+                "t": 1796767092735,
+                "type": "shown"
+              },
+              {
+                "n": 6,
+                "t": 1796767094635,
+                "type": "openChange",
+                "open": false,
+                "reason": "outside-press"
+              },
+              {
+                "n": 7,
+                "t": 1796767095044,
+                "type": "ended",
+                "variant": "exit",
+                "finished": true
+              },
+              {
+                "n": 8,
+                "t": 1796767095045,
+                "type": "complete",
+                "open": false
+              }
+            ],
+            "passed": false,
+            "failure": "[{'n': 1, 't': 1796767089086, 'type': 'ready', 'scene': 'dismiss:multi', 'platform': 'android', 'fabric': True}, {'n': 2, 't': 1796767092687, 'type': 'start', 'variant': 'entry'}, {'n': 3, 't': 1796767092691, 'type': 'complete', 'open': True}, {'n': 4, 't': 1796767092696, 'type': 'ended', 'variant':"
+          }
+        }
+      },
+      "release-outside-dismisses": {
+        "tarballs": {
+          "react": "c9fe1b98a5eefc65f0b8f251d195c80efb84c87806659a4804a37e91213c6eb2",
+          "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+        },
+        "cases": {
+          "drag:contained": {
+            "scene": "drag:contained",
+            "line": 705,
+            "inputs": [
+              [
+                "finger drag",
+                "popup to backdrop",
+                [
+                  [160, 440],
+                  [200, 700]
+                ]
+              ],
+              ["finger tap", "backdrop", [200, 700]]
+            ],
+            "marks": [
+              {
+                "name": "after-drag",
+                "after": 3
+              }
+            ],
+            "events": [
+              {
+                "n": 1,
+                "t": 1796767591397,
+                "type": "ready",
+                "scene": "drag:contained",
+                "platform": "android",
+                "fabric": true
+              },
+              {
+                "n": 2,
+                "t": 1796767591905,
+                "type": "shown"
+              },
+              {
+                "n": 3,
+                "t": 1796767596256,
+                "type": "openChange",
+                "open": false,
+                "reason": "outside-press"
+              }
+            ],
+            "passed": false,
+            "failure": "[{'n': 3, 't': 1796767596256, 'type': 'openChange', 'open': False, 'reason': 'outside-press'}]"
+          },
+          "drag:detached": {
+            "scene": "drag:detached",
+            "line": 705,
+            "inputs": [
+              [
+                "finger drag",
+                "popup to backdrop",
+                [
+                  [160, 440],
+                  [200, 700]
+                ]
+              ],
+              ["finger tap", "backdrop", [200, 700]]
+            ],
+            "marks": [
+              {
+                "name": "after-drag",
+                "after": 3
+              }
+            ],
+            "events": [
+              {
+                "n": 1,
+                "t": 1796767607741,
+                "type": "ready",
+                "scene": "drag:detached",
+                "platform": "android",
+                "fabric": true
+              },
+              {
+                "n": 2,
+                "t": 1796767608008,
+                "type": "shown"
+              },
+              {
+                "n": 3,
+                "t": 1796767611528,
+                "type": "openChange",
+                "open": false,
+                "reason": "outside-press"
+              }
+            ],
+            "passed": false,
+            "failure": "[{'n': 3, 't': 1796767611528, 'type': 'openChange', 'open': False, 'reason': 'outside-press'}]"
+          },
+          "drag:multi": {
+            "scene": "drag:multi",
+            "line": 705,
+            "inputs": [
+              [
+                "finger drag",
+                "popup to backdrop",
+                [
+                  [160, 440],
+                  [200, 700]
+                ]
+              ],
+              ["finger tap", "backdrop", [200, 700]]
+            ],
+            "marks": [
+              {
+                "name": "after-drag",
+                "after": 3
+              }
+            ],
+            "events": [
+              {
+                "n": 1,
+                "t": 1796767620810,
+                "type": "ready",
+                "scene": "drag:multi",
+                "platform": "android",
+                "fabric": true
+              },
+              {
+                "n": 2,
+                "t": 1796767620949,
+                "type": "shown"
+              },
+              {
+                "n": 3,
+                "t": 1796767624545,
+                "type": "openChange",
+                "open": false,
+                "reason": "outside-press"
+              }
+            ],
+            "passed": false,
+            "failure": "[{'n': 3, 't': 1796767624545, 'type': 'openChange', 'open': False, 'reason': 'outside-press'}]"
+          }
+        }
+      }
+    }
+  },
+  "ios": {
+    "modules": {
+      "tarballs": {
+        "react": "9d7a6188e9868916ddc951b239cacfe99f2f6cf2b1c1b099306cfba2ce1f9246",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedModules": 170,
+      "dialogModules": {
+        "@rnbase-ui/react/dist/native/@exports/dialog/index.js": "c77c9aa00ca09b87a189ad26abf9aef8af68a896636c70aec9d6f09d63e737c6",
+        "@rnbase-ui/react/dist/native/dialog/backdrop/DialogBackdrop.native.js": "12f4be63581a76f49fb1ce085af103a9833dc63e28312d5ae51857bd8bc36e75",
+        "@rnbase-ui/react/dist/native/dialog/backdrop/DialogBackdropDataAttributes.js": "c8ce8fcaf01be0bb09c7e10b72bcd2d3e73f03f6c8bdec0646044b4886070194",
+        "@rnbase-ui/react/dist/native/dialog/close/DialogClose.native.js": "9a375758b7a7428a137bb30f4d2710a20ffecf0ef27b278781ce4911d5352573",
+        "@rnbase-ui/react/dist/native/dialog/close/DialogCloseDataAttributes.js": "88414bb5082a186c8431990c18116f9f467b7b535f43d07e8a4ecacc456835a4",
+        "@rnbase-ui/react/dist/native/dialog/description/DialogDescription.native.js": "1956056f1ecfea28f4540b8b57efc24397f48703b70bcabf6d8e81830580eee2",
+        "@rnbase-ui/react/dist/native/dialog/index.js": "992aa2e43be993515102f18f19a8e202a820bd3d752df32ee960648fb7ded137",
+        "@rnbase-ui/react/dist/native/dialog/index.parts.js": "f31483416fcc3e74563dcdd113c83baa6bc0f8eb3715826dfa522af15173e9ee",
+        "@rnbase-ui/react/dist/native/dialog/popup/DialogPopup.native.js": "6378a0237ad1996e922cd60121fbd37d537626e81faf61a31f665b7b34d57b3d",
+        "@rnbase-ui/react/dist/native/dialog/popup/DialogPopupCssVars.js": "013e4fb9491762259f31aea2d99350a10f03d315809b69d86f88ef00152543f5",
+        "@rnbase-ui/react/dist/native/dialog/popup/DialogPopupDataAttributes.js": "c71baeedc4cb202a8cadce349547622b5edefbca11682efded51c1f972e15d70",
+        "@rnbase-ui/react/dist/native/dialog/portal/DialogPortal.native.js": "3e4782a00c19baa01bcea6e8e3b1fc74d2fca79efce25a133c6a6083ff8ba6c0",
+        "@rnbase-ui/react/dist/native/dialog/portal/DialogPortalContext.js": "df7434132a8256d4f175ab76e666480daa1d2f4b12db72355c1f7005e6205263",
+        "@rnbase-ui/react/dist/native/dialog/root/DialogRoot.js": "5d430baf5d539752a436d2930dab6bc9b8a7eb92f4b8c61a509c881cd919239d",
+        "@rnbase-ui/react/dist/native/dialog/root/DialogRootContext.js": "dd7d8a6a51de4a55a92b42287df68914bf3263d5ca646581cc9adfc4b48ab575",
+        "@rnbase-ui/react/dist/native/dialog/root/useDialogRoot.native.js": "53d2796e5868c214eae921bcf18c526d0de14373f95b4c71f53bf44ce863ddca",
+        "@rnbase-ui/react/dist/native/dialog/root/useRenderDialogRoot.js": "598d95748c3d28c06219fd40bbdffae5dbe2fdf9d3ec19fd80ce8d763a4832e0",
+        "@rnbase-ui/react/dist/native/dialog/store/DialogHandle.js": "608323ed9cf5bf1d2f30fdf70a2b7c7c5944d290bebe5b8ccdd6e53ccbdf72de",
+        "@rnbase-ui/react/dist/native/dialog/store/DialogStore.native.js": "d01e6ad5c94725dfdf22e2ca650813cfdbd8bbd09f7e149b6777a2d339833771",
+        "@rnbase-ui/react/dist/native/dialog/title/DialogTitle.native.js": "779317fa010c6642e58ed315fc2194dd536c96eff2e91d565ce9c5eb41daf936",
+        "@rnbase-ui/react/dist/native/dialog/trigger/DialogTrigger.native.js": "f632fd0e6f50dfabfc7fa835de99bb0ed17c0fe704fb077546e12793d8017ae9",
+        "@rnbase-ui/react/dist/native/dialog/trigger/DialogTriggerDataAttributes.js": "63bfc5df59ad5aa898a0969b40725c39b59100229a0784120df861ea998641d2",
+        "@rnbase-ui/react/dist/native/dialog/utils/stateAttributesMapping.js": "ddcab5b86e48a27016d114d9d611b6e71401aaa7287058c2abd37e3b59e96da5",
+        "@rnbase-ui/react/dist/native/dialog/utils/useNativeDialogLabel.native.js": "695aea6b0334d592f0d5a00bcf1de4b48f7c4f92a4d240badb9a7e68f40b0827",
+        "@rnbase-ui/react/dist/native/dialog/viewport/DialogViewport.native.js": "c8fe6e030920366f9105d45522967e1d06822c3f9bef481a2dbbea3abb72ccc2",
+        "@rnbase-ui/react/dist/native/dialog/viewport/DialogViewportDataAttributes.js": "c71baeedc4cb202a8cadce349547622b5edefbca11682efded51c1f972e15d70",
+        "@rnbase-ui/react/dist/native/internals/useNativeAnchoredLayout.native.js": "1250aa9c2efb84204538812c05d03fa97fc08dacb2b35e2b5f2ef0a5760ad89e",
+        "@rnbase-ui/react/dist/native/utils/popups/interactions/useDismiss.native.js": "d71eb813072d8c7643037066d74066f2ed2c2b6708c8447a4ba6ec58fa43cb04",
+        "@rnbase-ui/react/dist/native/utils/popups/portal/NativeOverlayLayer.native.js": "baaad3c1ce5e18874f006b4df05cca0a4023ffc4ed76f96afc7767eb35c669ee"
+      }
+    },
+    "cases": {
+      "drag:contained": {
+        "scene": "drag:contained",
+        "line": 705,
+        "inputs": [
+          [
+            "finger drag",
+            "popup to backdrop",
+            [
+              [160, 440],
+              [200, 700]
+            ]
+          ],
+          ["finger tap", "backdrop", [200, 700]]
+        ],
+        "marks": [
+          {
+            "name": "after-drag",
+            "after": 2
+          }
+        ],
+        "events": [
+          {
+            "n": 1,
+            "t": 1796765999329,
+            "type": "ready",
+            "scene": "drag:contained",
+            "platform": "ios",
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "t": 1796765999429,
+            "type": "shown"
+          },
+          {
+            "n": 3,
+            "t": 1796766007155,
+            "type": "openChange",
+            "open": false,
+            "reason": "outside-press"
+          }
+        ],
+        "passed": true
+      },
+      "drag:detached": {
+        "scene": "drag:detached",
+        "line": 705,
+        "inputs": [
+          [
+            "finger drag",
+            "popup to backdrop",
+            [
+              [160, 440],
+              [200, 700]
+            ]
+          ],
+          ["finger tap", "backdrop", [200, 700]]
+        ],
+        "marks": [
+          {
+            "name": "after-drag",
+            "after": 2
+          }
+        ],
+        "events": [
+          {
+            "n": 1,
+            "t": 1796766014005,
+            "type": "ready",
+            "scene": "drag:detached",
+            "platform": "ios",
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "t": 1796766014105,
+            "type": "shown"
+          },
+          {
+            "n": 3,
+            "t": 1796766021888,
+            "type": "openChange",
+            "open": false,
+            "reason": "outside-press"
+          }
+        ],
+        "passed": true
+      },
+      "drag:multi": {
+        "scene": "drag:multi",
+        "line": 705,
+        "inputs": [
+          [
+            "finger drag",
+            "popup to backdrop",
+            [
+              [160, 440],
+              [200, 700]
+            ]
+          ],
+          ["finger tap", "backdrop", [200, 700]]
+        ],
+        "marks": [
+          {
+            "name": "after-drag",
+            "after": 2
+          }
+        ],
+        "events": [
+          {
+            "n": 1,
+            "t": 1796766028962,
+            "type": "ready",
+            "scene": "drag:multi",
+            "platform": "ios",
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "t": 1796766029075,
+            "type": "shown"
+          },
+          {
+            "n": 3,
+            "t": 1796766036786,
+            "type": "openChange",
+            "open": false,
+            "reason": "outside-press"
+          }
+        ],
+        "passed": true
+      },
+      "restart:contained": {
+        "scene": "restart:contained",
+        "line": 1267,
+        "inputs": [
+          ["finger tap", "open externally", [140, 144]],
+          ["finger tap", "swap animation", [160, 364]]
+        ],
+        "marks": [
+          {
+            "name": "before-swap",
+            "after": 2
+          },
+          {
+            "name": "after-swap",
+            "after": 4
+          }
+        ],
+        "events": [
+          {
+            "n": 1,
+            "t": 1796766043624,
+            "type": "ready",
+            "scene": "restart:contained",
+            "platform": "ios",
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "t": 1796766047024,
+            "type": "start",
+            "variant": "a"
+          },
+          {
+            "n": 3,
+            "t": 1796766049168,
+            "type": "ended",
+            "variant": "a",
+            "finished": false
+          },
+          {
+            "n": 4,
+            "t": 1796766049169,
+            "type": "start",
+            "variant": "b"
+          },
+          {
+            "n": 5,
+            "t": 1796766055185,
+            "type": "ended",
+            "variant": "b",
+            "finished": true
+          },
+          {
+            "n": 6,
+            "t": 1796766055186,
+            "type": "complete",
+            "open": true
+          }
+        ],
+        "passed": true
+      },
+      "restart:detached": {
+        "scene": "restart:detached",
+        "line": 1267,
+        "inputs": [
+          ["finger tap", "open externally", [140, 144]],
+          ["finger tap", "swap animation", [160, 364]]
+        ],
+        "marks": [
+          {
+            "name": "before-swap",
+            "after": 2
+          },
+          {
+            "name": "after-swap",
+            "after": 4
+          }
+        ],
+        "events": [
+          {
+            "n": 1,
+            "t": 1796766063581,
+            "type": "ready",
+            "scene": "restart:detached",
+            "platform": "ios",
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "t": 1796766066933,
+            "type": "start",
+            "variant": "a"
+          },
+          {
+            "n": 3,
+            "t": 1796766069079,
+            "type": "ended",
+            "variant": "a",
+            "finished": false
+          },
+          {
+            "n": 4,
+            "t": 1796766069080,
+            "type": "start",
+            "variant": "b"
+          },
+          {
+            "n": 5,
+            "t": 1796766075085,
+            "type": "ended",
+            "variant": "b",
+            "finished": true
+          },
+          {
+            "n": 6,
+            "t": 1796766075085,
+            "type": "complete",
+            "open": true
+          }
+        ],
+        "passed": true
+      },
+      "restart:multi": {
+        "scene": "restart:multi",
+        "line": 1267,
+        "inputs": [
+          ["finger tap", "open externally", [140, 144]],
+          ["finger tap", "swap animation", [160, 364]]
+        ],
+        "marks": [
+          {
+            "name": "before-swap",
+            "after": 2
+          },
+          {
+            "name": "after-swap",
+            "after": 4
+          }
+        ],
+        "events": [
+          {
+            "n": 1,
+            "t": 1796766084192,
+            "type": "ready",
+            "scene": "restart:multi",
+            "platform": "ios",
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "t": 1796766087752,
+            "type": "start",
+            "variant": "a"
+          },
+          {
+            "n": 3,
+            "t": 1796766089879,
+            "type": "ended",
+            "variant": "a",
+            "finished": false
+          },
+          {
+            "n": 4,
+            "t": 1796766089880,
+            "type": "start",
+            "variant": "b"
+          },
+          {
+            "n": 5,
+            "t": 1796766095885,
+            "type": "ended",
+            "variant": "b",
+            "finished": true
+          },
+          {
+            "n": 6,
+            "t": 1796766095885,
+            "type": "complete",
+            "open": true
+          }
+        ],
+        "passed": true
+      },
+      "dismiss:contained": {
+        "scene": "dismiss:contained",
+        "line": 1338,
+        "inputs": [
+          ["finger tap", "open externally", [140, 144]],
+          ["finger tap", "outside", [200, 700]]
+        ],
+        "marks": [],
+        "events": [
+          {
+            "n": 1,
+            "t": 1796766104023,
+            "type": "ready",
+            "scene": "dismiss:contained",
+            "platform": "ios",
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "t": 1796766107421,
+            "type": "start",
+            "variant": "entry"
+          },
+          {
+            "n": 3,
+            "t": 1796766107426,
+            "type": "shown"
+          },
+          {
+            "n": 4,
+            "t": 1796766109024,
+            "type": "openChange",
+            "open": false,
+            "reason": "outside-press"
+          },
+          {
+            "n": 5,
+            "t": 1796766109035,
+            "type": "ended",
+            "variant": "entry",
+            "finished": false
+          },
+          {
+            "n": 6,
+            "t": 1796766109436,
+            "type": "ended",
+            "variant": "exit",
+            "finished": true
+          },
+          {
+            "n": 7,
+            "t": 1796766109437,
+            "type": "complete",
+            "open": false
+          }
+        ],
+        "passed": true
+      },
+      "dismiss:detached": {
+        "scene": "dismiss:detached",
+        "line": 1338,
+        "inputs": [
+          ["finger tap", "open externally", [140, 144]],
+          ["finger tap", "outside", [200, 700]]
+        ],
+        "marks": [],
+        "events": [
+          {
+            "n": 1,
+            "t": 1796766122100,
+            "type": "ready",
+            "scene": "dismiss:detached",
+            "platform": "ios",
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "t": 1796766125652,
+            "type": "start",
+            "variant": "entry"
+          },
+          {
+            "n": 3,
+            "t": 1796766125657,
+            "type": "shown"
+          },
+          {
+            "n": 4,
+            "t": 1796766127273,
+            "type": "openChange",
+            "open": false,
+            "reason": "outside-press"
+          },
+          {
+            "n": 5,
+            "t": 1796766127286,
+            "type": "ended",
+            "variant": "entry",
+            "finished": false
+          },
+          {
+            "n": 6,
+            "t": 1796766127686,
+            "type": "ended",
+            "variant": "exit",
+            "finished": true
+          },
+          {
+            "n": 7,
+            "t": 1796766127687,
+            "type": "complete",
+            "open": false
+          }
+        ],
+        "passed": true
+      },
+      "dismiss:multi": {
+        "scene": "dismiss:multi",
+        "line": 1338,
+        "inputs": [
+          ["finger tap", "open externally", [140, 144]],
+          ["finger tap", "outside", [200, 700]]
+        ],
+        "marks": [],
+        "events": [
+          {
+            "n": 1,
+            "t": 1796766141413,
+            "type": "ready",
+            "scene": "dismiss:multi",
+            "platform": "ios",
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "t": 1796766144982,
+            "type": "start",
+            "variant": "entry"
+          },
+          {
+            "n": 3,
+            "t": 1796766144988,
+            "type": "shown"
+          },
+          {
+            "n": 4,
+            "t": 1796766146641,
+            "type": "openChange",
+            "open": false,
+            "reason": "outside-press"
+          },
+          {
+            "n": 5,
+            "t": 1796766146652,
+            "type": "ended",
+            "variant": "entry",
+            "finished": false
+          },
+          {
+            "n": 6,
+            "t": 1796766147052,
+            "type": "ended",
+            "variant": "exit",
+            "finished": true
+          },
+          {
+            "n": 7,
+            "t": 1796766147053,
+            "type": "complete",
+            "open": false
+          }
+        ],
+        "passed": true
+      }
+    },
+    "controls": {
+      "ignore-enter-animation": {
+        "tarballs": {
+          "react": "036c2c076e1c37fd279d936dccda14e24c43af6bbe2a7291337b529d1fc5bf42",
+          "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+        },
+        "cases": {
+          "restart:contained": {
+            "scene": "restart:contained",
+            "line": 1267,
+            "inputs": [
+              ["finger tap", "open externally", [140, 144]],
+              ["finger tap", "swap animation", [160, 364]]
+            ],
+            "marks": [
+              {
+                "name": "before-swap",
+                "after": 4
+              },
+              {
+                "name": "after-swap",
+                "after": 5
+              }
+            ],
+            "events": [
+              {
+                "n": 1,
+                "t": 1796767193173,
+                "type": "ready",
+                "scene": "restart:contained",
+                "platform": "ios",
+                "fabric": true
+              },
+              {
+                "n": 2,
+                "t": 1796767196802,
+                "type": "start",
+                "variant": "a"
+              },
+              {
+                "n": 3,
+                "t": 1796767196807,
+                "type": "complete",
+                "open": true
+              },
+              {
+                "n": 4,
+                "t": 1796767196817,
+                "type": "ended",
+                "variant": "a",
+                "finished": false
+              },
+              {
+                "n": 5,
+                "t": 1796767199033,
+                "type": "complete",
+                "open": false
+              }
+            ],
+            "passed": false,
+            "failure": "[{'n': 3, 't': 1796767196807, 'type': 'complete', 'open': True}, {'n': 5, 't': 1796767199033, 'type': 'complete', 'open': False}]"
+          },
+          "restart:detached": {
+            "scene": "restart:detached",
+            "line": 1267,
+            "inputs": [
+              ["finger tap", "open externally", [140, 144]],
+              ["finger tap", "swap animation", [160, 364]]
+            ],
+            "marks": [
+              {
+                "name": "before-swap",
+                "after": 4
+              },
+              {
+                "name": "after-swap",
+                "after": 5
+              }
+            ],
+            "events": [
+              {
+                "n": 1,
+                "t": 1796767244393,
+                "type": "ready",
+                "scene": "restart:detached",
+                "platform": "ios",
+                "fabric": true
+              },
+              {
+                "n": 2,
+                "t": 1796767248108,
+                "type": "start",
+                "variant": "a"
+              },
+              {
+                "n": 3,
+                "t": 1796767248113,
+                "type": "complete",
+                "open": true
+              },
+              {
+                "n": 4,
+                "t": 1796767248123,
+                "type": "ended",
+                "variant": "a",
+                "finished": false
+              },
+              {
+                "n": 5,
+                "t": 1796767250416,
+                "type": "complete",
+                "open": false
+              }
+            ],
+            "passed": false,
+            "failure": "[{'n': 3, 't': 1796767248113, 'type': 'complete', 'open': True}, {'n': 5, 't': 1796767250416, 'type': 'complete', 'open': False}]"
+          },
+          "restart:multi": {
+            "scene": "restart:multi",
+            "line": 1267,
+            "inputs": [
+              ["finger tap", "open externally", [140, 144]],
+              ["finger tap", "swap animation", [160, 364]]
+            ],
+            "marks": [
+              {
+                "name": "before-swap",
+                "after": 4
+              },
+              {
+                "name": "after-swap",
+                "after": 5
+              }
+            ],
+            "events": [
+              {
+                "n": 1,
+                "t": 1796767295058,
+                "type": "ready",
+                "scene": "restart:multi",
+                "platform": "ios",
+                "fabric": true
+              },
+              {
+                "n": 2,
+                "t": 1796767298616,
+                "type": "start",
+                "variant": "a"
+              },
+              {
+                "n": 3,
+                "t": 1796767298621,
+                "type": "complete",
+                "open": true
+              },
+              {
+                "n": 4,
+                "t": 1796767298631,
+                "type": "ended",
+                "variant": "a",
+                "finished": false
+              },
+              {
+                "n": 5,
+                "t": 1796767300813,
+                "type": "complete",
+                "open": false
+              }
+            ],
+            "passed": false,
+            "failure": "[{'n': 3, 't': 1796767298621, 'type': 'complete', 'open': True}, {'n': 5, 't': 1796767300813, 'type': 'complete', 'open': False}]"
+          },
+          "dismiss:contained": {
+            "scene": "dismiss:contained",
+            "line": 1338,
+            "inputs": [
+              ["finger tap", "open externally", [140, 144]],
+              ["finger tap", "outside", [200, 700]]
+            ],
+            "marks": [],
+            "events": [
+              {
+                "n": 1,
+                "t": 1796767346348,
+                "type": "ready",
+                "scene": "dismiss:contained",
+                "platform": "ios",
+                "fabric": true
+              },
+              {
+                "n": 2,
+                "t": 1796767349768,
+                "type": "start",
+                "variant": "entry"
+              },
+              {
+                "n": 3,
+                "t": 1796767349771,
+                "type": "complete",
+                "open": true
+              },
+              {
+                "n": 4,
+                "t": 1796767349774,
+                "type": "shown"
+              },
+              {
+                "n": 5,
+                "t": 1796767349782,
+                "type": "ended",
+                "variant": "entry",
+                "finished": false
+              },
+              {
+                "n": 6,
+                "t": 1796767351424,
+                "type": "openChange",
+                "open": false,
+                "reason": "outside-press"
+              },
+              {
+                "n": 7,
+                "t": 1796767351838,
+                "type": "ended",
+                "variant": "exit",
+                "finished": true
+              },
+              {
+                "n": 8,
+                "t": 1796767351839,
+                "type": "complete",
+                "open": false
+              }
+            ],
+            "passed": false,
+            "failure": "[{'n': 1, 't': 1796767346348, 'type': 'ready', 'scene': 'dismiss:contained', 'platform': 'ios', 'fabric': True}, {'n': 2, 't': 1796767349768, 'type': 'start', 'variant': 'entry'}, {'n': 3, 't': 1796767349771, 'type': 'complete', 'open': True}, {'n': 4, 't': 1796767349774, 'type': 'shown'}, {'n': 5, "
+          },
+          "dismiss:detached": {
+            "scene": "dismiss:detached",
+            "line": 1338,
+            "inputs": [
+              ["finger tap", "open externally", [140, 144]],
+              ["finger tap", "outside", [200, 700]]
+            ],
+            "marks": [],
+            "events": [
+              {
+                "n": 1,
+                "t": 1796767365343,
+                "type": "ready",
+                "scene": "dismiss:detached",
+                "platform": "ios",
+                "fabric": true
+              },
+              {
+                "n": 2,
+                "t": 1796767368681,
+                "type": "start",
+                "variant": "entry"
+              },
+              {
+                "n": 3,
+                "t": 1796767368685,
+                "type": "complete",
+                "open": true
+              },
+              {
+                "n": 4,
+                "t": 1796767368688,
+                "type": "shown"
+              },
+              {
+                "n": 5,
+                "t": 1796767368697,
+                "type": "ended",
+                "variant": "entry",
+                "finished": false
+              },
+              {
+                "n": 6,
+                "t": 1796767370341,
+                "type": "openChange",
+                "open": false,
+                "reason": "outside-press"
+              },
+              {
+                "n": 7,
+                "t": 1796767370755,
+                "type": "ended",
+                "variant": "exit",
+                "finished": true
+              },
+              {
+                "n": 8,
+                "t": 1796767370756,
+                "type": "complete",
+                "open": false
+              }
+            ],
+            "passed": false,
+            "failure": "[{'n': 1, 't': 1796767365343, 'type': 'ready', 'scene': 'dismiss:detached', 'platform': 'ios', 'fabric': True}, {'n': 2, 't': 1796767368681, 'type': 'start', 'variant': 'entry'}, {'n': 3, 't': 1796767368685, 'type': 'complete', 'open': True}, {'n': 4, 't': 1796767368688, 'type': 'shown'}, {'n': 5, '"
+          },
+          "dismiss:multi": {
+            "scene": "dismiss:multi",
+            "line": 1338,
+            "inputs": [
+              ["finger tap", "open externally", [140, 144]],
+              ["finger tap", "outside", [200, 700]]
+            ],
+            "marks": [],
+            "events": [
+              {
+                "n": 1,
+                "t": 1796767384642,
+                "type": "ready",
+                "scene": "dismiss:multi",
+                "platform": "ios",
+                "fabric": true
+              },
+              {
+                "n": 2,
+                "t": 1796767388864,
+                "type": "start",
+                "variant": "entry"
+              },
+              {
+                "n": 3,
+                "t": 1796767388868,
+                "type": "complete",
+                "open": true
+              },
+              {
+                "n": 4,
+                "t": 1796767388871,
+                "type": "shown"
+              },
+              {
+                "n": 5,
+                "t": 1796767388879,
+                "type": "ended",
+                "variant": "entry",
+                "finished": false
+              },
+              {
+                "n": 6,
+                "t": 1796767390592,
+                "type": "openChange",
+                "open": false,
+                "reason": "outside-press"
+              },
+              {
+                "n": 7,
+                "t": 1796767391005,
+                "type": "ended",
+                "variant": "exit",
+                "finished": true
+              },
+              {
+                "n": 8,
+                "t": 1796767391006,
+                "type": "complete",
+                "open": false
+              }
+            ],
+            "passed": false,
+            "failure": "[{'n': 1, 't': 1796767384642, 'type': 'ready', 'scene': 'dismiss:multi', 'platform': 'ios', 'fabric': True}, {'n': 2, 't': 1796767388864, 'type': 'start', 'variant': 'entry'}, {'n': 3, 't': 1796767388868, 'type': 'complete', 'open': True}, {'n': 4, 't': 1796767388871, 'type': 'shown'}, {'n': 5, 't':"
+          }
+        }
+      },
+      "release-outside-dismisses": {
+        "tarballs": {
+          "react": "c9fe1b98a5eefc65f0b8f251d195c80efb84c87806659a4804a37e91213c6eb2",
+          "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+        },
+        "cases": {
+          "drag:contained": {
+            "scene": "drag:contained",
+            "line": 705,
+            "inputs": [
+              [
+                "finger drag",
+                "popup to backdrop",
+                [
+                  [160, 440],
+                  [200, 700]
+                ]
+              ],
+              ["finger tap", "backdrop", [200, 700]]
+            ],
+            "marks": [
+              {
+                "name": "after-drag",
+                "after": 3
+              }
+            ],
+            "events": [
+              {
+                "n": 1,
+                "t": 1796767526007,
+                "type": "ready",
+                "scene": "drag:contained",
+                "platform": "ios",
+                "fabric": true
+              },
+              {
+                "n": 2,
+                "t": 1796767526112,
+                "type": "shown"
+              },
+              {
+                "n": 3,
+                "t": 1796767531126,
+                "type": "openChange",
+                "open": false,
+                "reason": "outside-press"
+              }
+            ],
+            "passed": false,
+            "failure": "[{'n': 3, 't': 1796767531126, 'type': 'openChange', 'open': False, 'reason': 'outside-press'}]"
+          },
+          "drag:detached": {
+            "scene": "drag:detached",
+            "line": 705,
+            "inputs": [
+              [
+                "finger drag",
+                "popup to backdrop",
+                [
+                  [160, 440],
+                  [200, 700]
+                ]
+              ],
+              ["finger tap", "backdrop", [200, 700]]
+            ],
+            "marks": [
+              {
+                "name": "after-drag",
+                "after": 3
+              }
+            ],
+            "events": [
+              {
+                "n": 1,
+                "t": 1796767540495,
+                "type": "ready",
+                "scene": "drag:detached",
+                "platform": "ios",
+                "fabric": true
+              },
+              {
+                "n": 2,
+                "t": 1796767540600,
+                "type": "shown"
+              },
+              {
+                "n": 3,
+                "t": 1796767545132,
+                "type": "openChange",
+                "open": false,
+                "reason": "outside-press"
+              }
+            ],
+            "passed": false,
+            "failure": "[{'n': 3, 't': 1796767545132, 'type': 'openChange', 'open': False, 'reason': 'outside-press'}]"
+          },
+          "drag:multi": {
+            "scene": "drag:multi",
+            "line": 705,
+            "inputs": [
+              [
+                "finger drag",
+                "popup to backdrop",
+                [
+                  [160, 440],
+                  [200, 700]
+                ]
+              ],
+              ["finger tap", "backdrop", [200, 700]]
+            ],
+            "marks": [
+              {
+                "name": "after-drag",
+                "after": 3
+              }
+            ],
+            "events": [
+              {
+                "n": 1,
+                "t": 1796767555409,
+                "type": "ready",
+                "scene": "drag:multi",
+                "platform": "ios",
+                "fabric": true
+              },
+              {
+                "n": 2,
+                "t": 1796767555518,
+                "type": "shown"
+              },
+              {
+                "n": 3,
+                "t": 1796767562044,
+                "type": "openChange",
+                "open": false,
+                "reason": "outside-press"
+              }
+            ],
+            "passed": false,
+            "failure": "[{'n': 3, 't': 1796767562044, 'type': 'openChange', 'open': False, 'reason': 'outside-press'}]"
+          }
+        }
+      }
+    }
+  }
+}

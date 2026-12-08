@@ -46,6 +46,7 @@
     "#composite-mount-cases": "./composite-mount-cases.cjs",
     "#controls-gaps": "./controls-gaps.cjs",
     "#controls-source": "./controls-source.cjs",
+    "#dialog-completion-installed-cases": "./dialog-completion-installed-cases.cjs",
     "#dialog-toast-installed-cases": "./dialog-toast-installed-cases.cjs",
     "#scroll-area-tab-installed-cases": "./scroll-area-tab-installed-cases.cjs",
     "#utility-fabric-events": "./utility-fabric-events.jsx",

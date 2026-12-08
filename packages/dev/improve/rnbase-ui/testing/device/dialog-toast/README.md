@@ -24,6 +24,6 @@ With nothing focused, F6 into the Toast viewport let Android's default focus lan
 - `dialog-no-default-popover-return` is intermittent on a heavily loaded host: the programmatically opened Dialog sometimes takes no initial focus. A run like that fails its `opened` step and proves nothing either way.
 
 - Nothing here ran on iPhone. The closed rows depend on a mouse, hardware keys, Android view focus, or Android's window focus and blur events, which React Native does not emit on iOS.
-- `dialog-drag-outside-*` passes here, but its row stays partial until the same drag is shown by touch on an iPhone.
+- `dialog-drag-outside-*` covers a mouse on Android; [the touch drag on both platforms](../dialog-completion/README.md) is separate.
 - `dialog-contents-trap` covers the Android half of its row; [the iPhone half](../dialog-tab-trap-ios/README.md) is separate.
 - The `modal-tab-*` cases check a port bug (Tab leaving a modal Dialog for its backdrop) and close no catalog row by themselves.

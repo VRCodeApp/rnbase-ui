@@ -1,0 +1,194 @@
+import * as React from "react";
+import { Animated, Linking, Platform, Settings, StyleSheet, Text, View } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { Dialog } from "@rnbase-ui/react/dialog";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+let count = 0;
+let scene = "";
+const log = (type, detail) =>
+  console.log(`DIALOG_DONE ${JSON.stringify({ n: ++count, t: Date.now(), type, ...detail })}`);
+
+// Fixed window coordinates, so the same contacts work on both platforms.
+const styles = StyleSheet.create({
+  open: { position: "absolute", left: 40, top: 120, width: 200, height: 48, backgroundColor: "#ddd" },
+  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: "#0003" },
+  popup: { position: "absolute", left: 40, top: 320, width: 240, height: 160, backgroundColor: "#fff" },
+  inner: { position: "absolute", left: 20, top: 20, width: 200, height: 48, backgroundColor: "#ddd" },
+});
+
+function animate(value, toValue, duration, onEnd) {
+  const animation = Animated.timing(value, { toValue, duration, useNativeDriver: false });
+  animation.start(({ finished }) => onEnd(finished));
+  return () => animation.stop();
+}
+
+// The three trigger arrangements of the upstream suite.
+function Arrangement({ arrangement, root, popup, backdrop, children }) {
+  const [handle] = React.useState(() => Dialog.createHandle());
+  const detached = arrangement !== "contained";
+  const trigger = (top) => (
+    <Dialog.Trigger handle={detached ? handle : undefined} style={{ position: "absolute", left: 40, top, width: 200, height: 40 }}>
+      <Text>Trigger</Text>
+    </Dialog.Trigger>
+  );
+  return (
+    <>
+      {detached && trigger(180)}
+      {arrangement === "multi" && trigger(230)}
+      <Dialog.Root {...root} handle={detached ? handle : undefined}>
+        {!detached && trigger(180)}
+        <Dialog.Portal>
+          {backdrop && <Dialog.Backdrop style={styles.backdrop} />}
+          <Dialog.Popup testID="popup" style={styles.popup} {...popup}>
+            {children}
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </>
+  );
+}
+
+function OpenButton({ onPress }) {
+  return (
+    <Button style={styles.open} onPress={onPress}>
+      <Text>Open externally</Text>
+    </Button>
+  );
+}
+
+const complete = (open) => log("complete", { open });
+
+// DialogRoot.test.tsx:1267. Both runs are long enough to swap between them by hand.
+function Restart({ arrangement }) {
+  const [open, setOpen] = React.useState(false);
+  const [variant, setVariant] = React.useState("a");
+  const [opacity] = React.useState(() => new Animated.Value(0));
+  const enter = React.useCallback(
+    (done) => {
+      log("start", { variant });
+      opacity.setValue(0);
+      return animate(opacity, 1, 6000, (finished) => {
+        log("ended", { variant, finished });
+        if (finished) done();
+      });
+    },
+    [opacity, variant],
+  );
+  return (
+    <>
+      <OpenButton onPress={() => setOpen(true)} />
+      <Arrangement
+        arrangement={arrangement}
+        root={{ open, onOpenChange: setOpen, onOpenChangeComplete: complete }}
+        popup={{
+          onEnter: enter,
+          render: ({ style, ...props }) => <Animated.View {...props} style={[style, { opacity }]} />,
+        }}
+      >
+        <Button style={styles.inner} onPress={() => setVariant((v) => (v === "a" ? "b" : "a"))}>
+          <Text>Swap animation</Text>
+        </Button>
+      </Arrangement>
+    </>
+  );
+}
+
+// DialogRoot.test.tsx:1338.
+function Dismiss({ arrangement }) {
+  const actions = React.useRef(null);
+  const [open, setOpen] = React.useState(false);
+  const [entry] = React.useState(() => new Animated.Value(0));
+  const [exit] = React.useState(() => new Animated.Value(1));
+  const opacity = React.useMemo(() => Animated.multiply(entry, exit), [entry, exit]);
+  const opened = React.useRef(false);
+  const enter = React.useCallback(
+    (done) => {
+      log("start", { variant: "entry" });
+      return animate(entry, 1, 6000, (finished) => {
+        log("ended", { variant: "entry", finished });
+        if (finished) done();
+      });
+    },
+    [entry],
+  );
+  React.useEffect(() => {
+    if (open) {
+      opened.current = true;
+    } else if (opened.current) {
+      return animate(exit, 0, 400, (finished) => {
+        log("ended", { variant: "exit", finished });
+        if (finished) actions.current?.unmount();
+      });
+    }
+    return undefined;
+  }, [exit, open]);
+  return (
+    <>
+      <OpenButton onPress={() => setOpen(true)} />
+      <Arrangement
+        arrangement={arrangement}
+        root={{
+          open,
+          actionsRef: actions,
+          onOpenChangeComplete: complete,
+          onOpenChange(next, details) {
+            log("openChange", { open: next, reason: details.reason });
+            if (!next) details.preventUnmountOnClose();
+            setOpen(next);
+          },
+        }}
+        popup={{
+          onEnter: enter,
+          onLayout: () => log("shown", {}),
+          render: ({ style, ...props }) => <Animated.View {...props} style={[style, { opacity }]} />,
+        }}
+      />
+    </>
+  );
+}
+
+// DialogRoot.test.tsx:705.
+function Drag({ arrangement }) {
+  return (
+    <Arrangement
+      arrangement={arrangement}
+      backdrop
+      root={{
+        defaultOpen: true,
+        modal: true,
+        onOpenChange: (open, details) => log("openChange", { open, reason: details.reason }),
+      }}
+      popup={{ onLayout: () => log("shown", {}) }}
+    >
+      <Text>Dialog content</Text>
+    </Arrangement>
+  );
+}
+
+const scenes = { restart: Restart, dismiss: Dismiss, drag: Drag };
+
+export default function App() {
+  const [name, setName] = React.useState(null);
+  React.useEffect(() => {
+    const read =
+      Platform.OS === "ios"
+        ? Promise.resolve(Settings.get("scene"))
+        : Linking.getInitialURL().then((url) => url?.split("scene/")[1]);
+    read.then((value) => {
+      scene = value ?? "";
+      log("ready", { scene, platform: Platform.OS, fabric: !!global.nativeFabricUIManager });
+      setName(scene);
+    });
+  }, []);
+  if (!name) return null;
+  const [kind, arrangement] = name.split(":");
+  const Scene = scenes[kind];
+  return (
+    <PortalHost>
+      <View style={{ flex: 1 }}>
+        <Scene arrangement={arrangement} />
+      </View>
+    </PortalHost>
+  );
+}

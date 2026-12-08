@@ -26,6 +26,7 @@ const { temporalRows } = require("#temporal-cases");
 const { installedMenuRows } = require("#menu-installed-android-catalog");
 const { installedRows: installedComboboxRows } = require("#combobox-keys-cases");
 const { installedRows: installedNumberOtpRows } = require("#number-otp-installed-cases");
+const { installedDialogCompletionRows } = require("#dialog-completion-installed-cases");
 const { installedDialogToastRows } = require("#dialog-toast-installed-cases");
 const { installedScrollAreaTabRows } = require("#scroll-area-tab-installed-cases");
 const {
@@ -863,7 +864,11 @@ function inventory() {
   const definitions = helperDefinitions();
   rows.push(...mappedSharedCases(definitions, helperRegistrations));
   rows.push(...temporalRows());
-  completeInstalledPartials(rows, [...installedDialogToastRows, ...installedScrollAreaTabRows]);
+  completeInstalledPartials(rows, [
+    ...installedDialogCompletionRows,
+    ...installedDialogToastRows,
+    ...installedScrollAreaTabRows,
+  ]);
   for (const { file, title, nativeFile, nativeTitle, remaining } of familyCases) {
     const matches = rows.filter((row) => row.file === file && row.title === title);
     const nativeSource = readSource(join(__dirname, "../native", nativeFile));
