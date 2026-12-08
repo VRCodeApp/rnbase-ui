@@ -248,6 +248,38 @@ const scenes = {
       </Drawer.Content>
     </Open>
   ),
+  // Markers on plain Views, which have no library part to report them.
+  "ignore-bare": () => (
+    <Open>
+      <Drawer.Content>
+        <Target data-base-ui-swipe-ignore />
+      </Drawer.Content>
+    </Open>
+  ),
+  "ignore-layout-only": () => (
+    <Open swipeDirection="down">
+      <View data-base-ui-swipe-ignore>
+        <Target />
+      </View>
+    </Open>
+  ),
+  "ignore-drawer-axis": () => (
+    <Open swipeDirection="down">
+      <Target data-base-ui-swipe-ignore="y" />
+    </Open>
+  ),
+  "ignore-cross-axis": () => (
+    <Open swipeDirection="down">
+      <Target data-base-ui-swipe-ignore="x" />
+    </Open>
+  ),
+  "ignore-nested": () => (
+    <Open swipeDirection="down">
+      <View data-base-ui-swipe-ignore>
+        <Target data-base-ui-swipe-ignore="x" />
+      </View>
+    </Open>
+  ),
   legacy: () => (
     <Open swipeDirection="down">
       <Target data-swipe-ignore />

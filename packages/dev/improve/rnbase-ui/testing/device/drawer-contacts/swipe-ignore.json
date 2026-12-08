@@ -1,0 +1,3112 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "packageSource": "6da06763",
+  "host": {
+    "reactNative": "0.88.1 Fabric",
+    "android": {
+      "buildFingerprint": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
+      "appSha256": "f762db1a948febdaaa709e7601183327a78e70d3ccb15a99c1b2df66996040c4",
+      "injectorSha256": "0ad85f3f8b73757abd0512e6360099cab289d4cf1495f6afd0761f252ec398ae",
+      "dispatchPointerEvents": true
+    },
+    "ios": {
+      "simulator": "iPhone 17e, iOS 27.2",
+      "appBinarySha256": "62dafe5a66f82e0275981e0e708fde1aba31bcb6860c240f456400c7f70132aa",
+      "contactSource": "agent-device touch contacts"
+    }
+  },
+  "android": {
+    "modules": {
+      "tarballs": {
+        "react": "b8dc59cb12d0698dee6dfb49488fd4f2f815a65e263ded5e4b57b4b609c5241c",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedModules": 295,
+      "drawerModules": {
+        "@rnbase-ui/react/dist/native/@exports/drawer/index.js": "d3b979d02f18bce43a10b3e5843737fb7ea8c2bbf4b916b8a734d8aab51d3959",
+        "@rnbase-ui/react/dist/native/dialog/viewport/DialogViewport.native.js": "c8fe6e030920366f9105d45522967e1d06822c3f9bef481a2dbbea3abb72ccc2",
+        "@rnbase-ui/react/dist/native/drawer/backdrop/DrawerBackdrop.native.js": "f4271c30aa59556084f8175fef4b18dd83c6674093e51ecb5f921578933d5cad",
+        "@rnbase-ui/react/dist/native/drawer/backdrop/DrawerBackdropCssVars.js": "f1da2adf6b740a881b00f9ff9cf4245d53bad81f45bd7f0270ed718aaedce17e",
+        "@rnbase-ui/react/dist/native/drawer/backdrop/DrawerBackdropDataAttributes.js": "bb64bb8be434b48a846a4172039557ea159fbc9691eefbbc2be5500e7c7eb259",
+        "@rnbase-ui/react/dist/native/drawer/close/DrawerClose.js": "fe1fb8960456c6b0de2e79727e0bb82a387706996b4177229dc72da19e344d25",
+        "@rnbase-ui/react/dist/native/drawer/content/DrawerContent.native.js": "3e546007dbdb22ef8181ca15f6b735fc09660c00fcb157efd09b3c1f1f0a374f",
+        "@rnbase-ui/react/dist/native/drawer/content/NativeDrawerKeyboardScrollView.native.js": "558ba2ae433d07d13e88bfb40f9ccee7f387ccf725692e51aff6d3546e8cded0",
+        "@rnbase-ui/react/dist/native/drawer/content/drawerContentAttribute.js": "7efa7e46af29524a80d5c0250e7a1362da88d8a831bfab2bb0d231e0d17d74b4",
+        "@rnbase-ui/react/dist/native/drawer/content/useNativeDrawerKeyboardScroll.native.js": "c5de5cbf90e5c4d9906a66ad38155e311257ed55b9b2ec33d881739d0b323895",
+        "@rnbase-ui/react/dist/native/drawer/content/useNativeDrawerScrollGesture.native.js": "c77a1adbba5bfe4be0068f25e32a4495fe686d7f13182550522157cc2bbac6cf",
+        "@rnbase-ui/react/dist/native/drawer/description/DrawerDescription.js": "9a35239630948a078b51934efa14573466a5a1fa7265818be091ecc9c38c07bf",
+        "@rnbase-ui/react/dist/native/drawer/handle.js": "e1e4ab655dd9bfb71bd9cc8f78516c7bc6bb5c83593ad621ccc441fe77150064",
+        "@rnbase-ui/react/dist/native/drawer/indent-background/DrawerIndentBackground.js": "b15b3cea1dd6377c984d297e19ce4f3d65b747ed331ab0f84c5e7a5a7daa63b6",
+        "@rnbase-ui/react/dist/native/drawer/indent/DrawerIndent.native.js": "eb1bee165b92d22a7a0b66fe7d7081a585bbe10348c728ea2068e6ea55aacc81",
+        "@rnbase-ui/react/dist/native/drawer/index.js": "b3e772571706121121cc2aff15e7599eab3129e14cf31df895d5ef0ce18d545e",
+        "@rnbase-ui/react/dist/native/drawer/index.parts.js": "4d826bc23610f287f948cc1737557e52f36c76373cc6650f5c3c1c955e2b434b",
+        "@rnbase-ui/react/dist/native/drawer/popup/DrawerPopup.native.js": "c52a0efda35dd5b4b1c8981c6fa477d8c4313e2843fa335a22b1474b08db5414",
+        "@rnbase-ui/react/dist/native/drawer/popup/DrawerPopupCssVars.js": "9769ca44a0632e4496156f00a08a0d3052a19108c38e31fd7835788265a992b2",
+        "@rnbase-ui/react/dist/native/drawer/popup/DrawerPopupDataAttributes.js": "27e9cd7aeee5a2ac1fb2cfb1448c8be054aedee425a70c95f4a510bb7834e0c0",
+        "@rnbase-ui/react/dist/native/drawer/portal/DrawerPortal.native.js": "d384617f1a75f107fa74c2e2f94b15dc5aba093f0f74daf1c315001571f8bc7f",
+        "@rnbase-ui/react/dist/native/drawer/provider/DrawerProvider.js": "8024edcab7561aff23faa9b3d66891874a48665dcc2defd4aee80dabf18a72b9",
+        "@rnbase-ui/react/dist/native/drawer/provider/DrawerProviderContext.js": "9a944c61c8f012ae5ca795361491c205856794e4a526eec89a9320e6865723f8",
+        "@rnbase-ui/react/dist/native/drawer/root/DrawerRoot.native.js": "d62d37f3c090af7411fc7b57233f8b132a02628f74dc01557e99fa088d756c92",
+        "@rnbase-ui/react/dist/native/drawer/root/DrawerRootContext.js": "009df4ba639928dd3114e3907728d1add9fa94cf350c524db8903c894f5c5d4b",
+        "@rnbase-ui/react/dist/native/drawer/root/useDrawerSnapPoints.native.js": "46db41961ec35b17358b6b89e69c2da1e65a1857520f0aa8c8f84c9b86040c0e",
+        "@rnbase-ui/react/dist/native/drawer/swipe-area/DrawerSwipeArea.native.js": "4303d9e27a7d82327918eac250f18602d5ba15fb5d13850ca510db32a9c1207e",
+        "@rnbase-ui/react/dist/native/drawer/swipe-area/DrawerSwipeAreaDataAttributes.js": "d14da02462a8cd4033c0b189fb8c2464f1222f813cc654dea1ec0b695cf0e2ba",
+        "@rnbase-ui/react/dist/native/drawer/title/DrawerTitle.js": "e1cadef6c9124e8c27027ee5fccc8adb11798234c1a2180127d9fa3c05bcb251",
+        "@rnbase-ui/react/dist/native/drawer/trigger/DrawerTrigger.js": "13f6a9bf7a876d5073e33e1f451dae9787777f5ed93289d835d9f34e27cc3787",
+        "@rnbase-ui/react/dist/native/drawer/viewport/DrawerViewport.native.js": "665eea5e71d68eb2504b56c0ef2206e0593d1bc83078024837255e69102ffc58",
+        "@rnbase-ui/react/dist/native/drawer/viewport/DrawerViewportContext.js": "dbcf1c561b27f0c3188e77f2bc314f17f7381554da636ec88964095b077571e2",
+        "@rnbase-ui/react/dist/native/drawer/viewport/DrawerViewportCssVars.js": "364cafee211fd5d4fb3db0b13ee1230f01424536bf3637e3126fe1cdea91938a",
+        "@rnbase-ui/react/dist/native/drawer/viewport/DrawerViewportDataAttributes.js": "d6cd9bbdf3af352a5076341dab58b3c76ae763c3f6653b377f7fa6dbe5869e76",
+        "@rnbase-ui/react/dist/native/drawer/viewport/nativeDrawerBackdropState.native.js": "fa54362adb3b49bcb22162e977c7963909b196800323e4de93774fe7f9672971",
+        "@rnbase-ui/react/dist/native/drawer/viewport/resolveNativeDrawerSnap.native.js": "744ee5d02ad6419c4f8adb9b83a6b83550b70c3b14be0a39ddd63767deb88dd2",
+        "@rnbase-ui/react/dist/native/drawer/viewport/useNativeDrawerPan.native.js": "4938c363b7542b07c10334486ad2ea1ed0da4b89c1acf7fb8243f99efc583b6e",
+        "@rnbase-ui/react/dist/native/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.native.js": "90287ff8237f4a52a5ce322961bef64f52afd519d2ac5f13464bbd9b06f3cc3f",
+        "@rnbase-ui/react/dist/native/drawer/virtual-keyboard-provider/nativeDrawerKeyboardScope.native.js": "20f36893bf41ae80583339bb955c768a59372666f26ff711c3896aedb572c18c"
+      }
+    },
+    "cases": {
+      "reenables-outside-press": {
+        "upstream": "src/drawer/swipe-area/DrawerSwipeArea.test.tsx:946",
+        "scene": "swipe-open-content",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200.0, 680.0],
+              [20, 200.0, 670.0],
+              [40, 200.0, 660.0],
+              [60, 200.0, 650.0],
+              [80, 200.0, 640.0],
+              [100, 200.0, 630.0],
+              [120, 200.0, 620.0],
+              [140, 200.0, 610.0],
+              [160, 200.0, 600.0],
+              [180, 200, 600]
+            ]
+          },
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200, 200],
+              [60, 200, 200]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "openChange",
+            "open": true,
+            "reason": "swipe"
+          },
+          {
+            "type": "openChange",
+            "open": false,
+            "reason": "outside-press"
+          }
+        ],
+        "backdropSwiping": [],
+        "visibleAtMarks": {
+          "opened": ["Drawer popup", "scene swipe-open-content"]
+        },
+        "visible": ["scene swipe-open-content"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 680
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 200
+          },
+          "count": 12
+        },
+        "swipeArea": {
+          "open": false,
+          "closed": true,
+          "swiping": false
+        },
+        "popup": {
+          "open": false,
+          "swiping": false,
+          "ending": true,
+          "dismiss": false
+        }
+      },
+      "release-click-finger": {
+        "upstream": "src/drawer/swipe-area/DrawerSwipeArea.test.tsx:1010",
+        "scene": "swipe-open",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200.0, 680.0],
+              [20, 200.0, 648.3333333333334],
+              [40, 200.0, 616.6666666666666],
+              [60, 200.0, 585.0],
+              [80, 200.0, 553.3333333333334],
+              [100, 200.0, 521.6666666666666],
+              [120, 200.0, 490.0],
+              [140, 200.0, 458.33333333333337],
+              [160, 200.0, 426.66666666666663],
+              [180, 200.0, 395.0],
+              [200, 200.0, 363.3333333333333],
+              [220, 200.0, 331.6666666666667],
+              [240, 200.0, 300.0],
+              [260, 200, 300]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "openChange",
+            "open": true,
+            "reason": "swipe"
+          }
+        ],
+        "backdropSwiping": [],
+        "visibleAtMarks": {
+          "opened": ["Drawer popup", "scene swipe-open"]
+        },
+        "visible": ["Drawer popup", "scene swipe-open"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 680
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 300
+          },
+          "count": 14
+        },
+        "swipeArea": {
+          "open": true,
+          "closed": false,
+          "swiping": false
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "release-click-mouse": {
+        "upstream": "src/drawer/swipe-area/DrawerSwipeArea.test.tsx:1010",
+        "scene": "swipe-open",
+        "requestedContacts": [
+          {
+            "tool": "mouse",
+            "samples": [
+              [0, 200.0, 680.0],
+              [20, 200.0, 648.3333333333334],
+              [40, 200.0, 616.6666666666666],
+              [60, 200.0, 585.0],
+              [80, 200.0, 553.3333333333334],
+              [100, 200.0, 521.6666666666666],
+              [120, 200.0, 490.0],
+              [140, 200.0, 458.33333333333337],
+              [160, 200.0, 426.66666666666663],
+              [180, 200.0, 395.0],
+              [200, 200.0, 363.3333333333333],
+              [220, 200.0, 331.6666666666667],
+              [240, 200.0, 300.0],
+              [260, 200, 300]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "openChange",
+            "open": true,
+            "reason": "swipe"
+          }
+        ],
+        "backdropSwiping": [],
+        "visibleAtMarks": {
+          "opened": ["Drawer popup", "scene swipe-open"]
+        },
+        "visible": ["Drawer popup", "scene swipe-open"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 680
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 300
+          },
+          "count": 14
+        },
+        "swipeArea": {
+          "open": true,
+          "closed": false,
+          "swiping": false
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "release-click-stylus": {
+        "upstream": "src/drawer/swipe-area/DrawerSwipeArea.test.tsx:1010",
+        "scene": "swipe-open",
+        "requestedContacts": [
+          {
+            "tool": "stylus",
+            "samples": [
+              [0, 200.0, 680.0],
+              [20, 200.0, 648.3333333333334],
+              [40, 200.0, 616.6666666666666],
+              [60, 200.0, 585.0],
+              [80, 200.0, 553.3333333333334],
+              [100, 200.0, 521.6666666666666],
+              [120, 200.0, 490.0],
+              [140, 200.0, 458.33333333333337],
+              [160, 200.0, 426.66666666666663],
+              [180, 200.0, 395.0],
+              [200, 200.0, 363.3333333333333],
+              [220, 200.0, 331.6666666666667],
+              [240, 200.0, 300.0],
+              [260, 200, 300]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "openChange",
+            "open": true,
+            "reason": "swipe"
+          }
+        ],
+        "backdropSwiping": [],
+        "visibleAtMarks": {
+          "opened": ["Drawer popup", "scene swipe-open"]
+        },
+        "visible": ["Drawer popup", "scene swipe-open"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 680
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 300
+          },
+          "count": 14
+        },
+        "swipeArea": {
+          "open": true,
+          "closed": false,
+          "swiping": false
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "released-flick-mouse": {
+        "upstream": "src/drawer/swipe-area/DrawerSwipeArea.test.tsx:1466",
+        "scene": "swipe-open",
+        "requestedContacts": [
+          {
+            "tool": "mouse",
+            "samples": [
+              [0, 200, 680],
+              [16, 200, 600],
+              [17, 200, 600]
+            ]
+          },
+          {
+            "tool": "mouse",
+            "samples": [
+              [0, 200, 200],
+              [60, 200, 200]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "openChange",
+            "open": true,
+            "reason": "swipe"
+          },
+          {
+            "type": "openChange",
+            "open": false,
+            "reason": "outside-press"
+          }
+        ],
+        "backdropSwiping": [],
+        "visibleAtMarks": {
+          "opened": ["Drawer popup", "scene swipe-open"]
+        },
+        "visible": ["scene swipe-open"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 680
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 200
+          },
+          "count": 5
+        },
+        "swipeArea": {
+          "open": false,
+          "closed": true,
+          "swiping": false
+        },
+        "popup": {
+          "open": false,
+          "swiping": false,
+          "ending": true,
+          "dismiss": false
+        }
+      },
+      "released-flick-finger": {
+        "upstream": "src/drawer/swipe-area/DrawerSwipeArea.test.tsx:1466",
+        "scene": "swipe-open",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200, 680],
+              [16, 200, 600],
+              [17, 200, 600]
+            ]
+          },
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200, 200],
+              [60, 200, 200]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "openChange",
+            "open": true,
+            "reason": "swipe"
+          },
+          {
+            "type": "openChange",
+            "open": false,
+            "reason": "outside-press"
+          }
+        ],
+        "backdropSwiping": [],
+        "visibleAtMarks": {
+          "opened": ["Drawer popup", "scene swipe-open"]
+        },
+        "visible": ["scene swipe-open"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 680
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 200
+          },
+          "count": 5
+        },
+        "swipeArea": {
+          "open": false,
+          "closed": true,
+          "swiping": false
+        },
+        "popup": {
+          "open": false,
+          "swiping": false,
+          "ending": true,
+          "dismiss": false
+        }
+      },
+      "released-flick-once": {
+        "upstream": "src/drawer/swipe-area/DrawerSwipeArea.test.tsx:1515",
+        "scene": "swipe-open",
+        "requestedContacts": [
+          {
+            "tool": "mouse",
+            "samples": [
+              [0, 200, 680],
+              [16, 200, 600],
+              [17, 200, 600]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "openChange",
+            "open": true,
+            "reason": "swipe"
+          }
+        ],
+        "backdropSwiping": [],
+        "visibleAtMarks": {
+          "opened": ["Drawer popup", "scene swipe-open"]
+        },
+        "visible": ["Drawer popup", "scene swipe-open"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 680
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 560
+          },
+          "count": 3
+        },
+        "swipeArea": {
+          "open": true,
+          "closed": false,
+          "swiping": false
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "in-place-release": {
+        "upstream": "src/drawer/swipe-area/DrawerSwipeArea.test.tsx:1608",
+        "scene": "swipe-area-only",
+        "requestedContacts": [
+          {
+            "tool": "mouse",
+            "samples": [
+              [0, 200, 680],
+              [16, 200, 680],
+              [32, 200, 680]
+            ]
+          }
+        ],
+        "callbacks": [],
+        "backdropSwiping": [],
+        "visibleAtMarks": {
+          "released": ["scene swipe-area-only"]
+        },
+        "visible": ["scene swipe-area-only"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 680
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 680
+          },
+          "count": 3
+        },
+        "swipeArea": {
+          "open": false,
+          "closed": true,
+          "swiping": false
+        }
+      },
+      "size-threshold": {
+        "upstream": "src/drawer/swipe-area/DrawerSwipeArea.test.tsx:1336",
+        "scene": "swipe-open",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200.0, 680.0],
+              [49, 200.0, 676.5],
+              [98, 200.0, 673.0],
+              [147, 200.0, 669.5],
+              [196, 200.0, 666.0],
+              [245, 200.0, 662.5],
+              [294, 200.0, 659.0],
+              [343, 200.0, 655.5],
+              [392, 200.0, 652.0],
+              [441, 200.0, 648.5],
+              [490, 200.0, 645.0],
+              [539, 200.0, 641.5],
+              [588, 200.0, 638.0],
+              [637, 200.0, 634.5],
+              [686, 200.0, 631.0],
+              [735, 200.0, 627.5],
+              [784, 200.0, 624.0],
+              [833, 200.0, 620.5],
+              [882, 200.0, 617.0],
+              [931, 200.0, 613.5],
+              [980, 200.0, 610.0],
+              [1000, 200, 610]
+            ]
+          },
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200.0, 680.0],
+              [84, 200.0, 674.0],
+              [168, 200.0, 668.0],
+              [252, 200.0, 662.0],
+              [336, 200.0, 656.0],
+              [420, 200.0, 650.0],
+              [504, 200.0, 644.0],
+              [588, 200.0, 638.0],
+              [672, 200.0, 632.0],
+              [756, 200.0, 626.0],
+              [840, 200.0, 620.0],
+              [924, 200.0, 614.0],
+              [1008, 200.0, 608.0],
+              [1092, 200.0, 602.0],
+              [1176, 200.0, 596.0],
+              [1260, 200.0, 590.0],
+              [1344, 200.0, 584.0],
+              [1428, 200.0, 578.0],
+              [1512, 200.0, 572.0],
+              [1596, 200.0, 566.0],
+              [1680, 200.0, 560.0],
+              [1700, 200, 560]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "openChange",
+            "open": true,
+            "reason": "swipe"
+          }
+        ],
+        "backdropSwiping": [],
+        "visibleAtMarks": {
+          "short": ["scene swipe-open"]
+        },
+        "visible": ["Drawer popup", "scene swipe-open"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 680
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 560
+          },
+          "count": 44
+        },
+        "swipeArea": {
+          "open": true,
+          "closed": false,
+          "swiping": false
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "tap-content": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:689",
+        "scene": "tap-content",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200, 750],
+              [60, 200, 750]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "click"
+          }
+        ],
+        "backdropSwiping": [false],
+        "visibleAtMarks": {},
+        "visible": ["Action", "scene tap-content"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 750
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 750
+          },
+          "count": 2
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "ignore-bare": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:745",
+        "scene": "ignore-bare",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200.0, 730.0],
+              [30, 200.0, 734.0],
+              [60, 200.0, 738.0],
+              [90, 200.0, 742.0],
+              [120, 200.0, 746.0],
+              [150, 200.0, 750.0],
+              [180, 200.0, 754.0],
+              [210, 200.0, 758.0],
+              [240, 200.0, 762.0],
+              [270, 200.0, 766.0],
+              [300, 200.0, 770.0],
+              [400, 200, 770]
+            ]
+          }
+        ],
+        "callbacks": [],
+        "backdropSwiping": [false],
+        "visibleAtMarks": {},
+        "visible": ["Action", "scene ignore-bare"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 730
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 770
+          },
+          "count": 12
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "ignore-layout-only": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:745",
+        "scene": "ignore-layout-only",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200.0, 730.0],
+              [30, 200.0, 734.0],
+              [60, 200.0, 738.0],
+              [90, 200.0, 742.0],
+              [120, 200.0, 746.0],
+              [150, 200.0, 750.0],
+              [180, 200.0, 754.0],
+              [210, 200.0, 758.0],
+              [240, 200.0, 762.0],
+              [270, 200.0, 766.0],
+              [300, 200.0, 770.0],
+              [400, 200, 770]
+            ]
+          }
+        ],
+        "callbacks": [],
+        "backdropSwiping": [false],
+        "visibleAtMarks": {},
+        "visible": ["Action", "scene ignore-layout-only"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 730
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 770
+          },
+          "count": 12
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "ignore-drawer-axis": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:841",
+        "scene": "ignore-drawer-axis",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200.0, 730.0],
+              [30, 200.0, 734.0],
+              [60, 200.0, 738.0],
+              [90, 200.0, 742.0],
+              [120, 200.0, 746.0],
+              [150, 200.0, 750.0],
+              [180, 200.0, 754.0],
+              [210, 200.0, 758.0],
+              [240, 200.0, 762.0],
+              [270, 200.0, 766.0],
+              [300, 200.0, 770.0],
+              [400, 200, 770]
+            ]
+          }
+        ],
+        "callbacks": [],
+        "backdropSwiping": [false],
+        "visibleAtMarks": {},
+        "visible": ["Action", "scene ignore-drawer-axis"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 730
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 770
+          },
+          "count": 12
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "ignore-cross-axis": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:939",
+        "scene": "ignore-cross-axis",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200.0, 730.0],
+              [30, 200.0, 734.0],
+              [60, 200.0, 738.0],
+              [90, 200.0, 742.0],
+              [120, 200.0, 746.0],
+              [150, 200.0, 750.0],
+              [180, 200.0, 754.0],
+              [210, 200.0, 758.0],
+              [240, 200.0, 762.0],
+              [270, 200.0, 766.0],
+              [300, 200.0, 770.0],
+              [400, 200, 770]
+            ]
+          }
+        ],
+        "callbacks": [],
+        "backdropSwiping": [false, true, false],
+        "visibleAtMarks": {},
+        "visible": ["Action", "scene ignore-cross-axis"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 730
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 770
+          },
+          "count": 12
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "ignore-nested": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:982",
+        "scene": "ignore-nested",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200.0, 730.0],
+              [30, 200.0, 734.0],
+              [60, 200.0, 738.0],
+              [90, 200.0, 742.0],
+              [120, 200.0, 746.0],
+              [150, 200.0, 750.0],
+              [180, 200.0, 754.0],
+              [210, 200.0, 758.0],
+              [240, 200.0, 762.0],
+              [270, 200.0, 766.0],
+              [300, 200.0, 770.0],
+              [400, 200, 770]
+            ]
+          }
+        ],
+        "callbacks": [],
+        "backdropSwiping": [false],
+        "visibleAtMarks": {},
+        "visible": ["Action", "scene ignore-nested"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 730
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 770
+          },
+          "count": 12
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "legacy-marker": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:1154",
+        "scene": "legacy",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200.0, 730.0],
+              [30, 200.0, 734.0],
+              [60, 200.0, 738.0],
+              [90, 200.0, 742.0],
+              [120, 200.0, 746.0],
+              [150, 200.0, 750.0],
+              [180, 200.0, 754.0],
+              [210, 200.0, 758.0],
+              [240, 200.0, 762.0],
+              [270, 200.0, 766.0],
+              [300, 200.0, 770.0],
+              [330, 200.0, 774.0],
+              [360, 200.0, 778.0],
+              [390, 200.0, 782.0],
+              [420, 200.0, 786.0],
+              [450, 200.0, 790.0],
+              [480, 200.0, 794.0],
+              [510, 200.0, 798.0],
+              [540, 200.0, 802.0],
+              [570, 200.0, 806.0],
+              [600, 200.0, 810.0],
+              [700, 200, 810]
+            ]
+          }
+        ],
+        "callbacks": [],
+        "backdropSwiping": [false, true, false],
+        "visibleAtMarks": {},
+        "visible": ["Action", "scene legacy"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 730
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 810
+          },
+          "count": 22
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "event-target": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:458",
+        "scene": "event-target",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 60.0, 726.0],
+              [30, 60.0, 730.0],
+              [60, 60.0, 734.0],
+              [90, 60.0, 738.0],
+              [120, 60.0, 742.0],
+              [150, 60.0, 746.0],
+              [180, 60.0, 750.0],
+              [210, 60.0, 754.0],
+              [240, 60.0, 758.0],
+              [270, 60.0, 762.0],
+              [300, 60.0, 766.0],
+              [400, 60, 766]
+            ]
+          }
+        ],
+        "callbacks": [],
+        "backdropSwiping": [false, true, false],
+        "visibleAtMarks": {},
+        "visible": ["Action", "scene event-target"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 60,
+            "y": 726
+          },
+          "last": {
+            "phase": "cancel",
+            "x": 60,
+            "y": 23.7
+          },
+          "count": 5
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        },
+        "lastScroll": {
+          "name": "scroll",
+          "x": 0,
+          "y": 0
+        }
+      },
+      "cross-axis-jitter": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:3231",
+        "scene": "jitter",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 60, 730],
+              [50, 64, 733],
+              [150, 64, 758],
+              [250, 64, 758]
+            ]
+          }
+        ],
+        "callbacks": [],
+        "backdropSwiping": [false, true, false],
+        "visibleAtMarks": {},
+        "visible": ["scene jitter"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 60,
+            "y": 730
+          },
+          "last": {
+            "phase": "end",
+            "x": 64,
+            "y": 758
+          },
+          "count": 4
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "mixed-axis": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:3292",
+        "scene": "mixed-axis",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 140.0, 730.0],
+              [25, 136.25, 732.5],
+              [50, 132.5, 735.0],
+              [75, 128.75, 737.5],
+              [100, 125.0, 740.0],
+              [125, 121.25, 742.5],
+              [150, 117.5, 745.0],
+              [175, 113.75, 747.5],
+              [200, 110.0, 750.0],
+              [220, 110, 750]
+            ]
+          }
+        ],
+        "callbacks": [],
+        "backdropSwiping": [false],
+        "visibleAtMarks": {},
+        "visible": ["scene mixed-axis"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 140,
+            "y": 730
+          },
+          "last": {
+            "phase": "cancel",
+            "x": 128.8,
+            "y": 23.2
+          },
+          "count": 5
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        },
+        "lastScroll": {
+          "name": "inner-scroll",
+          "x": 125.71428680419922,
+          "y": 0
+        }
+      },
+      "page-scroll": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:1760",
+        "scene": "page-scroll",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 20.0, 694.0],
+              [30, 20.0, 691.0],
+              [60, 20.0, 688.0],
+              [90, 20.0, 685.0],
+              [120, 20.0, 682.0],
+              [150, 20.0, 679.0],
+              [180, 20.0, 676.0],
+              [210, 20.0, 673.0],
+              [240, 20.0, 670.0],
+              [270, 20.0, 667.0],
+              [300, 20.0, 664.0],
+              [400, 20, 664]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "snapChange",
+            "reason": "swipe",
+            "point": 300
+          }
+        ],
+        "backdropSwiping": [false, true, false],
+        "visibleAtMarks": {},
+        "visible": ["Action", "scene page-scroll"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 20,
+            "y": 694
+          },
+          "last": {
+            "phase": "end",
+            "x": 20,
+            "y": 664
+          },
+          "count": 12
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "portaled-combobox": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:1056",
+        "scene": "portaled-combobox",
+        "requestedContacts": [],
+        "listSwipe": {
+          "left": 56.76190476190476,
+          "top": 755.4285714285714,
+          "right": 354.6666666666667,
+          "bottom": 875.4285714285714
+        },
+        "callbacks": [],
+        "backdropSwiping": [false],
+        "visibleAtMarks": {},
+        "visible": [
+          "Apple",
+          "Banana",
+          "Cherry",
+          "Date",
+          "Dismiss",
+          "Elderberry",
+          "Fig",
+          "Grape",
+          "Honeydew",
+          "scene portaled-combobox"
+        ],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 205.7,
+            "y": 867.4
+          },
+          "last": {
+            "phase": "cancel",
+            "x": 149,
+            "y": 103.3
+          },
+          "count": 3
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        },
+        "lastScroll": {
+          "name": "combo-list",
+          "x": 0,
+          "y": 125.71428680419922
+        }
+      },
+      "horizontal-snaps": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:3660",
+        "scene": "horizontal-snaps",
+        "requestedContacts": [
+          {
+            "tool": "mouse",
+            "samples": [
+              [0, 180, 330],
+              [30, 179, 330],
+              [80, 40, 330],
+              [100, 40, 330]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "openChange",
+            "open": false,
+            "reason": "swipe"
+          },
+          {
+            "type": "snapChange",
+            "reason": "swipe",
+            "point": "100px"
+          }
+        ],
+        "backdropSwiping": [false, true, false],
+        "visibleAtMarks": {},
+        "visible": ["Drawer popup", "scene horizontal-snaps"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 180,
+            "y": 330
+          },
+          "last": {
+            "phase": "end",
+            "x": 40,
+            "y": 330
+          },
+          "count": 4
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "diagonal-flick": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:3731",
+        "scene": "diagonal-flick",
+        "requestedContacts": [
+          {
+            "tool": "mouse",
+            "samples": [
+              [0, 100, 430],
+              [50, 120, 432],
+              [100, 200, 440],
+              [120, 240, 475],
+              [124, 240, 475],
+              [130, 240, 475]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "snapChange",
+            "reason": "swipe",
+            "point": "100px"
+          }
+        ],
+        "backdropSwiping": [false, true, false],
+        "visibleAtMarks": {},
+        "visible": ["Drawer popup", "scene diagonal-flick"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 100,
+            "y": 430
+          },
+          "last": {
+            "phase": "end",
+            "x": 241.3,
+            "y": 476.2
+          },
+          "count": 6
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "diagonal-drag": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:3822",
+        "scene": "diagonal-drag",
+        "requestedContacts": [
+          {
+            "tool": "mouse",
+            "samples": [
+              [0, 300, 530],
+              [50, 280, 520],
+              [100, 200, 450],
+              [150, 140, 380],
+              [170, 140, 380]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "snapChange",
+            "reason": "swipe",
+            "point": "200px"
+          }
+        ],
+        "backdropSwiping": [false, true, false],
+        "visibleAtMarks": {},
+        "visible": ["Drawer popup", "scene diagonal-drag"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 300,
+            "y": 530
+          },
+          "last": {
+            "phase": "end",
+            "x": 140,
+            "y": 380
+          },
+          "count": 5
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "diagonal-flick-sequential": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:4073",
+        "scene": "diagonal-flick-sequential",
+        "requestedContacts": [
+          {
+            "tool": "mouse",
+            "samples": [
+              [0, 100, 530],
+              [50, 120, 532],
+              [100, 200, 540],
+              [120, 240, 575],
+              [124, 240, 575],
+              [130, 240, 575]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "snapChange",
+            "reason": "swipe",
+            "point": "100px"
+          }
+        ],
+        "backdropSwiping": [false, true, false],
+        "visibleAtMarks": {},
+        "visible": ["Drawer popup", "scene diagonal-flick-sequential"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 100,
+            "y": 530
+          },
+          "last": {
+            "phase": "end",
+            "x": 256,
+            "y": 589
+          },
+          "count": 6
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "canceled-snap": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:4162",
+        "scene": "canceled-snap",
+        "requestedContacts": [
+          {
+            "tool": "mouse",
+            "samples": [
+              [0, 100, 520],
+              [50, 100, 540],
+              [100, 100, 590],
+              [120, 100, 610]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "snapChange",
+            "reason": "swipe",
+            "point": null
+          }
+        ],
+        "backdropSwiping": [false, true, false],
+        "visibleAtMarks": {},
+        "visible": ["Drawer popup", "scene canceled-snap"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 100,
+            "y": 520
+          },
+          "last": {
+            "phase": "end",
+            "x": 100,
+            "y": 610
+          },
+          "count": 4
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "past-last": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:4264",
+        "scene": "past-last",
+        "requestedContacts": [
+          {
+            "tool": "mouse",
+            "samples": [
+              [0, 60, 520],
+              [100, 160, 540],
+              [400, 260, 590],
+              [900, 360, 610],
+              [950, 360, 610]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "snapChange",
+            "reason": "swipe",
+            "point": "100px"
+          }
+        ],
+        "backdropSwiping": [false, true, false],
+        "visibleAtMarks": {},
+        "visible": ["Drawer popup", "scene past-last"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 60,
+            "y": 520
+          },
+          "last": {
+            "phase": "end",
+            "x": 360,
+            "y": 610
+          },
+          "count": 5
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "past-last-sequential": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:4351",
+        "scene": "past-last-sequential",
+        "requestedContacts": [
+          {
+            "tool": "mouse",
+            "samples": [
+              [0, 60, 520],
+              [100, 160, 540],
+              [400, 260, 590],
+              [900, 360, 610],
+              [950, 360, 610]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "snapChange",
+            "reason": "swipe",
+            "point": "100px"
+          }
+        ],
+        "backdropSwiping": [false, true, false],
+        "visibleAtMarks": {},
+        "visible": ["Drawer popup", "scene past-last-sequential"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 60,
+            "y": 520
+          },
+          "last": {
+            "phase": "end",
+            "x": 360,
+            "y": 610
+          },
+          "count": 5
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "zero-height": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:4485",
+        "scene": "zero-height",
+        "requestedContacts": [
+          {
+            "tool": "mouse",
+            "samples": [
+              [0, 200, 520],
+              [16, 200, 521],
+              [60, 200, 560],
+              [76, 200, 560]
+            ]
+          }
+        ],
+        "callbacks": [],
+        "backdropSwiping": [false, true, false],
+        "visibleAtMarks": {},
+        "visible": ["scene zero-height"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 520
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 560
+          },
+          "count": 4
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "invalid-snaps": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:4556",
+        "scene": "invalid-snaps",
+        "requestedContacts": [
+          {
+            "tool": "mouse",
+            "samples": [
+              [0, 200, 430],
+              [16, 200, 431],
+              [80, 200, 570],
+              [96, 200, 570]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "openChange",
+            "open": false,
+            "reason": "swipe"
+          },
+          {
+            "type": "snapChange",
+            "reason": "swipe",
+            "point": "50%"
+          }
+        ],
+        "backdropSwiping": [false, true, false],
+        "visibleAtMarks": {},
+        "visible": ["Drawer popup", "scene invalid-snaps"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 430
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 570
+          },
+          "count": 4
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "content-stylus": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:1377",
+        "scene": "content-target",
+        "requestedContacts": [
+          {
+            "tool": "stylus",
+            "samples": [
+              [0, 200.0, 730.0],
+              [30, 200.0, 734.0],
+              [60, 200.0, 738.0],
+              [90, 200.0, 742.0],
+              [120, 200.0, 746.0],
+              [150, 200.0, 750.0],
+              [180, 200.0, 754.0],
+              [210, 200.0, 758.0],
+              [240, 200.0, 762.0],
+              [270, 200.0, 766.0],
+              [300, 200.0, 770.0],
+              [400, 200, 770]
+            ]
+          }
+        ],
+        "callbacks": [],
+        "backdropSwiping": [false],
+        "visibleAtMarks": {},
+        "visible": ["Action", "scene content-target"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 730
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 770
+          },
+          "count": 12
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "content-mouse": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:1216",
+        "scene": "content-target",
+        "requestedContacts": [
+          {
+            "tool": "mouse",
+            "samples": [
+              [0, 200.0, 730.0],
+              [30, 200.0, 734.0],
+              [60, 200.0, 738.0],
+              [90, 200.0, 742.0],
+              [120, 200.0, 746.0],
+              [150, 200.0, 750.0],
+              [180, 200.0, 754.0],
+              [210, 200.0, 758.0],
+              [240, 200.0, 762.0],
+              [270, 200.0, 766.0],
+              [300, 200.0, 770.0],
+              [400, 200, 770]
+            ]
+          },
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200.0, 730.0],
+              [30, 200.0, 734.0],
+              [60, 200.0, 738.0],
+              [90, 200.0, 742.0],
+              [120, 200.0, 746.0],
+              [150, 200.0, 750.0],
+              [180, 200.0, 754.0],
+              [210, 200.0, 758.0],
+              [240, 200.0, 762.0],
+              [270, 200.0, 766.0],
+              [300, 200.0, 770.0],
+              [400, 200, 770]
+            ]
+          }
+        ],
+        "callbacks": [],
+        "backdropSwiping": [false, true, false],
+        "visibleAtMarks": {
+          "mouse": ["Action", "scene content-target"]
+        },
+        "visible": ["Action", "scene content-target"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 730
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 770
+          },
+          "count": 24
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      }
+    },
+    "parent": {
+      "tarballs": {
+        "react": "c44ece06b37389b5b8e245f6e7782b82bcf75f029407ee1277283dec1ecae17f",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "ignore-bare": {
+          "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:745",
+          "scene": "ignore-bare",
+          "requestedContacts": [
+            {
+              "tool": "finger",
+              "samples": [
+                [0, 200.0, 730.0],
+                [30, 200.0, 734.0],
+                [60, 200.0, 738.0],
+                [90, 200.0, 742.0],
+                [120, 200.0, 746.0],
+                [150, 200.0, 750.0],
+                [180, 200.0, 754.0],
+                [210, 200.0, 758.0],
+                [240, 200.0, 762.0],
+                [270, 200.0, 766.0],
+                [300, 200.0, 770.0],
+                [400, 200, 770]
+              ]
+            }
+          ],
+          "callbacks": [],
+          "backdropSwiping": [false, true, false],
+          "visibleAtMarks": {},
+          "visible": ["Action", "scene ignore-bare"],
+          "failedChecks": ["backdrop never reports swiping"],
+          "delivered": {
+            "first": {
+              "phase": "start",
+              "x": 200,
+              "y": 730
+            },
+            "last": {
+              "phase": "end",
+              "x": 200,
+              "y": 770
+            },
+            "count": 12
+          },
+          "popup": {
+            "open": true,
+            "swiping": false,
+            "ending": false,
+            "dismiss": false
+          }
+        },
+        "ignore-layout-only": {
+          "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:745",
+          "scene": "ignore-layout-only",
+          "requestedContacts": [
+            {
+              "tool": "finger",
+              "samples": [
+                [0, 200.0, 730.0],
+                [30, 200.0, 734.0],
+                [60, 200.0, 738.0],
+                [90, 200.0, 742.0],
+                [120, 200.0, 746.0],
+                [150, 200.0, 750.0],
+                [180, 200.0, 754.0],
+                [210, 200.0, 758.0],
+                [240, 200.0, 762.0],
+                [270, 200.0, 766.0],
+                [300, 200.0, 770.0],
+                [400, 200, 770]
+              ]
+            }
+          ],
+          "callbacks": [],
+          "backdropSwiping": [false, true, false],
+          "visibleAtMarks": {},
+          "visible": ["Action", "scene ignore-layout-only"],
+          "failedChecks": ["backdrop never reports swiping"],
+          "delivered": {
+            "first": {
+              "phase": "start",
+              "x": 200,
+              "y": 730
+            },
+            "last": {
+              "phase": "end",
+              "x": 200,
+              "y": 770
+            },
+            "count": 12
+          },
+          "popup": {
+            "open": true,
+            "swiping": false,
+            "ending": false,
+            "dismiss": false
+          }
+        },
+        "ignore-drawer-axis": {
+          "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:841",
+          "scene": "ignore-drawer-axis",
+          "requestedContacts": [
+            {
+              "tool": "finger",
+              "samples": [
+                [0, 200.0, 730.0],
+                [30, 200.0, 734.0],
+                [60, 200.0, 738.0],
+                [90, 200.0, 742.0],
+                [120, 200.0, 746.0],
+                [150, 200.0, 750.0],
+                [180, 200.0, 754.0],
+                [210, 200.0, 758.0],
+                [240, 200.0, 762.0],
+                [270, 200.0, 766.0],
+                [300, 200.0, 770.0],
+                [400, 200, 770]
+              ]
+            }
+          ],
+          "callbacks": [],
+          "backdropSwiping": [false, true, false],
+          "visibleAtMarks": {},
+          "visible": ["Action", "scene ignore-drawer-axis"],
+          "failedChecks": ["backdrop never reports swiping"],
+          "delivered": {
+            "first": {
+              "phase": "start",
+              "x": 200,
+              "y": 730
+            },
+            "last": {
+              "phase": "end",
+              "x": 200,
+              "y": 770
+            },
+            "count": 12
+          },
+          "popup": {
+            "open": true,
+            "swiping": false,
+            "ending": false,
+            "dismiss": false
+          }
+        },
+        "ignore-cross-axis": {
+          "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:939",
+          "scene": "ignore-cross-axis",
+          "requestedContacts": [
+            {
+              "tool": "finger",
+              "samples": [
+                [0, 200.0, 730.0],
+                [30, 200.0, 734.0],
+                [60, 200.0, 738.0],
+                [90, 200.0, 742.0],
+                [120, 200.0, 746.0],
+                [150, 200.0, 750.0],
+                [180, 200.0, 754.0],
+                [210, 200.0, 758.0],
+                [240, 200.0, 762.0],
+                [270, 200.0, 766.0],
+                [300, 200.0, 770.0],
+                [400, 200, 770]
+              ]
+            }
+          ],
+          "callbacks": [],
+          "backdropSwiping": [false, true, false],
+          "visibleAtMarks": {},
+          "visible": ["Action", "scene ignore-cross-axis"],
+          "failedChecks": [],
+          "delivered": {
+            "first": {
+              "phase": "start",
+              "x": 200,
+              "y": 730
+            },
+            "last": {
+              "phase": "end",
+              "x": 200,
+              "y": 770
+            },
+            "count": 12
+          },
+          "popup": {
+            "open": true,
+            "swiping": false,
+            "ending": false,
+            "dismiss": false
+          }
+        },
+        "ignore-nested": {
+          "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:982",
+          "scene": "ignore-nested",
+          "requestedContacts": [
+            {
+              "tool": "finger",
+              "samples": [
+                [0, 200.0, 730.0],
+                [30, 200.0, 734.0],
+                [60, 200.0, 738.0],
+                [90, 200.0, 742.0],
+                [120, 200.0, 746.0],
+                [150, 200.0, 750.0],
+                [180, 200.0, 754.0],
+                [210, 200.0, 758.0],
+                [240, 200.0, 762.0],
+                [270, 200.0, 766.0],
+                [300, 200.0, 770.0],
+                [400, 200, 770]
+              ]
+            }
+          ],
+          "callbacks": [],
+          "backdropSwiping": [false, true, false],
+          "visibleAtMarks": {},
+          "visible": ["Action", "scene ignore-nested"],
+          "failedChecks": ["backdrop never reports swiping"],
+          "delivered": {
+            "first": {
+              "phase": "start",
+              "x": 200,
+              "y": 730
+            },
+            "last": {
+              "phase": "end",
+              "x": 200,
+              "y": 770
+            },
+            "count": 12
+          },
+          "popup": {
+            "open": true,
+            "swiping": false,
+            "ending": false,
+            "dismiss": false
+          }
+        }
+      }
+    }
+  },
+  "ios": {
+    "modules": {
+      "tarballs": {
+        "react": "b8dc59cb12d0698dee6dfb49488fd4f2f815a65e263ded5e4b57b4b609c5241c",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedModules": 295,
+      "drawerModules": {
+        "@rnbase-ui/react/dist/native/@exports/drawer/index.js": "d3b979d02f18bce43a10b3e5843737fb7ea8c2bbf4b916b8a734d8aab51d3959",
+        "@rnbase-ui/react/dist/native/dialog/viewport/DialogViewport.native.js": "c8fe6e030920366f9105d45522967e1d06822c3f9bef481a2dbbea3abb72ccc2",
+        "@rnbase-ui/react/dist/native/drawer/backdrop/DrawerBackdrop.native.js": "f4271c30aa59556084f8175fef4b18dd83c6674093e51ecb5f921578933d5cad",
+        "@rnbase-ui/react/dist/native/drawer/backdrop/DrawerBackdropCssVars.js": "f1da2adf6b740a881b00f9ff9cf4245d53bad81f45bd7f0270ed718aaedce17e",
+        "@rnbase-ui/react/dist/native/drawer/backdrop/DrawerBackdropDataAttributes.js": "bb64bb8be434b48a846a4172039557ea159fbc9691eefbbc2be5500e7c7eb259",
+        "@rnbase-ui/react/dist/native/drawer/close/DrawerClose.js": "fe1fb8960456c6b0de2e79727e0bb82a387706996b4177229dc72da19e344d25",
+        "@rnbase-ui/react/dist/native/drawer/content/DrawerContent.native.js": "3e546007dbdb22ef8181ca15f6b735fc09660c00fcb157efd09b3c1f1f0a374f",
+        "@rnbase-ui/react/dist/native/drawer/content/NativeDrawerKeyboardScrollView.native.js": "558ba2ae433d07d13e88bfb40f9ccee7f387ccf725692e51aff6d3546e8cded0",
+        "@rnbase-ui/react/dist/native/drawer/content/drawerContentAttribute.js": "7efa7e46af29524a80d5c0250e7a1362da88d8a831bfab2bb0d231e0d17d74b4",
+        "@rnbase-ui/react/dist/native/drawer/content/useNativeDrawerKeyboardScroll.native.js": "c5de5cbf90e5c4d9906a66ad38155e311257ed55b9b2ec33d881739d0b323895",
+        "@rnbase-ui/react/dist/native/drawer/content/useNativeDrawerScrollGesture.native.js": "c77a1adbba5bfe4be0068f25e32a4495fe686d7f13182550522157cc2bbac6cf",
+        "@rnbase-ui/react/dist/native/drawer/description/DrawerDescription.js": "9a35239630948a078b51934efa14573466a5a1fa7265818be091ecc9c38c07bf",
+        "@rnbase-ui/react/dist/native/drawer/handle.js": "e1e4ab655dd9bfb71bd9cc8f78516c7bc6bb5c83593ad621ccc441fe77150064",
+        "@rnbase-ui/react/dist/native/drawer/indent-background/DrawerIndentBackground.js": "b15b3cea1dd6377c984d297e19ce4f3d65b747ed331ab0f84c5e7a5a7daa63b6",
+        "@rnbase-ui/react/dist/native/drawer/indent/DrawerIndent.native.js": "eb1bee165b92d22a7a0b66fe7d7081a585bbe10348c728ea2068e6ea55aacc81",
+        "@rnbase-ui/react/dist/native/drawer/index.js": "b3e772571706121121cc2aff15e7599eab3129e14cf31df895d5ef0ce18d545e",
+        "@rnbase-ui/react/dist/native/drawer/index.parts.js": "4d826bc23610f287f948cc1737557e52f36c76373cc6650f5c3c1c955e2b434b",
+        "@rnbase-ui/react/dist/native/drawer/popup/DrawerPopup.native.js": "c52a0efda35dd5b4b1c8981c6fa477d8c4313e2843fa335a22b1474b08db5414",
+        "@rnbase-ui/react/dist/native/drawer/popup/DrawerPopupCssVars.js": "9769ca44a0632e4496156f00a08a0d3052a19108c38e31fd7835788265a992b2",
+        "@rnbase-ui/react/dist/native/drawer/popup/DrawerPopupDataAttributes.js": "27e9cd7aeee5a2ac1fb2cfb1448c8be054aedee425a70c95f4a510bb7834e0c0",
+        "@rnbase-ui/react/dist/native/drawer/portal/DrawerPortal.native.js": "d384617f1a75f107fa74c2e2f94b15dc5aba093f0f74daf1c315001571f8bc7f",
+        "@rnbase-ui/react/dist/native/drawer/provider/DrawerProvider.js": "8024edcab7561aff23faa9b3d66891874a48665dcc2defd4aee80dabf18a72b9",
+        "@rnbase-ui/react/dist/native/drawer/provider/DrawerProviderContext.js": "9a944c61c8f012ae5ca795361491c205856794e4a526eec89a9320e6865723f8",
+        "@rnbase-ui/react/dist/native/drawer/root/DrawerRoot.native.js": "d62d37f3c090af7411fc7b57233f8b132a02628f74dc01557e99fa088d756c92",
+        "@rnbase-ui/react/dist/native/drawer/root/DrawerRootContext.js": "009df4ba639928dd3114e3907728d1add9fa94cf350c524db8903c894f5c5d4b",
+        "@rnbase-ui/react/dist/native/drawer/root/useDrawerSnapPoints.native.js": "46db41961ec35b17358b6b89e69c2da1e65a1857520f0aa8c8f84c9b86040c0e",
+        "@rnbase-ui/react/dist/native/drawer/swipe-area/DrawerSwipeArea.native.js": "4303d9e27a7d82327918eac250f18602d5ba15fb5d13850ca510db32a9c1207e",
+        "@rnbase-ui/react/dist/native/drawer/swipe-area/DrawerSwipeAreaDataAttributes.js": "d14da02462a8cd4033c0b189fb8c2464f1222f813cc654dea1ec0b695cf0e2ba",
+        "@rnbase-ui/react/dist/native/drawer/title/DrawerTitle.js": "e1cadef6c9124e8c27027ee5fccc8adb11798234c1a2180127d9fa3c05bcb251",
+        "@rnbase-ui/react/dist/native/drawer/trigger/DrawerTrigger.js": "13f6a9bf7a876d5073e33e1f451dae9787777f5ed93289d835d9f34e27cc3787",
+        "@rnbase-ui/react/dist/native/drawer/viewport/DrawerViewport.native.js": "665eea5e71d68eb2504b56c0ef2206e0593d1bc83078024837255e69102ffc58",
+        "@rnbase-ui/react/dist/native/drawer/viewport/DrawerViewportContext.js": "dbcf1c561b27f0c3188e77f2bc314f17f7381554da636ec88964095b077571e2",
+        "@rnbase-ui/react/dist/native/drawer/viewport/DrawerViewportCssVars.js": "364cafee211fd5d4fb3db0b13ee1230f01424536bf3637e3126fe1cdea91938a",
+        "@rnbase-ui/react/dist/native/drawer/viewport/DrawerViewportDataAttributes.js": "d6cd9bbdf3af352a5076341dab58b3c76ae763c3f6653b377f7fa6dbe5869e76",
+        "@rnbase-ui/react/dist/native/drawer/viewport/nativeDrawerBackdropState.native.js": "fa54362adb3b49bcb22162e977c7963909b196800323e4de93774fe7f9672971",
+        "@rnbase-ui/react/dist/native/drawer/viewport/resolveNativeDrawerSnap.native.js": "744ee5d02ad6419c4f8adb9b83a6b83550b70c3b14be0a39ddd63767deb88dd2",
+        "@rnbase-ui/react/dist/native/drawer/viewport/useNativeDrawerPan.native.js": "4938c363b7542b07c10334486ad2ea1ed0da4b89c1acf7fb8243f99efc583b6e",
+        "@rnbase-ui/react/dist/native/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.native.js": "90287ff8237f4a52a5ce322961bef64f52afd519d2ac5f13464bbd9b06f3cc3f",
+        "@rnbase-ui/react/dist/native/drawer/virtual-keyboard-provider/nativeDrawerKeyboardScope.native.js": "20f36893bf41ae80583339bb955c768a59372666f26ff711c3896aedb572c18c"
+      }
+    },
+    "cases": {
+      "reenables-outside-press": {
+        "upstream": "src/drawer/swipe-area/DrawerSwipeArea.test.tsx:946",
+        "scene": "swipe-open-content",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200.0, 680.0],
+              [20, 200.0, 670.0],
+              [40, 200.0, 660.0],
+              [60, 200.0, 650.0],
+              [80, 200.0, 640.0],
+              [100, 200.0, 630.0],
+              [120, 200.0, 620.0],
+              [140, 200.0, 610.0],
+              [160, 200.0, 600.0],
+              [180, 200, 600]
+            ]
+          },
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200, 200],
+              [60, 200, 200]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "openChange",
+            "open": true,
+            "reason": "swipe"
+          },
+          {
+            "type": "openChange",
+            "open": false,
+            "reason": "outside-press"
+          }
+        ],
+        "backdropSwiping": [],
+        "visibleAtMarks": {
+          "opened": ["Drawer popup", "Hello App Display Name"]
+        },
+        "visible": ["Hello App Display Name", "scene swipe-open-content"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 680
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 200
+          },
+          "count": 13
+        },
+        "swipeArea": {
+          "open": false,
+          "closed": true,
+          "swiping": false
+        },
+        "popup": {
+          "open": false,
+          "swiping": false,
+          "ending": true,
+          "dismiss": false
+        }
+      },
+      "release-click-finger": {
+        "upstream": "src/drawer/swipe-area/DrawerSwipeArea.test.tsx:1010",
+        "scene": "swipe-open",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200.0, 680.0],
+              [20, 200.0, 648.3333333333334],
+              [40, 200.0, 616.6666666666666],
+              [60, 200.0, 585.0],
+              [80, 200.0, 553.3333333333334],
+              [100, 200.0, 521.6666666666666],
+              [120, 200.0, 490.0],
+              [140, 200.0, 458.33333333333337],
+              [160, 200.0, 426.66666666666663],
+              [180, 200.0, 395.0],
+              [200, 200.0, 363.3333333333333],
+              [220, 200.0, 331.6666666666667],
+              [240, 200.0, 300.0],
+              [260, 200, 300]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "openChange",
+            "open": true,
+            "reason": "swipe"
+          }
+        ],
+        "backdropSwiping": [],
+        "visibleAtMarks": {
+          "opened": ["Drawer popup", "Hello App Display Name"]
+        },
+        "visible": ["Drawer popup", "Hello App Display Name"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 680
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 300
+          },
+          "count": 17
+        },
+        "swipeArea": {
+          "open": true,
+          "closed": false,
+          "swiping": false
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "size-threshold": {
+        "upstream": "src/drawer/swipe-area/DrawerSwipeArea.test.tsx:1336",
+        "scene": "swipe-open",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200.0, 680.0],
+              [49, 200.0, 676.5],
+              [98, 200.0, 673.0],
+              [147, 200.0, 669.5],
+              [196, 200.0, 666.0],
+              [245, 200.0, 662.5],
+              [294, 200.0, 659.0],
+              [343, 200.0, 655.5],
+              [392, 200.0, 652.0],
+              [441, 200.0, 648.5],
+              [490, 200.0, 645.0],
+              [539, 200.0, 641.5],
+              [588, 200.0, 638.0],
+              [637, 200.0, 634.5],
+              [686, 200.0, 631.0],
+              [735, 200.0, 627.5],
+              [784, 200.0, 624.0],
+              [833, 200.0, 620.5],
+              [882, 200.0, 617.0],
+              [931, 200.0, 613.5],
+              [980, 200.0, 610.0],
+              [1000, 200, 610]
+            ]
+          },
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200.0, 680.0],
+              [84, 200.0, 674.0],
+              [168, 200.0, 668.0],
+              [252, 200.0, 662.0],
+              [336, 200.0, 656.0],
+              [420, 200.0, 650.0],
+              [504, 200.0, 644.0],
+              [588, 200.0, 638.0],
+              [672, 200.0, 632.0],
+              [756, 200.0, 626.0],
+              [840, 200.0, 620.0],
+              [924, 200.0, 614.0],
+              [1008, 200.0, 608.0],
+              [1092, 200.0, 602.0],
+              [1176, 200.0, 596.0],
+              [1260, 200.0, 590.0],
+              [1344, 200.0, 584.0],
+              [1428, 200.0, 578.0],
+              [1512, 200.0, 572.0],
+              [1596, 200.0, 566.0],
+              [1680, 200.0, 560.0],
+              [1700, 200, 560]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "openChange",
+            "open": true,
+            "reason": "swipe"
+          }
+        ],
+        "backdropSwiping": [],
+        "visibleAtMarks": {
+          "short": ["Hello App Display Name", "scene swipe-open"]
+        },
+        "visible": ["Drawer popup", "Hello App Display Name"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 680
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 560
+          },
+          "count": 163
+        },
+        "swipeArea": {
+          "open": true,
+          "closed": false,
+          "swiping": false
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "tap-content": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:689",
+        "scene": "tap-content",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200, 680],
+              [60, 200, 680]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "click"
+          }
+        ],
+        "backdropSwiping": [false],
+        "visibleAtMarks": {},
+        "visible": ["Action", "Hello App Display Name"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 680
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 680
+          },
+          "count": 2
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "ignore-bare": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:745",
+        "scene": "ignore-bare",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200.0, 660.0],
+              [30, 200.0, 664.0],
+              [60, 200.0, 668.0],
+              [90, 200.0, 672.0],
+              [120, 200.0, 676.0],
+              [150, 200.0, 680.0],
+              [180, 200.0, 684.0],
+              [210, 200.0, 688.0],
+              [240, 200.0, 692.0],
+              [270, 200.0, 696.0],
+              [300, 200.0, 700.0],
+              [400, 200, 700]
+            ]
+          }
+        ],
+        "callbacks": [],
+        "backdropSwiping": [false],
+        "visibleAtMarks": {},
+        "visible": ["Action", "Hello App Display Name"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 660
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 700
+          },
+          "count": 25
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "ignore-layout-only": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:745",
+        "scene": "ignore-layout-only",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200.0, 660.0],
+              [30, 200.0, 664.0],
+              [60, 200.0, 668.0],
+              [90, 200.0, 672.0],
+              [120, 200.0, 676.0],
+              [150, 200.0, 680.0],
+              [180, 200.0, 684.0],
+              [210, 200.0, 688.0],
+              [240, 200.0, 692.0],
+              [270, 200.0, 696.0],
+              [300, 200.0, 700.0],
+              [400, 200, 700]
+            ]
+          }
+        ],
+        "callbacks": [],
+        "backdropSwiping": [false],
+        "visibleAtMarks": {},
+        "visible": ["Action", "Hello App Display Name"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 660
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 700
+          },
+          "count": 25
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "ignore-drawer-axis": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:841",
+        "scene": "ignore-drawer-axis",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200.0, 660.0],
+              [30, 200.0, 664.0],
+              [60, 200.0, 668.0],
+              [90, 200.0, 672.0],
+              [120, 200.0, 676.0],
+              [150, 200.0, 680.0],
+              [180, 200.0, 684.0],
+              [210, 200.0, 688.0],
+              [240, 200.0, 692.0],
+              [270, 200.0, 696.0],
+              [300, 200.0, 700.0],
+              [400, 200, 700]
+            ]
+          }
+        ],
+        "callbacks": [],
+        "backdropSwiping": [false],
+        "visibleAtMarks": {},
+        "visible": ["Action", "Hello App Display Name"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 660
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 700
+          },
+          "count": 25
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "ignore-cross-axis": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:939",
+        "scene": "ignore-cross-axis",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200.0, 660.0],
+              [30, 200.0, 664.0],
+              [60, 200.0, 668.0],
+              [90, 200.0, 672.0],
+              [120, 200.0, 676.0],
+              [150, 200.0, 680.0],
+              [180, 200.0, 684.0],
+              [210, 200.0, 688.0],
+              [240, 200.0, 692.0],
+              [270, 200.0, 696.0],
+              [300, 200.0, 700.0],
+              [400, 200, 700]
+            ]
+          }
+        ],
+        "callbacks": [],
+        "backdropSwiping": [false, true, false],
+        "visibleAtMarks": {},
+        "visible": ["Action", "Hello App Display Name"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 660
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 700
+          },
+          "count": 24
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "ignore-nested": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:982",
+        "scene": "ignore-nested",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200.0, 660.0],
+              [30, 200.0, 664.0],
+              [60, 200.0, 668.0],
+              [90, 200.0, 672.0],
+              [120, 200.0, 676.0],
+              [150, 200.0, 680.0],
+              [180, 200.0, 684.0],
+              [210, 200.0, 688.0],
+              [240, 200.0, 692.0],
+              [270, 200.0, 696.0],
+              [300, 200.0, 700.0],
+              [400, 200, 700]
+            ]
+          }
+        ],
+        "callbacks": [],
+        "backdropSwiping": [false],
+        "visibleAtMarks": {},
+        "visible": ["Action", "Hello App Display Name"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 660
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 700
+          },
+          "count": 25
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "legacy-marker": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:1154",
+        "scene": "legacy",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 200.0, 660.0],
+              [30, 200.0, 664.0],
+              [60, 200.0, 668.0],
+              [90, 200.0, 672.0],
+              [120, 200.0, 676.0],
+              [150, 200.0, 680.0],
+              [180, 200.0, 684.0],
+              [210, 200.0, 688.0],
+              [240, 200.0, 692.0],
+              [270, 200.0, 696.0],
+              [300, 200.0, 700.0],
+              [330, 200.0, 704.0],
+              [360, 200.0, 708.0],
+              [390, 200.0, 712.0],
+              [420, 200.0, 716.0],
+              [450, 200.0, 720.0],
+              [480, 200.0, 724.0],
+              [510, 200.0, 728.0],
+              [540, 200.0, 732.0],
+              [570, 200.0, 736.0],
+              [600, 200.0, 740.0],
+              [700, 200, 740]
+            ]
+          }
+        ],
+        "callbacks": [],
+        "backdropSwiping": [false, true, false],
+        "visibleAtMarks": {},
+        "visible": ["Action", "Hello App Display Name"],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 200,
+            "y": 660
+          },
+          "last": {
+            "phase": "end",
+            "x": 200,
+            "y": 740
+          },
+          "count": 43
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "event-target": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:458",
+        "scene": "event-target",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 60.0, 656.0],
+              [30, 60.0, 660.0],
+              [60, 60.0, 664.0],
+              [90, 60.0, 668.0],
+              [120, 60.0, 672.0],
+              [150, 60.0, 676.0],
+              [180, 60.0, 680.0],
+              [210, 60.0, 684.0],
+              [240, 60.0, 688.0],
+              [270, 60.0, 692.0],
+              [300, 60.0, 696.0],
+              [400, 60, 696]
+            ]
+          }
+        ],
+        "callbacks": [],
+        "backdropSwiping": [false, true, false],
+        "visibleAtMarks": {},
+        "visible": [
+          "0%",
+          "50%",
+          "Action",
+          "Hello App Display Name",
+          "Horizontal scroll bar, 1 page",
+          "Vertical scroll bar, 3 pages",
+          "Vertical scroll bar, 6 pages"
+        ],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 60,
+            "y": 656
+          },
+          "last": {
+            "phase": "end",
+            "x": 60,
+            "y": 696
+          },
+          "count": 25
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "cross-axis-jitter": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:3231",
+        "scene": "jitter",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 60, 660],
+              [50, 64, 663],
+              [150, 64, 688],
+              [250, 64, 688]
+            ]
+          }
+        ],
+        "callbacks": [],
+        "backdropSwiping": [false, true, false],
+        "visibleAtMarks": {},
+        "visible": [
+          "0%",
+          "Hello App Display Name",
+          "Horizontal scroll bar, 3 pages",
+          "Vertical scroll bar, 3 pages"
+        ],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 60,
+            "y": 660
+          },
+          "last": {
+            "phase": "end",
+            "x": 64,
+            "y": 688
+          },
+          "count": 13
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "mixed-axis": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:3292",
+        "scene": "mixed-axis",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 140.0, 660.0],
+              [25, 136.25, 662.5],
+              [50, 132.5, 665.0],
+              [75, 128.75, 667.5],
+              [100, 125.0, 670.0],
+              [125, 121.25, 672.5],
+              [150, 117.5, 675.0],
+              [175, 113.75, 677.5],
+              [200, 110.0, 680.0],
+              [220, 110, 680]
+            ]
+          }
+        ],
+        "callbacks": [],
+        "backdropSwiping": [false],
+        "visibleAtMarks": {},
+        "visible": [
+          "0%",
+          "Hello App Display Name",
+          "Horizontal scroll bar, 1 page",
+          "Vertical scroll bar, 3 pages"
+        ],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 140,
+            "y": 660
+          },
+          "last": {
+            "phase": "end",
+            "x": 110,
+            "y": 680
+          },
+          "count": 14
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        },
+        "lastScroll": {
+          "name": "inner-scroll",
+          "x": 118.33333333333333,
+          "y": 0
+        }
+      },
+      "page-scroll": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:1760",
+        "scene": "page-scroll",
+        "requestedContacts": [
+          {
+            "tool": "finger",
+            "samples": [
+              [0, 20.0, 624.0],
+              [30, 20.0, 621.0],
+              [60, 20.0, 618.0],
+              [90, 20.0, 615.0],
+              [120, 20.0, 612.0],
+              [150, 20.0, 609.0],
+              [180, 20.0, 606.0],
+              [210, 20.0, 603.0],
+              [240, 20.0, 600.0],
+              [270, 20.0, 597.0],
+              [300, 20.0, 594.0],
+              [400, 20, 594]
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "type": "snapChange",
+            "reason": "swipe",
+            "point": 300
+          }
+        ],
+        "backdropSwiping": [false, true, false],
+        "visibleAtMarks": {},
+        "visible": [
+          "0%",
+          "Action",
+          "Hello App Display Name",
+          "Horizontal scroll bar, 1 page",
+          "Vertical scroll bar, 7 pages",
+          "scene page-scroll"
+        ],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 20,
+            "y": 624
+          },
+          "last": {
+            "phase": "end",
+            "x": 20,
+            "y": 594
+          },
+          "count": 25
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        }
+      },
+      "portaled-combobox": {
+        "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:1056",
+        "scene": "portaled-combobox",
+        "requestedContacts": [],
+        "listSwipe": {
+          "left": 46,
+          "top": 685,
+          "right": 344,
+          "bottom": 805
+        },
+        "callbacks": [],
+        "backdropSwiping": [false],
+        "visibleAtMarks": {},
+        "visible": [
+          "0%",
+          "82%",
+          "Dismiss",
+          "Fig",
+          "Grape",
+          "Hello App Display Name",
+          "Honeydew",
+          "Horizontal scroll bar, 1 page",
+          "Kiwi",
+          "Vertical scroll bar, 4 pages",
+          "expanded"
+        ],
+        "failedChecks": [],
+        "delivered": {
+          "first": {
+            "phase": "start",
+            "x": 195,
+            "y": 797
+          },
+          "last": {
+            "phase": "end",
+            "x": 195,
+            "y": 693
+          },
+          "count": 20
+        },
+        "popup": {
+          "open": true,
+          "swiping": false,
+          "ending": false,
+          "dismiss": false
+        },
+        "lastScroll": {
+          "name": "combo-list",
+          "x": 0,
+          "y": 229.66666666666666
+        }
+      }
+    },
+    "parent": {
+      "tarballs": {
+        "react": "c44ece06b37389b5b8e245f6e7782b82bcf75f029407ee1277283dec1ecae17f",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "ignore-bare": {
+          "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:745",
+          "scene": "ignore-bare",
+          "requestedContacts": [
+            {
+              "tool": "finger",
+              "samples": [
+                [0, 200.0, 660.0],
+                [30, 200.0, 664.0],
+                [60, 200.0, 668.0],
+                [90, 200.0, 672.0],
+                [120, 200.0, 676.0],
+                [150, 200.0, 680.0],
+                [180, 200.0, 684.0],
+                [210, 200.0, 688.0],
+                [240, 200.0, 692.0],
+                [270, 200.0, 696.0],
+                [300, 200.0, 700.0],
+                [400, 200, 700]
+              ]
+            }
+          ],
+          "callbacks": [],
+          "backdropSwiping": [false, true, false],
+          "visibleAtMarks": {},
+          "visible": ["Action", "Hello App Display Name"],
+          "failedChecks": ["backdrop never reports swiping"],
+          "delivered": {
+            "first": {
+              "phase": "start",
+              "x": 200,
+              "y": 660
+            },
+            "last": {
+              "phase": "end",
+              "x": 200,
+              "y": 700
+            },
+            "count": 25
+          },
+          "popup": {
+            "open": true,
+            "swiping": false,
+            "ending": false,
+            "dismiss": false
+          }
+        },
+        "ignore-layout-only": {
+          "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:745",
+          "scene": "ignore-layout-only",
+          "requestedContacts": [
+            {
+              "tool": "finger",
+              "samples": [
+                [0, 200.0, 660.0],
+                [30, 200.0, 664.0],
+                [60, 200.0, 668.0],
+                [90, 200.0, 672.0],
+                [120, 200.0, 676.0],
+                [150, 200.0, 680.0],
+                [180, 200.0, 684.0],
+                [210, 200.0, 688.0],
+                [240, 200.0, 692.0],
+                [270, 200.0, 696.0],
+                [300, 200.0, 700.0],
+                [400, 200, 700]
+              ]
+            }
+          ],
+          "callbacks": [],
+          "backdropSwiping": [false, true, false],
+          "visibleAtMarks": {},
+          "visible": ["Action", "Hello App Display Name"],
+          "failedChecks": ["backdrop never reports swiping"],
+          "delivered": {
+            "first": {
+              "phase": "start",
+              "x": 200,
+              "y": 660
+            },
+            "last": {
+              "phase": "end",
+              "x": 200,
+              "y": 700
+            },
+            "count": 25
+          },
+          "popup": {
+            "open": true,
+            "swiping": false,
+            "ending": false,
+            "dismiss": false
+          }
+        },
+        "ignore-drawer-axis": {
+          "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:841",
+          "scene": "ignore-drawer-axis",
+          "requestedContacts": [
+            {
+              "tool": "finger",
+              "samples": [
+                [0, 200.0, 660.0],
+                [30, 200.0, 664.0],
+                [60, 200.0, 668.0],
+                [90, 200.0, 672.0],
+                [120, 200.0, 676.0],
+                [150, 200.0, 680.0],
+                [180, 200.0, 684.0],
+                [210, 200.0, 688.0],
+                [240, 200.0, 692.0],
+                [270, 200.0, 696.0],
+                [300, 200.0, 700.0],
+                [400, 200, 700]
+              ]
+            }
+          ],
+          "callbacks": [],
+          "backdropSwiping": [false, true, false],
+          "visibleAtMarks": {},
+          "visible": ["Action", "Hello App Display Name"],
+          "failedChecks": ["backdrop never reports swiping"],
+          "delivered": {
+            "first": {
+              "phase": "start",
+              "x": 200,
+              "y": 660
+            },
+            "last": {
+              "phase": "end",
+              "x": 200,
+              "y": 700
+            },
+            "count": 25
+          },
+          "popup": {
+            "open": true,
+            "swiping": false,
+            "ending": false,
+            "dismiss": false
+          }
+        },
+        "ignore-cross-axis": {
+          "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:939",
+          "scene": "ignore-cross-axis",
+          "requestedContacts": [
+            {
+              "tool": "finger",
+              "samples": [
+                [0, 200.0, 660.0],
+                [30, 200.0, 664.0],
+                [60, 200.0, 668.0],
+                [90, 200.0, 672.0],
+                [120, 200.0, 676.0],
+                [150, 200.0, 680.0],
+                [180, 200.0, 684.0],
+                [210, 200.0, 688.0],
+                [240, 200.0, 692.0],
+                [270, 200.0, 696.0],
+                [300, 200.0, 700.0],
+                [400, 200, 700]
+              ]
+            }
+          ],
+          "callbacks": [],
+          "backdropSwiping": [false, true, false],
+          "visibleAtMarks": {},
+          "visible": ["Action", "Hello App Display Name"],
+          "failedChecks": [],
+          "delivered": {
+            "first": {
+              "phase": "start",
+              "x": 200,
+              "y": 660
+            },
+            "last": {
+              "phase": "end",
+              "x": 200,
+              "y": 700
+            },
+            "count": 25
+          },
+          "popup": {
+            "open": true,
+            "swiping": false,
+            "ending": false,
+            "dismiss": false
+          }
+        },
+        "ignore-nested": {
+          "upstream": "src/drawer/viewport/DrawerViewport.test.tsx:982",
+          "scene": "ignore-nested",
+          "requestedContacts": [
+            {
+              "tool": "finger",
+              "samples": [
+                [0, 200.0, 660.0],
+                [30, 200.0, 664.0],
+                [60, 200.0, 668.0],
+                [90, 200.0, 672.0],
+                [120, 200.0, 676.0],
+                [150, 200.0, 680.0],
+                [180, 200.0, 684.0],
+                [210, 200.0, 688.0],
+                [240, 200.0, 692.0],
+                [270, 200.0, 696.0],
+                [300, 200.0, 700.0],
+                [400, 200, 700]
+              ]
+            }
+          ],
+          "callbacks": [],
+          "backdropSwiping": [false, true, false],
+          "visibleAtMarks": {},
+          "visible": ["Action", "Hello App Display Name"],
+          "failedChecks": ["backdrop never reports swiping"],
+          "delivered": {
+            "first": {
+              "phase": "start",
+              "x": 200,
+              "y": 660
+            },
+            "last": {
+              "phase": "end",
+              "x": 200,
+              "y": 700
+            },
+            "count": 25
+          },
+          "popup": {
+            "open": true,
+            "swiping": false,
+            "ending": false,
+            "dismiss": false
+          }
+        }
+      }
+    }
+  }
+}

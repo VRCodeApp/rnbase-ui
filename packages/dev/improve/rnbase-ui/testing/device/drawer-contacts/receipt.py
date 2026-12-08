@@ -3,6 +3,7 @@
 
 receipt.py scratch-dir android-fingerprint > contacts.json
 receipt.py scratch-dir android-fingerprint --measure commit > size-threshold.json
+receipt.py scratch-dir android-fingerprint --ignore commit > swipe-ignore.json
 
 scratch-dir holds android.json, ios.json, modules-<platform>.json, one control-<name>.json,
 modules-control-<name>.json and control-<name>/ tarballs for each control, packs-fix2/ with the
@@ -70,21 +71,21 @@ def observed(record):
     return result
 
 
-def measure(scratch, host, commit):
-    """The full replay on the package that measures unretained popups, against its parent."""
+def against_parent(scratch, host, commit, run, control):
+    """A full replay on the package under test, with the failing cases on its parent."""
     receipt = {
         "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
         "packageSource": commit,
         "host": host,
     }
     for platform, short in (("android", "a"), ("ios", "i")):
-        records = load(scratch / f"{platform}-measure.json")
-        parent = load(scratch / f"ctl-{short}.json")
+        records = load(scratch / f"{platform}-{run}.json")
+        parent = load(scratch / f"{control}-{short}.json")
         receipt[platform] = {
-            "modules": load(scratch / f"modules-{platform}-measure.json"),
+            "modules": load(scratch / f"modules-{platform}-{run}.json"),
             "cases": {key: observed(record) for key, record in records.items()},
             "parent": {
-                "tarballs": load(scratch / f"modules-ctl-{platform}.json")["tarballs"],
+                "tarballs": load(scratch / f"modules-{control}-{platform}.json")["tarballs"],
                 "cases": {key: observed(record) for key, record in parent.items()},
             },
         }
@@ -113,10 +114,12 @@ def main():
             },
         },
     }
-    if "--measure" in sys.argv:
-        json.dump(measure(scratch, receipt["host"], sys.argv[-1]), sys.stdout, indent=1)
-        print()
-        return
+    for mode, run, control in (("--measure", "measure", "ctl"), ("--ignore", "ignore", "ig-ctl")):
+        if mode in sys.argv:
+            replay = against_parent(scratch, receipt["host"], sys.argv[-1], run, control)
+            json.dump(replay, sys.stdout, indent=1)
+            print()
+            return
     for platform in ("android", "ios"):
         records = load(scratch / f"{platform}.json")
         receipt[platform] = {

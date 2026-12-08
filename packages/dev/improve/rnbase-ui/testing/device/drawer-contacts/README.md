@@ -17,12 +17,18 @@ Two defects found here are fixed in the tested package:
 
 The port now mounts the popup invisibly under the drag, requires half its height, and otherwise accepts upstream's release speed of 0.1 points per millisecond. A vertical popup does not follow the finger before release, as upstream's does. Line 946 uses upstream's popup sized by its content.
 
+## Swipe ignore markers
+
+[swipe-ignore.json](swipe-ignore.json) replays every case on the package that reads markers from plain Views, and records the five marker cases on its parent. It is the record for `DrawerViewport.test.tsx` line 745 (`ignore-bare`, `ignore-layout-only`). On the parent, a bare, layout-only, drawer-axis or nested marker did not stop a 40-point swipe on either platform. The cross-axis case swipes on both packages.
+
+The `ignore-drawer-axis`, `ignore-cross-axis` and `ignore-nested` records show the behavior behind lines 841, 939 and 982. Those declarations also assert a `defaultPrevented` result, so they stay partial.
+
 ## Limits
 
 - The Android host sets `ReactFeatureFlags.dispatchPointerEvents` to true. Stock React Native leaves it false and delivers no pointer type, so there `Drawer.Content` cannot tell a mouse or stylus from a finger (lines 1010 and 1216 were not observed in that configuration).
 - Mouse and stylus contacts are injected through `InputManager`, not produced by hardware. iOS cases use finger contacts only.
 - Android resamples injected movement. The diagonal flick paths repeat the last position once before release, and the delivered release can still sit a few points past the requested one.
-- On a device, a bare `data-base-ui-swipe-ignore` marker on an arbitrary `View` does not stop a swipe. Only `Drawer.Content` honors it, and no row here claims otherwise.
+- A swipe ignore marker on a `View` inside the popup is read from the host's committed Fabric props, walking from the touch target to the viewport. A `View` that Fabric flattens away is still found, because the marker prop keeps its host.
 
 ## Controls
 

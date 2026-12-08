@@ -60,6 +60,9 @@ const bothFabric = "android-and-ios-fabric";
 // SwipeArea rows replayed again after the port began measuring unretained popups.
 const measured = "size-threshold.json";
 const measuredLines = new Set([946, 1010, 1336, 1466, 1515, 1608]);
+// Viewport rows replayed with a swipe ignore marker on plain Views.
+const ignored = "swipe-ignore.json";
+const ignoredLines = new Set([745]);
 /** @type {[path: string, line: number, name: string, scenes: string[], platform: string][]} */
 const installedContacts = [
   [
@@ -210,7 +213,20 @@ const installedContacts = [
     ["invalid-snaps"],
     androidFabric,
   ],
+  [
+    viewport,
+    745,
+    "does not start touch swipes from elements with data-base-ui-swipe-ignore",
+    ["ignore-bare", "ignore-layout-only"],
+    bothFabric,
+  ],
 ];
+
+function installedReceipt(path, line) {
+  if (path === swipeArea && measuredLines.has(line)) return measured;
+  if (path === viewport && ignoredLines.has(line)) return ignored;
+  return "contacts.json";
+}
 
 function registerInstalledContacts(behaviorCases, behaviorResiduals, dedicatedCases) {
   for (const [path, line, name, scenes, platform] of installedContacts) {
@@ -219,7 +235,7 @@ function registerInstalledContacts(behaviorCases, behaviorResiduals, dedicatedCa
     const platformEvidence = {
       platform,
       status: "passed",
-      receipt: `../device/drawer-contacts/${path === swipeArea && measuredLines.has(line) ? measured : "contacts.json"}`,
+      receipt: `../device/drawer-contacts/${installedReceipt(path, line)}`,
       scene: scenes.join(", "),
     };
     for (let index = behaviorResiduals.length - 1; index >= 0; index -= 1) {
@@ -825,18 +841,17 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   };
   const gestureTargetResiduals = {
     "allows clicks on non-interactive elements without data-base-ui-swipe-ignore": null,
-    "does not start touch swipes from elements with data-base-ui-swipe-ignore":
-      "A bare marker on native Drawer.Content leaves the popup and backdrop idle through a decisive native drag. Arbitrary DOM descendant matching and physical responder negotiation remain open.",
+    "does not start touch swipes from elements with data-base-ui-swipe-ignore": null,
     'data-base-ui-swipe-ignore axis values › ignores %s touch swipes from elements with the drawer axis value "%s"':
-      "Both axis rows deliver native movement to the marked Content with no drawer transform or close. The DOM touchmove cancellation flag and physical responder negotiation remain open.",
+      "Both axis rows deliver native movement to the marked Content with no drawer transform or close, and the installed replay in device/drawer-contacts holds the drawer still under a drawer-axis marker on a plain View. The DOM touchmove cancellation flag remains browser-specific.",
     'data-base-ui-swipe-ignore axis values › hands cross-axis drags in %s drawers to elements with the value "%s"':
       "Both rows deliver the ambiguous and decisive cross-axis samples to Content. The drawer stays at its resting transform and issues no close. The DOM's two movement CSS variables and cancelability and physical ownership remain open.",
     "data-base-ui-swipe-ignore axis values › does not swipe or settle snap points while a %s cross-axis target handles the drag":
       "Both marked Content and a horizontal native ScrollView receive the two touch moves while the popup stays at the original snap. No snap or close is requested. Native scroll displacement is separately observed on Android for cross-axis ownership, while browser cancellation and the marked-target device case remain open.",
     'data-base-ui-swipe-ignore axis values › still swipes %s drawers from elements with the cross-axis value "%s"':
-      "Both rows remain idle at the first sub-slop sample, move 40 and 100 points on the drawer axis, then request one swipe close. Browser touchmove cancellation and the native responder claim on a device remain open.",
+      "Both rows remain idle at the first sub-slop sample, move 40 and 100 points on the drawer axis, then request one swipe close, and the installed replay swipes from a plain View carrying the cross-axis value. The DOM touchmove cancellation flag remains browser-specific.",
     "data-base-ui-swipe-ignore axis values › keeps an ancestor that ignores all directions in effect over a nested axis value":
-      "A marked outer native Content vetoes the child Content's cross-axis opt-out and leaves the drawer resting through release. DOM closest traversal and physical responder arbitration remain open.",
+      "A marked outer native Content vetoes the child Content's cross-axis opt-out and leaves the drawer resting through release. The installed replay in device/drawer-contacts holds the drawer still under nested plain Views. The DOM touchmove cancellation flag remains browser-specific.",
     "still allows touch swipes from elements with legacy data-swipe-ignore": null,
     "treats pen interactions on Drawer.Content as non-touch swipes":
       "The renderer delivers a pen pointer-down and the original 10-point touch move to the same stock button. The move stays unprevented and the Drawer stays at rest. A fresh finger contact can drag. Physical stylus delivery, OS hit testing and browser event synthesis remain open.",

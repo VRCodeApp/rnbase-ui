@@ -147,6 +147,23 @@ CASES = [
         [("contact", "finger", tap(200, 750)), ("wait", 0.8)],
         ("android", "ios"),
     ),
+    *[
+        case(
+            f"ignore-{name}",
+            VIEWPORT,
+            number,
+            f"ignore-{name}",
+            [("contact", "finger", line((200, 730), (200, 770), duration=300, steps=10, hold=100))],
+            ("android", "ios"),
+        )
+        for name, number in (
+            ("bare", 745),
+            ("layout-only", 745),
+            ("drawer-axis", 841),
+            ("cross-axis", 939),
+            ("nested", 982),
+        )
+    ],
     case(
         "legacy-marker",
         VIEWPORT,
