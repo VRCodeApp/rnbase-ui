@@ -3,7 +3,12 @@ import { Autocomplete } from "@rnbase-ui/react/autocomplete";
 import { Combobox } from "@rnbase-ui/react/combobox";
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { findNodeHandle, Text, TextInput } from "react-native";
-import { nativeBubble, nativePublicHost, renderUnderPortalHost } from "#overlay-fixture";
+import {
+  nativeBubble,
+  nativeClock,
+  nativePublicHost,
+  renderUnderPortalHost,
+} from "#overlay-fixture";
 
 const mockFocusPopupView = jest.fn<void, [unknown, number, ...boolean[]]>();
 
@@ -122,82 +127,86 @@ it("treats Android's bare view click as keyboard opening and focuses the popup",
   await waitFor(() => expect(requestedTags()).toContain(findNodeHandle(popup.current)));
 });
 
-// A mouse down enters touch mode, which blurs the popup View before the press is delivered.
-it("keeps the popup open when a press inside it follows its blur", async () => {
-  const onOpenChange = jest.fn();
-  await renderUnderPortalHost(
-    <Combobox.Root defaultOpen onOpenChange={onOpenChange}>
-      <Combobox.Trigger>
-        <Text>Open</Text>
-      </Combobox.Trigger>
-      <Combobox.Portal>
-        <Combobox.Positioner>
-          <Combobox.Popup testID="popup">
-            <Combobox.List>
-              <Combobox.Item value="1" testID="option">
-                <Text>Option 1</Text>
-              </Combobox.Item>
-            </Combobox.List>
-          </Combobox.Popup>
-        </Combobox.Positioner>
-      </Combobox.Portal>
-    </Combobox.Root>,
-  );
-  const popup = screen.getByTestId("popup", { includeHiddenElements: true });
-  const host = nativePublicHost(popup);
-  const blur = () =>
-    fireEvent(popup, "blur", { target: host, currentTarget: host, nativeEvent: {} });
-  const frames = () => new Promise((resolve) => setTimeout(resolve, 100));
+describe("blur and press focus recovery", () => {
+  nativeClock.withFakeTimers({ doNotFake: ["nextTick", "setImmediate", "queueMicrotask"] });
 
-  await blur();
-  await nativeBubble(screen.getByTestId("option"), "onTouchStart", { nativeEvent: {} });
-  await frames();
-  expect(onOpenChange).not.toHaveBeenCalled();
+  // A mouse down enters touch mode, which blurs the popup View before the press is delivered.
+  it("keeps the popup open when a press inside it follows its blur", async () => {
+    const onOpenChange = jest.fn();
+    await renderUnderPortalHost(
+      <Combobox.Root defaultOpen onOpenChange={onOpenChange}>
+        <Combobox.Trigger>
+          <Text>Open</Text>
+        </Combobox.Trigger>
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup testID="popup">
+              <Combobox.List>
+                <Combobox.Item value="1" testID="option">
+                  <Text>Option 1</Text>
+                </Combobox.Item>
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>,
+    );
+    const popup = screen.getByTestId("popup", { includeHiddenElements: true });
+    const host = nativePublicHost(popup);
+    const blur = () =>
+      fireEvent(popup, "blur", { target: host, currentTarget: host, nativeEvent: {} });
+    const frames = () => nativeClock.tickAsync(100);
 
-  // A blur that no press follows still closes the popup.
-  await blur();
-  await frames();
-  expect(onOpenChange).toHaveBeenLastCalledWith(
-    false,
-    expect.objectContaining({ reason: "focus-out" }),
-  );
-});
-
-// Upstream's popup takes focus when a press lands on a part of it that cannot.
-it("focuses the popup again after a press inside it took its focus", async () => {
-  const popupRef = React.createRef<React.ComponentRef<typeof Combobox.Popup>>();
-  await renderUnderPortalHost(
-    <Combobox.Root defaultOpen>
-      <Combobox.Trigger>
-        <Text>Open</Text>
-      </Combobox.Trigger>
-      <Combobox.Portal>
-        <Combobox.Positioner>
-          <Combobox.Popup ref={popupRef} testID="popup">
-            <Text testID="heading">Fruits</Text>
-          </Combobox.Popup>
-        </Combobox.Positioner>
-      </Combobox.Portal>
-    </Combobox.Root>,
-  );
-  containEverything();
-  const popup = screen.getByTestId("popup", { includeHiddenElements: true });
-  const host = nativePublicHost(popup);
-  const heading = screen.getByTestId("heading");
-  const frames = () => new Promise((resolve) => setTimeout(resolve, 100));
-  const press = async () => {
-    await nativeBubble(heading, "onTouchStart", { nativeEvent: {} });
-    await nativeBubble(heading, "onTouchEnd", { nativeEvent: {} });
+    await blur();
+    await nativeBubble(screen.getByTestId("option"), "onTouchStart", { nativeEvent: {} });
     await frames();
-  };
+    expect(onOpenChange).not.toHaveBeenCalled();
 
-  await frames();
-  mockFocusPopupView.mockClear();
-  // A press that took no focus asks for none.
-  await press();
-  expect(requestedTags()).toEqual([]);
+    // A blur that no press follows still closes the popup.
+    await blur();
+    await frames();
+    expect(onOpenChange).toHaveBeenLastCalledWith(
+      false,
+      expect.objectContaining({ reason: "focus-out" }),
+    );
+  });
 
-  await fireEvent(popup, "blur", { target: host, currentTarget: host, nativeEvent: {} });
-  await press();
-  expect(requestedTags()).toEqual([findNodeHandle(popupRef.current)]);
+  // Upstream's popup takes focus when a press lands on a part of it that cannot.
+  it("focuses the popup again after a press inside it took its focus", async () => {
+    const popupRef = React.createRef<React.ComponentRef<typeof Combobox.Popup>>();
+    await renderUnderPortalHost(
+      <Combobox.Root defaultOpen>
+        <Combobox.Trigger>
+          <Text>Open</Text>
+        </Combobox.Trigger>
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup ref={popupRef} testID="popup">
+              <Text testID="heading">Fruits</Text>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>,
+    );
+    containEverything();
+    const popup = screen.getByTestId("popup", { includeHiddenElements: true });
+    const host = nativePublicHost(popup);
+    const heading = screen.getByTestId("heading");
+    const frames = () => nativeClock.tickAsync(100);
+    const press = async () => {
+      await nativeBubble(heading, "onTouchStart", { nativeEvent: {} });
+      await nativeBubble(heading, "onTouchEnd", { nativeEvent: {} });
+      await frames();
+    };
+
+    await frames();
+    mockFocusPopupView.mockClear();
+    // A press that took no focus asks for none.
+    await press();
+    expect(requestedTags()).toEqual([]);
+
+    await fireEvent(popup, "blur", { target: host, currentTarget: host, nativeEvent: {} });
+    await press();
+    expect(requestedTags()).toEqual([findNodeHandle(popupRef.current)]);
+  });
 });
