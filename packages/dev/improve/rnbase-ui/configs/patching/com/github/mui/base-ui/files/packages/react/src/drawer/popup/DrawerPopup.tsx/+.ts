@@ -443,6 +443,7 @@ return (
       modal={modal !== false}
       initialFocus={initialFocus ?? popupRef}
       focusScriptedPopup={scriptedPopupFocus?.focus}
+      focusPopupWithoutTabStop={modal === false && initialFocus === undefined}
       returnFocus={finalFocus}
     >
       <>

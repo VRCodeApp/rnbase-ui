@@ -514,11 +514,15 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   void focusPopupView(int tag, boolean emptyModal) {
+    focusPopupView(tag, emptyModal, false);
+  }
+
+  void focusPopupView(int tag, boolean emptyModal, boolean withoutTabStop) {
     cancelPopupFocus();
     if (!popupViewFocus || tag <= 0) return;
     View target = findViewById(tag);
     if (target != null) {
-      focusMountedPopup(target, emptyModal);
+      focusMountedPopup(target, emptyModal, withoutTabStop);
     } else if (isAttachedToWindow() && hasWindowFocus()) {
       // Fabric dispatches commands before inserting this batch's children. Resolve the
       // requested tag after layout, while the original window and focus still own the request.
@@ -528,7 +532,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
           if (pendingPopupFocus == this) {
             cancelPopupFocus();
             if (hasWindowFocus() && getRootView().findFocus() == previousFocus) {
-              focusMountedPopup(findViewById(tag), emptyModal);
+              focusMountedPopup(findViewById(tag), emptyModal, withoutTabStop);
             }
           }
           return true;
@@ -538,11 +542,15 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
   }
 
-  private void focusMountedPopup(View target, boolean emptyModal) {
+  private void focusMountedPopup(View target, boolean emptyModal, boolean withoutTabStop) {
     if (target != null && target != this && target.isAttachedToWindow()
         && target.isShown() && target.isEnabled()) {
       if (emptyModal && !target.isFocusable()) dialogKeyboard.focusEmptyPrivateModal(target);
-      else requestMouseFocus(target);
+      else if (withoutTabStop && !target.isFocusable() && !target.hasFocus()) {
+        // A popup that asks for its own default focus stays out of Tab traversal.
+        releaseMenuTargetFocusability();
+        focusWithoutTabStop(target);
+      } else requestMouseFocus(target);
     }
   }
 

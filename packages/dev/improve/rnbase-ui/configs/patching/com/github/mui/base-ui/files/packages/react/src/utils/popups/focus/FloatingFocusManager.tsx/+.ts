@@ -411,6 +411,7 @@ export type FloatingFocusManagerProps = Omit<
   selectInitiallyOpenFocus?: boolean | "after-trigger" | undefined;
   initialFocusViaScope?: boolean | "descendant" | "popover" | undefined;
   focusScriptedPopup?: ((popup: HTMLElement, trigger: HTMLElement) => boolean) | undefined;
+  focusPopupWithoutTabStop?: boolean | undefined;
   contextMenuPointerTime?: number | undefined;
   contextMenuPopupRef?: React.RefObject<HTMLElement | null> | undefined;
   returnFocus?: NativeOverlayFocus | undefined;
@@ -639,6 +640,7 @@ function useNativeFocusBoundary(
   selectInitiallyOpenFocus = false,
   initialFocusViaScope = false,
   focusScriptedPopup,
+  focusPopupWithoutTabStop = false,
   contextMenuPointerTime,
   contextMenuPopupRef,
   explicitReturnFocus,
@@ -909,7 +911,8 @@ const runInitialFocus = useStableCallback((
         (targetTag != null && recoveryPopupTag != null && popoverFocus?.focus(recoveryPopupTag, targetTag)) ||
         focusNativeDialogTarget(store, target as HTMLElement, popup, modalFallback) ||
         ((type === "mouse" || accessibilityActivation || scopeInitialFocus || keyboardFromMenu) &&
-          focusPopupView?.(target as HTMLElement, target === element && emptyModalView?.props.tabIndex === -1))
+          focusPopupView?.(target as HTMLElement, target === element && emptyModalView?.props.tabIndex === -1,
+            focusPopupWithoutTabStop && target === popup))
       );
       // On touch, a popup View's stock focus command can focus a descendant editor.
       const touchPopup = Platform.OS === "android" && initialFocusCandidates && type === "touch" && target === popup;

@@ -160,7 +160,7 @@ interface PopupReturnExclusion {
 export const NativePopupReturnExclusionContext = React.createContext<
   ((popupTag: number, referenceTag: number) => () => void) | null
 >(null);
-export const NativePopupViewFocusContext = React.createContext<((target: HTMLElement, emptyModal?: boolean) => boolean) | null>(null);
+export const NativePopupViewFocusContext = React.createContext<((target: HTMLElement, emptyModal?: boolean, withoutTabStop?: boolean) => boolean) | null>(null);
 // Android's stock View refs expose focus() even when RN disables its imperative View command.
 // Keep the public host identity and restore its method when the registration ends.
 function installNativeHostFocus(host: HTMLElement, request: (target: HTMLElement) => boolean) {
@@ -354,6 +354,7 @@ const popupViewFocusCommands = scopeProps?.popupViewFocus != null
         ref: React.ComponentRef<NonNullable<typeof HardwareScope>>,
         tag: number,
         emptyModal?: boolean,
+        withoutTabStop?: boolean,
       ) => void;
     }>({ supportedCommands: ["focusPopupView"] })
   : null;
@@ -1295,13 +1296,14 @@ export function NativeToastKeyboardHost({
     setReturnExclusions((entries) => [...entries, entry]);
     return () => setReturnExclusions((entries) => entries.filter((item) => item !== entry));
   }, []);
-  const focusPopupView = React.useCallback((target: HTMLElement, emptyModal = false) => {
+  const focusPopupView = React.useCallback((target: HTMLElement, emptyModal = false, withoutTabStop = false) => {
     const host = currentHost.current;
     const tag = nativeHardwareMenuTag(target);
     if (!popupViewFocusCommands || tag == null || !host?.contains?.(target as unknown as Node)) {
       return false;
     }
-    if (emptyModal) popupViewFocusCommands.focusPopupView(host, tag, true);
+    if (withoutTabStop) popupViewFocusCommands.focusPopupView(host, tag, emptyModal, true);
+    else if (emptyModal) popupViewFocusCommands.focusPopupView(host, tag, true);
     else popupViewFocusCommands.focusPopupView(host, tag);
     return true;
   }, []);
