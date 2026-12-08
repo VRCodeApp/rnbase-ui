@@ -398,6 +398,9 @@ function disposition(title) {
 }
 
 const nativeContracts = {
+  "ios-surface-presenter-modules.native.test.tsx": {
+    "creates every presenter-bound iOS module through the TurboModule host": 1,
+  },
   "popup-editor-escape-ios.native.test.tsx": {
     "routes from the original editor through popup veto and separate close attempts": 1,
     "arms an external Combobox editor and calls its own handler before dismissal": 1,

@@ -7,6 +7,8 @@
 #import <React/RCTMountingManager.h>
 #import <React/RCTSurfacePresenter.h>
 #import <React/RCTTextInputComponentView.h>
+#import <ReactCommon/RCTInteropTurboModule.h>
+#import <ReactCommon/RCTTurboModule.h>
 #import <UIKit/UIKit.h>
 
 @interface RnbaseOtpPasteSlot : NSObject
@@ -17,7 +19,9 @@
 @implementation RnbaseOtpPasteSlot
 @end
 
-@interface RnbaseOtpPaste : RCTEventEmitter <UITextPasteDelegate>
+// Interop modules registered at build time are created with a bare `new`, which never calls
+// setSurfacePresenter:. A TurboModule is created through the host, which attaches it.
+@interface RnbaseOtpPaste : RCTEventEmitter <UITextPasteDelegate, RCTTurboModule>
 @end
 
 @implementation RnbaseOtpPaste {
@@ -27,6 +31,13 @@
 RCT_EXPORT_MODULE()
 
 + (BOOL)requiresMainQueueSetup { return NO; }
+
+- (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:
+    (const facebook::react::ObjCTurboModule::InitParams &)params
+{
+  return std::make_shared<facebook::react::ObjCInteropTurboModule>(params);
+}
+
 - (dispatch_queue_t)methodQueue { return dispatch_get_main_queue(); }
 - (NSArray<NSString *> *)supportedEvents { return @[@"rnbaseOtpPaste"]; }
 

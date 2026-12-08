@@ -11,6 +11,8 @@
 #import <React/RCTScheduler.h>
 #import <React/RCTSurfacePresenter.h>
 #import <React/RCTTextInputComponentView.h>
+#import <ReactCommon/RCTInteropTurboModule.h>
+#import <ReactCommon/RCTTurboModule.h>
 #import <UIKit/UIKit.h>
 #import <react/renderer/components/textinput/TextInputEventEmitter.h>
 #import <react/renderer/core/ShadowNodeFamily.h>
@@ -62,7 +64,9 @@ using namespace facebook::react;
 }
 @end
 
-@interface RnbaseNumberFieldPaste : NSObject <RCTBridgeModule>
+// Interop modules registered at build time are created with a bare `new`, which never calls
+// setSurfacePresenter:. A TurboModule is created through the host, which attaches it.
+@interface RnbaseNumberFieldPaste : NSObject <RCTBridgeModule, RCTTurboModule>
 @end
 
 @implementation RnbaseNumberFieldPaste {
@@ -75,6 +79,12 @@ using namespace facebook::react;
 RCT_EXPORT_MODULE()
 
 + (BOOL)requiresMainQueueSetup { return NO; }
+
+- (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:
+    (const facebook::react::ObjCTurboModule::InitParams &)params
+{
+  return std::make_shared<facebook::react::ObjCInteropTurboModule>(params);
+}
 
 - (instancetype)init
 {
