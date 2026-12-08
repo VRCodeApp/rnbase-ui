@@ -111,6 +111,28 @@ public class PopoverHiddenFocusTest {
   }
 
   @Test
+  public void recoversAPressWhoseCommandArrivesBeforeTheButtonIsHidden() {
+    // Touch mode leaves nothing focused once a press blurs the button.
+    scope.popoverFocus.setPopupTag(popup.getId());
+    assertNull(root.findFocus());
+    scope.popoverFocus.recoverHiddenPress(popup.getId(), hide.getId());
+    // Fabric can run a view command ahead of the mount items of the same frame.
+    hide.setVisibility(View.INVISIBLE);
+    advanceFrame();
+    assertSame(popup, root.findFocus());
+  }
+
+  @Test
+  public void givesUpOnAPressedButtonThatStaysVisible() {
+    scope.popoverFocus.setPopupTag(popup.getId());
+    scope.popoverFocus.recoverHiddenPress(popup.getId(), hide.getId());
+    for (int frame = 0; frame < 5; frame++) advanceFrame();
+    hide.setVisibility(View.INVISIBLE);
+    advanceFrame();
+    assertNull(root.findFocus());
+  }
+
+  @Test
   public void leavesAndroidFocusFallbackInPlaceWithoutTheRegistration() {
     assertTrue(hide.requestFocusFromTouch());
     hide.setVisibility(View.INVISIBLE);

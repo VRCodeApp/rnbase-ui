@@ -63,13 +63,22 @@ final class RnbasePopoverFocus implements ViewTreeObserver.OnGlobalFocusChangeLi
   }
 
   void recoverHiddenPress(int popupId, int targetId) {
+    recoverHiddenPress(popupId, targetId, 2);
+  }
+
+  private void recoverHiddenPress(int popupId, int targetId, int remainingFrames) {
     if (popupTag != popupId || !scope.isAttachedToWindow() || !scope.hasWindowFocus()
         || scope.getRootView().findFocus() != null) return;
     View popup = scope.findViewById(popupTag);
     if (popup == null || !popup.isShown() || !popup.isEnabled()) return;
     View target = popup.findViewById(targetId);
-    if (target != null && target.isAttachedToWindow() && !target.isShown() && owns(popup, target)) {
+    if (target == null || !target.isAttachedToWindow() || !owns(popup, target)) return;
+    if (!target.isShown()) {
       focusPopup(popup);
+    } else if (remainingFrames > 0) {
+      // Fabric can run a view command ahead of the commit that hides the pressed view.
+      scope.postOnAnimation(
+          () -> recoverHiddenPress(popupId, targetId, remainingFrames - 1));
     }
   }
 
