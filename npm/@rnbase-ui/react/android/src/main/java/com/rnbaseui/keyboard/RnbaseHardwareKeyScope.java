@@ -545,13 +545,19 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       // original window and focus still own the request.
       View previousFocus = getRootView().findFocus();
       pendingPopupFocus = new ViewTreeObserver.OnPreDrawListener() {
+        // A busy device can draw a frame before the insert, so one early frame is not final.
+        private int frames = 3;
+
         @Override public boolean onPreDraw() {
-          if (pendingPopupFocus == this) {
-            cancelPopupFocus();
-            if (hasWindowFocus() && getRootView().findFocus() == previousFocus) {
-              focusMountedPopup(findViewById(tag), emptyModal, withoutTabStop);
-            }
+          if (pendingPopupFocus != this) return true;
+          View mounted = findViewById(tag);
+          boolean owned = hasWindowFocus() && getRootView().findFocus() == previousFocus;
+          if (owned && (mounted == null || !mounted.isShown()) && --frames > 0) {
+            postInvalidateOnAnimation();
+            return true;
           }
+          cancelPopupFocus();
+          if (owned) focusMountedPopup(mounted, emptyModal, withoutTabStop);
           return true;
         }
       };

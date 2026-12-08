@@ -104,6 +104,35 @@ public class PopupMouseFocusTest {
     assertSame(popup, root.findFocus());
   }
 
+  /** On a busy device a frame can run between the focus command and the insert that follows it. */
+  @Test
+  public void focusesAViewInsertedAfterTheNextFrame() {
+    command(60);
+    scope.getViewTreeObserver().dispatchOnPreDraw();
+
+    ReactViewGroup late = new ReactViewGroup((ThemedReactContext) popup.getContext());
+    late.setId(60);
+    late.setFocusable(true);
+    late.setFocusableInTouchMode(true);
+    popup.addView(late);
+    late.layout(0, 0, 300, 60);
+    scope.getViewTreeObserver().dispatchOnPreDraw();
+    assertSame(late, root.findFocus());
+  }
+
+  @Test
+  public void stopsWaitingForAViewThatNeverArrives() {
+    command(60);
+    for (int i = 0; i < 10; i++) scope.getViewTreeObserver().dispatchOnPreDraw();
+
+    ReactViewGroup late = new ReactViewGroup((ThemedReactContext) popup.getContext());
+    late.setId(60);
+    late.setFocusable(true);
+    popup.addView(late);
+    scope.getViewTreeObserver().dispatchOnPreDraw();
+    assertSame(trigger, root.findFocus());
+  }
+
   @Test
   public void leavesTheTriggerFocusedForARequestWithoutTheOption() {
     command(popup.getId());
