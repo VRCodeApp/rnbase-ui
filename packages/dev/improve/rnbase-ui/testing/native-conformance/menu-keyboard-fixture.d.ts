@@ -20,6 +20,8 @@ type PointerFields = {
   buttons?: number;
   pageX?: number;
   pageY?: number;
+  clientX?: number;
+  clientY?: number;
   pointerId?: number;
   fabricPayload?: boolean;
 };
@@ -43,6 +45,7 @@ export function bindPopupTab(
   backwardOnly: boolean,
 ): (source: Node, shiftKey: boolean) => Promise<KeyboardEvent>;
 export function expectNoMenuFocus(): void;
+export function isMenuHostHighlighted(element: Node): boolean;
 export function deliverCapturedMenuTab(payload: { focusedTag: number; key: string }): Promise<void>;
 type MenuTabHost = {
   id: string;

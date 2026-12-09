@@ -33,6 +33,12 @@ export function withNativeHostAncestors<T>(target: Node, dispatch: () => Promise
 export function internalBackdropBeside(target: Node): Node | null;
 export function internalBackdropPressTarget(target: Node): Node;
 export function measureNestedFixtureAnchor(target: Node): void;
+export function measureNativeFixture(
+  node: Node,
+  readRect: () => { x: number; y: number; width: number; height: number },
+): jest.SpyInstance;
+export function nativePositionerRect(node: Node): { x: number; y: number };
+export function nativeLayout(target: Node, width: number, height: number): Promise<void>;
 export function placeNestedFixturePopover(
   label: string,
   popupId: string,

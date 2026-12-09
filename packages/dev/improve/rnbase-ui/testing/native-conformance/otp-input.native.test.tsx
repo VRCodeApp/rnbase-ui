@@ -375,7 +375,7 @@ describe("<OTPField.Input />", () => {
       const event = {
         nativeEvent: { locationX: 10, locationY: 10 },
         defaultPrevented: false,
-        preventDefault() {
+        preventDefault(this: { defaultPrevented: boolean }) {
           this.defaultPrevented = true;
         },
       };
@@ -426,7 +426,7 @@ describe("<OTPField.Input />", () => {
       await fireEvent(otp.slot(1), "pressIn", {
         nativeEvent: { identifier: 3 },
         defaultPrevented: false,
-        preventDefault() {
+        preventDefault(this: { defaultPrevented: boolean }) {
           this.defaultPrevented = true;
         },
       });

@@ -310,7 +310,9 @@ it("closes a popup editor's popup on Tab and Shift+Tab", async () => {
               <Combobox.Popup>
                 <Combobox.Input
                   testID="combo"
-                  onKeyDown={(event) => shifted.push(event.shiftKey)}
+                  onKeyDown={(event) =>
+                    shifted.push((event as unknown as { shiftKey: boolean }).shiftKey)
+                  }
                 />
                 <Combobox.List>{() => null}</Combobox.List>
               </Combobox.Popup>

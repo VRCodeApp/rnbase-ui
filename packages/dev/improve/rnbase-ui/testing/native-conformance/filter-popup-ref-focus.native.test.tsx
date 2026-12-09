@@ -65,7 +65,8 @@ describe("filterable popup ref focus", () => {
         popup.current = host;
         forwarded(host);
       };
-      const Family = family === "Menu" ? Menu : Select;
+      // Both families share these parts; one type keeps the JSX callable.
+      const Family = (family === "Menu" ? Menu : Select) as typeof Menu;
       await renderUnderPortalHost(
         <Family.FilterProvider>
           <Family.Root open modal={false}>
