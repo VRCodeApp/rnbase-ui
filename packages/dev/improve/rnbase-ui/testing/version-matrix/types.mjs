@@ -45,7 +45,7 @@ export function verifyTypes(directory, state, lane = "all") {
   const alias = join(moduleRoot, "@base-ui/react");
   mkdirSync(dirname(alias));
   symlinkSync(packageRoot, alias, "junction");
-  mkdirSync(dirname(packageRoot));
+  mkdirSync(dirname(packageRoot), { recursive: true });
 
   const compile = (label, project, count) => {
     const config = join(stage, `tsconfig.${label}.json`);
