@@ -21,7 +21,7 @@ const running = [
     title(
       "keeps alignItemWithTrigger active when the aligned height is fractionally below minHeight",
     ),
-    "Native preserves item alignment for an authored 65-point minimum with a synthetic 63.96739196777344-point positioner. The CSS min-height layout and web alignment fallback are browser-specific.",
+    "Native preserves item alignment for an authored 65-point minimum with a synthetic 63.96739196777344-point positioner. The native alignment fallback now drops alignment below min(content, 100), but does not read an authored min-height; the CSS min-height layout is browser-specific, and this fractional case is not shown on an installed app.",
   ],
   [
     1305,

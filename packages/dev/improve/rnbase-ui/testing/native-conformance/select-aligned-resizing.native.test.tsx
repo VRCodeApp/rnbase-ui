@@ -273,7 +273,13 @@ describe("<Select.Popup />", () => {
     });
 
     it("grows a top-anchored popup upward and keeps the list pinned to the bottom", async () => {
-      const popup = await geometry({ axis: "top", windowHeight: 400, viewportHeight: 300 });
+      // 100 points of the 200-point popup fit: any fewer would drop out of alignment.
+      const popup = await geometry({
+        axis: "top",
+        windowHeight: 400,
+        viewportHeight: 300,
+        textTop: 290,
+      });
       expect(popup.style().top).toBe(10);
       await popup.event(100);
       expect(popup.lastOffset()).toBe(100);

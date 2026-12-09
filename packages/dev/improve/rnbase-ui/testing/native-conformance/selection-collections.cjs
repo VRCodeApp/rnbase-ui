@@ -3430,6 +3430,13 @@ const nativeContracts = {
   "select-alignment.native.test.tsx": {
     "<Select.Popup /> native viewport margin › keeps a margin from the top of the window": 1,
     "<Select.Popup /> native viewport margin › keeps a margin from the bottom of the window": 1,
+    "<Select.Popup /> native alignment fallback › positions a trigger within 20 points of the top on side bottom": 1,
+    "<Select.Popup /> native alignment fallback › positions a trigger 20 points from the top on side none": 1,
+    "<Select.Popup /> native alignment fallback › positions a trigger past the bottom threshold on side top": 1,
+    "<Select.Popup /> native alignment fallback › positions a trigger at the bottom threshold on side none": 1,
+    "<Select.Popup /> native alignment fallback › positions a trigger with under 100 points of room on side top": 1,
+    "<Select.Popup /> native alignment fallback › keeps 5 points from the left of the window": 1,
+    "<Select.Popup /> native alignment fallback › keeps 5 points from the right of the window": 1,
     "<Select.Root /> › scroll locking › interaction type tracking (openMethod) › opens with a touch press after an unfinished mouse press": 1,
   },
   "select-focus-routing.native.test.tsx": {

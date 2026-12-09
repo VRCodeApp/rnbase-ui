@@ -28,6 +28,29 @@ type ResizeViewport = (metrics: ScrollGeometry) => NativeSelectScrollCorrection 
 const viewportResize = new WeakMap<SelectStore, ResizeViewport>();
 const popupHeightLimits = new WeakMap<SelectStore, number>();
 const VIEWPORT_MARGIN = 10;
+const HORIZONTAL_PADDING = 5;
+const TRIGGER_COLLISION_THRESHOLD = 20;
+const MIN_ALIGNED_HEIGHT = 100;
+
+interface AlignedSpace {
+  /** From the aligned popup's top to the bottom margin. */
+  ideal: number;
+  /** The window between the two margins, below the status bar. */
+  viewport: number;
+  popup: number;
+  content: number;
+  limit: number;
+}
+
+/** The height the web's aligned popup would get, from the same inputs as its layout pass. */
+function getAlignedHeight({ ideal, viewport, popup, content, limit }: AlignedSpace) {
+  const height = Math.min(viewport, ideal);
+  const scrollTop = ideal - height;
+  const maxScrollTop = Math.max(0, content - Math.min(height, limit));
+  return scrollTop >= maxScrollTop - SCROLL_EDGE_TOLERANCE_PX
+    ? Math.min(viewport, popup) - (scrollTop - maxScrollTop)
+    : height;
+}
 interface StatusBarHeightModule {
   getHeight?(callback: (frame: { height: number }) => void): void;
 }
@@ -70,6 +93,7 @@ export function useNativeSelectAlignment(
   positioner: HTMLElement | null,
   trigger: HTMLElement | null,
   style: React.CSSProperties,
+  setControlledActive: (active: boolean) => void,
 ): { positionerStyles: React.CSSProperties; popupOrigin: string | undefined } | null {
   const { width, height } = useWindowDimensions();
   const topInset = useNativeTopInset(width, height);
@@ -203,10 +227,10 @@ export function useNativeSelectAlignment(
       store.context.valueRef.current,
       itemText,
     ];
-    const pending = nodes.map(
-      (node) => new Promise<NativeRect | null>((resolve) => measureNativeRect(node, resolve)),
-    );
-    void Promise.all(pending).then(([parent, popup, anchor, value, target]) => {
+    const measure = (node: unknown) =>
+      new Promise<NativeRect | null>((resolve) => measureNativeRect(node as HTMLElement, resolve));
+    const pending = nodes.map(measure);
+    void Promise.all(pending).then(async ([parent, popup, anchor, value, target]) => {
       if (!current) return;
       if (!parent || !popup || !anchor || popup.height > height || popup.width > width) {
         growth.current = null;
@@ -227,6 +251,32 @@ export function useNativeSelectAlignment(
       const minTop = VIEWPORT_MARGIN + topInset;
       const maxBottom = height - VIEWPORT_MARGIN;
       const available = maxBottom - y;
+      // A trigger near a window edge, or too little room, gives ordinary positioning, as on the web.
+      if (open && !placed.current) {
+        const tooSmall = (content: number) => Math.ceil(getAlignedHeight({
+          ideal: available, viewport: maxBottom - minTop, popup: popup.height, content,
+          limit: popupHeightLimits.get(store) ?? Infinity,
+        })) + SCROLL_EDGE_TOLERANCE_PX < Math.min(content, MIN_ALIGNED_HEIGHT);
+        // Upstream measures the bottom threshold from the window less both margins.
+        let fallback = anchor.y < topInset + TRIGGER_COLLISION_THRESHOLD ||
+          anchor.y + anchor.height > height - VIEWPORT_MARGIN * 2 - TRIGGER_COLLISION_THRESHOLD;
+        if (!fallback && tooSmall(popup.height)) {
+          // A scrolling popup holds more than its height. Every item is mounted, so the first and
+          // last bound the content. More content can only make room for the aligned popup.
+          const items = store.context.listRef.current;
+          const [first, last] = await Promise.all([measure(items[0]), measure(items[items.length - 1])]);
+          if (!current) return;
+          const span = first && last ? last.y + last.height - first.y : 0;
+          fallback = tooSmall(Math.max(popup.height, span));
+        }
+        if (fallback) {
+          growth.current = null;
+          scrollBounds.current = null;
+          setOffset(null);
+          setControlledActive(false);
+          return;
+        }
+      }
       if (
         !growth.current && open && keyboardOpen && selected !== null && value && target &&
         !store.state.listElement && available >= anchor.height && available < popup.height
@@ -257,7 +307,7 @@ export function useNativeSelectAlignment(
         : 50;
       setOffset({
         ...(originY !== undefined && { popupOrigin: "50% " + originY + "%" }),
-        left: Math.min(Math.max(x, 0), width - popup.width) - parent.x,
+        left: Math.max(HORIZONTAL_PADDING, Math.min(x, width - HORIZONTAL_PADDING - popup.width)) - parent.x,
         top: viewport ? viewport.bottom - viewport.height : resized ?
           resized.inset - (resized.edge === "bottom" ? resized.height : 0) : top - parent.y,
         ...((viewport || resized) && { height: viewport?.height ?? resized?.height }),
@@ -277,7 +327,7 @@ export function useNativeSelectAlignment(
     return () => {
       current = false;
     };
-  }, [active, height, keyboardOpen, left, opacity, open, positioner, rtl, selected, store, top, topInset, trigger, width]);
+  }, [active, height, keyboardOpen, left, opacity, open, positioner, rtl, selected, setControlledActive, store, top, topInset, trigger, width]);
 
   if (!active || !offset) return null;
   const { popupOrigin, ...placement } = offset;

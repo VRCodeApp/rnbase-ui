@@ -35,7 +35,7 @@ import { NativeSelectPopupOriginContext, useNativeSelectAlignment } from '../uti
     replace("disableAnchorTracking ?? alignItemWithTriggerActive", "disableAnchorTracking");
     replace(
       "const renderedSide = alignItemWithTriggerActive ? 'none' : positioning.side;",
-      `const nativeAlignment = useNativeSelectAlignment(store, alignItemWithTriggerActive, positionerElement, triggerElement, positioning.positionerStyles);
+      `const nativeAlignment = useNativeSelectAlignment(store, alignItemWithTriggerActive, positionerElement, triggerElement, positioning.positionerStyles, setControlledAlignItemWithTrigger);
   React.useImperativeHandle(store.context.alignItemWithTriggerActiveRef, () => nativeAlignment !== null);
   const renderedSide = nativeAlignment ? 'none' : positioning.side;`,
     );

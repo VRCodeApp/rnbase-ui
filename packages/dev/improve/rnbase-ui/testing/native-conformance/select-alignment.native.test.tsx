@@ -788,8 +788,8 @@ describe("<Select.Popup /> native viewport margin", () => {
   it.each([
     // The selected item is far down the list, so alignment would put the popup above the window.
     { edge: "top", triggerY: 120, selected: "opt-30" },
-    // The trigger is near the bottom, so alignment would put the popup below the window.
-    { edge: "bottom", triggerY: 1290, selected: "opt-0" },
+    // The trigger is low, so the whole popup would run past the bottom of the window.
+    { edge: "bottom", triggerY: 1200, selected: "opt-0" },
   ])("keeps a margin from the $edge of the window", async ({ edge, triggerY, selected }) => {
     const geometry: Geometry = {
       trigger: [32, triggerY, 160, 36],
@@ -812,6 +812,65 @@ describe("<Select.Popup /> native viewport margin", () => {
     await waitFor(() => {
       expect(StyleSheet.flatten(node("positioner").props.style).top).toBe(expected);
     });
+  });
+});
+
+describe("<Select.Popup /> native alignment fallback", () => {
+  const windowSize = () => require("react-native").Dimensions.get("window");
+  async function openAt(trigger: readonly [number, number], selected = 0, width = 172) {
+    const [x, y] = trigger;
+    const geometry: Geometry = {
+      trigger: [x, y, 160, 36],
+      value: [x, y + 9, 72, 18],
+      positioner: [32, 156, width, 400],
+      options: Array.from({ length: 40 }, (_, index) => ({
+        value: `opt-${index}`,
+        label: `opt-${index}`,
+        text: [44, 156 + index * 10, 68, 10] as const,
+      })),
+    };
+    const { user } = await renderSelectKeyboardFixture(
+      renderFixture,
+      <Dimensions geometry={geometry} defaultValue={`opt-${selected}`} />,
+    );
+    await openWithMouse(user);
+  }
+
+  it.each([
+    { where: "within 20 points of the top", y: () => 19, side: "bottom", selected: 0 },
+    { where: "20 points from the top", y: () => 20, side: "none", selected: 0 },
+    // Upstream measures this edge from the window less both 10-point margins.
+    {
+      where: "past the bottom threshold",
+      y: () => windowSize().height - 75,
+      side: "top",
+      selected: 39,
+    },
+    {
+      where: "at the bottom threshold",
+      y: () => windowSize().height - 76,
+      side: "none",
+      selected: 39,
+    },
+    // The selected first item leaves under 100 points below the aligned popup top.
+    {
+      where: "with under 100 points of room",
+      y: () => windowSize().height - 110,
+      side: "top",
+      selected: 0,
+    },
+  ])("positions a trigger $where on side $side", async ({ y, side, selected }) => {
+    await openAt([32, y()], selected);
+    await waitFor(() => expect(node("positioner")).toHaveProp("data-side", side));
+  });
+
+  it.each([
+    { edge: "left", x: () => 0, left: () => 5 },
+    { edge: "right", x: () => windowSize().width - 20, left: () => windowSize().width - 5 - 172 },
+  ])("keeps 5 points from the $edge of the window", async ({ x, left }) => {
+    await openAt([x(), 400]);
+    await waitFor(() => expect(node("positioner")).toHaveProp("data-side", "none"));
+    expect(StyleSheet.flatten(node("positioner").props.style).left).toBe(left() - parentX);
   });
 });
 
