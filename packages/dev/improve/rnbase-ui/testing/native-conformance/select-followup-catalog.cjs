@@ -774,7 +774,7 @@ for (const [title, line, scene] of [
       note: "Rests on the measured page offset on Android and iPhone, not on document scroll-lock styles.",
       ios: {
         status: "passed",
-        receipt: "../device/combobox-ios-page-pan/select/observations.json",
+        receipt: "../device/select-ios-page-scroll/repair/trigger-observations.json",
       },
     },
   });
