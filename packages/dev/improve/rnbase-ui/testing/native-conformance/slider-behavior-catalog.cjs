@@ -711,7 +711,7 @@ const behaviorResiduals = [
   ...residual(
     thumbPath,
     [thumbStacking],
-    "Checks relative native stacking during focus and the retained zIndex after blur. On an installed Android app, range thumbs with equal values fail the Tab sequence: raising the first thumb reorders the native views and the second Tab skips the other thumb (testing/device/slider-android, thumb_666). Browser-specific z-index values remain.",
+    "Checks relative native stacking during focus and the retained zIndex after blur. Browser-specific z-index values and Tab traversal remain platform checks.",
   ),
   ...residual(
     indicatorPath,
@@ -846,6 +846,7 @@ const nativeContracts = {
     "Slider native focus › validates only the accepted controlled single value when focus leaves": 1,
     "Slider native focus › controlled range blur › validates the latest controlled value only after leaving, even after a canceled change": 1,
     "Slider native focus › controlled range blur › discards an in-flight blur when disabled and validates a later exit after reenabling": 1,
+    "<Slider.Thumb /> › stacking order › raises the last used thumb without reordering Android views": 1,
   },
 };
 

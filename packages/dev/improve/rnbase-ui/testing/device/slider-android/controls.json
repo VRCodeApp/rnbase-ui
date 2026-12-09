@@ -173,5 +173,27 @@
         "event.stopPropagation();\n            elementProps.onFocus?.(event);\n            root.handleInputChange(next"
       ]
     ]
+  },
+  "no-last-used-stack": {
+    "host": "stock",
+    "cases": ["thumb_666"],
+    "edits": [
+      [
+        "slider/thumb/SliderThumb.native.js",
+        "elevation: 1, shadowColor",
+        "elevation: 0, shadowColor"
+      ]
+    ]
+  },
+  "zindex-reorders-tab": {
+    "host": "stock",
+    "cases": ["thumb_666"],
+    "edits": [
+      [
+        "slider/thumb/SliderThumb.native.js",
+        "{ elevation: 1, shadowColor: \"transparent\" }",
+        "{ zIndex: 1 }"
+      ]
+    ]
   }
 }

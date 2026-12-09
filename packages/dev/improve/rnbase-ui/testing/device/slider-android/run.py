@@ -317,9 +317,14 @@ class Replay(keys.Replay):
             self.expect_focus(focus)
             colours.append(self.on_top("stack_" + focus))
             require(colours[-1] == expected, f"With focus on {focus} the top thumb is {colours[-1]}")
-        z = {name: self.state("z-" + name)["z"] for name in ("thumb", "thumb-1")}
-        require(z["thumb"] is None and z["thumb-1"] == 1, f"z {z}")
-        return {"focus": ["thumb", "thumb-1", "outside"], "onTop": colours, "zIndex": z}
+        # Shift+Tab walks back through the same thumbs, in the same order.
+        back = []
+        for focus in ("thumb-1", "thumb"):
+            self.shift_tab()
+            self.expect_focus(focus)
+            back.append(focus)
+        require(self.on_top("stack_back") == "red", "The first thumb is not on top")
+        return {"focus": ["thumb", "thumb-1", "outside"], "onTop": colours, "back": back}
 
     def on_top(self, name):
         """The colour drawn where the two thumbs overlap, beside the focus outline."""
@@ -337,9 +342,7 @@ class Replay(keys.Replay):
 
 
 STOCK = ["root_3462", "root_3476", "root_3492", "root_3511", "root_287", "root_866", "root_1061", "root_1765",
-         "root_146", "control_258"]
-# Fails: raising the last used thumb reorders overlapping thumbs, and Tab then skips the second one.
-KNOWN_FAILING = ["thumb_666"]
+         "root_146", "control_258", "thumb_666"]
 POINTER = ["root_990", "root_1780", "root_1959", "root_2119", "root_2181", "root_1734", "thumb_300"]
 
 if __name__ == "__main__":
@@ -350,7 +353,7 @@ if __name__ == "__main__":
         parser.add_argument("--" + flag, type=Path, required=True)
     parser.add_argument("--port", type=int, required=True)
     parser.add_argument("--host", choices=("stock", "pointer"), required=True)
-    parser.add_argument("cases", nargs="*", choices=[[], *STOCK, *POINTER, *KNOWN_FAILING])
+    parser.add_argument("cases", nargs="*", choices=[[], *STOCK, *POINTER])
     args = parser.parse_args()
     args.evidence.mkdir(parents=True, exist_ok=True)
     replay, report, failed = Replay(args), {}, False
@@ -360,8 +363,8 @@ if __name__ == "__main__":
             report[name] = {"status": "passed", **getattr(replay, name)()}
         except (AssertionError, KeyError, IndexError) as error:
             report[name], failed = {"status": "failed", "error": repr(error)}, True
-        if "served" not in report:
+        print(name, report[name]["status"], report[name].get("error", "")[:600], flush=True)
+        if "served" not in report and replay.d.events("ready"):
             report["served"] = replay.served()
         (args.evidence / f"{args.host}.json").write_text(json.dumps(report, indent=1) + "\n")
-        print(name, report[name]["status"], report[name].get("error", "")[:600], flush=True)
     raise SystemExit(failed)

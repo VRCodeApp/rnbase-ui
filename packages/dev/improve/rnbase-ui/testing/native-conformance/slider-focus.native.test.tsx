@@ -1,6 +1,6 @@
 import * as React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { StyleSheet, type View } from "react-native";
+import { Platform, StyleSheet, type View } from "react-native";
 import { Button } from "@rnbase-ui/react/button";
 import { Field } from "@rnbase-ui/react/field";
 import { Form } from "@rnbase-ui/react/form";
@@ -98,6 +98,36 @@ describe("<Slider.Thumb />", () => {
       await sendFocus("blur", "second");
       expect(zIndex("second")).toBe(1);
       expect(zIndex("first")).toBeUndefined();
+    });
+
+    it("raises the last used thumb without reordering Android views", async () => {
+      const platform = jest.replaceProperty(Platform, "OS", "android");
+      try {
+        await render(
+          <Slider.Root defaultValue={[20, 20]}>
+            <Slider.Control>
+              <Slider.Thumb testID="first" />
+              <Slider.Thumb testID="second" />
+            </Slider.Control>
+          </Slider.Root>,
+        );
+        const style = (testID: string) =>
+          StyleSheet.flatten(screen.getByTestId(testID).props.style);
+        await sendFocus("focus", "first");
+        expect(style("first")).toMatchObject({ elevation: 1, shadowColor: "transparent" });
+        expect(style("first").zIndex).toBeUndefined();
+        expect(style("second").elevation).toBeUndefined();
+        await sendFocus("blur", "first");
+        await sendFocus("focus", "second");
+        expect(style("second")).toMatchObject({ elevation: 1 });
+        expect(style("first").elevation).toBeUndefined();
+        expect(style("second").zIndex).toBeUndefined();
+        await sendFocus("blur", "second");
+        expect(style("second")).toMatchObject({ elevation: 1 });
+        expect(style("first").elevation).toBeUndefined();
+      } finally {
+        platform.restore();
+      }
     });
   });
 });

@@ -3225,6 +3225,12 @@ const installedSliderRows = [
     300,
     "thumb_300",
   ],
+  [
+    "slider/thumb/SliderThumb.test.tsx",
+    "<Slider.Thumb /> › stacking order › keeps the most recently active thumb on top after focus moves away",
+    666,
+    "thumb_666",
+  ],
 ];
 const installedSlider = new Map(
   installedSliderRows.map(([file, title, line, scene]) => [

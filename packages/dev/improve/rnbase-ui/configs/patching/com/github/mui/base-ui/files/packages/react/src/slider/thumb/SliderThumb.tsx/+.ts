@@ -14,7 +14,8 @@ export default definePatch({
       );
       module.replace(
         "import from @base-ui/utils/shadowDom",
-        `import type { View, ViewStyle } from "react-native";
+        `import { Platform } from "react-native";
+import type { View, ViewStyle } from "react-native";
 
 import { useCompositeListItem } from "../../internals/composite/list/useCompositeListItem";
 
@@ -245,7 +246,13 @@ const thumbStyle: ViewStyle = {
             { translateY: -size.height / 2 },
           ],
         }),
-    zIndex: root.lastUsedThumbIndex === index ? 1 : undefined,
+    // Android orders focus by child order, and Fabric reorders children by zIndex. Overlapping
+    // thumbs would then lose their Tab order, so raise the last used thumb with an invisible elevation.
+    ...(Platform.OS === "android"
+      ? root.lastUsedThumbIndex === index
+        ? { elevation: 1, shadowColor: "transparent" }
+        : {}
+      : { zIndex: root.lastUsedThumbIndex === index ? 1 : undefined }),
   };
 
 function stepValue(amount: number, offset: number) {

@@ -25,8 +25,8 @@ The `pointer` host is the same app built with `dispatchPointerEvents`. `controls
 - Contacts are injected into the emulator. No physical finger, stylus or mouse was used, and nothing here ran on iOS.
 - `root_1959`, `root_990`, `root_1780`, `root_2119`, `root_2181`, `root_1734` and `thumb_300` ran on the `pointer` host only.
 
-## Known failure
+## Stacking
 
-`thumb_666` fails and is not part of the default run. Two range thumbs with the same value overlap. Focusing the first raises its `zIndex`, Fabric reorders the native views, and the second Tab moves past the other thumb to the next control.
+Overlapping range thumbs keep their Tab order. On Android the last used thumb is raised with an invisible `elevation` (a transparent shadow). Raising it with `zIndex` made Fabric reorder the native views, which sent the second Tab past the other thumb and took focus away from a focused thumb. `thumb_666` checks the Tab and Shift+Tab sequence and reads the colour at the overlap of a red and a blue thumb from a screenshot. Its control sets the elevation to 0.
 
-Related: changing `zIndex` while a thumb is focused can take focus away from it. Upstream's `zIndex` values (2 for the active thumb, 1 for the last used) were tried and reverted, because `root_1780` and `thumb_300` then lost focus. In `root_2119` the same reorder moves focus to the swapped thumb even without the explicit focus request, so its control breaks both.
+`root_2119` passes partly because the swapped thumb takes focus; its control breaks both the explicit focus request and the active index.
