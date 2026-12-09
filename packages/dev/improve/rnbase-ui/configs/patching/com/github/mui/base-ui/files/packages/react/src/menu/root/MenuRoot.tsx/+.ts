@@ -98,11 +98,9 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
     if (focusedItemRef.current === item && !isMouseInNativeMenuSubmenu(item)) {
       const list = hasNativeHardwareMenu ? store.select('listElement') : null;
       const target = list ?? store.context.popupRef.current;
-      // A plain List is a negative Tab stop with its own explicit focus command.
-      // A ScrollView or Popup takes focus through the portal's registered tag.
-      if (list && !('getNativeScrollRef' in list)) {
-        list.focus();
-      } else if (!focusNativeHardwareMenuTarget(target, nativeHardwareMenuTag(item))) {
+      // A plain List registers its own negative Tab stop. A ScrollView or Popup takes
+      // focus through the portal's registered tag. Both move only the item's focus.
+      if (!focusNativeHardwareMenuTarget(target, nativeHardwareMenuTag(item))) {
         target?.focus();
       }
     }

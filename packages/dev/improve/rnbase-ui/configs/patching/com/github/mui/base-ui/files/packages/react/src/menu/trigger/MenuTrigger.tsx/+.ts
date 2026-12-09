@@ -199,6 +199,7 @@ const inactiveTriggerStore = createNullMenuStore();`,
     after(
       prop("mouseOnly", "true"),
       `, cancelOpenOnDroppedClose: true,
+        crossesGap: true,
         preserveHoverOwnerOnHandoff: true,
         reopenWhileEnding: true,
         onHoverReenter() {

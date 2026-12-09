@@ -422,6 +422,8 @@ export type FloatingFocusManagerProps = Omit<
   restorePreviousTrigger?: boolean | undefined;
   restoreItemTrigger?: boolean | undefined;
   restoreProgrammaticKeyboardClose?: boolean | undefined;
+  /** Returns focus to the reference View through Android's scope after Escape. */
+  restoreEscapeReference?: boolean | undefined;
   preserveFocusOnFocusOut?: boolean | undefined;
   restoreFocusOnTabClose?: boolean | undefined;
   retainedEscapeStore?: RetainedEscapeStore | undefined;
@@ -662,6 +664,7 @@ function useNativeFocusBoundary(
   restorePreviousTrigger = false,
   restoreItemTrigger = false,
   restoreProgrammaticKeyboardClose = false,
+  restoreEscapeReference = false,
   preserveFocusOnFocusOut = false,
   restoreFocusOnTabClose = false,
   retainedEscapeStore,
@@ -1021,9 +1024,12 @@ const restore = useStableCallback(
           }
         }
         // A private modal can close programmatically. A kept-mounted nonmodal can
-        // close through Escape. Their reference Views need scoped focus on stock Android.
-        const privateReferenceReturn = Platform.OS === "android" && store instanceof FloatingRootStore &&
-          (wasModal.current || closingFromEscape.current) && (option === undefined || option === true) && target === reference &&
+        // close through Escape, as can a Popover. Their reference Views need scoped focus
+        // on stock Android, where imperative View focus is off.
+        const privateReferenceReturn = Platform.OS === "android" &&
+          ((store instanceof FloatingRootStore && (wasModal.current || closingFromEscape.current)) ||
+            (restoreEscapeReference && closingFromEscape.current)) &&
+          (option === undefined || option === true) && target === reference &&
           typeof (target as React.ComponentRef<typeof TextInput>).clear !== "function";
         if (explicitReturnFocus === false || privateReferenceReturn) {
           const focused = getNativeFocusTarget(currentInput ?? focusScope?.current.focused);

@@ -2,7 +2,7 @@
   {
     "line": 1506,
     "title": "keeps the menu and dialog open when pressing Shift+Tab inside a nested dialog",
-    "remaining": "An installed Android Fabric replay (device/menu-installed-android) opens the Dialog from the menu item, focuses its button, presses Shift+Tab and keeps both popups mounted without a close request. Focus is then on no identified view: Tab inside an installed modal Dialog escapes it, a Dialog fault that Menu does not own. iOS stays open and was not replayed: iOS 27.2 gives stock Views no keyboard focus without a React Native flag (device/dialog-ios-trap-tab/README.md), and an iPhone has no hovering mouse."
+    "remaining": "An installed Android Fabric replay (device/menu-installed-android) opens the Dialog from the menu item, focuses its button, presses Shift+Tab and keeps both popups mounted without a close request. Focus stays on the Dialog button. No deliberately broken package fails that check: a package without the Dialog's Tab trap also keeps both popups mounted. iOS stays open and was not replayed: iOS 27.2 gives stock Views no keyboard focus without a React Native flag (device/dialog-ios-trap-tab/README.md), and an iPhone has no hovering mouse."
   },
   {
     "line": 1575,

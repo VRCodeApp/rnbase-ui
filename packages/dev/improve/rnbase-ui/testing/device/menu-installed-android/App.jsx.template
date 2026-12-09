@@ -390,6 +390,115 @@ function MenuInPopover() {
   );
 }
 
+function MenuWithPopover() {
+  const positioner = React.useRef(null);
+  return (
+    <Menu.Root onOpenChange={change("menu")}>
+      <MenuOpenChangeLog positioner={positioner} />
+      <Menu.Trigger {...part("menu-trigger", buttonStyle)}><Text>Menu</Text></Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner ref={positioner} testID="menu-positioner">
+          <Menu.Popup testID="menu-popup" style={popupStyle}>
+            <Popover.Root onOpenChange={change("popover")}>
+              <Popover.Trigger {...part("popover-trigger", buttonStyle)}><Text>Popover</Text></Popover.Trigger>
+              <Popover.Portal>
+                <Popover.Positioner testID="popover-positioner" side="right">
+                  <Popover.Popup testID="popover-popup" style={popupStyle}>
+                    <Pressable testID="Inside" style={buttonStyle}><Text>Inside</Text></Pressable>
+                  </Popover.Popup>
+                </Popover.Positioner>
+              </Popover.Portal>
+            </Popover.Root>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  );
+}
+
+function HoverGap() {
+  return (
+    <Menu.Root modal={false} onOpenChange={change("root")}>
+      <Menu.Trigger {...part("trigger", buttonStyle)} {...pointerProbe("trigger")} openOnHover delay={0}>
+        <Text>Open</Text>
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner testID="positioner" sideOffset={24}>
+          <Menu.Popup testID="popup" style={popupStyle}>
+            <Menu.Item {...part("item-1")} {...pointerProbe("item-1")}><Text>One</Text></Menu.Item>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  );
+}
+
+// The pinned filterable popup conformance menu. The controlled modes change the prop on
+// a timer, so no extra contact moves native focus.
+function FilterConformance({ mode }) {
+  const [open, setOpen] = React.useState(false);
+  const timers = React.useRef([]);
+  const scripted = React.useRef(false);
+  const later = (delay, run) => timers.current.push(setTimeout(run, delay));
+  React.useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const prop = (next) => () => { log("script", { id: next ? "open-prop" : "close-prop" }); setOpen(next); };
+  const onOpenChange = (next, details) => {
+    change("root")(next, details);
+    if (mode === "ignored") {
+      later(1500, prop(true));
+      return;
+    }
+    setOpen(next);
+    if (mode === "reopen" && next && !scripted.current) {
+      scripted.current = true;
+      later(4000, prop(false));
+      later(9000, prop(true));
+    }
+  };
+  return (
+    <Menu.FilterProvider>
+      <Menu.Root open={open} onOpenChange={onOpenChange}>
+        <Menu.Trigger {...part("trigger", buttonStyle)}><Text>Letters</Text></Menu.Trigger>
+        <Popup id="menu">
+          <Menu.Input {...input("parent-input")} />
+          <Menu.List>
+            <Item id="Alpha" />
+            <Item id="Beta" />
+          </Menu.List>
+        </Popup>
+      </Menu.Root>
+    </Menu.FilterProvider>
+  );
+}
+
+function FilterTabOut() {
+  return (
+    <View>
+      <TextInput testID="before" accessibilityLabel="before" showSoftInputOnFocus={false} style={buttonStyle} />
+      <Menu.FilterProvider>
+        <Menu.Root modal={false} onOpenChange={change("root")}>
+          <Menu.Trigger {...part("trigger", buttonStyle)}><Text>Actions</Text></Menu.Trigger>
+          <Popup id="menu">
+            <Menu.Input {...input("parent-input")} />
+            <Menu.List>
+              <Menu.FilterProvider>
+                <Menu.SubmenuRoot onOpenChange={change("submenu")}>
+                  <Menu.SubmenuTrigger openOnHover={false} {...part("more")}><Text>Share</Text></Menu.SubmenuTrigger>
+                  <Popup id="submenu">
+                    <Menu.Input {...input("child-input")} />
+                    <Menu.List><Item id="Email" /></Menu.List>
+                  </Popup>
+                </Menu.SubmenuRoot>
+              </Menu.FilterProvider>
+            </Menu.List>
+          </Popup>
+        </Menu.Root>
+      </Menu.FilterProvider>
+      <TextInput testID="after" accessibilityLabel="after" showSoftInputOnFocus={false} style={[buttonStyle, { marginTop: 220 }]} />
+    </View>
+  );
+}
+
 function MenubarScene({ arrangement }) {
   const [handle] = React.useState(() => Menu.createHandle());
   const detached = arrangement === "detached";
@@ -586,6 +695,12 @@ const scenes = {
   "open-touch": () => <FilterOpenMethod />,
   "keepmounted-submenu": () => <KeepMountedSubmenu />,
   "pos-in-popover": () => <MenuInPopover />,
+  "pos-with-popover": () => <MenuWithPopover />,
+  "hover-gap": () => <HoverGap />,
+  "fc-open": () => <FilterConformance mode="open" />,
+  "fc-ignored": () => <FilterConformance mode="ignored" />,
+  "fc-reopen": () => <FilterConformance mode="reopen" />,
+  "fc-tab": () => <FilterTabOut />,
   "menubar-contained": () => <MenubarScene arrangement="contained" />,
   "menubar-detached": () => <MenubarScene arrangement="detached" />,
   "menubar-multiple": () => <MenubarScene arrangement="multiple" />,
@@ -634,9 +749,9 @@ export default function App() {
         ) : (
           <ScrollView contentContainerStyle={{ flexDirection: "row", flexWrap: "wrap" }}>
             {Object.keys(scenes).map((name) => (
-              <Pressable key={name} testID={"scene-" + name} focusable={false} style={{ width: "50%", height: 40 }}
+              <Pressable key={name} testID={"scene-" + name} focusable={false} style={{ width: "33%", height: 32 }}
                 onPress={() => { seen = new Map(); setScene(name); }}>
-                <Text>{name}</Text>
+                <Text numberOfLines={1} style={{ fontSize: 11 }}>{name}</Text>
               </Pressable>
             ))}
           </ScrollView>

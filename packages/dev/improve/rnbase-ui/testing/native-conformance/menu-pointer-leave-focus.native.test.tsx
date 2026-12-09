@@ -13,7 +13,11 @@ import { Menu } from "@rnbase-ui/react/menu";
 import { render, screen, waitFor } from "@testing-library/react-native";
 import { View } from "react-native";
 
-async function hoverItem() {
+async function hoverItem(inList = false) {
+  const Items = inList ? Menu.List : React.Fragment;
+  const listProps = inList
+    ? { testID: "list", "data-test-menu-host": "list", ref: observeMenuHost("list") }
+    : {};
   await renderMenuKeyboard(
     render,
     <View>
@@ -24,9 +28,11 @@ async function hoverItem() {
         <Menu.Portal>
           <Menu.Positioner data-test-collection-positioner="">
             <Menu.Popup testID="popup" data-test-menu-host="popup" ref={observeMenuHost("popup")}>
-              <Menu.Item testID="item" data-test-menu-host="item" ref={observeMenuHost("item")}>
-                Item
-              </Menu.Item>
+              <Items {...listProps}>
+                <Menu.Item testID="item" data-test-menu-host="item" ref={observeMenuHost("item")}>
+                  Item
+                </Menu.Item>
+              </Items>
             </Menu.Popup>
           </Menu.Positioner>
         </Menu.Portal>
@@ -47,9 +53,12 @@ async function hoverItem() {
   return item;
 }
 
-describe("native Menu item pointerLeave focus", () => {
+describe.each([
+  ["popup", false],
+  ["Menu.List", true],
+])("native Menu item pointerLeave focus in a %s", (_, inList) => {
   it("keeps focus that moved on before the item heard its blur", async () => {
-    const item = await hoverItem();
+    const item = await hoverItem(inList);
     const elsewhere = screen.getByTestId("elsewhere", { includeHiddenElements: true });
 
     // Android focuses a nested Dialog before JavaScript receives the item's blur.
@@ -60,12 +69,12 @@ describe("native Menu item pointerLeave focus", () => {
     expectMenuFocus(elsewhere, false);
   });
 
-  it("returns the focus the leaving item still holds to the popup", async () => {
-    const item = await hoverItem();
+  it("returns the focus the leaving item still holds to its container", async () => {
+    const item = await hoverItem(inList);
 
     await sendMenuPointer(item, "pointerLeave");
     await waitMenuFrame();
 
-    await waitFor(() => expectMenuFocus(screen.getByTestId("popup"), false));
+    await waitFor(() => expectMenuFocus(screen.getByTestId(inList ? "list" : "popup"), false));
   });
 });

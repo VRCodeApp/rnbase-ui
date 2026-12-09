@@ -31,9 +31,15 @@ The host sets `ReactFeatureFlags.dispatchPointerEvents`. Hover and secondary-but
 | MenuFilterRoot 4779               | A canceled opening requested once and showed no popup.                                                                              |
 | MenuFilterRoot 5459, 5520         | A mouse returning to the submenu trigger focused the parent editor and restored its highlight.                                      |
 | MenuFilterRoot.scoping 1063, 1173 | A menu opened by hover or by touch left the outside editor in the accessibility tree.                                               |
-| MenuRoot 1506, 1575, 1638         | Both popups stayed mounted, and focus stayed in the nested Dialog after the mouse left. These stay partial.                         |
+| MenuRoot 1506, 1575, 1638         | Both popups stayed mounted, and focus stayed in the nested Dialog. 1506 and 1638 stay partial.                                      |
+| MenuPositioner 821                | Escape closed the nested Popover and focused its trigger. The next Escape closed the menu with the second `nodeOpenChange`.         |
+| MenuRoot 214                      | The mouse took longer than 40 ms to cross a 24 point gap, and the hover-opened menu stayed open.                                    |
+| MenuFilterRoot 1347               | Tab from the click-opened submenu editor focused the field after the menu and closed both popups.                                   |
+| Filterable popup conformance      | Only a mouse open focused the editor. A controlled open after an ignored or earlier keyboard open highlighted no item.              |
 
-The mouse rows use the non-Mac activation policy, which is Android's. Of the menubar declarations only 398 was measured. Nothing here covers iOS.
+The mouse rows use the non-Mac activation policy, which is Android's. Of the menubar declarations only 398 was measured.
+
+`ref.focus()` does nothing on a filterable `Menu.List` or its items in this app, so the list focus conformance cases and MenuList 63 were not replayed. Nothing here covers iOS.
 
 ## Faults found and fixed
 
@@ -45,18 +51,16 @@ The mouse rows use the non-Mac activation policy, which is Android's. Of the men
 - Fabric could run the context popup's focus command before mounting the popup, so the popup never took focus.
 - A menu item's late pointer leave pulled focus back to the menu after it had moved into a Dialog that the item opened.
 - A hover-opened menu highlighted and focused its first item. Upstream focuses the popup and highlights nothing.
+- Escape closed a Popover without returning focus to its trigger.
+- A hover-opened menu closed when the mouse took more than 40 ms to cross the gap to its popup.
 
-The recorded packages are the sources of `f4b7e888`. Every control under `controls` ran on a host whose autolinked native project is the replay app itself. Parent packages and packages with one deliberate break each fail their cases. After copying a host project, delete `android/build/generated/autolinking` before building, or Gradle keeps compiling the original project's native sources.
+The recorded packages are the sources of the commit that adds this receipt. Controls named after `f4b7e888` ran against that earlier package. Every control under `controls` ran on a host whose autolinked native project is the replay app itself. Parent packages and packages with one deliberate break each fail their cases. After copying a host project, delete `android/build/generated/autolinking` before building, or Gradle keeps compiling the original project's native sources.
 
-## Open fault
+## Limits and open faults
 
-Three faults found here are open.
+A leave that lands in the gap toward a hover popup allows the slowest crossing upstream's safe polygon accepts, 0.1 point per millisecond up to 500 ms. A pointer resting in the gap longer than that closes the menu, where upstream keeps it open.
 
-On the installed app, Tab or Shift+Tab inside a modal Dialog moves focus to its full-screen backdrop and then outside the Dialog. A plain Dialog does this on `98d868e3` too. From a Dialog opened by a menu item, a second press reaches a menu item and closes the menu.
-
-Escape closes a Popover without returning focus to its trigger, which keeps MenuPositioner 821 partial.
-
-A mouse that takes more than 40 ms to cross a 24 point gap between a hover trigger and its popup closes the menu, which keeps MenuRoot 214 partial.
+A modal Popover opened from the keyboard leaves focus outside the popup, so Escape cannot close it. That fault is open.
 
 ## Replay
 

@@ -146,3 +146,19 @@ it("gives a parent's hardware Escape to the open popover nested in it, then to t
   await escape();
   expect(changes(parent)).toEqual([[false, "escape-key"]]);
 });
+
+// Stock Android ignores View.focus(), so the trigger gets focus back only through the scope.
+it("returns focus to the trigger through the scope when Escape closes the popup", async () => {
+  await openWithMouse();
+  const trigger = nativePublicHost(screen.getByTestId("trigger", { includeHiddenElements: true }));
+  mockFocusPopupView.mockClear();
+  await nativeBubble(screen.getByTestId("popup"), "onKeyDown", {
+    key: "Escape",
+    nativeEvent: { key: "Escape" },
+  });
+  await waitFor(() =>
+    expect(mockFocusPopupView.mock.calls.map(([, tag]) => tag)).toContain(
+      findNodeHandle(trigger as never),
+    ),
+  );
+});

@@ -7,6 +7,7 @@ import {
   renderMenuKeyboard,
   sendMenuPointer,
 } from "#menu-keyboard-fixture";
+import { measureNativeFixture } from "#overlay-fixture";
 import { Menu } from "@rnbase-ui/react/menu";
 import { act, render, screen } from "@testing-library/react-native";
 import { findNodeHandle, StyleSheet, View } from "react-native";
@@ -19,6 +20,69 @@ async function advanceTime(ms: number) {
 
 describe("<Menu.Root />", () => {
   describe("hover opening", () => {
+    // A 24 point gap takes up to 240 ms at the slowest speed upstream's safe polygon accepts.
+    it.each([
+      ["into the gap waits for a slow crossing", 1, 200, true],
+      ["into the gap closes after the slowest crossing", 1, 300, false],
+      ["away from the popup closes at once", -80, 60, false],
+    ])("a leave %s", async (_, offset, elapsed, open) => {
+      jest.useFakeTimers({ doNotFake: ["setInterval", "clearInterval"] });
+      try {
+        await renderMenuKeyboard(
+          render,
+          <Menu.Root modal={false}>
+            <Menu.Trigger
+              testID="trigger"
+              data-test-menu-host="trigger"
+              ref={observeMenuHost("trigger")}
+              openOnHover
+              delay={0}
+            >
+              Open
+            </Menu.Trigger>
+            <Menu.Portal>
+              <Menu.Positioner
+                testID="positioner"
+                data-test-collection-positioner=""
+                side="bottom"
+                sideOffset={24}
+              >
+                <Menu.Popup testID="popup">
+                  <Menu.Item style={{ width: 160 }}>One</Menu.Item>
+                </Menu.Popup>
+              </Menu.Positioner>
+            </Menu.Portal>
+          </Menu.Root>,
+          { observeContainment: true },
+        );
+        const trigger = screen.getByTestId("trigger");
+        await hoverMenuPointer(trigger);
+        await advanceTime(32);
+        const [left, top, width, height] = await new Promise<[number, number, number, number]>(
+          (resolve) => {
+            menuCallbackHost(trigger).measureInWindow((...rect) => resolve(rect));
+          },
+        );
+        const position = StyleSheet.flatten(screen.getByTestId("positioner").props.style);
+        const positionerLeft = Number(position.left);
+        // The renderer does not lay out, so the positioner reports its committed placement.
+        measureNativeFixture(screen.getByTestId("positioner"), () => ({
+          x: positionerLeft,
+          y: Number(position.top),
+          width: 160,
+          height: 40,
+        }));
+        await sendMenuPointer(trigger, "pointerLeave", {
+          pageX: Math.max(left, positionerLeft) + Math.min(width, 20) / 2,
+          pageY: top + height + offset,
+        });
+        await advanceTime(elapsed);
+        expect(screen.queryByTestId("popup") != null).toBe(open);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
     it("stays open while the pointer crosses the gap from the trigger to the popup", async () => {
       const crossing = jest.fn();
       jest.useFakeTimers({ doNotFake: ["setInterval", "clearInterval"] });

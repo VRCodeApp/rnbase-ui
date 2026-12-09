@@ -78,6 +78,7 @@ export default definePatch({
     );
     removeProperty(prop("handleClose", "safePolygon($$$ARGS)"));
     after(prop("stickIfOpen", "openOnHover"), ", triggerElementRef");
+    after(prop("mouseOnly", "true"), ", crossesGap: true");
     return root.commitEdits(edits);
   },
 });

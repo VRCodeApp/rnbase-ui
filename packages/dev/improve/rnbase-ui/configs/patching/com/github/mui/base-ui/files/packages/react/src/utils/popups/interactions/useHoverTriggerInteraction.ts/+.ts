@@ -57,6 +57,29 @@ const hoverHandoffs = new WeakMap<PopupInteractionStore, HoverHandoff>();
 
 const hoverTransitDelay = 40;
 
+// Upstream's safe polygon stops waiting for a pointer slower than 0.1 px/ms.
+const hoverSlowestSpeed = 0.1;
+const hoverLongestTransit = 500;
+
+type NativeRect = { x: number; y: number; width: number; height: number };
+
+// The distance between facing edges when the point lies in the gap between them.
+function hoverGap(pageX: number, pageY: number, trigger: NativeRect, popup: NativeRect) {
+  const right = popup.x + popup.width;
+  const bottom = popup.y + popup.height;
+  const triggerRight = trigger.x + trigger.width;
+  const triggerBottom = trigger.y + trigger.height;
+  if (pageX >= popup.x && pageX <= right) {
+    if (pageY >= triggerBottom && pageY <= popup.y) return popup.y - triggerBottom;
+    if (pageY >= bottom && pageY <= trigger.y) return trigger.y - bottom;
+  }
+  if (pageY >= popup.y && pageY <= bottom) {
+    if (pageX >= triggerRight && pageX <= popup.x) return popup.x - triggerRight;
+    if (pageX >= right && pageX <= trigger.x) return trigger.x - right;
+  }
+  return null;
+}
+
 function reachesPopup(event: PointerEvent, popup: HTMLElement) {
   const target = event.nativeEvent.relatedTarget;
   if (typeof target === "number") {
@@ -80,6 +103,7 @@ function reachesPopup(event: PointerEvent, popup: HTMLElement) {
     tooltip?: { closeOnClick: boolean };
     closeOnInitialLeave?: boolean;
     closeOnHoverOnly?: boolean;
+    crossesGap?: boolean;
     immediateHandoff?: boolean;
     reopenWhileEnding?: boolean;
     onHoverReenter?: () => void;
@@ -102,6 +126,7 @@ function reachesPopup(event: PointerEvent, popup: HTMLElement) {
     tooltip,
     closeOnInitialLeave,
     closeOnHoverOnly,
+    crossesGap,
     immediateHandoff,
     reopenWhileEnding,
     onHoverReenter,
@@ -291,7 +316,26 @@ const onPointerLeave = useStableCallback((event: PointerEvent) => {
         }
       }
       nativeHoverClose.set(store, cancelClose);
+      const leftAt = Date.now();
       closeTimeout.start(Math.max(hoverTransitDelay, closeDelay), close);
+      // No move reaches a view while the pointer crosses empty space, so a leave into
+      // the gap toward the popup waits as long as the slowest crossing upstream accepts.
+      const popup = crossesGap && store.select("positionerElement");
+      const { pageX, pageY } = event.nativeEvent;
+      if (popup && trigger && Number.isFinite(pageX) && Number.isFinite(pageY)) {
+        measureNativeRect(popup, (popupRect) => {
+          if (!popupRect) return;
+          measureNativeRect(trigger, (triggerRect) => {
+            if (!triggerRect || nativeHoverClose.get(store) !== cancelClose) return;
+            const gap = hoverGap(pageX, pageY, triggerRect, popupRect);
+            if (gap == null) return;
+            const transit = Math.min(hoverLongestTransit, gap / hoverSlowestSpeed);
+            if (transit > Math.max(hoverTransitDelay, closeDelay)) {
+              closeTimeout.start(Math.max(0, transit - (Date.now() - leftAt)), close);
+            }
+          });
+        });
+      }
       return;
     }
 

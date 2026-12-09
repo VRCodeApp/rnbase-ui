@@ -140,10 +140,34 @@ const rows = [
     ["menubar-contained", "menubar-detached", "menubar-multiple"],
   ],
   [
+    "menu/root/MenuRoot.test.tsx",
+    214,
+    "<Menu.Root /> › hover opening › stays open while the pointer crosses the gap from the trigger to the popup",
+    ["hover-gap"],
+  ],
+  [
+    "menu/root/MenuRoot.test.tsx",
+    1575,
+    "<Menu.Root /> › when using $name › nested popups › keeps focus in a nested alert dialog popup when the pointer leaves the triggering menu item",
+    ["nested-alert"],
+  ],
+  [
+    "menu/filter-root/MenuFilterRoot.test.tsx",
+    1347,
+    "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › filtering › closes a pointer-opened filterable submenu and moves focus forward when tabbing",
+    ["fc-tab"],
+  ],
+  [
     "menu/positioner/MenuPositioner.test.tsx",
     768,
     "<Menu.Positioner /> › nodeOpenChange across popup families › fires while the positioner is mounted for a menu nested in a popover",
     ["pos-in-popover"],
+  ],
+  [
+    "menu/positioner/MenuPositioner.test.tsx",
+    821,
+    "<Menu.Positioner /> › nodeOpenChange across popup families › fires while the positioner is mounted for a menu with a popover nested in it",
+    ["pos-with-popover"],
   ],
   [
     "menu/root/MenuRoot.test.tsx",
@@ -219,16 +243,41 @@ const rows = [
   ],
 ];
 
+// Shared conformance rows keep their registration's line, so the title picks the row.
+const conformance =
+  "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › filterable popup conformance › ";
+/** @type {[title: string, scenes: string[]][]} */
+const sharedRows = [
+  [
+    "input focus on open › focuses the input only for a mouse open: $pointerType",
+    ["fc-open-mouse", "fc-open-touch", "fc-open-pen"],
+  ],
+  ["does not highlight an item when a controlled open follows a keyboard open", ["fc-reopen"]],
+  [
+    "does not highlight an item when a controlled open follows an ignored keyboard open",
+    ["fc-ignored"],
+  ],
+];
+
+const evidence = (scenes) => ({
+  platform: "android-fabric-api-36",
+  status: "passed",
+  receipt: "../device/menu-installed-android/receipt.json",
+  scenes,
+});
+
+const installedMenuSharedRows = sharedRows.map(([title, scenes]) => ({
+  file: "src/menu/filter-root/MenuFilterRoot.test.tsx",
+  line: 90,
+  title: conformance + title,
+  platformEvidence: evidence(scenes),
+}));
+
 const installedMenuRows = rows.map(([file, line, title, scenes]) => ({
   file: `src/${file}`,
   line,
   title,
-  platformEvidence: {
-    platform: "android-fabric-api-36",
-    status: "passed",
-    receipt: "../device/menu-installed-android/receipt.json",
-    scenes,
-  },
+  platformEvidence: evidence(scenes),
 }));
 
-module.exports = { installedMenuRows };
+module.exports = { installedMenuRows, installedMenuSharedRows };

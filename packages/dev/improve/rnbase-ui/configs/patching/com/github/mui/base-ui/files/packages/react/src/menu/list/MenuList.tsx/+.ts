@@ -23,7 +23,7 @@ export default definePatch({
       `
   useNativeMenuListKeyDown(store, (element.props as React.HTMLAttributes<HTMLElement>).onKeyDown);
   if (listHost === 'rn-scroll-view') return element;
-  return <NativeHardwareViewTarget targetRef={listRef} keys={[]} focusNonTabStop>{element}</NativeHardwareViewTarget>;`,
+  return <NativeHardwareViewTarget targetRef={listRef} keys={[]} focusNonTabStop menuFocus>{element}</NativeHardwareViewTarget>;`,
     );
     edits.push({
       startPos: menuListReturn.range().start.index,

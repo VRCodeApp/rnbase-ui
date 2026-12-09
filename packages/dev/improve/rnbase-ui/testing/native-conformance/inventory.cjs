@@ -23,7 +23,7 @@ const { privatePointerDisposition } = require("#selection-private-pointer");
 const { focusTestHelperDisposition } = require("#selection-focus-test-helpers");
 const { sharedCases, sharedGaps } = require("#shared-selection");
 const { temporalRows } = require("#temporal-cases");
-const { installedMenuRows } = require("#menu-installed-android-catalog");
+const { installedMenuRows, installedMenuSharedRows } = require("#menu-installed-android-catalog");
 const { installedRows: installedComboboxRows } = require("#combobox-keys-cases");
 const { installedRows: installedNumberOtpRows } = require("#number-otp-installed-cases");
 const { installedDialogCompletionRows } = require("#dialog-completion-installed-cases");
@@ -802,9 +802,13 @@ const completedStatus = {
 
 // A later installed replay supersedes a row's residual, which may come from an earlier recording.
 function completeInstalledPartials(rows, completions) {
-  for (const { file, line, platformEvidence } of completions) {
+  for (const { file, line, title, platformEvidence } of completions) {
     const matches = rows.filter(
-      (row) => row.file === file && row.line === line && row.remaining !== undefined,
+      (row) =>
+        row.file === file &&
+        row.line === line &&
+        (title === undefined || row.title === title) &&
+        row.remaining !== undefined,
     );
     if (matches.length !== 1 || !completedStatus[matches[0].status]) {
       throw new Error(`Expected one partial row for ${file}:${line}`);
@@ -872,6 +876,7 @@ function inventory() {
     ...installedDrawerKeyboardGeometryRows,
     ...installedDialogToastRows,
     ...installedScrollAreaTabRows,
+    ...installedMenuSharedRows,
   ]);
   for (const { file, title, nativeFile, nativeTitle, remaining } of familyCases) {
     const matches = rows.filter((row) => row.file === file && row.title === title);

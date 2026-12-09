@@ -261,6 +261,125 @@ class Menus:
         require(node_changes == expected, f"Expected {expected}, got {node_changes}")
         return {"focusBeforeEscape": focus_before, "popoverNodeId": popover_id, "nodeChanges": node_changes}
 
+    def pos_with_popover(self):
+        d = self.d
+        d.click("menu-trigger")
+        self.expect(menu__positioner=True)
+        d.click("popover-trigger")
+        self.expect(popover__popup=True, menu__positioner=True)
+        inside = until(lambda: [f for f in d.focused() if f in ("popover-popup", "Inside")],
+                       "Popover did not take focus before Escape")
+        d.key("ESCAPE")
+        self.expect(popover__popup=False, menu__positioner=True)
+        returned = d.wait_focus("popover-trigger")
+        changes = lambda: [(e["open"], e["parent"], e["positioner"])
+                           for e in d.events() if e["event"] == "node-open-change"]
+        after_popover = changes()
+        require(after_popover == [(True, None, True)], f"Escape on the popover emitted {after_popover}")
+        d.key("ESCAPE")
+        self.expect(menu__positioner=False)
+        after_menu = changes()
+        require(after_menu == [(True, None, True), (False, None, True)], f"Unexpected changes {after_menu}")
+        return {"focusInPopover": inside, "focusAfterFirstEscape": returned, "nodeChanges": after_menu}
+
+    def hover_gap(self):
+        d = self.d
+        d.move("trigger")
+        self.expect(popup=True)
+        time.sleep(0.5)
+        bounds = d.nodes()
+        trigger, item = bounds["trigger"]["bounds"], bounds["item-1"]["bounds"]
+        require(item[1] - trigger[3] >= 20, f"Gap is only {item[1] - trigger[3]} pixels")
+        x = min(trigger[2], item[2]) - 15
+        d.move((x, trigger[3] - 8), pause=0.3)
+        # Rest in the empty space between the two on the way, far longer than 40 ms.
+        for y in range(trigger[3] + 6, item[1], 14):
+            d.send_to((x, y))
+            time.sleep(0.02)
+        d.send_to((x, item[1] + 20))
+        time.sleep(0.8)
+        events = d.events()
+        left = [e for e in events if e["event"] == "pointer-out" and e["id"] == "trigger"][-1]["at"]
+        entered = next((e["at"] for e in events
+                        if e["event"] == "pointer-over" and e["id"] == "item-1" and e["at"] >= left), None)
+        require(entered is not None, f"The pointer never reached the item: {opens(events)}")
+        require(40 < entered - left < 240, f"The crossing took {entered - left} ms")
+        require([c[1] for c in opens(events)] == [True], f"The menu changed {opens(events)}")
+        self.expect(popup=True)
+        return {"gapPx": item[1] - trigger[3], "crossingMs": entered - left, "stillOpen": True}
+
+    # Filterable popup conformance rows.
+
+    def nothing_highlighted(self):
+        events = self.d.events()
+        states = {name: last_state(events, name).get("highlighted") for name in ("Alpha", "Beta")}
+        require(not any(states.values()), f"No item should be highlighted: {states}")
+        return states
+
+    def input_focus_events(self):
+        return [e for e in self.d.events() if e["event"] == "focus" and e["id"] == "parent-input"]
+
+    def filter_open(self, pointer):
+        d = self.d
+        trigger = self.tab_to("trigger")
+        if pointer == "mouse":
+            d.click("trigger")
+        else:
+            x, y = d.center("trigger")
+            source = "touchscreen" if pointer == "touch" else "stylus"
+            d.inputs.append({"tap": "trigger", "source": source})
+            d.adb("shell", "input", source, "tap", str(x), str(y))
+        self.expect(menu=True, parent__input=True)
+        time.sleep(1.5)
+        focused = "parent-input" in d.focused()
+        calls = len(self.input_focus_events())
+        wanted = pointer == "mouse"
+        require(focused is wanted and (calls > 0) is wanted,
+                f"{pointer}: input focused {focused}, {calls} focus calls, focus {d.focused()}")
+        return {"triggerFocus": trigger, "inputFocused": focused, "focusCalls": calls,
+                "highlighted": self.nothing_highlighted()}
+
+    def wait_script(self, name):
+        until(lambda: any(e["event"] == "script" and e["id"] == name for e in self.d.events()),
+              f"The fixture never ran {name}")
+        time.sleep(1)
+
+    def filter_ignored_open(self):
+        d = self.d
+        self.tab_to("trigger")
+        d.key("DPAD_DOWN")
+        self.wait_script("open-prop")
+        self.expect(menu=True, parent__input=True)
+        calls = opens(d.events())
+        require([c[1] for c in calls] == [True], f"Expected one ignored request: {calls}")
+        return {"requests": calls, "highlighted": self.nothing_highlighted()}
+
+    def filter_reopen(self):
+        d = self.d
+        self.tab_to("trigger")
+        d.key("DPAD_DOWN")
+        focus = d.wait_focus("parent-input")
+        self.highlighted("Alpha")
+        self.wait_script("close-prop")
+        closed = "parent-input" not in d.nodes()
+        self.wait_script("open-prop")
+        self.expect(menu=True, parent__input=True)
+        require(closed, "The input should leave with the prop close")
+        return {"focusAfterKey": focus, "firstOpenHighlighted": "Alpha", "inputGone": closed,
+                "highlighted": self.nothing_highlighted()}
+
+    def filter_tab_out(self):
+        d = self.d
+        d.click("trigger")
+        self.expect(menu=True)
+        d.click("more")
+        self.expect(submenu=True)
+        child = d.wait_focus("child-input")
+        d.key("TAB")
+        after = d.wait_focus("after")
+        self.expect(menu=False, submenu=False, parent__input=False)
+        return {"focusBefore": child, "focusAfter": after, "calls": opens(d.events())}
+
     def menubar_focus(self):
         d = self.d
         d.key("TAB")
@@ -662,6 +781,14 @@ CASES = {
     "open-touch": ("open-touch", "not_trapped", ["touch"], ["menu/filter-root/MenuFilterRoot.scoping.test.tsx:1173"]),
     "keepmounted-submenu": ("keepmounted-submenu", "keepmounted_submenu", [], ["menu/root/MenuRoot.test.tsx:4898"]),
     "pos-in-popover": ("pos-in-popover", "pos_in_popover", [], ["menu/positioner/MenuPositioner.test.tsx:768"]),
+    "pos-with-popover": ("pos-with-popover", "pos_with_popover", [], ["menu/positioner/MenuPositioner.test.tsx:821"]),
+    "hover-gap": ("hover-gap", "hover_gap", [], ["menu/root/MenuRoot.test.tsx:214"]),
+    "fc-open-mouse": ("fc-open", "filter_open", ["mouse"], ["menu/filter-root/MenuFilterRoot.test.tsx:90"]),
+    "fc-open-touch": ("fc-open", "filter_open", ["touch"], ["menu/filter-root/MenuFilterRoot.test.tsx:90"]),
+    "fc-open-pen": ("fc-open", "filter_open", ["stylus"], ["menu/filter-root/MenuFilterRoot.test.tsx:90"]),
+    "fc-ignored": ("fc-ignored", "filter_ignored_open", [], ["menu/filter-root/MenuFilterRoot.test.tsx:90"]),
+    "fc-reopen": ("fc-reopen", "filter_reopen", [], ["menu/filter-root/MenuFilterRoot.test.tsx:90"]),
+    "fc-tab": ("fc-tab", "filter_tab_out", [], ["menu/filter-root/MenuFilterRoot.test.tsx:1347"]),
     "menubar-contained": ("menubar-contained", "menubar_focus", [], ["menubar/Menubar.test.tsx:398"]),
     "menubar-detached": ("menubar-detached", "menubar_focus", [], ["menubar/Menubar.test.tsx:398"]),
     "menubar-multiple": ("menubar-multiple", "menubar_focus", [], ["menubar/Menubar.test.tsx:398"]),
