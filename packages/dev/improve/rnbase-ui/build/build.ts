@@ -154,8 +154,9 @@ export async function buildPackage(output = join(publicPackage, "dist")) {
     ]);
     console.log(`Generated @rnbase-ui/react and @rnbase-ui/utils from Base UI ${revision}`);
   } finally {
-    rmSync(sources, { force: true, recursive: true });
-    rmSync(stage, { force: true, recursive: true });
+    // A recursive removal on macOS can stop with ENOTEMPTY partway through a large tree.
+    rmSync(sources, { force: true, recursive: true, maxRetries: 5 });
+    rmSync(stage, { force: true, recursive: true, maxRetries: 5 });
   }
 }
 
@@ -173,7 +174,9 @@ function installBuilds(stage: string, builds: [string, string][]) {
       installed.push(destination);
     }
   } catch (error) {
-    for (const destination of installed) rmSync(destination, { force: true, recursive: true });
+    for (const destination of installed) {
+      rmSync(destination, { force: true, recursive: true, maxRetries: 5 });
+    }
     for (const [previous, destination] of restore) renameSync(previous, destination);
     throw error;
   }
