@@ -100,6 +100,11 @@ export async function runRuntime(lane, run, { auditOnly = false, originalOnly = 
       utilityResolution(browserLane === "jsdom" ? run.artifact : stageRuntime(run, lane)),
     ];
     config.test.server = packedModules;
+    if (config.test.browser) {
+      // Import-map mock keys lack the `?v=` hash Vite adds to installed modules,
+      // so mocks such as React 17's `safeReact` miss. Playwright's routes match the path.
+      config.test.browser.importMapMocks = false;
+    }
     return await runVitest(lane, run, tests, config, browser, startVitest, reference);
   } finally {
     await browser?.close();

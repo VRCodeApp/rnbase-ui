@@ -223,7 +223,13 @@ export async function runtime(
       config.optimizeDeps = { include: dependencies, noDiscovery: true };
     }
     // Vite must follow the generated module and test helper imports through the same React graph.
-    config.test.server = { deps: { inline: [/\/node_modules\/@rnbase-ui\/react\//] } };
+    // The utilities must stay in it too, or mocks such as React 17's `safeReact` miss them.
+    config.test.server = { deps: { inline: [/\/node_modules\/@rnbase-ui\/(?:react|utils)\//] } };
+    if (generated && config.test.browser) {
+      // Import-map mock keys lack the `?v=` hash Vite adds to installed modules.
+      // Playwright's routes match the path instead.
+      config.test.browser.importMapMocks = false;
+    }
     const { startVitest } = await import(pathToFileURL(require.resolve("vitest/node")).href);
     console.log(
       `React ${state.versions.react}, React DOM ${state.versions["react-dom"]}, router ${state.versions["react-router"]}.`,
