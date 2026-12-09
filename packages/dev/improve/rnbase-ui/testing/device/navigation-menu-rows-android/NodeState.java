@@ -5,7 +5,7 @@ import android.os.Looper;
 import android.view.accessibility.AccessibilityNodeInfo;
 
 /**
- * Prints the expansion and focus state Android exposes for the nodes with the given test IDs.
+ * Prints the expansion, focus, checked and label state Android exposes for the nodes with the given test IDs.
  * `uiautomator dump` omits node actions, which carry React Native's expanded state.
  */
 public final class NodeState {
@@ -33,6 +33,16 @@ public final class NodeState {
     }
   }
 
+  private static String text(AccessibilityNodeInfo node) {
+    if (node == null) return "";
+    CharSequence own = node.getContentDescription() != null
+        ? node.getContentDescription() : node.getText();
+    if (own != null) return own.toString();
+    StringBuilder children = new StringBuilder();
+    for (int index = 0; index < node.getChildCount(); index++) children.append(text(node.getChild(index)));
+    return children.toString();
+  }
+
   private static void print(AccessibilityNodeInfo node, String id) {
     if (node == null) return;
     if (id.equals(node.getViewIdResourceName())) {
@@ -40,8 +50,14 @@ public final class NodeState {
       String expanded = actions.contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_COLLAPSE)
           ? "true" : actions.contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_EXPAND)
           ? "false" : "none";
+      AccessibilityNodeInfo label = node.getLabeledBy();
+      CharSequence name = node.getContentDescription() != null
+          ? node.getContentDescription() : node.getText();
       System.out.println(id + " expanded=" + expanded + " focused=" + node.isFocused()
-          + " enabled=" + node.isEnabled());
+          + " enabled=" + node.isEnabled() + " checkable=" + node.isCheckable()
+          + " checked=" + node.isChecked() + " name=" + (name == null ? "" : name)
+          + " labeledBy=" + (label == null ? "" : label.getViewIdResourceName())
+          + " labeledByText=" + (label == null ? "" : text(label)));
     }
     for (int index = 0; index < node.getChildCount(); index++) print(node.getChild(index), id);
   }
