@@ -19,12 +19,14 @@ function Scene({ kind }) {
   const scroll = React.useRef(null);
   const field = React.useRef(null);
   const [frame, setFrame] = React.useState(0);
+  const stopped = React.useRef(false);
   const moving = kind === "settle";
 
   // The field's position changes on every frame, so no two samples of it can agree.
   React.useEffect(() => {
     if (!moving) return undefined;
     let request = requestAnimationFrame(function step() {
+      if (stopped.current) return;
       setFrame((value) => value + 1);
       request = requestAnimationFrame(step);
     });
@@ -33,6 +35,7 @@ function Scene({ kind }) {
 
   React.useEffect(() => {
     const samples = [];
+    let stopTimer;
     const timer = setTimeout(() => {
       // The same spy upstream installs, forwarding to the real command.
       const instance = scroll.current;
@@ -50,12 +53,19 @@ function Scene({ kind }) {
           if (samples.length < 20) samples.push(Math.round(y));
         });
         if (frames < 65) requestAnimationFrame(wait);
-        else log("frames", { frames, samples, focused: field.current.isFocused() });
+        else {
+          log("frames", { frames, samples, focused: field.current.isFocused() });
+          // Stop after the post-frames observation window so an idle app does not spin forever.
+          stopTimer = setTimeout(() => {
+            stopped.current = true;
+          }, 8000);
+        }
       });
     }, 4000);
     const resize = Dimensions.addEventListener("change", ({ window }) => log("window", { window }));
     return () => {
       clearTimeout(timer);
+      clearTimeout(stopTimer);
       resize.remove();
     };
   }, []);
