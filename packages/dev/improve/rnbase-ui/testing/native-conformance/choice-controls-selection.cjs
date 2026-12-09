@@ -143,7 +143,7 @@ const originalCases = [
       "should automatically select radio upon navigation",
       [
         "should manage arrow key navigation › does not select on refocus after an ignored arrow (%s)",
-        "A mounted Android API 35 window receives ArrowDown with Meta, Control or Alt, or plain Down with the second radio disabled. Focus stays on the original a, leaves for Outside on Tab and returns to the same a on Shift+Tab. Both native checked states and Fabric value callbacks stay unchanged. On iPhone, UIKit focus stayed on a through the Tab sequence. Installed Android transport and physical keyboards remain open.",
+        "On installed Android Fabric, ArrowDown with Meta, Control or Alt, or plain Down with the second radio disabled keeps focus on a, leaves for Outside on Tab and returns to a on Shift+Tab with both checked states and value callbacks unchanged (device/combobox-rows-android, choice-radio-819-*). Control navigate-disabled fails the disabled-sibling scene, whereas allow-ignored-radio-arrow passes Meta, Control and Alt because Android declares no key bindings for modified arrows. On iPhone, UIKit focus stayed on a through the Tab sequence. Physical keyboards remain open.",
         radioTabReceipt("ignored-metaKey, ignored-ctrlKey, ignored-altKey, ignored-single"),
       ],
       [
@@ -523,8 +523,7 @@ const originalCases = [
     [
       [
         "Form › submits the form when Enter is pressed while focused",
-        "After Android Tab focuses Checkbox, Enter invokes the owning native Form once with the exact committed first submitter and one button callback. The unchanged unchecked field submits false to onFormSubmit. The original HTML FormData omits that field." +
-          keyDelivery,
+        "On installed Android Fabric, Tab focuses the Checkbox and Enter invokes the owning native Form once with its Submit button as submitter and one button callback, and the checkbox node stays unchecked (device/combobox-rows-android, choice-766). The unchecked field submits false to onFormSubmit. The original reads an HTML FormData that omits the field, which native Form has no counterpart for. iOS hardware keys were not run.",
       ],
       choiceKeyNode(
         "Form › does not submit the form with Enter when the consumer prevents default",

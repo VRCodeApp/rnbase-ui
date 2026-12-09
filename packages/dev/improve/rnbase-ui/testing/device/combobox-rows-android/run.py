@@ -18,6 +18,8 @@ keys = number.keys
 require = number.require
 TALKBACK = "com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService"
 MOUSE_GESTURE = "/data/local/tmp/rnbase-mouse-gesture.jar"
+KEY_INJECTOR = "/data/local/tmp/rnbase-key-injector.jar"
+NODE_STATE = "/data/local/tmp/rnbase-choice-node-state.jar"
 keys.MODULES = ["combobox/utils/nativeCombobox.native.js", "combobox/utils/ComboboxInternalDismissButton.native.js",
                 "combobox/root/AriaCombobox.native.js", "combobox/item/ComboboxItem.native.js",
                 "autocomplete/root/AutocompleteRoot.native.js", "combobox/input/ComboboxInput.native.js",
@@ -25,7 +27,13 @@ keys.MODULES = ["combobox/utils/nativeCombobox.native.js", "combobox/utils/Combo
                 "internals/NativeHardwareKeyScope.native.js",
                 "utils/popups/portal/NativePortalHost.native.js", "select/trigger/SelectTrigger.native.js",
                 "menu/trigger/MenuTrigger.native.js", "popover/trigger/PopoverTrigger.native.js",
-                "menubar/Menubar.native.js"]
+                "menubar/Menubar.native.js",
+                "checkbox/root/CheckboxRoot.native.js", "switch/root/SwitchRoot.native.js",
+                "radio/root/RadioRoot.native.js", "radio-group/RadioGroup.native.js",
+                "internals/labelable-provider/resolveNativeChoiceLabel.native.js",
+                "internals/composite/root/useCompositeRoot.native.js",
+                "form/Form.native.js", "form/useNativeFormSubmit.native.js",
+                "field/label/FieldLabel.native.js"]
 
 
 class RowsReplay(number.InputReplay):
@@ -36,10 +44,25 @@ class RowsReplay(number.InputReplay):
         with tempfile.TemporaryDirectory() as work:
             work = Path(work)
             self.run("javac", "--release", "8", "-cp", platform, "-d", work,
-                     HERE.parent / "select-installed" / "MouseGesture.java")
+                     HERE.parent / "select-installed" / "MouseGesture.java",
+                     HERE / "KeyInjector.java")
             self.run(sdk / "build-tools/36.0.0/d8", "--min-api", "31", "--lib", platform,
                      "--output", work / "gesture.jar", work / "MouseGesture.class")
+            self.run(sdk / "build-tools/36.0.0/d8", "--min-api", "31", "--lib", platform,
+                     "--output", work / "keyinjector.jar", work / "KeyInjector.class")
             self.adb("push", str(work / "gesture.jar"), MOUSE_GESTURE)
+            self.adb("push", str(work / "keyinjector.jar"), KEY_INJECTOR)
+            self.run("javac", "--release", "8", "-cp", platform, "-d", work,
+                     HERE.parent / "navigation-menu-rows-android" / "NodeState.java")
+            self.run(sdk / "build-tools/36.0.0/d8", "--min-api", "31", "--lib", platform,
+                     "--output", work / "node.jar", work / "NodeState.class")
+            self.adb("push", str(work / "node.jar"), NODE_STATE)
+
+    def key_combo(self, keycode, *mods):
+        self.adb("shell", "CLASSPATH=" + KEY_INJECTOR, "app_process", "/data/local/tmp",
+                 "KeyInjector", keycode, *mods)
+        self.note("key_combo " + keycode + (" " + "+".join(mods) if mods else ""))
+        time.sleep(.75)
 
     def gesture(self, start, end, hold_ms=0, kind=None):
         """A primary mouse drag, or with kind "move" a buttonless pointer move."""
@@ -561,6 +584,253 @@ class RowsReplay(number.InputReplay):
         self.steps.append({"step": "page offset after handoff to narrow Edit menu", "offset": offset})
         require(offset > 0, "The page stayed locked after handing off to the narrow Edit menu")
 
+    # Choice controls (CheckboxGroup, Checkbox, Switch, RadioGroup, Radio, Form).
+
+    def node_state(self, identifier):
+        """The checked state and label Android's accessibility node exposes for a test ID."""
+        deadline = time.monotonic() + 60
+        while True:
+            # Android allows one UiAutomation client. The next snapshot restarts agent-device's.
+            self.adb("shell", "am", "force-stop", "com.callstack.agentdevice.snapshothelper")
+            try:
+                text = self.adb("shell", "CLASSPATH=" + NODE_STATE, "app_process", "/data/local/tmp",
+                                "NodeState", identifier)
+            except subprocess.CalledProcessError:
+                text = ""
+            found = re.search(
+                re.escape(identifier) + r" .*?checkable=(\w+) checked=(\w+) name=(.*?) labeledBy=(.*?) labeledByText=(.*)",
+                text)
+            if found:
+                checkable, checked, name, label, label_text = found.groups()
+                return {"checkable": checkable == "true", "checked": checked == "true", "name": name,
+                        "labeledBy": label, "labeledByText": label_text.strip()}
+            require(time.monotonic() < deadline, f"No node state for {identifier}: {text!r}")
+            time.sleep(.5)
+
+    def expect_node(self, step, identifier, **wanted):
+        deadline = time.monotonic() + 30
+        while True:
+            actual = self.node_state(identifier)
+            if all(actual[key] == value for key, value in wanted.items()):
+                break
+            require(time.monotonic() < deadline, f"{step}: expected {identifier} {wanted}, observed {actual}")
+        self.steps.append({"step": step, identifier: actual})
+
+    def expect_name(self, step, identifier, label):
+        """The node is checkable and Android names it from the label, by relation or description."""
+        deadline = time.monotonic() + 30
+        while True:
+            actual = self.node_state(identifier)
+            if actual["checkable"] and label in (actual["name"], actual["labeledByText"]):
+                break
+            require(time.monotonic() < deadline, f"{step}: expected {identifier} named {label!r}, observed {actual}")
+        self.steps.append({"step": step, identifier: actual})
+
+    def each_check(self, checks):
+        """Runs every check, so a failing control shows each control that fails, not only the first."""
+        failures = []
+        for check, *args in checks:
+            try:
+                check(*args)
+            except Exception as error:
+                failures.append(str(error))
+        require(not failures, " || ".join(failures))
+
+    def choice_label_959(self):
+        self.each_check([
+            (lambda i, l: self.expect_node(f"{i} points labeledBy at {i}-label", i, checkable=True,
+                                           labeledBy=f"{i}-label", labeledByText=l), identifier, label)
+            for identifier, label in (("parent", "All"), ("fuji", "Fuji"), ("gala", "Gala"))
+        ])
+
+    def expect_exact_name(self, step, identifier, label):
+        """An explicit name is the node's own description, with no label relation. "" is unnamed."""
+        self.expect_node(step, identifier, checkable=True, name=label, labeledBy="", labeledByText="")
+
+    def choice_name_precedence(self):
+        self.each_check([(self.expect_exact_name, f"{identifier} keeps its explicit name", identifier, label)
+                         for identifier, label in (("name-checkbox", "lease.pdf"), ("name-switch", "Wi-Fi"),
+                                                   ("name-radio", "Apple"))])
+
+    def choice_name_prop(self):
+        self.choice_name_precedence()
+
+    def choice_name_render(self):
+        self.choice_name_precedence()
+
+    def choice_name_blank(self):
+        for index in range(3):
+            self.expect_node(f"blank {index} under Field.Label", f"blank-field-{index}",
+                             checkable=True, labeledBy=f"blank-label-{index}", labeledByText=f"Field label {index}")
+
+    def dynamic_names(self, expected):
+        for step, name in enumerate(expected):
+            if step:
+                self.tap("next")
+                self.value("step", step, f"step {step}")
+            if name == "Associated label":
+                self.expect_node(f"step {step}: dynamic-field takes the label", "dynamic-field",
+                                 checkable=True, labeledBy="dynamic-label", labeledByText=name)
+            else:
+                self.expect_exact_name(f"step {step}: dynamic-field is {name!r}", "dynamic-field", name)
+
+    def choice_name_attribute(self):
+        self.dynamic_names(["Associated label", "Custom name", "Associated label", "Custom name", "Associated label"])
+
+    def choice_name_label(self):
+        self.dynamic_names(["", "Associated label", "", "Custom name", "Custom name", "Custom name",
+                            "Associated label"])
+
+    def focus_via_tab(self, step, target):
+        self.tap("start")
+        self.expect_focus("start", "start")
+        self.key_combo("TAB")
+        self.expect_focus(step, target)
+
+    def choice_766(self):
+        self.choice_form_enter("Tab focuses Checkbox")
+        self.check_calls("values", "values", [{"values": {"test-checkbox": False}}])
+
+    def choice_895(self):
+        self.choice_form_enter("Tab focuses nativeButton Pressable")
+
+    def choice_form_enter(self, step):
+        self.focus_via_tab(step, "checkbox")
+        self.key_combo("ENTER")
+        time.sleep(2)
+        self.check_calls("one submit by the Submit button", "submit", [{"submitter": True}])
+        self.check_calls("one Submit click", "buttonClick", [{"which": "default"}])
+        require(self.state().get("checkboxChanged") is None, f"Checkbox changed: {self.state()}")
+        self.expect_node("the checkbox stays unchecked", "checkbox", checkable=True, checked=False)
+
+    def choice_1010(self):
+        self.focus_via_tab("Tab focuses external Checkbox", "checkbox")
+        self.key_combo("ENTER")
+        time.sleep(2)
+        self.check_calls("no inner submit", "inner", [])
+        self.check_calls("one external submit by its button", "external", [{"submitter": True}])
+        self.expect_node("the checkbox stays unchecked", "checkbox", checkable=True, checked=False)
+
+    def choice_1936(self):
+        self.expect_node("the supplied Pressable is the unchecked checkbox", "control", checkable=True, checked=False)
+        self.focus_via_tab("Tab focuses custom Pressable checkbox", "control")
+        self.key_combo("ENTER")
+        self.value("checked", False, "Enter leaves unchecked")
+        self.expect_node("Enter leaves the node unchecked", "control", checked=False)
+        self.key_combo("SPACE")
+        self.value("checked", True, "Space checks")
+        self.expect_node("Space checks the node", "control", checked=True)
+        self.tap("control")
+        self.value("checked", False, "tap unchecks")
+        self.expect_node("a press unchecks the node", "control", checked=False)
+        self.check_calls("only Space and the press change the value", "change",
+                         [{"checked": True}, {"checked": False}])
+
+    def choice_1343(self):
+        self.expect_node("the supplied Pressable is the unchecked switch", "control", checkable=True, checked=False)
+        self.focus_via_tab("Tab focuses custom Pressable switch", "control")
+        self.key_combo("ENTER")
+        self.value("checked", True, "Enter checks")
+        self.expect_node("Enter checks the node", "control", checked=True)
+        self.key_combo("SPACE")
+        self.value("checked", False, "Space unchecks")
+        self.expect_node("Space unchecks the node", "control", checked=False)
+        self.tap("control")
+        self.value("checked", True, "tap checks")
+        self.expect_node("a press checks the node", "control", checked=True)
+        self.check_calls("Enter, Space, and tap each change once", "change",
+                         [{"checked": True}, {"checked": False}, {"checked": True}])
+
+    def ignored_arrow(self, scenario):
+        self.focus_via_tab(f"{scenario}: Tab focuses radio a", "a")
+        self.key_combo("DPAD_DOWN", *([] if scenario == "single" else [scenario]))
+        self.expect_focus(f"{scenario}: Down stays on a", "a")
+        self.expect_node(f"{scenario}: a stays unchecked", "radio-a", checkable=True, checked=False)
+        self.key_combo("TAB")
+        self.expect_focus(f"{scenario}: Tab leaves to outside", "outside")
+        self.key_combo("TAB", "shift")
+        self.expect_focus(f"{scenario}: Shift+Tab returns to a", "a")
+        self.expect_node(f"{scenario}: a is still unchecked", "radio-a", checkable=True, checked=False)
+        self.check_calls(f"{scenario}: no value change", "value", [])
+
+    def choice_radio_819_meta(self):
+        self.ignored_arrow("meta")
+
+    def choice_radio_819_ctrl(self):
+        self.ignored_arrow("ctrl")
+
+    def choice_radio_819_alt(self):
+        self.ignored_arrow("alt")
+
+    def choice_radio_819_single(self):
+        self.ignored_arrow("single")
+
+    def choice_radio_866(self):
+        def run_track(label, forward_horiz, backward_horiz, expected_vals):
+            self.tap("before")
+            self.expect_focus(f"{label}: before", "before")
+            self.key_combo("TAB")
+            self.expect_focus(f"{label}: Tab -> a", "a")
+            for k, dest, v in (("DPAD_DOWN", "b", "b"), ("DPAD_DOWN", "c", "c"), ("DPAD_DOWN", "a", "a"),
+                               ("DPAD_UP", "c", "c"), ("DPAD_UP", "b", "b"), ("DPAD_UP", "a", "a"),
+                               (backward_horiz, "c", "c"), (forward_horiz, "a", "a"), (forward_horiz, "b", "b")):
+                self.key_combo(k)
+                self.expect_focus(f"{label}: {k} -> {dest}", dest)
+                if expected_vals:
+                    self.value("value", v, f"{label}: value {v}")
+            self.key_combo("TAB")
+            self.expect_focus(f"{label}: Tab -> after", "after")
+            self.key_combo("TAB", "shift")
+            self.expect_focus(f"{label}: Shift+Tab -> remembered b", "b")
+            self.key_combo(forward_horiz)
+            self.expect_focus(f"{label}: {forward_horiz} -> c", "c")
+            self.key_combo("TAB", "shift")
+            self.expect_focus(f"{label}: Shift+Tab -> before", "before")
+            self.key_combo("TAB")
+            self.expect_focus(f"{label}: Tab -> remembered c", "c")
+            if not expected_vals:
+                self.value("value", None, f"{label}: readOnly keeps unchecked")
+
+        run_track("ltr", "DPAD_RIGHT", "DPAD_LEFT", True)
+        self.tap("reset-rtl")
+        run_track("rtl", "DPAD_LEFT", "DPAD_RIGHT", True)
+        self.tap("reset-readonly")
+        run_track("readonly", "DPAD_RIGHT", "DPAD_LEFT", False)
+
+    def choice_radio_941(self):
+        for label, tap_reset, horiz in (("ltr", False, "DPAD_RIGHT"), ("rtl", True, "DPAD_LEFT")):
+            if tap_reset:
+                self.tap("reset-rtl")
+            self.tap("before")
+            self.expect_focus(f"{label}: before", "before")
+            self.key_combo("TAB")
+            self.expect_focus(f"{label}: Tab -> a", "a")
+            self.key_combo(horiz, "shift")
+            self.expect_focus(f"{label}: Shift+{horiz} -> b", "b")
+            self.value("value", "b", f"{label}: selected b")
+            self.key_combo("DPAD_DOWN", "shift")
+            self.expect_focus(f"{label}: Shift+Down -> c", "c")
+            self.value("value", "c", f"{label}: selected c")
+
+    def choice_radio_973_1061(self):
+        self.focus_via_tab_from("before", "initial Tab focuses checked b (1061)", "b")
+        self.key_combo("DPAD_DOWN")
+        self.expect_focus("Down -> c", "c")
+        self.focus_via_tab_from("before", "Tab returns to c, now the tab stop", "c")
+        self.tap("remove-c")
+        self.present("c is removed", "radio-c", False)
+        self.focus_via_tab_from("before", "Tab after the removal focuses checked b, not a (973)", "b")
+        self.key_combo("TAB")
+        self.expect_focus("Tab leaves the group from b", "after")
+        self.key_combo("TAB", "shift")
+        self.expect_focus("Shift+Tab returns to b", "b")
+
+    def focus_via_tab_from(self, start, step, target):
+        self.tap(start)
+        self.expect_focus(start, start)
+        self.key_combo("TAB")
+        self.expect_focus(step, target)
+
 keys.ANDROID_KEYS.update({"home": "MOVE_HOME", "end": "MOVE_END", "left": "DPAD_LEFT"})
 SCENES = ["scroll-5195", "scroll-5224",
           "scroll-select-wide", "scroll-select-narrow",
@@ -568,7 +838,11 @@ SCENES = ["scroll-5195", "scroll-5224",
           "scroll-popover-wide", "scroll-popover-wide-kept", "scroll-popover-narrow", "scroll-popover-narrow-kept",
           "scroll-menubar-wide", "scroll-menubar-wide-kept", "scroll-menubar-narrow", "scroll-menubar-handoff",
           "reader-515", "reader-89", "reader-1406", "reader-1453", "blur-1876", "blur-1925", "hover-2190", "hover-2233", "dialog-11819", "store-246", "touch-623",
-          "escape-673", "escape-673-retained", "inline-626", "inline-626-editable", "caret-505", "caret-524", "tab-1284", "chip-10209"]
+          "escape-673", "escape-673-retained", "inline-626", "inline-626-editable", "caret-505", "caret-524", "tab-1284", "chip-10209",
+          "choice-label-959", "choice-name-prop", "choice-name-render", "choice-name-blank", "choice-name-attribute",
+          "choice-name-label", "choice-766", "choice-895", "choice-1010",
+          "choice-1936", "choice-1343", "choice-radio-819-meta", "choice-radio-819-ctrl", "choice-radio-819-alt", "choice-radio-819-single", "choice-radio-866",
+          "choice-radio-941", "choice-radio-973-1061"]
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)

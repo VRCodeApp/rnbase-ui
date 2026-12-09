@@ -14,7 +14,13 @@ ITEM = NATIVE + "combobox/item/ComboboxItem.native.js"
 UTILS = NATIVE + "combobox/utils/nativeCombobox.native.js"
 STORE = NATIVE + "utils/popups/value-popup/ValuePopupStore.js"
 TRIGGER = NATIVE + "combobox/trigger/ComboboxTrigger.native.js"
+CHOICE_LABEL = NATIVE + "internals/labelable-provider/resolveNativeChoiceLabel.native.js"
+KEY_SCOPE = NATIVE + "internals/NativeHardwareKeyScope.native.js"
 PORTAL = NATIVE + "utils/popups/portal/NativePortalHost.native.js"
+CHECKBOX = NATIVE + "checkbox/root/CheckboxRoot.native.js"
+SWITCH = NATIVE + "switch/root/SwitchRoot.native.js"
+RADIO = NATIVE + "radio/root/RadioRoot.native.js"
+COMPOSITE = NATIVE + "internals/composite/root/useCompositeRoot.native.js"
 DIALOG = "package/android/src/main/java/com/rnbaseui/keyboard/RnbaseDialogKeyboard.java"
 
 CONTROLS = {
@@ -70,6 +76,72 @@ CONTROLS = {
     "no-dismiss-traversal": {DISMISS: [(
         "const { registration } = useNativeButtonKeyboard(dismissRef, false, true, false, traversal);",
         "const { registration } = useNativeButtonKeyboard(dismissRef, false, true);")]},
+    # Choice controls lose their label associations.
+    "no-choice-label": {
+        CHECKBOX: [
+            ("accessibilityLabel: explicitLabel.accessibilityLabel,", "accessibilityLabel: undefined,"),
+            ('"aria-labelledby": ownsControlId && !explicitLabel.label ? labelId : undefined,', '"aria-labelledby": undefined,'),
+        ],
+        SWITCH: [
+            ("accessibilityLabel: explicitLabel.accessibilityLabel,", "accessibilityLabel: undefined,"),
+            ('"aria-labelledby": explicitLabel.label ? undefined : labelId,', '"aria-labelledby": undefined,'),
+        ],
+        RADIO: [
+            ("accessibilityLabel: explicitLabel.accessibilityLabel,", "accessibilityLabel: undefined,"),
+            ('"aria-labelledby": ownsControlId && !explicitLabel.label ? labelId : undefined,', '"aria-labelledby": undefined,'),
+        ],
+    },
+    # Enter on a Checkbox no longer submits its form.
+    "no-enter-submit": {CHECKBOX: [("nativeForm?.submitDefault(event);", "")]},
+    # The key activation of Checkbox and Switch dispatches nothing.
+    "dead-choice-activation": {KEY_SCOPE: [(
+        "export function useNativeChoiceKeyboard(targetRef, enabled) {\n"
+        "    const scopeRef = React.useRef(null);\n"
+        "    const activate = React.useCallback((event) => {\n"
+        "        dispatchLinkedButtonActivation(scopeRef.current, nativeHardwareMenuTag(targetRef.current), event);",
+        "export function useNativeChoiceKeyboard(targetRef, enabled) {\n"
+        "    const scopeRef = React.useRef(null);\n"
+        "    const activate = React.useCallback((event) => {")]},
+    # Radio stops routing arrow keys through the hardware key scope.
+    "no-radio-arrows": {
+        RADIO: [(
+            'const radioArrowKeys = [\n'
+            '    "ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight",\n'
+            '    "Shift+ArrowDown", "Shift+ArrowUp", "Shift+ArrowLeft", "Shift+ArrowRight",\n'
+            '];',
+            "const radioArrowKeys = [];",
+        )],
+    },
+    # Composite navigation ignores Ctrl/Alt/Meta modifiers.
+    "allow-ignored-radio-arrow": {
+        COMPOSITE: [(
+            "if (Object.entries(modifiers).some(([modifier, prop]) => keyEvent[prop] && !modifierKeys.includes(modifier))) {",
+            "if (false) {",
+        )],
+    },
+    # Arrow keys can move to a disabled radio.
+    "navigate-disabled": {COMPOSITE: [(
+        "const eligible = elements.flatMap((element, index) => canNavigate(element, index) ? [index] : []);",
+        "const eligible = elements.flatMap((element, index) => element ? [index] : []);")]},
+    # The checked radio is not preferred when the group picks its tab stop.
+    "ignore-checked-stop": {COMPOSITE: [(
+        "const next = active?.index ?? Math.max(fallback, 0);",
+        "const next = Math.max(fallback, 0);")]},
+    # Removing the highlighted radio falls back past the checked one.
+    "removal-ignores-checked": {COMPOSITE: [(
+        "const next = active?.index ?? Math.max(fallback, 0);",
+        "const next = highlightedElement.current && trackedIndex === -1\n"
+        "            ? Math.max(fallback, 0)\n"
+        "            : active?.index ?? Math.max(fallback, 0);")]},
+    # An associated label wins over an explicit name.
+    "label-over-aria": {CHOICE_LABEL: [("label: label?.trim() ? label : undefined,", "label: undefined,")]},
+    # Blank explicit names override the associated label instead of being ignored.
+    "keep-blank-aria-label": {CHOICE_LABEL: [("label: label?.trim() ? label : undefined,", "label,")]},
+    # Android retains the stale content description after the associated label unmounts.
+    "stale-android-label": {CHOICE_LABEL: [(
+        'accessibilityLabel: associatedLabel ?? (Platform.OS === "android" ? "" : undefined),',
+        "accessibilityLabel: associatedLabel,",
+    )]},
 }
 
 parser = argparse.ArgumentParser(description=__doc__)

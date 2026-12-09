@@ -1,0 +1,1860 @@
+{
+  "apkSha256": "1d7ac985fd0f61a8810443a7921a8385ea630f3d67846edf996ccc468bc29537",
+  "matched": {
+    "packages": {
+      "react": "feda6c8fdcb1e4725cec409d675080584578b330e0374bab1e5ba3d1c31b5f94",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "servedFixtureSha256": "4d03ae77c3980c3e9a0b3daeff3c06eca9aadd687f8dd6d96f6a56da4b2b1788",
+    "servedModules": {
+      "combobox/utils/nativeCombobox.native.js": "454855ca52d46e7744e99c5fec21275526e981e095e8d1e2581674cb27a46651",
+      "combobox/utils/ComboboxInternalDismissButton.native.js": "14b21e044b6d899929b4a06664f0f4d90f491f279d41d1a4e53d4ee767556049",
+      "combobox/root/AriaCombobox.native.js": "0de8da7af7f4c8ec3226ce2f9ec94341e7382e4341d1162f447bf55f24ffc8ae",
+      "combobox/item/ComboboxItem.native.js": "8ac33e11d3c8ffe29ca50dc9091b18a6a73177b178fe5345797ce70744d54cb5",
+      "autocomplete/root/AutocompleteRoot.native.js": "07b4a0ecd72a87a70e41e503ccccb87d94cbe7df93cb9abad2a0530a22b54288",
+      "combobox/input/ComboboxInput.native.js": "ea04d9009d6a79bc570c867e1710a2abf1c25111a3dd4e520e7e080889bea666",
+      "combobox/popup/ComboboxPopup.native.js": "0bcc0ffb5e7217953256d9ccaa0f749bfa5f8cfa533bf3a5afe881ee7c83dafe",
+      "combobox/chip-remove/ComboboxChipRemove.native.js": "3d00b11cd47fc06617b7f841560c86c957f4dd7e6653897e0d7f5b2e44a46614",
+      "internals/NativeHardwareKeyScope.native.js": "e2d8a2e8129cb5255bbb9980242071a81f0170b2178ad8323c136f2cf92e5b76",
+      "utils/popups/portal/NativePortalHost.native.js": "0f7cb0581124a79e1b61060072af63af70cca315aeb299b6c5453064a159ed4f",
+      "select/trigger/SelectTrigger.native.js": "13f24deb080646fd8eec1b7df8abba2ce15d893148299ac4cb2bcf4295e6dc7f",
+      "menu/trigger/MenuTrigger.native.js": "1ea4314d39a986e88cc87d927bb242e03aee54924931621ab2f981b042fa3e60",
+      "popover/trigger/PopoverTrigger.native.js": "a734f7284ae36e57753339ca6f2341c97edf24514afea9815a2783a8ccecc90f",
+      "menubar/Menubar.native.js": "8746750f1a29bc06ffeeadebe82fd9d60bb6b4df4f2e5e5227105bbb2b407079",
+      "checkbox/root/CheckboxRoot.native.js": "39c93e6ff3e65fa7350984e79ef7817c6f2d1ced5af1547cad2fcb449b913f32",
+      "switch/root/SwitchRoot.native.js": "5ead571157c7e5d10d69ff9950768b935c9f84e51ae1a15b05dd3a7a7fa4ac2e",
+      "radio/root/RadioRoot.native.js": "61fc1443d94921135ad7ae98d185524ea2f0d3de665425384e35fe3c2a9a19c7",
+      "radio-group/RadioGroup.native.js": "524f64f591ccc527e9c4816c62fbe94c3224a2dae8ec05f62f7b0d8dd917cf1c",
+      "internals/labelable-provider/resolveNativeChoiceLabel.native.js": "24e1631353dc8bff18617617518e6f2e10db3f89eae11f1e68bf343702bb6aff",
+      "internals/composite/root/useCompositeRoot.native.js": "889355cdb41078aa54f5db1205125bf95217599424fb3974a1190413977fd65d",
+      "form/Form.native.js": "2c819bd918befa8bd306c1d87c35a260dd0648234117b03f8326ec6cbe35bc11",
+      "form/useNativeFormSubmit.native.js": "b0adfd2c25a5ab9b5a3cbb663abeeaa766aa999857672e9f1d3cedd3c6f1765c",
+      "field/label/FieldLabel.native.js": "e0fea840f88da5b415b4830e6622ef4fe050839678c798b20e7244b159dde710"
+    },
+    "results": {
+      "choice-label-959": "passed",
+      "choice-name-prop": "passed",
+      "choice-name-render": "passed",
+      "choice-name-blank": "passed",
+      "choice-name-attribute": "passed",
+      "choice-name-label": "passed",
+      "choice-766": "passed",
+      "choice-895": "passed",
+      "choice-1010": "passed",
+      "choice-1936": "passed",
+      "choice-1343": "passed",
+      "choice-radio-819-meta": "passed",
+      "choice-radio-819-ctrl": "passed",
+      "choice-radio-819-alt": "passed",
+      "choice-radio-819-single": "passed",
+      "choice-radio-866": "passed",
+      "choice-radio-941": "passed",
+      "choice-radio-973-1061": "passed"
+    },
+    "cases": {
+      "choice-label-959": {
+        "steps": [
+          {
+            "step": "parent points labeledBy at parent-label",
+            "parent": {
+              "checkable": true,
+              "checked": false,
+              "name": "All",
+              "labeledBy": "parent-label",
+              "labeledByText": "All"
+            }
+          },
+          {
+            "step": "fuji points labeledBy at fuji-label",
+            "fuji": {
+              "checkable": true,
+              "checked": false,
+              "name": "Fuji",
+              "labeledBy": "fuji-label",
+              "labeledByText": "Fuji"
+            }
+          },
+          {
+            "step": "gala points labeledBy at gala-label",
+            "gala": {
+              "checkable": true,
+              "checked": false,
+              "name": "Gala",
+              "labeledBy": "gala-label",
+              "labeledByText": "Gala"
+            }
+          }
+        ],
+        "callbacks": []
+      },
+      "choice-name-prop": {
+        "steps": [
+          {
+            "step": "name-checkbox keeps its explicit name",
+            "name-checkbox": {
+              "checkable": true,
+              "checked": false,
+              "name": "lease.pdf",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "step": "name-switch keeps its explicit name",
+            "name-switch": {
+              "checkable": true,
+              "checked": false,
+              "name": "Wi-Fi",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "step": "name-radio keeps its explicit name",
+            "name-radio": {
+              "checkable": true,
+              "checked": false,
+              "name": "Apple",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          }
+        ],
+        "callbacks": []
+      },
+      "choice-name-render": {
+        "steps": [
+          {
+            "step": "name-checkbox keeps its explicit name",
+            "name-checkbox": {
+              "checkable": true,
+              "checked": false,
+              "name": "lease.pdf",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "step": "name-switch keeps its explicit name",
+            "name-switch": {
+              "checkable": true,
+              "checked": false,
+              "name": "Wi-Fi",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "step": "name-radio keeps its explicit name",
+            "name-radio": {
+              "checkable": true,
+              "checked": false,
+              "name": "Apple",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          }
+        ],
+        "callbacks": []
+      },
+      "choice-name-blank": {
+        "steps": [
+          {
+            "step": "blank 0 under Field.Label",
+            "blank-field-0": {
+              "checkable": true,
+              "checked": false,
+              "name": "Field label 0",
+              "labeledBy": "blank-label-0",
+              "labeledByText": "Field label 0"
+            }
+          },
+          {
+            "step": "blank 1 under Field.Label",
+            "blank-field-1": {
+              "checkable": true,
+              "checked": false,
+              "name": "Field label 1",
+              "labeledBy": "blank-label-1",
+              "labeledByText": "Field label 1"
+            }
+          },
+          {
+            "step": "blank 2 under Field.Label",
+            "blank-field-2": {
+              "checkable": true,
+              "checked": false,
+              "name": "Field label 2",
+              "labeledBy": "blank-label-2",
+              "labeledByText": "Field label 2"
+            }
+          }
+        ],
+        "callbacks": []
+      },
+      "choice-name-attribute": {
+        "steps": [
+          {
+            "step": "step 0: dynamic-field takes the label",
+            "dynamic-field": {
+              "checkable": true,
+              "checked": false,
+              "name": "Associated label",
+              "labeledBy": "dynamic-label",
+              "labeledByText": "Associated label"
+            }
+          },
+          {
+            "action": "primary mouse press next held 0ms",
+            "afterRecord": 4
+          },
+          {
+            "step": 1
+          },
+          {
+            "step": "step 1: dynamic-field is 'Custom name'",
+            "dynamic-field": {
+              "checkable": true,
+              "checked": false,
+              "name": "Custom name",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "action": "primary mouse press next held 0ms",
+            "afterRecord": 5
+          },
+          {
+            "step": 2
+          },
+          {
+            "step": "step 2: dynamic-field takes the label",
+            "dynamic-field": {
+              "checkable": true,
+              "checked": false,
+              "name": "Associated label",
+              "labeledBy": "dynamic-label",
+              "labeledByText": "Associated label"
+            }
+          },
+          {
+            "action": "primary mouse press next held 0ms",
+            "afterRecord": 6
+          },
+          {
+            "step": 3
+          },
+          {
+            "step": "step 3: dynamic-field is 'Custom name'",
+            "dynamic-field": {
+              "checkable": true,
+              "checked": false,
+              "name": "Custom name",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "action": "primary mouse press next held 0ms",
+            "afterRecord": 7
+          },
+          {
+            "step": 4
+          },
+          {
+            "step": "step 4: dynamic-field takes the label",
+            "dynamic-field": {
+              "checkable": true,
+              "checked": false,
+              "name": "Associated label",
+              "labeledBy": "dynamic-label",
+              "labeledByText": "Associated label"
+            }
+          }
+        ],
+        "callbacks": []
+      },
+      "choice-name-label": {
+        "steps": [
+          {
+            "step": "step 0: dynamic-field is ''",
+            "dynamic-field": {
+              "checkable": true,
+              "checked": false,
+              "name": "",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "action": "primary mouse press next held 0ms",
+            "afterRecord": 4
+          },
+          {
+            "step": 1
+          },
+          {
+            "step": "step 1: dynamic-field takes the label",
+            "dynamic-field": {
+              "checkable": true,
+              "checked": false,
+              "name": "Associated label",
+              "labeledBy": "dynamic-label",
+              "labeledByText": "Associated label"
+            }
+          },
+          {
+            "action": "primary mouse press next held 0ms",
+            "afterRecord": 5
+          },
+          {
+            "step": 2
+          },
+          {
+            "step": "step 2: dynamic-field is ''",
+            "dynamic-field": {
+              "checkable": true,
+              "checked": false,
+              "name": "",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "action": "primary mouse press next held 0ms",
+            "afterRecord": 6
+          },
+          {
+            "step": 3
+          },
+          {
+            "step": "step 3: dynamic-field is 'Custom name'",
+            "dynamic-field": {
+              "checkable": true,
+              "checked": false,
+              "name": "Custom name",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "action": "primary mouse press next held 0ms",
+            "afterRecord": 7
+          },
+          {
+            "step": 4
+          },
+          {
+            "step": "step 4: dynamic-field is 'Custom name'",
+            "dynamic-field": {
+              "checkable": true,
+              "checked": false,
+              "name": "Custom name",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "action": "primary mouse press next held 0ms",
+            "afterRecord": 8
+          },
+          {
+            "step": 5
+          },
+          {
+            "step": "step 5: dynamic-field is 'Custom name'",
+            "dynamic-field": {
+              "checkable": true,
+              "checked": false,
+              "name": "Custom name",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "action": "primary mouse press next held 0ms",
+            "afterRecord": 9
+          },
+          {
+            "step": 6
+          },
+          {
+            "step": "step 6: dynamic-field takes the label",
+            "dynamic-field": {
+              "checkable": true,
+              "checked": false,
+              "name": "Associated label",
+              "labeledBy": "dynamic-label",
+              "labeledByText": "Associated label"
+            }
+          }
+        ],
+        "callbacks": []
+      },
+      "choice-766": {
+        "steps": [
+          {
+            "action": "primary mouse press start held 0ms",
+            "afterRecord": 3
+          },
+          {
+            "step": "start",
+            "focused": "start"
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 5
+          },
+          {
+            "step": "Tab focuses Checkbox",
+            "focused": "checkbox"
+          },
+          {
+            "action": "key_combo ENTER",
+            "afterRecord": 8
+          },
+          {
+            "step": "one submit by the Submit button",
+            "submitCalls": [
+              {
+                "submitter": true
+              }
+            ]
+          },
+          {
+            "step": "one Submit click",
+            "buttonClickCalls": [
+              {
+                "which": "default"
+              }
+            ]
+          },
+          {
+            "step": "the checkbox stays unchecked",
+            "checkbox": {
+              "checkable": true,
+              "checked": false,
+              "name": "Checkbox",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "step": "values",
+            "valuesCalls": [
+              {
+                "values": {
+                  "test-checkbox": false
+                }
+              }
+            ]
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "submit",
+            "submitter": true
+          }
+        ]
+      },
+      "choice-895": {
+        "steps": [
+          {
+            "action": "primary mouse press start held 0ms",
+            "afterRecord": 3
+          },
+          {
+            "step": "start",
+            "focused": "start"
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 5
+          },
+          {
+            "step": "Tab focuses nativeButton Pressable",
+            "focused": "checkbox"
+          },
+          {
+            "action": "key_combo ENTER",
+            "afterRecord": 8
+          },
+          {
+            "step": "one submit by the Submit button",
+            "submitCalls": [
+              {
+                "submitter": true
+              }
+            ]
+          },
+          {
+            "step": "one Submit click",
+            "buttonClickCalls": [
+              {
+                "which": "default"
+              }
+            ]
+          },
+          {
+            "step": "the checkbox stays unchecked",
+            "checkbox": {
+              "checkable": true,
+              "checked": false,
+              "name": "Native Button Checkbox",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "submit",
+            "submitter": true
+          }
+        ]
+      },
+      "choice-1010": {
+        "steps": [
+          {
+            "action": "primary mouse press start held 0ms",
+            "afterRecord": 3
+          },
+          {
+            "step": "start",
+            "focused": "start"
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 5
+          },
+          {
+            "step": "Tab focuses external Checkbox",
+            "focused": "checkbox"
+          },
+          {
+            "action": "key_combo ENTER",
+            "afterRecord": 6
+          },
+          {
+            "step": "no inner submit",
+            "innerCalls": []
+          },
+          {
+            "step": "one external submit by its button",
+            "externalCalls": [
+              {
+                "submitter": true
+              }
+            ]
+          },
+          {
+            "step": "the checkbox stays unchecked",
+            "checkbox": {
+              "checkable": true,
+              "checked": false,
+              "name": "External Checkbox",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          }
+        ],
+        "callbacks": []
+      },
+      "choice-1936": {
+        "steps": [
+          {
+            "step": "the supplied Pressable is the unchecked checkbox",
+            "control": {
+              "checkable": true,
+              "checked": false,
+              "name": "Checkbox",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "action": "primary mouse press start held 0ms",
+            "afterRecord": 4
+          },
+          {
+            "step": "start",
+            "focused": "start"
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 6
+          },
+          {
+            "step": "Tab focuses custom Pressable checkbox",
+            "focused": "control"
+          },
+          {
+            "action": "key_combo ENTER",
+            "afterRecord": 6
+          },
+          {
+            "step": "Enter leaves unchecked",
+            "checked": false
+          },
+          {
+            "step": "Enter leaves the node unchecked",
+            "control": {
+              "checkable": true,
+              "checked": false,
+              "name": "Checkbox",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "action": "key_combo SPACE",
+            "afterRecord": 9
+          },
+          {
+            "step": "Space checks",
+            "checked": true
+          },
+          {
+            "step": "Space checks the node",
+            "control": {
+              "checkable": true,
+              "checked": true,
+              "name": "Checkbox",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "action": "primary mouse press control held 0ms",
+            "afterRecord": 13
+          },
+          {
+            "step": "tap unchecks",
+            "checked": false
+          },
+          {
+            "step": "a press unchecks the node",
+            "control": {
+              "checkable": true,
+              "checked": false,
+              "name": "Checkbox",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "step": "only Space and the press change the value",
+            "changeCalls": [
+              {
+                "checked": true
+              },
+              {
+                "checked": false
+              }
+            ]
+          }
+        ],
+        "callbacks": []
+      },
+      "choice-1343": {
+        "steps": [
+          {
+            "step": "the supplied Pressable is the unchecked switch",
+            "control": {
+              "checkable": true,
+              "checked": false,
+              "name": "Switch",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "action": "primary mouse press start held 0ms",
+            "afterRecord": 4
+          },
+          {
+            "step": "start",
+            "focused": "start"
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 6
+          },
+          {
+            "step": "Tab focuses custom Pressable switch",
+            "focused": "control"
+          },
+          {
+            "action": "key_combo ENTER",
+            "afterRecord": 9
+          },
+          {
+            "step": "Enter checks",
+            "checked": true
+          },
+          {
+            "step": "Enter checks the node",
+            "control": {
+              "checkable": true,
+              "checked": true,
+              "name": "Switch",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "action": "key_combo SPACE",
+            "afterRecord": 12
+          },
+          {
+            "step": "Space unchecks",
+            "checked": false
+          },
+          {
+            "step": "Space unchecks the node",
+            "control": {
+              "checkable": true,
+              "checked": false,
+              "name": "Switch",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "action": "primary mouse press control held 0ms",
+            "afterRecord": 16
+          },
+          {
+            "step": "tap checks",
+            "checked": true
+          },
+          {
+            "step": "a press checks the node",
+            "control": {
+              "checkable": true,
+              "checked": true,
+              "name": "Switch",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "step": "Enter, Space, and tap each change once",
+            "changeCalls": [
+              {
+                "checked": true
+              },
+              {
+                "checked": false
+              },
+              {
+                "checked": true
+              }
+            ]
+          }
+        ],
+        "callbacks": []
+      },
+      "choice-radio-819-meta": {
+        "steps": [
+          {
+            "action": "primary mouse press start held 0ms",
+            "afterRecord": 3
+          },
+          {
+            "step": "start",
+            "focused": "start"
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 5
+          },
+          {
+            "step": "meta: Tab focuses radio a",
+            "focused": "a"
+          },
+          {
+            "action": "key_combo DPAD_DOWN meta",
+            "afterRecord": 5
+          },
+          {
+            "step": "meta: Down stays on a",
+            "focused": "a"
+          },
+          {
+            "step": "meta: a stays unchecked",
+            "radio-a": {
+              "checkable": true,
+              "checked": false,
+              "name": "Radio A",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 7
+          },
+          {
+            "step": "meta: Tab leaves to outside",
+            "focused": "outside"
+          },
+          {
+            "action": "key_combo TAB shift",
+            "afterRecord": 9
+          },
+          {
+            "step": "meta: Shift+Tab returns to a",
+            "focused": "a"
+          },
+          {
+            "step": "meta: a is still unchecked",
+            "radio-a": {
+              "checkable": true,
+              "checked": false,
+              "name": "Radio A",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "step": "meta: no value change",
+            "valueCalls": []
+          }
+        ],
+        "callbacks": []
+      },
+      "choice-radio-819-ctrl": {
+        "steps": [
+          {
+            "action": "primary mouse press start held 0ms",
+            "afterRecord": 3
+          },
+          {
+            "step": "start",
+            "focused": "start"
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 5
+          },
+          {
+            "step": "ctrl: Tab focuses radio a",
+            "focused": "a"
+          },
+          {
+            "action": "key_combo DPAD_DOWN ctrl",
+            "afterRecord": 5
+          },
+          {
+            "step": "ctrl: Down stays on a",
+            "focused": "a"
+          },
+          {
+            "step": "ctrl: a stays unchecked",
+            "radio-a": {
+              "checkable": true,
+              "checked": false,
+              "name": "Radio A",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 7
+          },
+          {
+            "step": "ctrl: Tab leaves to outside",
+            "focused": "outside"
+          },
+          {
+            "action": "key_combo TAB shift",
+            "afterRecord": 9
+          },
+          {
+            "step": "ctrl: Shift+Tab returns to a",
+            "focused": "a"
+          },
+          {
+            "step": "ctrl: a is still unchecked",
+            "radio-a": {
+              "checkable": true,
+              "checked": false,
+              "name": "Radio A",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "step": "ctrl: no value change",
+            "valueCalls": []
+          }
+        ],
+        "callbacks": []
+      },
+      "choice-radio-819-alt": {
+        "steps": [
+          {
+            "action": "primary mouse press start held 0ms",
+            "afterRecord": 3
+          },
+          {
+            "step": "start",
+            "focused": "start"
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 5
+          },
+          {
+            "step": "alt: Tab focuses radio a",
+            "focused": "a"
+          },
+          {
+            "action": "key_combo DPAD_DOWN alt",
+            "afterRecord": 5
+          },
+          {
+            "step": "alt: Down stays on a",
+            "focused": "a"
+          },
+          {
+            "step": "alt: a stays unchecked",
+            "radio-a": {
+              "checkable": true,
+              "checked": false,
+              "name": "Radio A",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 7
+          },
+          {
+            "step": "alt: Tab leaves to outside",
+            "focused": "outside"
+          },
+          {
+            "action": "key_combo TAB shift",
+            "afterRecord": 9
+          },
+          {
+            "step": "alt: Shift+Tab returns to a",
+            "focused": "a"
+          },
+          {
+            "step": "alt: a is still unchecked",
+            "radio-a": {
+              "checkable": true,
+              "checked": false,
+              "name": "Radio A",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "step": "alt: no value change",
+            "valueCalls": []
+          }
+        ],
+        "callbacks": []
+      },
+      "choice-radio-819-single": {
+        "steps": [
+          {
+            "action": "primary mouse press start held 0ms",
+            "afterRecord": 3
+          },
+          {
+            "step": "start",
+            "focused": "start"
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 5
+          },
+          {
+            "step": "single: Tab focuses radio a",
+            "focused": "a"
+          },
+          {
+            "action": "key_combo DPAD_DOWN",
+            "afterRecord": 5
+          },
+          {
+            "step": "single: Down stays on a",
+            "focused": "a"
+          },
+          {
+            "step": "single: a stays unchecked",
+            "radio-a": {
+              "checkable": true,
+              "checked": false,
+              "name": "Radio A",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 7
+          },
+          {
+            "step": "single: Tab leaves to outside",
+            "focused": "outside"
+          },
+          {
+            "action": "key_combo TAB shift",
+            "afterRecord": 9
+          },
+          {
+            "step": "single: Shift+Tab returns to a",
+            "focused": "a"
+          },
+          {
+            "step": "single: a is still unchecked",
+            "radio-a": {
+              "checkable": true,
+              "checked": false,
+              "name": "Radio A",
+              "labeledBy": "",
+              "labeledByText": ""
+            }
+          },
+          {
+            "step": "single: no value change",
+            "valueCalls": []
+          }
+        ],
+        "callbacks": []
+      },
+      "choice-radio-866": {
+        "steps": [
+          {
+            "action": "primary mouse press before held 0ms",
+            "afterRecord": 4
+          },
+          {
+            "step": "ltr: before",
+            "focused": "before"
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 6
+          },
+          {
+            "step": "ltr: Tab -> a",
+            "focused": "a"
+          },
+          {
+            "action": "key_combo DPAD_DOWN",
+            "afterRecord": 10
+          },
+          {
+            "step": "ltr: DPAD_DOWN -> b",
+            "focused": "b"
+          },
+          {
+            "step": "ltr: value b",
+            "value": "b"
+          },
+          {
+            "action": "key_combo DPAD_DOWN",
+            "afterRecord": 14
+          },
+          {
+            "step": "ltr: DPAD_DOWN -> c",
+            "focused": "c"
+          },
+          {
+            "step": "ltr: value c",
+            "value": "c"
+          },
+          {
+            "action": "key_combo DPAD_DOWN",
+            "afterRecord": 18
+          },
+          {
+            "step": "ltr: DPAD_DOWN -> a",
+            "focused": "a"
+          },
+          {
+            "step": "ltr: value a",
+            "value": "a"
+          },
+          {
+            "action": "key_combo DPAD_UP",
+            "afterRecord": 22
+          },
+          {
+            "step": "ltr: DPAD_UP -> c",
+            "focused": "c"
+          },
+          {
+            "step": "ltr: value c",
+            "value": "c"
+          },
+          {
+            "action": "key_combo DPAD_UP",
+            "afterRecord": 26
+          },
+          {
+            "step": "ltr: DPAD_UP -> b",
+            "focused": "b"
+          },
+          {
+            "step": "ltr: value b",
+            "value": "b"
+          },
+          {
+            "action": "key_combo DPAD_UP",
+            "afterRecord": 30
+          },
+          {
+            "step": "ltr: DPAD_UP -> a",
+            "focused": "a"
+          },
+          {
+            "step": "ltr: value a",
+            "value": "a"
+          },
+          {
+            "action": "key_combo DPAD_LEFT",
+            "afterRecord": 34
+          },
+          {
+            "step": "ltr: DPAD_LEFT -> c",
+            "focused": "c"
+          },
+          {
+            "step": "ltr: value c",
+            "value": "c"
+          },
+          {
+            "action": "key_combo DPAD_RIGHT",
+            "afterRecord": 38
+          },
+          {
+            "step": "ltr: DPAD_RIGHT -> a",
+            "focused": "a"
+          },
+          {
+            "step": "ltr: value a",
+            "value": "a"
+          },
+          {
+            "action": "key_combo DPAD_RIGHT",
+            "afterRecord": 42
+          },
+          {
+            "step": "ltr: DPAD_RIGHT -> b",
+            "focused": "b"
+          },
+          {
+            "step": "ltr: value b",
+            "value": "b"
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 44
+          },
+          {
+            "step": "ltr: Tab -> after",
+            "focused": "after"
+          },
+          {
+            "action": "key_combo TAB shift",
+            "afterRecord": 46
+          },
+          {
+            "step": "ltr: Shift+Tab -> remembered b",
+            "focused": "b"
+          },
+          {
+            "action": "key_combo DPAD_RIGHT",
+            "afterRecord": 50
+          },
+          {
+            "step": "ltr: DPAD_RIGHT -> c",
+            "focused": "c"
+          },
+          {
+            "action": "key_combo TAB shift",
+            "afterRecord": 52
+          },
+          {
+            "step": "ltr: Shift+Tab -> before",
+            "focused": "before"
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 54
+          },
+          {
+            "step": "ltr: Tab -> remembered c",
+            "focused": "c"
+          },
+          {
+            "action": "primary mouse press reset-rtl held 0ms",
+            "afterRecord": 56
+          },
+          {
+            "action": "primary mouse press before held 0ms",
+            "afterRecord": 57
+          },
+          {
+            "step": "rtl: before",
+            "focused": "before"
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 59
+          },
+          {
+            "step": "rtl: Tab -> a",
+            "focused": "a"
+          },
+          {
+            "action": "key_combo DPAD_DOWN",
+            "afterRecord": 63
+          },
+          {
+            "step": "rtl: DPAD_DOWN -> b",
+            "focused": "b"
+          },
+          {
+            "step": "rtl: value b",
+            "value": "b"
+          },
+          {
+            "action": "key_combo DPAD_DOWN",
+            "afterRecord": 67
+          },
+          {
+            "step": "rtl: DPAD_DOWN -> c",
+            "focused": "c"
+          },
+          {
+            "step": "rtl: value c",
+            "value": "c"
+          },
+          {
+            "action": "key_combo DPAD_DOWN",
+            "afterRecord": 71
+          },
+          {
+            "step": "rtl: DPAD_DOWN -> a",
+            "focused": "a"
+          },
+          {
+            "step": "rtl: value a",
+            "value": "a"
+          },
+          {
+            "action": "key_combo DPAD_UP",
+            "afterRecord": 75
+          },
+          {
+            "step": "rtl: DPAD_UP -> c",
+            "focused": "c"
+          },
+          {
+            "step": "rtl: value c",
+            "value": "c"
+          },
+          {
+            "action": "key_combo DPAD_UP",
+            "afterRecord": 79
+          },
+          {
+            "step": "rtl: DPAD_UP -> b",
+            "focused": "b"
+          },
+          {
+            "step": "rtl: value b",
+            "value": "b"
+          },
+          {
+            "action": "key_combo DPAD_UP",
+            "afterRecord": 83
+          },
+          {
+            "step": "rtl: DPAD_UP -> a",
+            "focused": "a"
+          },
+          {
+            "step": "rtl: value a",
+            "value": "a"
+          },
+          {
+            "action": "key_combo DPAD_RIGHT",
+            "afterRecord": 87
+          },
+          {
+            "step": "rtl: DPAD_RIGHT -> c",
+            "focused": "c"
+          },
+          {
+            "step": "rtl: value c",
+            "value": "c"
+          },
+          {
+            "action": "key_combo DPAD_LEFT",
+            "afterRecord": 91
+          },
+          {
+            "step": "rtl: DPAD_LEFT -> a",
+            "focused": "a"
+          },
+          {
+            "step": "rtl: value a",
+            "value": "a"
+          },
+          {
+            "action": "key_combo DPAD_LEFT",
+            "afterRecord": 95
+          },
+          {
+            "step": "rtl: DPAD_LEFT -> b",
+            "focused": "b"
+          },
+          {
+            "step": "rtl: value b",
+            "value": "b"
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 97
+          },
+          {
+            "step": "rtl: Tab -> after",
+            "focused": "after"
+          },
+          {
+            "action": "key_combo TAB shift",
+            "afterRecord": 99
+          },
+          {
+            "step": "rtl: Shift+Tab -> remembered b",
+            "focused": "b"
+          },
+          {
+            "action": "key_combo DPAD_LEFT",
+            "afterRecord": 103
+          },
+          {
+            "step": "rtl: DPAD_LEFT -> c",
+            "focused": "c"
+          },
+          {
+            "action": "key_combo TAB shift",
+            "afterRecord": 105
+          },
+          {
+            "step": "rtl: Shift+Tab -> before",
+            "focused": "before"
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 107
+          },
+          {
+            "step": "rtl: Tab -> remembered c",
+            "focused": "c"
+          },
+          {
+            "action": "primary mouse press reset-readonly held 0ms",
+            "afterRecord": 109
+          },
+          {
+            "action": "primary mouse press before held 0ms",
+            "afterRecord": 110
+          },
+          {
+            "step": "readonly: before",
+            "focused": "before"
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 112
+          },
+          {
+            "step": "readonly: Tab -> a",
+            "focused": "a"
+          },
+          {
+            "action": "key_combo DPAD_DOWN",
+            "afterRecord": 114
+          },
+          {
+            "step": "readonly: DPAD_DOWN -> b",
+            "focused": "b"
+          },
+          {
+            "action": "key_combo DPAD_DOWN",
+            "afterRecord": 116
+          },
+          {
+            "step": "readonly: DPAD_DOWN -> c",
+            "focused": "c"
+          },
+          {
+            "action": "key_combo DPAD_DOWN",
+            "afterRecord": 118
+          },
+          {
+            "step": "readonly: DPAD_DOWN -> a",
+            "focused": "a"
+          },
+          {
+            "action": "key_combo DPAD_UP",
+            "afterRecord": 120
+          },
+          {
+            "step": "readonly: DPAD_UP -> c",
+            "focused": "c"
+          },
+          {
+            "action": "key_combo DPAD_UP",
+            "afterRecord": 122
+          },
+          {
+            "step": "readonly: DPAD_UP -> b",
+            "focused": "b"
+          },
+          {
+            "action": "key_combo DPAD_UP",
+            "afterRecord": 124
+          },
+          {
+            "step": "readonly: DPAD_UP -> a",
+            "focused": "a"
+          },
+          {
+            "action": "key_combo DPAD_LEFT",
+            "afterRecord": 126
+          },
+          {
+            "step": "readonly: DPAD_LEFT -> c",
+            "focused": "c"
+          },
+          {
+            "action": "key_combo DPAD_RIGHT",
+            "afterRecord": 128
+          },
+          {
+            "step": "readonly: DPAD_RIGHT -> a",
+            "focused": "a"
+          },
+          {
+            "action": "key_combo DPAD_RIGHT",
+            "afterRecord": 130
+          },
+          {
+            "step": "readonly: DPAD_RIGHT -> b",
+            "focused": "b"
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 132
+          },
+          {
+            "step": "readonly: Tab -> after",
+            "focused": "after"
+          },
+          {
+            "action": "key_combo TAB shift",
+            "afterRecord": 134
+          },
+          {
+            "step": "readonly: Shift+Tab -> remembered b",
+            "focused": "b"
+          },
+          {
+            "action": "key_combo DPAD_RIGHT",
+            "afterRecord": 136
+          },
+          {
+            "step": "readonly: DPAD_RIGHT -> c",
+            "focused": "c"
+          },
+          {
+            "action": "key_combo TAB shift",
+            "afterRecord": 138
+          },
+          {
+            "step": "readonly: Shift+Tab -> before",
+            "focused": "before"
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 140
+          },
+          {
+            "step": "readonly: Tab -> remembered c",
+            "focused": "c"
+          },
+          {
+            "step": "readonly: readOnly keeps unchecked",
+            "value": null
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "value",
+            "value": "b"
+          },
+          {
+            "event": "value",
+            "value": "c"
+          },
+          {
+            "event": "value",
+            "value": "a"
+          },
+          {
+            "event": "value",
+            "value": "c"
+          },
+          {
+            "event": "value",
+            "value": "b"
+          },
+          {
+            "event": "value",
+            "value": "a"
+          },
+          {
+            "event": "value",
+            "value": "c"
+          },
+          {
+            "event": "value",
+            "value": "a"
+          },
+          {
+            "event": "value",
+            "value": "b"
+          },
+          {
+            "event": "value",
+            "value": "c"
+          },
+          {
+            "event": "value",
+            "value": "b"
+          },
+          {
+            "event": "value",
+            "value": "c"
+          },
+          {
+            "event": "value",
+            "value": "a"
+          },
+          {
+            "event": "value",
+            "value": "c"
+          },
+          {
+            "event": "value",
+            "value": "b"
+          },
+          {
+            "event": "value",
+            "value": "a"
+          },
+          {
+            "event": "value",
+            "value": "c"
+          },
+          {
+            "event": "value",
+            "value": "a"
+          },
+          {
+            "event": "value",
+            "value": "b"
+          },
+          {
+            "event": "value",
+            "value": "c"
+          }
+        ]
+      },
+      "choice-radio-941": {
+        "steps": [
+          {
+            "action": "primary mouse press before held 0ms",
+            "afterRecord": 4
+          },
+          {
+            "step": "ltr: before",
+            "focused": "before"
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 6
+          },
+          {
+            "step": "ltr: Tab -> a",
+            "focused": "a"
+          },
+          {
+            "action": "key_combo DPAD_RIGHT shift",
+            "afterRecord": 10
+          },
+          {
+            "step": "ltr: Shift+DPAD_RIGHT -> b",
+            "focused": "b"
+          },
+          {
+            "step": "ltr: selected b",
+            "value": "b"
+          },
+          {
+            "action": "key_combo DPAD_DOWN shift",
+            "afterRecord": 14
+          },
+          {
+            "step": "ltr: Shift+Down -> c",
+            "focused": "c"
+          },
+          {
+            "step": "ltr: selected c",
+            "value": "c"
+          },
+          {
+            "action": "primary mouse press reset-rtl held 0ms",
+            "afterRecord": 16
+          },
+          {
+            "action": "primary mouse press before held 0ms",
+            "afterRecord": 17
+          },
+          {
+            "step": "rtl: before",
+            "focused": "before"
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 19
+          },
+          {
+            "step": "rtl: Tab -> a",
+            "focused": "a"
+          },
+          {
+            "action": "key_combo DPAD_LEFT shift",
+            "afterRecord": 23
+          },
+          {
+            "step": "rtl: Shift+DPAD_LEFT -> b",
+            "focused": "b"
+          },
+          {
+            "step": "rtl: selected b",
+            "value": "b"
+          },
+          {
+            "action": "key_combo DPAD_DOWN shift",
+            "afterRecord": 27
+          },
+          {
+            "step": "rtl: Shift+Down -> c",
+            "focused": "c"
+          },
+          {
+            "step": "rtl: selected c",
+            "value": "c"
+          }
+        ],
+        "callbacks": [
+          {
+            "event": "value",
+            "value": "b"
+          },
+          {
+            "event": "value",
+            "value": "c"
+          },
+          {
+            "event": "value",
+            "value": "b"
+          },
+          {
+            "event": "value",
+            "value": "c"
+          }
+        ]
+      },
+      "choice-radio-973-1061": {
+        "steps": [
+          {
+            "action": "primary mouse press before held 0ms",
+            "afterRecord": 4
+          },
+          {
+            "step": "before",
+            "focused": "before"
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 6
+          },
+          {
+            "step": "initial Tab focuses checked b (1061)",
+            "focused": "b"
+          },
+          {
+            "action": "key_combo DPAD_DOWN",
+            "afterRecord": 8
+          },
+          {
+            "step": "Down -> c",
+            "focused": "c"
+          },
+          {
+            "action": "primary mouse press before held 0ms",
+            "afterRecord": 10
+          },
+          {
+            "step": "before",
+            "focused": "before"
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 12
+          },
+          {
+            "step": "Tab returns to c, now the tab stop",
+            "focused": "c"
+          },
+          {
+            "action": "primary mouse press remove-c held 0ms",
+            "afterRecord": 13
+          },
+          {
+            "step": "c is removed",
+            "radio-cPresent": false
+          },
+          {
+            "action": "primary mouse press before held 0ms",
+            "afterRecord": 14
+          },
+          {
+            "step": "before",
+            "focused": "before"
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 16
+          },
+          {
+            "step": "Tab after the removal focuses checked b, not a (973)",
+            "focused": "b"
+          },
+          {
+            "action": "key_combo TAB",
+            "afterRecord": 18
+          },
+          {
+            "step": "Tab leaves the group from b",
+            "focused": "after"
+          },
+          {
+            "action": "key_combo TAB shift",
+            "afterRecord": 20
+          },
+          {
+            "step": "Shift+Tab returns to b",
+            "focused": "b"
+          }
+        ],
+        "callbacks": []
+      }
+    },
+    "sourceCommit": "bd414319fbcf2cbef7f48416cd49f736ee9a436c"
+  },
+  "controls": {
+    "no-choice-label": {
+      "reactPackageSha256": "037efb9ad49d2bdec8617d173991457496d5dca2b404123bf6f253906f671f50",
+      "results": {
+        "choice-label-959": "parent points labeledBy at parent-label: expected parent {'checkable': True, 'labeledBy': 'parent-label', 'labeledByText': 'All'}, observed {'checkable': True, 'checked': False, 'name': '', 'labeledBy': '', 'labeledByTex"
+      }
+    },
+    "keep-blank-aria-label": {
+      "reactPackageSha256": "51258d8dc168392c5081a7c8a5ff73a3a52ddd786be3d7f271ead22138559dca",
+      "results": {
+        "choice-name-blank": "blank 1 under Field.Label: expected blank-field-1 {'checkable': True, 'labeledBy': 'blank-label-1', 'labeledByText': 'Field label 1'}, observed {'checkable': True, 'checked': False, 'name': ' ', 'labeledBy': '', 'labeled"
+      }
+    },
+    "label-over-aria": {
+      "reactPackageSha256": "8e12019eff5f98d1c366d29926fa4d0e4db7a40bdd007a28f8014929dcacd56d",
+      "results": {
+        "choice-name-prop": "name-checkbox keeps its explicit name: expected name-checkbox {'checkable': True, 'name': 'lease.pdf', 'labeledBy': '', 'labeledByText': ''}, observed {'checkable': True, 'checked': False, 'name': 'Associated checkbox', ",
+        "choice-name-render": "name-checkbox keeps its explicit name: expected name-checkbox {'checkable': True, 'name': 'lease.pdf', 'labeledBy': '', 'labeledByText': ''}, observed {'checkable': True, 'checked': False, 'name': 'lease.pdf', 'labeledBy",
+        "choice-name-attribute": "step 1: dynamic-field is 'Custom name': expected dynamic-field {'checkable': True, 'name': 'Custom name', 'labeledBy': '', 'labeledByText': ''}, observed {'checkable': True, 'checked': False, 'name': 'Associated label', ",
+        "choice-name-label": "step 3: dynamic-field is 'Custom name': expected dynamic-field {'checkable': True, 'name': 'Custom name', 'labeledBy': '', 'labeledByText': ''}, observed {'checkable': True, 'checked': False, 'name': '', 'labeledBy': '',"
+      }
+    },
+    "stale-android-label": {
+      "reactPackageSha256": "4748601ac257fe86d06b65a30c3404e2b546226fae0cd3b99ee78c6c98d6fe6e",
+      "results": {
+        "choice-name-label": "step 2: dynamic-field is '': expected dynamic-field {'checkable': True, 'name': '', 'labeledBy': '', 'labeledByText': ''}, observed {'checkable': True, 'checked': False, 'name': 'Associated label', 'labeledBy': '', 'labe"
+      }
+    },
+    "no-enter-submit": {
+      "reactPackageSha256": "9f8c3ebfc57ca63fc75c26af5b88fcfcc543b222dc43545da72d96db73637da5",
+      "results": {
+        "choice-766": "one submit by the Submit button: expected submit calls [{'submitter': True}], observed []",
+        "choice-895": "one submit by the Submit button: expected submit calls [{'submitter': True}], observed []",
+        "choice-1010": "one external submit by its button: expected external calls [{'submitter': True}], observed []"
+      }
+    },
+    "dead-choice-activation": {
+      "reactPackageSha256": "3a064aa995cfde6f9616688ae556187c8f62922da2bad5303daf22db6e84a6b1",
+      "results": {
+        "choice-1936": "Space checks: expected checked True, observed False",
+        "choice-1343": "Enter checks: expected checked True, observed False"
+      }
+    },
+    "navigate-disabled": {
+      "reactPackageSha256": "52bad2e0c9847a7b8010c1b47866ec91f847b46404a8bef68ffda4fab43a03da",
+      "results": {
+        "choice-radio-819-single": "single: Down stays on a: expected a focused, observed ['b']"
+      }
+    },
+    "allow-ignored-radio-arrow": {
+      "reactPackageSha256": "61c9ea8d2fac48e5932e3439ec3ea10a71118da1957e9ad1ee2a86ff9845de87",
+      "results": {
+        "choice-radio-819-meta": "passed",
+        "choice-radio-819-ctrl": "passed",
+        "choice-radio-819-alt": "passed"
+      }
+    },
+    "no-radio-arrows": {
+      "reactPackageSha256": "7b24901bbbec3b2056458a891304bb98ff6086fca2e17031f8ae3e41739c1ff6",
+      "results": {
+        "choice-radio-866": "ltr: value b: expected value 'b', observed None",
+        "choice-radio-941": "ltr: Shift+DPAD_RIGHT -> b: expected b focused, observed ['a']"
+      }
+    },
+    "ignore-checked-stop": {
+      "reactPackageSha256": "3d389259d195a44479f9824998b42da9ba323e9f304f51b66911d2e2171a22ab",
+      "results": {
+        "choice-radio-973-1061": "initial Tab focuses checked b (1061): expected b focused, observed ['a']"
+      }
+    },
+    "removal-ignores-checked": {
+      "reactPackageSha256": "408a715d51bb6b4757827335ed4f74cd8faa8c86f07dfb4e518aeb1b164365d6",
+      "results": {
+        "choice-radio-973-1061": "Tab after the removal focuses checked b, not a (973): expected b focused, observed ['a']"
+      }
+    }
+  }
+}

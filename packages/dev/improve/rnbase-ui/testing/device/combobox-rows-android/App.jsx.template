@@ -1,12 +1,21 @@
 import * as React from "react";
 import { Dimensions, Platform, Pressable, ScrollView, Text, TextInput, TurboModuleRegistry, View } from "react-native";
 import { Autocomplete } from "@rnbase-ui/react/autocomplete";
+import { Button as BaseButton } from "@rnbase-ui/react/button";
+import { Checkbox } from "@rnbase-ui/react/checkbox";
+import { CheckboxGroup } from "@rnbase-ui/react/checkbox-group";
 import { Combobox } from "@rnbase-ui/react/combobox";
 import { Dialog } from "@rnbase-ui/react/dialog";
+import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
+import { Field } from "@rnbase-ui/react/field";
+import { Form } from "@rnbase-ui/react/form";
 import { Menu } from "@rnbase-ui/react/menu";
 import { Menubar } from "@rnbase-ui/react/menubar";
 import { Popover } from "@rnbase-ui/react/popover";
+import { Radio } from "@rnbase-ui/react/radio";
+import { RadioGroup } from "@rnbase-ui/react/radio-group";
 import { Select } from "@rnbase-ui/react/select";
+import { Switch } from "@rnbase-ui/react/switch";
 import { PortalHost } from "@rnbase-ui/react/host";
 // The private store that upstream's store test reads.
 import { useComboboxRootContext } from "./node_modules/@rnbase-ui/react/dist/native/combobox/root/ComboboxRootContext";
@@ -178,7 +187,7 @@ function RemoveChip() {
             <React.Fragment>
               {selected.map((name) => (
                 <Combobox.Chip key={name} aria-label={name} style={{ flexDirection: "row" }}>
-                  <Text>{name}</Text>
+                  <Text style={{ fontSize: 9 }}>{name}</Text>
                   <Combobox.ChipRemove testID={"remove-" + name} aria-label={"Remove " + name} style={{ padding: 10 }}>
                     <Text>x</Text>
                   </Combobox.ChipRemove>
@@ -593,7 +602,379 @@ function MenubarPagePan({ narrow, keepMounted = false, handoff = false }) {
   );
 }
 
+const choiceStyle = (checked) => ({
+  width: 220,
+  height: 44,
+  borderWidth: 1,
+  paddingHorizontal: 10,
+  justifyContent: "center",
+  backgroundColor: checked ? "#cde" : "white",
+});
+
+// CheckboxGroup 959
+function ChoiceLabel959() {
+  return (
+    <Field.Root name="apples">
+      <CheckboxGroup allValues={["fuji", "gala"]}>
+        {[
+          ["All", "parent"],
+          ["Fuji", "fuji"],
+          ["Gala", "gala"],
+        ].map(([labelText, value]) => (
+          <Field.Item key={value} style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 4 }}>
+            <Field.Label testID={value + "-label"}>
+              <Text>{labelText}</Text>
+            </Field.Label>
+            <Checkbox.Root
+              parent={value === "parent"}
+              value={value === "parent" ? undefined : value}
+              testID={value}
+              style={{ width: 120, height: 44, borderWidth: 1 }}
+            />
+          </Field.Item>
+        ))}
+      </CheckboxGroup>
+    </Field.Root>
+  );
+}
+
+// CheckboxRoot 766 and 895
+function ChoiceFormEnter({ customButton }) {
+  const [checked, setChecked] = React.useState(false);
+  const submitRef = React.useRef(null);
+  return (
+    <View>
+      <FocusingButton id="start" />
+      <Form
+        onSubmit={(event) => record("submit", { submitter: event.nativeEvent.submitter === submitRef.current })}
+        onFormSubmit={(values) => record("values", { values })}
+      >
+        <Field.Root name="test-checkbox">
+          <Checkbox.Root
+            testID="checkbox"
+            checked={checked}
+            nativeButton={customButton}
+            render={customButton ? <Pressable /> : undefined}
+            onFocus={() => state("checkboxFocused", true)}
+            onBlur={() => state("checkboxFocused", false)}
+            onCheckedChange={(next) => {
+              state("checkboxChanged", next);
+              setChecked(next);
+            }}
+            style={choiceStyle(checked)}
+          >
+            <Text>{customButton ? "Native Button Checkbox" : "Checkbox"}</Text>
+          </Checkbox.Root>
+        </Field.Root>
+        <BaseButton
+          ref={submitRef}
+          type="submit"
+          testID="submit"
+          style={button}
+          onClick={() => record("buttonClick", { which: "default" })}
+        >
+          <Text>Submit</Text>
+        </BaseButton>
+      </Form>
+    </View>
+  );
+}
+
+// CheckboxRoot 1010
+function ChoiceExternalForm() {
+  const submitRef = React.useRef(null);
+  return (
+    <View>
+      <FocusingButton id="start" />
+      <Form onFormSubmit={(values) => record("inner", { values })}>
+        <Checkbox.Root
+          name="test-checkbox"
+          form="external-form"
+          testID="checkbox"
+          onFocus={() => state("checkboxFocused", true)}
+          onBlur={() => state("checkboxFocused", false)}
+          style={choiceStyle(false)}
+        >
+          <Text>External Checkbox</Text>
+        </Checkbox.Root>
+        <BaseButton type="submit" testID="inner-submit" style={button}>
+          <Text>Inner</Text>
+        </BaseButton>
+      </Form>
+      <Form
+        id="external-form"
+        onSubmit={(event) => record("external", { submitter: event.nativeEvent.submitter === submitRef.current })}
+      >
+        <BaseButton ref={submitRef} type="submit" testID="external-submit" style={button}>
+          <Text>External</Text>
+        </BaseButton>
+      </Form>
+    </View>
+  );
+}
+
+// CheckboxRoot 1936 and SwitchRoot 1343
+function ChoiceCustomPressable({ kind }) {
+  const [checked, setChecked] = React.useState(false);
+  observe("checked", checked);
+  const Comp = kind === "switch" ? Switch.Root : Checkbox.Root;
+  return (
+    <View>
+      <FocusingButton id="start" />
+      <Comp
+        testID="control"
+        nativeButton
+        checked={checked}
+        onCheckedChange={(next) => {
+          record("change", { checked: next });
+          setChecked(next);
+        }}
+        render={<Pressable onPress={() => record("renderPress", {})} />}
+        onFocus={() => state("controlFocused", true)}
+        onBlur={() => state("controlFocused", false)}
+        style={choiceStyle(checked)}
+      >
+        <Text>{kind === "switch" ? "Switch" : "Checkbox"}</Text>
+      </Comp>
+    </View>
+  );
+}
+
+// RadioGroup 819
+function ChoiceRadio819({ single = false }) {
+  return (
+    <View>
+      <FocusingButton id="start" />
+      <RadioGroup
+        onValueChange={(value) => record("value", { value })}
+      >
+        <Radio.Root
+          value="a"
+          testID="radio-a"
+          onFocus={() => state("aFocused", true)}
+          onBlur={() => state("aFocused", false)}
+          style={choiceStyle(false)}
+        >
+          <Text>Radio A</Text>
+        </Radio.Root>
+        <Radio.Root
+          value="b"
+          testID="radio-b"
+          disabled={single}
+          onFocus={() => state("bFocused", true)}
+          onBlur={() => state("bFocused", false)}
+          style={choiceStyle(false)}
+        >
+          <Text>Radio B</Text>
+        </Radio.Root>
+      </RadioGroup>
+      <Button id="outside" />
+    </View>
+  );
+}
+
+// RadioGroup 866
+function ChoiceRadio866() {
+  const [direction, setDirection] = React.useState("ltr");
+  const [readOnly, setReadOnly] = React.useState(false);
+  const [value, setValue] = React.useState(undefined);
+  const [runKey, setRunKey] = React.useState(0);
+  observe("value", value ?? null);
+  return (
+    <DirectionProvider direction={direction}>
+      <View key={runKey}>
+        <FocusingButton id="before" />
+        <RadioGroup
+          readOnly={readOnly}
+          value={value}
+          onValueChange={(next) => {
+            record("value", { value: next });
+            setValue(next);
+          }}
+        >
+          {["a", "b", "c"].map((id) => (
+            <Radio.Root
+              key={id}
+              value={id}
+              testID={"radio-" + id}
+              onFocus={() => state(id + "Focused", true)}
+              onBlur={() => state(id + "Focused", false)}
+              style={choiceStyle(value === id)}
+            >
+              <Text>{"Radio " + id}</Text>
+            </Radio.Root>
+          ))}
+        </RadioGroup>
+        <Button id="after" />
+        <Button id="reset-rtl" onPress={() => { setDirection("rtl"); setReadOnly(false); setValue(undefined); setRunKey((k) => k + 1); }} />
+        <Button id="reset-readonly" onPress={() => { setDirection("ltr"); setReadOnly(true); setValue(undefined); setRunKey((k) => k + 1); }} />
+      </View>
+    </DirectionProvider>
+  );
+}
+
+// RadioGroup 941
+function ChoiceRadio941() {
+  const [direction, setDirection] = React.useState("ltr");
+  const [value, setValue] = React.useState(undefined);
+  const [runKey, setRunKey] = React.useState(0);
+  observe("value", value ?? null);
+  return (
+    <DirectionProvider direction={direction}>
+      <View key={runKey}>
+        <FocusingButton id="before" />
+        <RadioGroup
+          value={value}
+          onValueChange={(next) => {
+            record("value", { value: next });
+            setValue(next);
+          }}
+        >
+          {["a", "b", "c"].map((id) => (
+            <Radio.Root
+              key={id}
+              value={id}
+              testID={"radio-" + id}
+              onFocus={() => state(id + "Focused", true)}
+              onBlur={() => state(id + "Focused", false)}
+              style={choiceStyle(value === id)}
+            >
+              <Text>{"Radio " + id}</Text>
+            </Radio.Root>
+          ))}
+        </RadioGroup>
+        <Button id="reset-rtl" onPress={() => { setDirection("rtl"); setValue(undefined); setRunKey((k) => k + 1); }} />
+      </View>
+    </DirectionProvider>
+  );
+}
+
+// RadioGroup 973 and 1061
+function ChoiceRadio973() {
+  const [showC, setShowC] = React.useState(true);
+  observe("value", "b");
+  return (
+    <View>
+      <FocusingButton id="before" />
+      <RadioGroup value="b">
+        {["a", "b", ...(showC ? ["c"] : [])].map((id) => (
+          <Radio.Root
+            key={id}
+            value={id}
+            testID={"radio-" + id}
+            onFocus={() => state(id + "Focused", true)}
+            onBlur={() => state(id + "Focused", false)}
+            style={choiceStyle("b" === id)}
+          >
+            <Text>{"Radio " + id}</Text>
+          </Radio.Root>
+        ))}
+      </RadioGroup>
+      <Button id="after" />
+      <Button id="remove-c" onPress={() => setShowC(false)} />
+    </View>
+  );
+}
+
+const nameStyle = { width: 120, height: 40, borderWidth: 1 };
+
+// CheckboxRoot 1799/1822, SwitchRoot 187/210 and RadioRoot 146/161. The associated label differs
+// from the explicit one, so the node's name shows which of the two won.
+function ChoiceNamePrecedence({ rendered }) {
+  const explicit = (name) =>
+    rendered ? { render: <Pressable aria-label={name} /> } : { "aria-label": name };
+  const item = (testID, label, control) => (
+    <Field.Root key={testID}>
+      <Field.Label>
+        <Text>{label}</Text>
+      </Field.Label>
+      {control}
+    </Field.Root>
+  );
+  return (
+    <View>
+      {item("name-checkbox", "Associated checkbox",
+        <Checkbox.Root testID="name-checkbox" style={nameStyle} {...explicit("lease.pdf")} />)}
+      {item("name-switch", "Associated switch",
+        <Switch.Root testID="name-switch" style={nameStyle} {...explicit("Wi-Fi")} />)}
+      <Field.Root>
+        <RadioGroup>
+          <Field.Item>
+            <Field.Label>
+              <Text>Associated radio</Text>
+            </Field.Label>
+            <Radio.Root testID="name-radio" value="a" style={nameStyle} {...explicit("Apple")} />
+          </Field.Item>
+        </RadioGroup>
+      </Field.Root>
+    </View>
+  );
+}
+
+// CheckboxRoot 1845
+function ChoiceBlankNames() {
+  return (
+    <View>
+      {["", " ", "\n\t "].map((blank, index) => (
+        <Field.Root key={index}>
+          <Field.Label testID={"blank-label-" + index}>
+            <Text>{"Field label " + index}</Text>
+          </Field.Label>
+          <Checkbox.Root testID={"blank-field-" + index} style={nameStyle} aria-label={blank} />
+        </Field.Root>
+      ))}
+    </View>
+  );
+}
+
+// CheckboxRoot 1890 and 1909
+const nameSteps = {
+  attribute: [
+    {},
+    { ariaLabel: "Custom name" },
+    { ariaLabel: " \n\t " },
+    { ariaLabel: "Custom name" },
+    {},
+  ],
+  label: [
+    { showLabel: false },
+    {},
+    { showLabel: false },
+    { showLabel: false, ariaLabel: "Custom name" },
+    { ariaLabel: "Custom name" },
+    { showLabel: false, ariaLabel: "Custom name" },
+    {},
+  ],
+};
+function ChoiceDynamicNames({ kind }) {
+  const [step, setStep] = React.useState(0);
+  observe("step", step);
+  const { ariaLabel, showLabel = true } = nameSteps[kind][step];
+  return (
+    <View>
+      <Field.Root>
+        {showLabel ? (
+          <Field.Label testID="dynamic-label">
+            <Text>Associated label</Text>
+          </Field.Label>
+        ) : null}
+        <Checkbox.Root
+          testID="dynamic-field"
+          style={nameStyle}
+          aria-label={ariaLabel}
+        />
+      </Field.Root>
+      <Button id="next" onPress={() => setStep((value) => value + 1)} />
+    </View>
+  );
+}
+
 const scenes = {
+  "choice-name-prop": () => <ChoiceNamePrecedence />,
+  "choice-name-render": () => <ChoiceNamePrecedence rendered />,
+  "choice-name-blank": () => <ChoiceBlankNames />,
+  "choice-name-attribute": () => <ChoiceDynamicNames kind="attribute" />,
+  "choice-name-label": () => <ChoiceDynamicNames kind="label" />,
   "scroll-5195": () => <PagePan />,
   "scroll-5224": () => <PagePan narrow />,
   "scroll-select-wide": () => <SelectPagePan />,
@@ -629,6 +1010,19 @@ const scenes = {
   "caret-524": () => <Caret />,
   "tab-1284": () => <ModalTab />,
   "chip-10209": () => <RemoveChip />,
+  "choice-label-959": () => <ChoiceLabel959 />,
+  "choice-766": () => <ChoiceFormEnter />,
+  "choice-895": () => <ChoiceFormEnter customButton />,
+  "choice-1010": () => <ChoiceExternalForm />,
+  "choice-1936": () => <ChoiceCustomPressable kind="checkbox" />,
+  "choice-1343": () => <ChoiceCustomPressable kind="switch" />,
+  "choice-radio-819-meta": () => <ChoiceRadio819 />,
+  "choice-radio-819-ctrl": () => <ChoiceRadio819 />,
+  "choice-radio-819-alt": () => <ChoiceRadio819 />,
+  "choice-radio-819-single": () => <ChoiceRadio819 single />,
+  "choice-radio-866": () => <ChoiceRadio866 />,
+  "choice-radio-941": () => <ChoiceRadio941 />,
+  "choice-radio-973-1061": () => <ChoiceRadio973 />,
 };
 
 export default function App() {
@@ -643,8 +1037,8 @@ export default function App() {
         {current === null ? (
           <View style={{ flexDirection: "row", flexWrap: "wrap", alignSelf: "stretch" }}>
             {Object.keys(scenes).map((name) => (
-              <Pressable key={name} testID={"scene-" + name} onPress={() => setScene(name)} style={{ width: "50%", padding: 5 }}>
-                <Text>{name}</Text>
+              <Pressable key={name} testID={"scene-" + name} onPress={() => setScene(name)} style={{ width: "25%", padding: 2 }}>
+                <Text style={{ fontSize: 9 }}>{name}</Text>
               </Pressable>
             ))}
           </View>

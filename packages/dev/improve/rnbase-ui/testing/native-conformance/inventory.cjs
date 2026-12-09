@@ -26,6 +26,7 @@ const { temporalRows } = require("#temporal-cases");
 const { installedMenuRows, installedMenuSharedRows } = require("#menu-installed-android-catalog");
 const { installedRows: installedComboboxRows } = require("#combobox-keys-cases");
 const { installedRows: installedNumberOtpRows } = require("#number-otp-installed-cases");
+const { installedChoiceRows } = require("#choice-installed-cases");
 const { installedDialogCompletionRows } = require("#dialog-completion-installed-cases");
 const {
   installedDrawerKeyboardGeometryRows,
@@ -877,6 +878,7 @@ function inventory() {
     ...installedDialogToastRows,
     ...installedScrollAreaTabRows,
     ...installedMenuSharedRows,
+    ...installedChoiceRows,
   ]);
   for (const { file, title, nativeFile, nativeTitle, remaining } of familyCases) {
     const matches = rows.filter((row) => row.file === file && row.title === title);
