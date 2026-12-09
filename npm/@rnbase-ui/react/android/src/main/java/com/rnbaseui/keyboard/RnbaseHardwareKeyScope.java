@@ -551,7 +551,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
         @Override public boolean onPreDraw() {
           if (pendingPopupFocus != this) return true;
           View mounted = findViewById(tag);
-          boolean owned = hasWindowFocus() && getRootView().findFocus() == previousFocus;
+          // Removing a popup that is closing in this batch makes Android hand its focus to another
+          // View. That is not a newer focus owner.
+          boolean owned = hasWindowFocus() && (getRootView().findFocus() == previousFocus
+              || (previousFocus != null && !previousFocus.isAttachedToWindow()));
           if (owned && (mounted == null || !mounted.isShown()) && --frames > 0) {
             postInvalidateOnAnimation();
             return true;

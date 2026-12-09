@@ -132,6 +132,9 @@ export const NativePopupTabContext = React.createContext<{
   register: (entry: Omit<PopupTabRegistration, "id">) => (() => void) | undefined;
 } | null>(null);
 
+/** Whether a PortalHost owns popup Tab order, whether or not a modal has suspended it. */
+const NativePopupTabHostContext = React.createContext(false);
+
 export const NativePopoverFocusContext = React.createContext<{
   register: (popupTag: number) => () => void;
   focus: (popupTag: number, targetTag: number) => boolean;
@@ -777,7 +780,9 @@ export function NativeHardwarePopupTrigger({
   targetRef,
 }: Pick<NativeHardwareInputProps<HTMLElement>, "children" | "targetRef"> & { active: boolean; dialogTriggerEscape?: boolean; excludeFromTab?: boolean }) {
   const [tag, setTag] = React.useState<number | null>(null);
-  const hosted = React.useContext(NativePopupTabContext) !== null;
+  // This chooses the tree around the trigger. A value that changes while a modal is open would
+  // remount the trigger's View and lose its focus, its state and the refs that return focus to it.
+  const hosted = React.useContext(NativePopupTabHostContext);
   const tabScope = excludeFromTab !== undefined && scopeProps?.excludedTabTarget != null;
   const popupTrigger = active && scopeProps?.popupTrigger != null;
   React.useLayoutEffect(() => {
@@ -1451,6 +1456,7 @@ export function NativeToastKeyboardHost({
       <NativeNavigationMenuTabContext.Provider value={hasNativeNavigationMenuTab ? registerNavigationMenuTab : null}>
       <NativeComboboxTabContext.Provider value={hasNativeComboboxTab && toastShortcutsEnabled ? registerComboboxTab : null}>
         <NativeToastKeyboardContext.Provider value={registry}>
+          <NativePopupTabHostContext.Provider value={popupTabRegistry !== null}>
           <NativePopupTabContext.Provider value={toastShortcutsEnabled ? popupTabRegistry : null}>
           <HardwareScope
             {...props}
@@ -1495,6 +1501,7 @@ export function NativeToastKeyboardHost({
             }}
           />
           </NativePopupTabContext.Provider>
+          </NativePopupTabHostContext.Provider>
         </NativeToastKeyboardContext.Provider>
       </NativeComboboxTabContext.Provider>
       </NativeNavigationMenuTabContext.Provider>

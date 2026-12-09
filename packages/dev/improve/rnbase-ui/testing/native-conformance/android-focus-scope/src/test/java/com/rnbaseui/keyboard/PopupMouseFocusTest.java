@@ -120,6 +120,31 @@ public class PopupMouseFocusTest {
     assertSame(late, root.findFocus());
   }
 
+  /** A Popover action can open a Dialog: the Popover leaves before the Dialog's View arrives. */
+  @Test
+  public void focusesTheRequestedViewAfterTheFocusedViewIsRemoved() {
+    ReactViewGroup closing = new ReactViewGroup((ThemedReactContext) popup.getContext());
+    closing.setId(70);
+    closing.setFocusable(true);
+    closing.setFocusableInTouchMode(true);
+    popup.addView(closing);
+    closing.layout(0, 0, 300, 60);
+    assertTrue(closing.requestFocus());
+    command(60);
+
+    popup.removeView(closing);
+    // Android gives the removed View's focus to the first focusable View.
+    assertSame(trigger, root.findFocus());
+    ReactViewGroup late = new ReactViewGroup((ThemedReactContext) popup.getContext());
+    late.setId(60);
+    late.setFocusable(true);
+    late.setFocusableInTouchMode(true);
+    popup.addView(late);
+    late.layout(0, 0, 300, 60);
+    scope.getViewTreeObserver().dispatchOnPreDraw();
+    assertSame(late, root.findFocus());
+  }
+
   @Test
   public void stopsWaitingForAViewThatNeverArrives() {
     command(60);

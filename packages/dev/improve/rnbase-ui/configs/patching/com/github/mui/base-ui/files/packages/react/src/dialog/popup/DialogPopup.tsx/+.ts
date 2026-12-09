@@ -14,7 +14,7 @@ export default definePatch({
     );
     addAfter(
       focusManager.field("name")!,
-      " restoreItemTrigger defaultDialogPopup={defaultDialogPopup} menuModalFocusFallback={menuModalFocusFallback} selectInitiallyOpenFocus={focusProgrammaticModal || focusProgrammaticAlert || (initialFocus === undefined && modal === 'trap-focus' && store.initiallyOpenTrap)} initialFocusCandidates={focusCandidates} initialFocusViaScope={focusProgrammaticAlert ? true : focusProgrammaticModal ? 'descendant' : false}",
+      " restoreItemTrigger defaultDialogPopup={defaultDialogPopup} menuModalFocusFallback={menuModalFocusFallback} selectInitiallyOpenFocus={focusProgrammaticModal || focusProgrammaticAlert || (initialFocus === undefined && modal === 'trap-focus' && store.initiallyOpenTrap)} initialFocusCandidates={focusCandidates} initialFocusViaScope={focusProgrammaticAlert ? true : (focusProgrammaticModal || (Platform.OS === 'android' && modal === true && openMethod === null && initialFocus !== undefined)) ? 'descendant' : false}",
     );
     addAfter(
       importFrom("../../internals/useRenderElement"),

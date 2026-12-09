@@ -2833,6 +2833,9 @@ nativeContracts["drawer-portal-key-bubbling.native.test.tsx"] = {
   "Drawer.Portal key bubbling under PortalHost › bubbles unstopped keys to logical ancestors once and stops composite navigation keys": 1,
   "Drawer.Portal key bubbling under PortalHost › forwards unstopped keys through nested portals without duplicating shared ancestors": 1,
 };
+nativeContracts["dialog-popover-handoff-focus.native.test.tsx"] = {
+  "<Dialog.Popup /> handoff from closing <Popover.Close /> › focuses the modal Dialog initialFocus target via scope without Popover stealing focus back": 1,
+};
 nativeContracts["release-leave.native.test.tsx"] = Object.fromEntries(
   ["popover", "preview card"].flatMap((family) =>
     [
@@ -4617,4 +4620,7 @@ module.exports = {
   behaviorResiduals,
   dedicatedCases,
   nativeContracts,
+};
+nativeContracts["popup-trigger-stable-host.native.test.tsx"] = {
+  "keeps a Popover trigger mounted while a modal Dialog opens and closes": 1,
 };

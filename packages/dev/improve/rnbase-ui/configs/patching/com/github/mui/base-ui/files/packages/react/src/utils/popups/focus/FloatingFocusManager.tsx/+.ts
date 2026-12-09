@@ -993,6 +993,33 @@ const restore = useStableCallback(
       }
       const target = resolveFocus(option, closeType.current, fallback);
       if (target) {
+        // Another modal overlay opened while this popup closed must keep focus instead of losing
+        // it to this popup's return target outside that modal owner.
+        const activeOwner = getNativeDismissalStore();
+        if (
+          activeOwner &&
+          activeOwner !== store &&
+          (activeOwner as { select(key: string): unknown }).select("modal") === true &&
+          !nativeOverlayDescendantContains(activeOwner, (host) => {
+            const descendant = getNativeFocusTarget(host);
+            return descendant === target || descendant?.contains?.(target) === true;
+          })
+        ) {
+          const ownerContext = (
+            activeOwner as {
+              context: {
+                popupRef?: React.RefObject<NativeFocusTarget | null>;
+                positionerElement?: NativeFocusTarget | null;
+              };
+            }
+          ).context;
+          const ownerPopup = getNativeFocusTarget(
+            ownerContext.positionerElement ?? ownerContext.popupRef?.current,
+          );
+          if (!ownerPopup || (target !== ownerPopup && ownerPopup.contains?.(target) === false)) {
+            return;
+          }
+        }
         // A private modal can close programmatically. A kept-mounted nonmodal can
         // close through Escape. Their reference Views need scoped focus on stock Android.
         const privateReferenceReturn = Platform.OS === "android" && store instanceof FloatingRootStore &&
