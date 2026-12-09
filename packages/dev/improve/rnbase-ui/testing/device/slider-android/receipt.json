@@ -1,0 +1,1063 @@
+{
+  "platform": "android-fabric-api-36",
+  "reactNative": "0.88.1",
+  "packageSource": "22e27ce9 plus the alignment fallback of this change",
+  "stock": {
+    "root_3462": {
+      "status": "passed",
+      "tab": [
+        {
+          "event": "focus",
+          "target": "thumb"
+        },
+        {
+          "event": "state",
+          "target": "field",
+          "focused": true
+        },
+        {
+          "event": "state",
+          "target": "z-thumb",
+          "z": 1
+        }
+      ],
+      "disabled": [
+        {
+          "event": "command",
+          "step": 1
+        },
+        {
+          "event": "state",
+          "target": "field",
+          "focused": false
+        },
+        {
+          "event": "blur",
+          "target": "thumb"
+        }
+      ],
+      "field": [false, true, false]
+    },
+    "served": {
+      "packages": {
+        "react": "8533c4ab68ba3eed56e0cc5228a1fa9e13e6e9c824d2ee0516de68b718eac02d",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "apkSha256": "76dd3dfe481eed8b7f5547972588d73b82b7fe469e9032a3d4011c189efac7d3",
+      "fixtureSha256": "7fe64b7f8b8ce025cf4c5724d1dd3dbdbaef593e86335129b17d0b8235222d26",
+      "modules": {
+        "field/root/FieldRoot.native.js": "a8ebed4321cb240c9d02dd27efe9ffc9e97d27c38d37b79aa18ef2416aec7a1f",
+        "slider/control/SliderControl.native.js": "389470b08d34251db4c75d76f78af29d440dc22700f1c6086e0b627a5a1ec3ae",
+        "slider/root/SliderRoot.native.js": "bd5edeff6361518f3b0ac0e5f30b5c0874315a5ffca6d4dc2596b48e02f11f1d",
+        "slider/thumb/SliderThumb.native.js": "39b53c1dd0d258da29c695036893ac091d15191feaf11faf5529a159acbfa9cb"
+      }
+    },
+    "root_3476": {
+      "status": "passed",
+      "tab": [
+        {
+          "event": "focus",
+          "target": "thumb"
+        },
+        {
+          "event": "state",
+          "target": "field",
+          "focused": true
+        },
+        {
+          "event": "state",
+          "target": "z-thumb",
+          "z": 1
+        }
+      ],
+      "unmounted": [
+        {
+          "event": "command",
+          "step": 1
+        },
+        {
+          "event": "state",
+          "target": "field",
+          "focused": false
+        }
+      ],
+      "field": [false, true, false]
+    },
+    "root_3492": {
+      "status": "passed",
+      "tab": [
+        {
+          "event": "focus",
+          "target": "thumb"
+        },
+        {
+          "event": "state",
+          "target": "field",
+          "focused": true
+        },
+        {
+          "event": "state",
+          "target": "z-thumb",
+          "z": 1
+        },
+        {
+          "event": "blur",
+          "target": "thumb"
+        },
+        {
+          "event": "focus",
+          "target": "thumb-1"
+        },
+        {
+          "event": "state",
+          "target": "z-thumb",
+          "z": null
+        },
+        {
+          "event": "state",
+          "target": "z-thumb-1",
+          "z": 1
+        }
+      ],
+      "disabled": [
+        {
+          "event": "command",
+          "step": 1
+        }
+      ],
+      "field": [false, true, true],
+      "focus": "thumb-1"
+    },
+    "root_3511": {
+      "status": "passed",
+      "tab": [
+        {
+          "event": "focus",
+          "target": "thumb"
+        },
+        {
+          "event": "state",
+          "target": "field",
+          "focused": true
+        },
+        {
+          "event": "state",
+          "target": "z-thumb",
+          "z": 1
+        },
+        {
+          "event": "blur",
+          "target": "thumb"
+        },
+        {
+          "event": "focus",
+          "target": "thumb-1"
+        },
+        {
+          "event": "state",
+          "target": "z-thumb",
+          "z": null
+        },
+        {
+          "event": "state",
+          "target": "z-thumb-1",
+          "z": 1
+        }
+      ],
+      "disabled": [
+        {
+          "event": "command",
+          "step": 1
+        }
+      ],
+      "unmounted": [
+        {
+          "event": "command",
+          "step": 2
+        }
+      ],
+      "focus": "thumb-1"
+    },
+    "root_287": {
+      "status": "passed",
+      "tab": [
+        {
+          "event": "focus",
+          "target": "thumb"
+        },
+        {
+          "event": "state",
+          "target": "field",
+          "focused": true
+        },
+        {
+          "event": "state",
+          "target": "z-thumb",
+          "z": 1
+        }
+      ],
+      "disabled": [
+        {
+          "event": "command",
+          "step": 1
+        },
+        {
+          "event": "state",
+          "target": "field",
+          "focused": false
+        },
+        {
+          "event": "blur",
+          "target": "thumb"
+        }
+      ]
+    },
+    "root_866": {
+      "status": "passed",
+      "finger": [
+        {
+          "event": "change",
+          "value": 50,
+          "reason": "track-press",
+          "index": 0
+        },
+        {
+          "event": "state",
+          "target": "z-thumb",
+          "z": 1
+        },
+        {
+          "event": "focus",
+          "target": "thumb"
+        },
+        {
+          "event": "commit",
+          "value": 50,
+          "reason": "track-press"
+        }
+      ],
+      "stylus": [
+        {
+          "event": "change",
+          "value": 50,
+          "reason": "track-press",
+          "index": 0
+        },
+        {
+          "event": "state",
+          "target": "z-thumb",
+          "z": 1
+        },
+        {
+          "event": "focus",
+          "target": "thumb"
+        },
+        {
+          "event": "commit",
+          "value": 50,
+          "reason": "track-press"
+        }
+      ]
+    },
+    "root_1061": {
+      "status": "passed",
+      "finger": {
+        "thumb": [
+          {
+            "event": "state",
+            "target": "z-thumb",
+            "z": 1
+          },
+          {
+            "event": "focus",
+            "target": "thumb"
+          }
+        ],
+        "track": [
+          {
+            "event": "blur",
+            "target": "thumb"
+          },
+          {
+            "event": "change",
+            "value": 30,
+            "reason": "track-press",
+            "index": 0
+          },
+          {
+            "event": "focus",
+            "target": "thumb"
+          },
+          {
+            "event": "commit",
+            "value": 30,
+            "reason": "track-press"
+          }
+        ]
+      },
+      "stylus": {
+        "thumb": [
+          {
+            "event": "state",
+            "target": "z-thumb",
+            "z": 1
+          },
+          {
+            "event": "focus",
+            "target": "thumb"
+          }
+        ],
+        "track": [
+          {
+            "event": "blur",
+            "target": "thumb"
+          },
+          {
+            "event": "change",
+            "value": 30,
+            "reason": "track-press",
+            "index": 0
+          },
+          {
+            "event": "focus",
+            "target": "thumb"
+          },
+          {
+            "event": "commit",
+            "value": 30,
+            "reason": "track-press"
+          }
+        ]
+      }
+    },
+    "root_1765": {
+      "status": "passed",
+      "touch": [
+        {
+          "event": "change",
+          "value": 0,
+          "reason": "track-press",
+          "index": 0
+        },
+        {
+          "event": "state",
+          "target": "z-thumb",
+          "z": 1
+        },
+        {
+          "event": "focus",
+          "target": "thumb"
+        },
+        {
+          "event": "commit",
+          "value": 0,
+          "reason": "track-press"
+        }
+      ],
+      "focus": "thumb"
+    },
+    "root_146": {
+      "status": "passed",
+      "sliders": 2,
+      "from 1": [
+        {
+          "event": "state",
+          "target": "z-thumb-1",
+          "z": 1
+        },
+        {
+          "event": "focus",
+          "target": "thumb-1"
+        },
+        {
+          "event": "change",
+          "value": [20, 38],
+          "reason": "drag",
+          "index": 1
+        },
+        {
+          "event": "change",
+          "value": [20, 37],
+          "reason": "drag",
+          "index": 1
+        },
+        {
+          "event": "change",
+          "value": [20, 35],
+          "reason": "drag",
+          "index": 1
+        },
+        {
+          "event": "change",
+          "value": [20, 34],
+          "reason": "drag",
+          "index": 1
+        },
+        {
+          "event": "change",
+          "value": [20, 32],
+          "reason": "drag",
+          "index": 1
+        },
+        {
+          "event": "change",
+          "value": [20, 30],
+          "reason": "drag",
+          "index": 1
+        },
+        {
+          "event": "change",
+          "value": [20, 29],
+          "reason": "drag",
+          "index": 1
+        },
+        {
+          "event": "change",
+          "value": [20, 27],
+          "reason": "drag",
+          "index": 1
+        },
+        {
+          "event": "change",
+          "value": [20, 26],
+          "reason": "drag",
+          "index": 1
+        },
+        {
+          "event": "change",
+          "value": [20, 24],
+          "reason": "drag",
+          "index": 1
+        },
+        {
+          "event": "commit",
+          "value": [20, 24],
+          "reason": "drag"
+        }
+      ],
+      "from 0": [
+        {
+          "event": "state",
+          "target": "z-thumb",
+          "z": 1
+        },
+        {
+          "event": "focus",
+          "target": "thumb"
+        },
+        {
+          "event": "change",
+          "value": [21, 40],
+          "reason": "drag",
+          "index": 0
+        },
+        {
+          "event": "change",
+          "value": [22, 40],
+          "reason": "drag",
+          "index": 0
+        },
+        {
+          "event": "change",
+          "value": [23, 40],
+          "reason": "drag",
+          "index": 0
+        },
+        {
+          "event": "change",
+          "value": [24, 40],
+          "reason": "drag",
+          "index": 0
+        },
+        {
+          "event": "commit",
+          "value": [24, 40],
+          "reason": "drag"
+        }
+      ]
+    },
+    "control_258": {
+      "status": "passed",
+      "touch": [
+        {
+          "event": "change",
+          "value": 60,
+          "reason": "track-press",
+          "index": 0
+        },
+        {
+          "event": "state",
+          "target": "z-thumb",
+          "z": 1
+        },
+        {
+          "event": "focus",
+          "target": "thumb"
+        },
+        {
+          "event": "commit",
+          "value": 60,
+          "reason": "track-press"
+        }
+      ]
+    }
+  },
+  "pointer": {
+    "root_990": {
+      "status": "passed",
+      "mouse": {
+        "cancelled": [
+          {
+            "event": "change",
+            "value": 50,
+            "reason": "track-press",
+            "index": 0
+          },
+          {
+            "event": "state",
+            "target": "z-thumb",
+            "z": 1
+          },
+          {
+            "event": "focus",
+            "target": "thumb"
+          },
+          {
+            "event": "commit",
+            "value": 50,
+            "reason": "track-press"
+          }
+        ],
+        "fresh": [
+          {
+            "event": "blur",
+            "target": "thumb"
+          },
+          {
+            "event": "change",
+            "value": 30,
+            "reason": "track-press",
+            "index": 0
+          },
+          {
+            "event": "prevented"
+          },
+          {
+            "event": "focus",
+            "target": "thumb"
+          },
+          {
+            "event": "commit",
+            "value": 30,
+            "reason": "track-press"
+          }
+        ]
+      },
+      "stylus": {
+        "cancelled": [
+          {
+            "event": "change",
+            "value": 50,
+            "reason": "track-press",
+            "index": 0
+          },
+          {
+            "event": "state",
+            "target": "z-thumb",
+            "z": 1
+          },
+          {
+            "event": "focus",
+            "target": "thumb"
+          },
+          {
+            "event": "commit",
+            "value": 50,
+            "reason": "track-press"
+          }
+        ],
+        "fresh": [
+          {
+            "event": "blur",
+            "target": "thumb"
+          },
+          {
+            "event": "change",
+            "value": 30,
+            "reason": "track-press",
+            "index": 0
+          },
+          {
+            "event": "prevented"
+          },
+          {
+            "event": "focus",
+            "target": "thumb"
+          },
+          {
+            "event": "commit",
+            "value": 30,
+            "reason": "track-press"
+          }
+        ]
+      },
+      "finger": {
+        "cancelled": [
+          {
+            "event": "change",
+            "value": 50,
+            "reason": "track-press",
+            "index": 0
+          },
+          {
+            "event": "state",
+            "target": "z-thumb",
+            "z": 1
+          },
+          {
+            "event": "focus",
+            "target": "thumb"
+          },
+          {
+            "event": "commit",
+            "value": 50,
+            "reason": "track-press"
+          }
+        ],
+        "fresh": [
+          {
+            "event": "blur",
+            "target": "thumb"
+          },
+          {
+            "event": "change",
+            "value": 30,
+            "reason": "track-press",
+            "index": 0
+          },
+          {
+            "event": "prevented"
+          },
+          {
+            "event": "focus",
+            "target": "thumb"
+          },
+          {
+            "event": "commit",
+            "value": 30,
+            "reason": "track-press"
+          }
+        ]
+      }
+    },
+    "served": {
+      "packages": {
+        "react": "8533c4ab68ba3eed56e0cc5228a1fa9e13e6e9c824d2ee0516de68b718eac02d",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "apkSha256": "007822212aba259dcc98922d920d297eff20ca51609a722a4a2fc9578cd4a631",
+      "fixtureSha256": "7fe64b7f8b8ce025cf4c5724d1dd3dbdbaef593e86335129b17d0b8235222d26",
+      "modules": {
+        "field/root/FieldRoot.native.js": "a8ebed4321cb240c9d02dd27efe9ffc9e97d27c38d37b79aa18ef2416aec7a1f",
+        "slider/control/SliderControl.native.js": "389470b08d34251db4c75d76f78af29d440dc22700f1c6086e0b627a5a1ec3ae",
+        "slider/root/SliderRoot.native.js": "bd5edeff6361518f3b0ac0e5f30b5c0874315a5ffca6d4dc2596b48e02f11f1d",
+        "slider/thumb/SliderThumb.native.js": "39b53c1dd0d258da29c695036893ac091d15191feaf11faf5529a159acbfa9cb"
+      }
+    },
+    "root_1780": {
+      "status": "passed",
+      "drag": [
+        {
+          "event": "change",
+          "value": 0,
+          "reason": "track-press",
+          "index": 0
+        },
+        {
+          "event": "state",
+          "target": "z-thumb",
+          "z": 1
+        },
+        {
+          "event": "focus",
+          "target": "thumb"
+        },
+        {
+          "event": "change",
+          "value": 10,
+          "reason": "drag",
+          "index": 0
+        },
+        {
+          "event": "change",
+          "value": 20,
+          "reason": "drag",
+          "index": 0
+        },
+        {
+          "event": "change",
+          "value": 30,
+          "reason": "drag",
+          "index": 0
+        },
+        {
+          "event": "change",
+          "value": 40,
+          "reason": "drag",
+          "index": 0
+        },
+        {
+          "event": "change",
+          "value": 50,
+          "reason": "drag",
+          "index": 0
+        },
+        {
+          "event": "commit",
+          "value": 50,
+          "reason": "drag"
+        }
+      ],
+      "focus": "thumb"
+    },
+    "root_1959": {
+      "status": "passed",
+      "secondary": [],
+      "primary": [
+        {
+          "event": "change",
+          "value": 41,
+          "reason": "track-press",
+          "index": 0
+        },
+        {
+          "event": "state",
+          "target": "z-thumb",
+          "z": 1
+        },
+        {
+          "event": "focus",
+          "target": "thumb"
+        },
+        {
+          "event": "commit",
+          "value": 41,
+          "reason": "track-press"
+        }
+      ]
+    },
+    "root_2119": {
+      "status": "passed",
+      "thumb": {
+        "drag": [
+          {
+            "event": "state",
+            "target": "z-thumb",
+            "z": 1
+          },
+          {
+            "event": "focus",
+            "target": "thumb"
+          },
+          {
+            "event": "change",
+            "value": [40, 70],
+            "reason": "drag",
+            "index": 1
+          },
+          {
+            "event": "state",
+            "target": "z-thumb",
+            "z": null
+          },
+          {
+            "event": "state",
+            "target": "z-thumb-1",
+            "z": 1
+          },
+          {
+            "event": "blur",
+            "target": "thumb"
+          },
+          {
+            "event": "focus",
+            "target": "thumb-1"
+          },
+          {
+            "event": "commit",
+            "value": [40, 70],
+            "reason": "drag"
+          }
+        ],
+        "focus": "thumb-1"
+      },
+      "track": {
+        "drag": [
+          {
+            "event": "state",
+            "target": "z-thumb",
+            "z": 1
+          },
+          {
+            "event": "focus",
+            "target": "thumb"
+          },
+          {
+            "event": "change",
+            "value": [40, 70],
+            "reason": "drag",
+            "index": 1
+          },
+          {
+            "event": "state",
+            "target": "z-thumb",
+            "z": null
+          },
+          {
+            "event": "state",
+            "target": "z-thumb-1",
+            "z": 1
+          },
+          {
+            "event": "blur",
+            "target": "thumb"
+          },
+          {
+            "event": "focus",
+            "target": "thumb-1"
+          },
+          {
+            "event": "commit",
+            "value": [40, 70],
+            "reason": "drag"
+          }
+        ],
+        "focus": "thumb-1"
+      }
+    },
+    "root_2181": {
+      "status": "passed",
+      "drag": [
+        {
+          "event": "blur",
+          "target": "thumb"
+        },
+        {
+          "event": "focus",
+          "target": "thumb"
+        },
+        {
+          "event": "change",
+          "value": [40, 70],
+          "reason": "drag",
+          "index": 1
+        },
+        {
+          "event": "change",
+          "value": [30, 40],
+          "reason": "drag",
+          "index": 0
+        },
+        {
+          "event": "commit",
+          "value": [30, 40],
+          "reason": "drag"
+        }
+      ],
+      "focus": "thumb"
+    },
+    "root_1734": {
+      "status": "passed",
+      "drag": [
+        {
+          "event": "change",
+          "value": 1,
+          "reason": "track-press",
+          "index": 0
+        },
+        {
+          "event": "state",
+          "target": "z-thumb",
+          "z": 1
+        },
+        {
+          "event": "focus",
+          "target": "thumb"
+        },
+        {
+          "event": "change",
+          "value": 10,
+          "reason": "drag",
+          "index": 0
+        },
+        {
+          "event": "commit",
+          "value": 10,
+          "reason": "drag"
+        }
+      ],
+      "values": [1, 10]
+    },
+    "thumb_300": {
+      "status": "passed",
+      "press": [
+        {
+          "event": "state",
+          "target": "z-thumb",
+          "z": 1
+        },
+        {
+          "event": "focus",
+          "target": "thumb"
+        }
+      ],
+      "key": [
+        {
+          "event": "change",
+          "value": 41,
+          "reason": "keyboard",
+          "index": 0
+        },
+        {
+          "event": "commit",
+          "value": 41,
+          "reason": "keyboard"
+        }
+      ]
+    }
+  },
+  "controls": {
+    "disabled-thumb-keeps-focus": {
+      "host": "stock",
+      "members": [
+        "slider/root/useNativeSliderFocus.native.js",
+        "slider/thumb/SliderThumb.native.js"
+      ],
+      "reactSha256": "82193d11317c056f7278baf3e7c82126cbc42fc3bd64ba931d26aed0f8775143",
+      "failures": {
+        "root_287": "AssertionError(\"The disabled thumb kept focus: ['thumb']\")"
+      }
+    },
+    "field-stays-focused": {
+      "host": "stock",
+      "members": ["slider/root/useNativeSliderFocus.native.js"],
+      "reactSha256": "22c1cc876528e4732e94a57161c7c434688d1b395fd25a6fae80734833e0916f",
+      "failures": {
+        "root_3462": "AssertionError(\"The field kept its focus: [{'event': 'command', 'step': 1}, {'event': 'blur', 'target': 'thumb'}]\")"
+      }
+    },
+    "unmounted-thumb-keeps-focus": {
+      "host": "stock",
+      "members": ["slider/root/useNativeSliderFocus.native.js"],
+      "reactSha256": "0be9e9e79c00aafa3e9615bb045cd251e71b2b376b12b80b077e54aabe52ab9e",
+      "failures": {
+        "root_3476": "AssertionError(\"The field kept its focus: [{'event': 'command', 'step': 1}]\")"
+      }
+    },
+    "sibling-ends-focus": {
+      "host": "stock",
+      "members": ["slider/root/useNativeSliderFocus.native.js"],
+      "reactSha256": "454bd13f69c0a858a68f3ea00ac5d0bb05244b57673a8cacad731c05a29c6a9e",
+      "failures": {
+        "root_3492": "AssertionError(\"The field lost its focus: [{'event': 'command', 'step': 1}, {'event': 'state', 'target': 'field', 'focused': False}]\")",
+        "root_3511": "AssertionError(\"The field lost its focus on disable: [{'event': 'command', 'step': 1}, {'event': 'state', 'target': 'field', 'focused': False}]\")"
+      }
+    },
+    "no-commit": {
+      "host": "stock",
+      "members": ["slider/control/SliderControl.native.js"],
+      "reactSha256": "a8b325310c2d6a4a11ba9f8b548255df39a08f14f268096f7293ad83701672bf",
+      "failures": {
+        "root_866": "AssertionError(\"finger: [{'event': 'change', 'value': 50, 'reason': 'track-press', 'index': 0}, {'event': 'state', 'target': 'z-thumb', 'z': 1}, {'event': 'focus', 'target': 'thumb'}]\")"
+      }
+    },
+    "cancel-keeps-gesture": {
+      "host": "pointer",
+      "members": ["slider/control/SliderControl.native.js"],
+      "reactSha256": "ef5b91c8ec8eac6a15d0203b2247daf14fb2c1d32dae13e92fa9901aac31996b",
+      "failures": {
+        "root_990": "AssertionError(\"mouse: [{'event': 'blur', 'target': 'thumb'}, {'event': 'prevented'}]\")"
+      }
+    },
+    "thumb-tap-moves": {
+      "host": "stock",
+      "members": ["slider/control/SliderControl.native.js"],
+      "reactSha256": "0f651fe89f1f29639a0e73721af7c0ca404a82396432ff850a91d66a8ebd4ac1",
+      "failures": {
+        "root_1061": "AssertionError(\"finger: the thumb tap changed the value: [{'event': 'change', 'value': 99, 'reason': 'track-press', 'index': 0}, {'event': 'state', 'target': 'z-thumb', 'z': 1}, {'event': 'focus', 'target': 'thumb'}, {'event': 'commit', 'value': 99, 'reason': 'track-press'}]\")"
+      }
+    },
+    "no-press-focus": {
+      "host": "stock",
+      "members": ["slider/control/SliderControl.native.js"],
+      "reactSha256": "73787dfff1b85b809f1a64783b675e70be131487c344d62975d04e6c653fa866",
+      "failures": {
+        "root_1765": "AssertionError('Focus is on [], not thumb')"
+      }
+    },
+    "no-drag-focus": {
+      "host": "pointer",
+      "members": ["slider/control/SliderControl.native.js"],
+      "reactSha256": "2fc84a2950158aed6ab4841ee341c281cf73986eedb1358b4cb33b414f17677d",
+      "failures": {
+        "root_1780": "AssertionError('Focus is on [], not thumb')"
+      }
+    },
+    "secondary-presses": {
+      "host": "pointer",
+      "members": ["slider/control/SliderControl.native.js"],
+      "reactSha256": "9533d9298989d58da528b6f46e3190dcf47cdfc0b9aed1345c9f9ce10c7fd295",
+      "failures": {
+        "root_1959": "AssertionError(\"A right click reacted: [{'event': 'change', 'value': 41, 'reason': 'track-press', 'index': 0}, {'event': 'state', 'target': 'z-thumb', 'z': 1}, {'event': 'focus', 'target': 'thumb'}, {'event': 'commit', 'value': 41, 'reason': 'track-press'}]\")"
+      }
+    },
+    "swap-keeps-focus": {
+      "host": "pointer",
+      "members": ["slider/control/SliderControl.native.js"],
+      "reactSha256": "d77da49c73e920d4504abbb0bb613a6019ef74f5fdd29bdd406ee3734ba57b6b",
+      "failures": {
+        "root_2119": "AssertionError(\"Focus is on ['thumb'], not thumb-1\")"
+      }
+    },
+    "veto-moves-focus": {
+      "host": "pointer",
+      "members": ["slider/control/SliderControl.native.js"],
+      "reactSha256": "9d2f27f4051a739ac860fd71fca7c1e65a0283f65b6b48f79645739603bd4f3b",
+      "failures": {
+        "root_2181": "AssertionError(\"Focus moved: [('blur', 'thumb'), ('focus', 'thumb'), ('blur', 'thumb'), ('focus', 'thumb-1'), ('blur', 'thumb-1'), ('focus', 'thumb')]\")"
+      }
+    },
+    "no-clamp": {
+      "host": "stock",
+      "members": ["slider/root/SliderRoot.native.js"],
+      "reactSha256": "4711a4702e88bde4e060d22136ecfd28ebca6a7d99e7dca3c097d5501dd80497",
+      "failures": {
+        "root_146": "AssertionError('thumb present=False')"
+      }
+    },
+    "no-dropped-release": {
+      "host": "pointer",
+      "members": ["slider/control/SliderControl.native.js"],
+      "reactSha256": "b51316f6a1139ff975a1b78c79e66ef157ec3f427517160bc566c4b2eb150038",
+      "failures": {
+        "root_1734": "AssertionError('Changes [1, 10, 11]')"
+      }
+    },
+    "own-target-only": {
+      "host": "stock",
+      "members": ["slider/control/SliderControl.native.js"],
+      "reactSha256": "c7a28213944837be61ff83084d5d29c96350c28ad0cd33523f0dfdc7034691c7",
+      "failures": {
+        "control_258": "AssertionError('[]')"
+      }
+    },
+    "key-refocuses": {
+      "host": "pointer",
+      "members": ["slider/thumb/SliderThumb.native.js"],
+      "reactSha256": "4d8479364354c1740282a3283c36da6a1eb2ac6f2c988d33b2534703b02e96a9",
+      "failures": {
+        "thumb_300": "AssertionError(\"Extra events [{'event': 'focus', 'target': 'thumb'}, {'event': 'change', 'value': 41, 'reason': 'keyboard', 'index': 0}, {'event': 'commit', 'value': 41, 'reason': 'keyboard'}]\")"
+      }
+    }
+  }
+}

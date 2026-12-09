@@ -1,0 +1,177 @@
+{
+  "disabled-thumb-keeps-focus": {
+    "host": "stock",
+    "cases": ["root_287"],
+    "edits": [
+      [
+        "slider/root/useNativeSliderFocus.native.js",
+        "detachThumb(thumb);\n            if (wasFocused)",
+        "thumbs.delete(thumb);\n            if (false)"
+      ],
+      ["slider/thumb/SliderThumb.native.js", "focusable: !disabled,", "focusable: true,"]
+    ]
+  },
+  "field-stays-focused": {
+    "host": "stock",
+    "cases": ["root_3462"],
+    "edits": [["slider/root/useNativeSliderFocus.native.js", "setFocused(false);", "void 0;"]]
+  },
+  "unmounted-thumb-keeps-focus": {
+    "host": "stock",
+    "cases": ["root_3476"],
+    "edits": [["slider/root/useNativeSliderFocus.native.js", "exit(\"detach\");", "void 0;"]]
+  },
+  "sibling-ends-focus": {
+    "host": "stock",
+    "cases": ["root_3492", "root_3511"],
+    "edits": [
+      [
+        "slider/root/useNativeSliderFocus.native.js",
+        "if (focusedThumb.current === thumb || pendingBlur.current === thumb) {",
+        "if (true) {"
+      ]
+    ]
+  },
+  "no-commit": {
+    "host": "stock",
+    "cases": ["root_866"],
+    "edits": [
+      [
+        "slider/control/SliderControl.native.js",
+        "root.onValueCommitted(gesture.change,",
+        "void (gesture.change,"
+      ]
+    ]
+  },
+  "cancel-keeps-gesture": {
+    "host": "pointer",
+    "cases": ["root_990"],
+    "edits": [
+      [
+        "slider/control/SliderControl.native.js",
+        "gestureRef.current = null;\n        root.setActive(-1);",
+        "root.setActive(-1);"
+      ]
+    ]
+  },
+  "thumb-tap-moves": {
+    "host": "stock",
+    "cases": ["root_1061"],
+    "edits": [
+      [
+        "slider/control/SliderControl.native.js",
+        "if (!pressedThumb)\n                updateValue(",
+        "updateValue("
+      ]
+    ]
+  },
+  "no-press-focus": {
+    "host": "stock",
+    "cases": ["root_1765"],
+    "edits": [
+      [
+        "slider/control/SliderControl.native.js",
+        "root.setActive(gesture.index);\n            focus.requestThumbFocus(gesture.index);",
+        "root.setActive(gesture.index);"
+      ]
+    ]
+  },
+  "no-drag-focus": {
+    "host": "pointer",
+    "cases": ["root_1780"],
+    "edits": [
+      [
+        "slider/control/SliderControl.native.js",
+        "root.setActive(gesture.index);\n            focus.requestThumbFocus(gesture.index);",
+        "root.setActive(gesture.index);"
+      ]
+    ]
+  },
+  "secondary-presses": {
+    "host": "pointer",
+    "cases": ["root_1959"],
+    "edits": [
+      [
+        "slider/control/SliderControl.native.js",
+        "(!unbuttonedPen && (pointer.button !== 0 || !(pointer.buttons & 1))) ||",
+        ""
+      ],
+      [
+        "slider/control/SliderControl.native.js",
+        "isNativeNonPrimaryMousePress(mouse, event)",
+        "false"
+      ]
+    ]
+  },
+  "swap-keeps-focus": {
+    "host": "pointer",
+    "cases": ["root_2119"],
+    "edits": [
+      [
+        "slider/control/SliderControl.native.js",
+        "focus.requestThumbFocus(result.thumbIndex);",
+        "void 0;"
+      ],
+      [
+        "slider/control/SliderControl.native.js",
+        "root.setActive(gesture.index);\n    });",
+        "root.setActive(0);\n    });"
+      ]
+    ]
+  },
+  "veto-moves-focus": {
+    "host": "pointer",
+    "cases": ["root_2181"],
+    "edits": [
+      [
+        "slider/control/SliderControl.native.js",
+        "})))\n                return;\n            gesture.previous = nextValues;",
+        "}))) {\n                focus.requestThumbFocus(result.thumbIndex);\n                return;\n            }\n            gesture.previous = nextValues;"
+      ]
+    ]
+  },
+  "no-clamp": {
+    "host": "stock",
+    "cases": ["root_146"],
+    "edits": [
+      [
+        "slider/root/SliderRoot.native.js",
+        "valueUnwrapped.map((value) => clamp(value, min, max)).sort(asc)",
+        "valueUnwrapped.map((value) => value).sort(asc)"
+      ]
+    ]
+  },
+  "no-dropped-release": {
+    "host": "pointer",
+    "cases": ["root_1734"],
+    "edits": [
+      [
+        "slider/control/SliderControl.native.js",
+        "if (!(pointer.buttons & 1) && gesture.input.type",
+        "if (false && gesture.input.type"
+      ]
+    ]
+  },
+  "own-target-only": {
+    "host": "stock",
+    "cases": ["control_258"],
+    "edits": [
+      [
+        "slider/control/SliderControl.native.js",
+        "!isNativeNonPrimaryMousePress(mouse, event))));",
+        "!isNativeNonPrimaryMousePress(mouse, event) && event.target === event.currentTarget)));"
+      ]
+    ]
+  },
+  "key-refocuses": {
+    "host": "pointer",
+    "cases": ["thumb_300"],
+    "edits": [
+      [
+        "slider/thumb/SliderThumb.native.js",
+        "event.stopPropagation();\n            root.handleInputChange(next",
+        "event.stopPropagation();\n            elementProps.onFocus?.(event);\n            root.handleInputChange(next"
+      ]
+    ]
+  }
+}

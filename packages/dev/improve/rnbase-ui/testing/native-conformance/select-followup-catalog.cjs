@@ -552,7 +552,7 @@ const behaviorResiduals = [
   ...residual(
     popupPath,
     [windowResize],
-    "Closes a measured item-aligned popup on the native Dimensions notification and checks the window-resize reason. The initial CSS bottom pin and a physical window resize remain unverified.",
+    "Closes a measured item-aligned popup on the native Dimensions notification and checks the window-resize reason. On an installed Android app a display size change closes the aligned popup with that reason (testing/device/select-state-android, popup_1711). The initial bottom pin is not reproduced there: that fixture's popup sits above the window bottom.",
   ),
   ...residual(
     popupPath,

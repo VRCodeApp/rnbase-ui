@@ -691,7 +691,55 @@ function ExternalFilter() {
   );
 }
 
+// An open aligned Select with its trigger at a window position. The app root pads 60 by 16.
+function Fallback({ at }) {
+  return (
+    <View style={{ flex: 1 }}>
+      <Probe names={["trigger", "popup"]} />
+      <View style={{ position: "absolute", ...at }}>
+        <Select.Root open defaultValue="b">
+          <Trigger />
+          <Select.Portal>
+            <Positioner>
+              <Popup>
+                <Item value="a" />
+                <Item value="b" />
+                <Item value="c" />
+              </Popup>
+            </Positioner>
+          </Select.Portal>
+        </Select.Root>
+      </View>
+    </View>
+  );
+}
+
+// An uncontrolled aligned popup whose selection sits at the top of a list too long for it.
+function Resize() {
+  return (
+    <View style={{ paddingTop: 240, paddingLeft: 24 }}>
+      <Probe names={["popup"]} />
+      <Select.Root defaultOpen defaultValue="Item 0" {...handlers}>
+        <Trigger style={[control, { height: 30 }]} />
+        <Select.Portal>
+          <Positioner>
+            <Popup style={[surface, { maxHeight: 200 }]}>
+              {numbered.map((value) => (
+                <Item key={value} value={value} style={{ height: 30, justifyContent: "center" }} />
+              ))}
+            </Popup>
+          </Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </View>
+  );
+}
+
 const scenes = {
+  resize: () => <Resize />,
+  "fallback-top": () => <Fallback at={{ top: -26, left: 8 }} />,
+  "fallback-bottom": () => <Fallback at={{ bottom: 0, left: 8 }} />,
+  "fallback-left": () => <Fallback at={{ top: 240, left: -16 }} />,
   reasons: () => <Reasons />,
   edges: () => <Edges />,
   field: () => <FieldScene />,

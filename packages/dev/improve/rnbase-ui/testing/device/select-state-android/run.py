@@ -391,6 +391,57 @@ class Replay(keys.Replay):
         check("selected", "selected-item-text")
         return record
 
+    # The alignment fallback near the window edges, in points.
+
+    def placed(self, scene):
+        self.launch(scene, 3)
+        self.d.settle(1)
+        bounds = self.bounds()
+        require(bounds["popup"] and bounds["popup"][2] > 0, f"Unmeasured {bounds}")
+        return self.state("positioner")["side"], bounds["trigger"], bounds["popup"]
+
+    def edge_fallback(self):
+        side, trigger, popup = self.placed("fallback-top")
+        record = {"statusBar": self.status_bar_pixels() / self.density()}
+        require(trigger[1] < record["statusBar"] + 20, f"The trigger is not near the top: {trigger}")
+        require(side == "bottom" and popup[1] >= trigger[1] + trigger[3] - 1, f"top: {side} {trigger} {popup}")
+        record["top"] = {"side": side, "trigger": trigger, "popup": popup}
+        side, trigger, popup = self.placed("fallback-bottom")
+        require(side == "top" and popup[1] + popup[3] <= trigger[1] + 1, f"bottom: {side} {trigger} {popup}")
+        record["bottom"] = {"side": side, "trigger": trigger, "popup": popup}
+        side, trigger, popup = self.placed("fallback-left")
+        require(trigger[0] < 1, f"The trigger is not at the left edge: {trigger}")
+        require(side == "none" and popup[0] >= 4.5, f"left: {side} {trigger} {popup}")
+        record["left"] = {"side": side, "trigger": trigger, "popup": popup}
+        return record
+
+    def popup_1711(self):
+        self.launch("resize", 3)
+        # Alignment lands after a measurement round trip, slowly on a busy machine.
+        deadline = time.monotonic() + 30
+        while self.state("positioner")["side"] != "none" and time.monotonic() < deadline:
+            time.sleep(1)
+        self.d.settle(1)
+        require(self.state("positioner")["side"] == "none", str(self.state("positioner")))
+        popup = self.bounds()["popup"]
+        window = self.d.events("ready")[-1]["window"]
+        gap = window["height"] - popup[1] - popup[3]
+        record = {"popup": popup, "window": window["height"], "gap": round(gap, 2)}
+        require(self.d.find("popup"), "The list is not open")
+        self.new()
+        size = self.d.adb("shell", "wm", "size").split()[-1]
+        width, height = map(int, size.split("x"))
+        try:
+            self.d.adb("shell", "wm", "size", f"{width}x{height - 300}")
+            self.d.settle(4)
+            resized = self.new()
+            require(self.d.find("popup") is None, f"The list stayed open: {resized}")
+        finally:
+            self.d.adb("shell", "wm", "size", "reset")
+            self.d.settle(2)
+        require(self.closed(resized) == "window-resize", str(resized))
+        return {**record, "resized": resized}
+
     # Filter.
 
     def filter_open(self, scene):
@@ -575,7 +626,7 @@ class Replay(keys.Replay):
 
 STOCK = ["root_4247", "root_4288", "root_4676", "root_4707", "popup_1999", "popup_2011", "popup_2024", "root_2109", "root_2201",
          "popup_274", "popup_336", "popup_410", "popup_472", "popup_528", "filter_490", "filter_527",
-         "filter_1517", "filter_1318", "reader_58", "reader_98"]
+         "filter_1517", "filter_1318", "reader_58", "reader_98", "edge_fallback", "popup_1711"]
 POINTER = ["root_7019", "root_7326", "root_7611", "root_2450", "reader_75"]
 
 if __name__ == "__main__":

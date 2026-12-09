@@ -34,6 +34,16 @@ The `pointer` host is the same app built with `dispatchPointerEvents`. `receipt.
 
 ## Viewport margin
 
-An aligned popup taller than the space above its trigger stops 10 points below the status bar (`root_7326`, at upstream's trigger position). Without the margin it lands at y=0 and the case fails. Not ported: upstream's fallback to ordinary positioning when the trigger is close to a screen edge, and a bottom safe-area inset.
+An aligned popup taller than the space above its trigger stops 10 points below the status bar (`root_7326`, at upstream's trigger position). Without the margin it lands at y=0 and the case fails. Not ported: a bottom safe-area inset.
+
+The `no-viewport-margin` control did not fail when rerun against the alignment fallback package: the broken build measured after the list had scrolled and landed at y=129.9, below the margin, so the check could not tell the two apart. `receipt.json` keeps the earlier failing record, marked `recordedAgainst`. The packed Jest margin tests fail without the margin. `root_7326`'s own control, `hover-scrolls`, fails as before.
+
+## Alignment fallback
+
+`edge_fallback` is a port check with no upstream row. A trigger within 20 points of the top (below the status bar) or of the bottom drops to ordinary positioning (`side` `bottom` and `top`), and an aligned popup at the left edge stays 5 points inside the window. Controls without the fallback and without the padding fail it. The native fallback uses 100 points as the minimum height; it does not read an authored `min-height`.
+
+## Window resize
+
+`popup_1711` changes the display size under an open aligned popup. The list closes with the reason `window-resize`. `SelectPopup` 1711 stays partial: upstream first waits for the popup to be pinned to the window bottom, and this popup is not.
 
 `aria-invalid` on the trigger (`root_4247`, `root_4288`) maps to the public Field `valid` state, as in the earlier Field validation rows.

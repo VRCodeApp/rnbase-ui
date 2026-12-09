@@ -3145,6 +3145,114 @@ for (const [file, fixtures] of [
   dedicatedCases[file] = { ...dedicatedCases[file], ...fixtures };
 }
 
+// Slider rows replayed in testing/device/slider-android, each with a failing control.
+const sliderRootFile = "slider/root/SliderRoot.test.tsx";
+const fieldFocused = "<Slider.Root /> › Field › [data-focused] without a blur event › ";
+const committed = "<Slider.Root /> › prop: onValueCommitted › ";
+const changed = "<Slider.Root /> › prop: onValueChange › ";
+const events = "<Slider.Root /> › events › ";
+/** @type {Array<[string, string, number, string]>} */
+const installedSliderRows = [
+  [
+    sliderRootFile,
+    "<Slider.Root /> › should not break when initial value is out of range",
+    146,
+    "root_146",
+  ],
+  [
+    sliderRootFile,
+    "<Slider.Root /> › prop: disabled › explicitly blurs the focused thumb when disabled",
+    287,
+    "root_287",
+  ],
+  [sliderRootFile, `${committed}commits a %s track tap`, 866, "root_866"],
+  [
+    sliderRootFile,
+    `${committed}handles a touch press normally after a cancelled %s gesture`,
+    990,
+    "root_990",
+  ],
+  [
+    sliderRootFile,
+    `${committed}does not change the value on a %s tap on the thumb`,
+    1061,
+    "root_1061",
+  ],
+  [sliderRootFile, `${events}should hedge against a dropped mouseup event`, 1734, "root_1734"],
+  [sliderRootFile, `${events}should focus the slider when touching`, 1765, "root_1765"],
+  [sliderRootFile, `${events}should focus the slider when dragging`, 1780, "root_1780"],
+  [sliderRootFile, `${changed}should not react to right clicks`, 1959, "root_1959"],
+  [
+    sliderRootFile,
+    `${changed}keeps focus and the active index on the logical thumb after a swap from a %s`,
+    2119,
+    "root_2119",
+  ],
+  [
+    sliderRootFile,
+    `${changed}keeps the original pressed thumb after a canceled swap and commits the next accepted move`,
+    2181,
+    "root_2181",
+  ],
+  [
+    sliderRootFile,
+    `${fieldFocused}is removed when the focused thumb becomes disabled`,
+    3462,
+    "root_3462",
+  ],
+  [sliderRootFile, `${fieldFocused}is removed when the focused thumb unmounts`, 3476, "root_3476"],
+  [
+    sliderRootFile,
+    `${fieldFocused}is kept when focus moved to a sibling before the first thumb is disabled`,
+    3492,
+    "root_3492",
+  ],
+  [
+    sliderRootFile,
+    `${fieldFocused}is kept when a sibling thumb is disabled or unmounted`,
+    3511,
+    "root_3511",
+  ],
+  [
+    "slider/control/SliderControl.test.tsx",
+    "<Slider.Control /> › handles touch interactions that originate on a text node",
+    258,
+    "control_258",
+  ],
+  [
+    "slider/thumb/SliderThumb.test.tsx",
+    "<Slider.Thumb /> › events › focus and blur › does not emit extra blur and focus events when restoring focus-visible",
+    300,
+    "thumb_300",
+  ],
+];
+const installedSlider = new Map(
+  installedSliderRows.map(([file, title, line, scene]) => [
+    title,
+    {
+      file,
+      row: {
+        line,
+        title,
+        platformEvidence: {
+          platform: "android-fabric-api-36",
+          status: "passed",
+          receipt: "../device/slider-android/receipt.json",
+          scene,
+        },
+      },
+    },
+  ]),
+);
+for (const [file, fixtures] of Object.entries(dedicatedCases)) {
+  for (const [fixture, rows] of Object.entries(fixtures)) {
+    fixtures[fixture] = rows.map((row) => {
+      const found = installedSlider.get(row.title ?? row);
+      return found?.file === file ? found.row : row;
+    });
+  }
+}
+
 module.exports = {
   behaviorCases,
   behaviorGaps,
@@ -3152,7 +3260,7 @@ module.exports = {
     ...behaviorResiduals,
     ...sliderCatalog.behaviorResiduals,
     ...choiceIndicator.behaviorResiduals,
-  ],
+  ].filter(({ title }) => !installedSlider.has(title)),
   dedicatedCases,
   nativeContracts: {
     ...nativeContracts,

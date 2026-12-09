@@ -1,0 +1,263 @@
+import * as React from "react";
+import { Dimensions, PixelRatio, Pressable, StyleSheet, Text, TurboModuleRegistry, View } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { Field } from "@rnbase-ui/react/field";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Slider } from "@rnbase-ui/react/slider";
+
+let scene = null;
+function record(event, fields = {}) {
+  console.info("SELECT_SAMPLE " + JSON.stringify({ scene, event, ...fields }));
+}
+
+// Record public component state when it changes.
+const last = new Map();
+function note(name, value, style) {
+  const next = JSON.stringify(value);
+  if (last.get(name) !== next) {
+    last.set(name, next);
+    record("state", { target: name, ...value });
+  }
+  return style;
+}
+
+const refs = new Map();
+const callbacks = new Map();
+function track(name) {
+  let callback = callbacks.get(name);
+  if (!callback) {
+    callback = (element) => {
+      if (element) refs.set(name, element);
+      else refs.delete(name);
+    };
+    callbacks.set(name, callback);
+  }
+  return callback;
+}
+
+function measure(name) {
+  const element = refs.get(name);
+  const target = element?.getNativeScrollRef?.() ?? element;
+  return new Promise((resolve) => {
+    if (!target?.measureInWindow) return resolve(null);
+    target.measureInWindow((x, y, width, height) =>
+      resolve([x, y, width, height].map((value) => Math.round(value * 100) / 100)),
+    );
+  });
+}
+
+// Report the listed refs whenever their window bounds change.
+function Probe({ names }) {
+  React.useEffect(() => {
+    let previous = "";
+    const timer = setInterval(async () => {
+      const bounds = {};
+      for (const name of names) bounds[name] = await measure(name);
+      const next = JSON.stringify(bounds);
+      if (next === previous) return;
+      previous = next;
+      record("measure", { bounds });
+    }, 200);
+    return () => clearInterval(timer);
+  }, [names]);
+  return null;
+}
+
+const focusEvents = (target) => ({
+  onFocus: () => record("focus", { target }),
+  onBlur: () => record("blur", { target }),
+});
+
+const parts = ["control", "thumb", "thumb-1"];
+
+const handlers = {
+  onValueChange: (value, details) =>
+    record("change", { value, reason: details.reason, index: details.activeThumbIndex }),
+  onValueCommitted: (value, details) => record("commit", { value, reason: details.reason }),
+};
+
+function Thumb({ name = "thumb", ...props }) {
+  return (
+    <Slider.Thumb
+      testID={name}
+      ref={track(name)}
+      aria-label={name}
+      style={{ width: 20, height: 20, backgroundColor: name === "thumb" ? "#ff0000" : "#0000ff" }}
+      {...focusEvents(name)}
+      // The style the thumb's host receives: the native equivalent of its inline style.
+      render={(rendered) => {
+        note("z-" + name, { z: StyleSheet.flatten(rendered.style)?.zIndex ?? null });
+        return <View {...rendered} />;
+      }}
+      {...props}
+    />
+  );
+}
+
+const track300 = { width: 300, height: 44, justifyContent: "center" };
+
+// A slider 300 points wide. Contacts are placed by the fraction of that width.
+function Basic({ root, control, range = false, first, children }) {
+  return (
+    <View style={{ paddingTop: 160, paddingLeft: 40 }}>
+      <Probe names={parts} />
+      <Slider.Root {...handlers} {...root}>
+        <Slider.Control testID="control" ref={track("control")} style={track300} {...control}>
+          {children}
+          <Thumb index={range ? 0 : undefined} {...first} />
+          {range && <Thumb name="thumb-1" index={1} />}
+        </Slider.Control>
+      </Slider.Root>
+      <Button testID="outside" aria-label="Outside" style={{ marginTop: 160, width: 120, height: 36, borderWidth: 1 }} {...focusEvents("outside")}>
+        <Text>Outside</Text>
+      </Button>
+    </View>
+  );
+}
+
+function Controlled({ initial = 0, follow = true, thumb, ...root }) {
+  const [value, setValue] = React.useState(initial);
+  return (
+    <Basic
+      range={Array.isArray(initial)}
+      first={thumb}
+      root={{
+        ...root,
+        value,
+        onValueChange: (next, details) => {
+          handlers.onValueChange(next, details);
+          if (follow) setValue(next);
+        },
+      }}
+    />
+  );
+}
+
+// Upstream's focused-state fixture. Each step applies four seconds after the one before, counted
+// from the moment the thumb named by `after` takes focus, with no input that could move focus.
+function Focused({ range = false, after = "thumb", steps }) {
+  const [step, setStep] = React.useState(0);
+  const [armed, setArmed] = React.useState(false);
+  React.useEffect(() => {
+    if (!armed || step >= steps.length) return undefined;
+    const timer = setTimeout(() => {
+      record("command", { step: step + 1 });
+      setStep(step + 1);
+    }, 4000);
+    return () => clearTimeout(timer);
+  }, [armed, step, steps]);
+  const props = Object.assign({}, ...steps.slice(0, step));
+  const arm = (name) => ({
+    onFocus: () => {
+      record("focus", { target: name });
+      if (name === after) setArmed(true);
+    },
+  });
+  return (
+    <View style={{ paddingTop: 160, paddingLeft: 40 }}>
+      <Field.Root style={(state) => note("field", { focused: state.focused }, undefined)}>
+        <Slider.Root defaultValue={range ? [20, 40] : 20} disabled={props.rootDisabled} {...handlers}>
+          <Slider.Control testID="control" style={track300}>
+            {props.firstMounted !== false && (
+              <Thumb index={range ? 0 : undefined} disabled={props.firstDisabled} {...arm("thumb")} />
+            )}
+            {range && <Thumb name="thumb-1" index={1} {...arm("thumb-1")} />}
+          </Slider.Control>
+        </Slider.Root>
+      </Field.Root>
+    </View>
+  );
+}
+
+// Upstream's consumer prevents the default of every pointer down after the cancelled gesture.
+function Cancelled() {
+  const downs = React.useRef(0);
+  return (
+    <Basic
+      root={{ defaultValue: 0 }}
+      control={{
+        onPointerDown: (event) => {
+          downs.current += 1;
+          if (downs.current > 1) {
+            event.preventDefault();
+            record("prevented");
+          }
+        },
+      }}
+    />
+  );
+}
+
+const scenes = {
+  "focus-disable": () => <Focused steps={[{ firstDisabled: true }]} />,
+  "focus-unmount": () => <Focused steps={[{ firstMounted: false }]} />,
+  "focus-sibling": () => <Focused range after="thumb-1" steps={[{ firstDisabled: true }]} />,
+  "focus-both": () => <Focused range after="thumb-1" steps={[{ firstDisabled: true }, { firstMounted: false }]} />,
+  "blur-disable": () => <Focused steps={[{ rootDisabled: true }]} />,
+  tap: () => <Controlled initial={0} />,
+  cancel: () => <Cancelled />,
+  step3: () => <Basic root={{ defaultValue: 100, step: 3 }} />,
+  focus30: () => <Basic root={{ defaultValue: 30 }} />,
+  step10: () => <Basic root={{ defaultValue: 30, step: 10 }} />,
+  right: () => <Basic root={{ defaultValue: 50 }} />,
+  swap: () => <Basic range root={{ defaultValue: [20, 40], thumbCollisionBehavior: "swap" }} />,
+  veto: () => (
+    <Basic
+      range
+      root={{
+        defaultValue: [20, 40],
+        thumbCollisionBehavior: "swap",
+        onValueChange: (value, details) => {
+          handlers.onValueChange(value, details);
+          if (value[1] === 70) details.cancel();
+        },
+      }}
+    />
+  ),
+  "out-of-range": () => <Controlled initial={[19, 41]} follow={false} min={20} max={40} />,
+  // A one point thumb, so that a press beside it is a track press, as upstream's unsized thumb is.
+  dropped: () => <Controlled initial={0} follow={false} thumb={{ style: { width: 1, height: 1 } }} />,
+  text: () => (
+    <Basic root={{ defaultValue: 20 }}>
+      <Text testID="track-text" onPressIn={() => {}} style={{ position: "absolute", left: 0, right: 0, height: 44 }}>
+        Track
+      </Text>
+    </Basic>
+  ),
+  events: () => <Basic root={{ defaultValue: 40 }} />,
+  stack: () => <Basic range root={{ defaultValue: [20, 20] }} />,
+};
+
+export default function App() {
+  const [current, setCurrent] = React.useState(null);
+  React.useEffect(() => {
+    record("ready", {
+      bundle: TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL,
+      window: Dimensions.get("window"),
+      density: PixelRatio.get(),
+    });
+  }, [current]);
+  return (
+    <PortalHost style={{ flex: 1 }}>
+      <View style={{ flex: 1, paddingTop: 60, paddingHorizontal: 16 }}>
+        {current === null ? (
+          Object.keys(scenes).map((name) => (
+            <Pressable
+              key={name}
+              testID={"scene-" + name}
+              style={{ paddingVertical: 4 }}
+              onPress={() => {
+                scene = name;
+                setCurrent(name);
+              }}
+            >
+              <Text>{name}</Text>
+            </Pressable>
+          ))
+        ) : (
+          <View style={{ flex: 1 }}>{scenes[current]()}</View>
+        )}
+      </View>
+    </PortalHost>
+  );
+}

@@ -269,5 +269,34 @@
         "if (result) {"
       ]
     ]
+  },
+  "no-edge-fallback": {
+    "host": "stock",
+    "cases": ["edge_fallback"],
+    "edits": [
+      ["select/utils/useNativeSelectAlignment.native.js", "if (fallback) {", "if (false) {"]
+    ]
+  },
+  "no-horizontal-padding": {
+    "host": "stock",
+    "cases": ["edge_fallback"],
+    "edits": [
+      [
+        "select/utils/useNativeSelectAlignment.native.js",
+        "HORIZONTAL_PADDING = 5",
+        "HORIZONTAL_PADDING = 0"
+      ]
+    ]
+  },
+  "ignores-window-resize": {
+    "host": "stock",
+    "cases": ["popup_1711"],
+    "edits": [
+      [
+        "select/utils/useNativeSelectAlignment.native.js",
+        "store.setOpen(false, createChangeEventDetails(REASONS.windowResize));",
+        "void 0;"
+      ]
+    ]
   }
 }

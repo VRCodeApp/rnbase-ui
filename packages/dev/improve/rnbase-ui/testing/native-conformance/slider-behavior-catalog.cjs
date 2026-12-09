@@ -711,7 +711,7 @@ const behaviorResiduals = [
   ...residual(
     thumbPath,
     [thumbStacking],
-    "Checks relative native stacking during focus and the retained zIndex after blur. Browser-specific z-index values and Tab traversal remain platform checks.",
+    "Checks relative native stacking during focus and the retained zIndex after blur. On an installed Android app, range thumbs with equal values fail the Tab sequence: raising the first thumb reorders the native views and the second Tab skips the other thumb (testing/device/slider-android, thumb_666). Browser-specific z-index values remain.",
   ),
   ...residual(
     indicatorPath,
