@@ -112,6 +112,13 @@ Four lane branches on `origin` hold work that has not been reviewed or merged in
 - **VoiceOver.** Screen-reader rows rest on TalkBack. VoiceOver was not run for the Combobox dismiss order.
 - **Utils.** `@rnbase-ui/utils` has 7 partial declarations, unchanged since December 7.
 
+## Release gate at 0.2.0
+
+0.2.0 was published on December 9 without a clean `vp run ready`. The last full run passed every native, integration, jsdom and Chromium lane. Two checks failed:
+
+- **Firefox conformance audit.** Firefox focus and animation-timing tests fail in a set that shifts from run to run, in both the generated and the original lanes. Eight failed with three workers in the gate run and seven in a lone rerun. With one worker, two animation-timing tests failed. Run the Firefox lanes as the [web testing guide](packages/dev/improve/rnbase-ui/testing/web/README.md) shows, with `CI=true CIRCLECI=true RNBASE_UI_WEB_WORKERS=1`, and confirm they pass.
+- **Version matrix.** The docs fixture could not install `@rnbase-ui/utils`, and the packed utils project's module check watched only `@rnbase-ui/react`. Both are fixed, and the utils lane passes on its own. The full matrix has not been rerun since.
+
 ## Resuming the work
 
 - **Lanes.** Work was split into lanes by component family. Each lane had its own `rn-sonnet-<lane>` worktree, emulator port, iPhone simulator and Metro port. Lanes committed on their own branches; a coordinator reviewed each batch, merged it into `trunk`, updated the totals line in the native conformance guide, and pushed.
