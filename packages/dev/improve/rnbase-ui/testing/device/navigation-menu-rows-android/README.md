@@ -1,6 +1,6 @@
 # NavigationMenu rows on installed Android
 
-`run.py` replays seven NavigationMenuRoot cases on the React Native 0.88.1 Fabric app on an API 36 emulator, with `dispatchPointerEvents` enabled. Results are in `observations.json`. iOS was not run.
+`run.py` replays eight NavigationMenuRoot cases on the React Native 0.88.1 Fabric app on an API 36 emulator, with `dispatchPointerEvents` enabled. Results are in `observations.json`. iOS was not run.
 
 | Row  | Scene           | What it shows                                                                                                               |
 | ---- | --------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -10,6 +10,7 @@
 | 2031 | `disabled-2031` | A focused disabled trigger stays collapsed on Down, with no content and no change.                                          |
 | 2184 | `exit-2184`     | A retained exit survives a click that moves focus away. `unmount` removes it with one close completion.                     |
 | 2436 | `tab-2436`      | Tab goes from the trigger to the content control, then out, which unmounts the popup and collapses the trigger.             |
+| 2474 | `tab-2474`      | With nothing else focusable, Tab twice leaves the trigger focused and the popup and its expanded state in place.            |
 | 4216 | `tab-4216`      | Tab from the last nested link reaches the next top-level trigger, and the nested panel and its trigger stay open.           |
 
 The `aria-expanded` assertions are read as Android exposes them: an expanded node carries the Collapse action and a collapsed one the Expand action. `uiautomator dump` omits actions, so `NodeState.java` reads them through `UiAutomation`. Only one such client can be registered, so the replay stops agent-device's snapshot helper first. The next snapshot restarts it.
@@ -28,6 +29,7 @@ Each control is one broken package that fails its scene. `make-control.py` build
 | `blur-drops-opt-out`     | A blur drops the manual unmount opt-out   | `exit-2184`                  |
 | `keep-open-on-focus-out` | Focus leaving the menu does not close it  | `tab-2436`                   |
 | `no-tab-registration`    | The panel is not in the Android Tab order | `tab-4216`                   |
+| `popup-takes-tab`        | The popup is a focus target of its own    | `tab-2474`                   |
 
 ## Replay
 

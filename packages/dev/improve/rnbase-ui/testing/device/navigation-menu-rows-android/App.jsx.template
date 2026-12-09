@@ -189,6 +189,21 @@ function ArbitraryContent() {
   );
 }
 
+// NavigationMenuRoot 2474: the popup has nothing focusable and nothing else on the screen takes focus
+function LoneTrigger() {
+  return (
+    <NavigationMenu.Root onValueChange={changes}>
+      <NavigationMenu.List style={row}>
+        <NavigationMenu.Item value="item">
+          {trigger("trigger-1")}
+          {content("popup-1", <Text>Content</Text>)}
+        </NavigationMenu.Item>
+      </NavigationMenu.List>
+      {portal}
+    </NavigationMenu.Root>
+  );
+}
+
 // NavigationMenuRoot 4216
 function NestedBoundary() {
   const last = React.useRef(null);
@@ -250,6 +265,7 @@ const scenes = {
   "disabled-2031": () => <DisabledTrigger />,
   "exit-2184": () => <ManualExit />,
   "tab-2436": () => <ArbitraryContent />,
+  "tab-2474": () => <LoneTrigger />,
   "tab-4216": () => <NestedBoundary />,
 };
 

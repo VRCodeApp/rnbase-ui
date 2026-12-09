@@ -6,6 +6,7 @@ from pathlib import Path
 
 NATIVE = "package/dist/native/"
 ROOT = NATIVE + "navigation-menu/root/NavigationMenuRoot.native.js"
+POPUP = NATIVE + "navigation-menu/popup/NavigationMenuPopup.native.js"
 TRIGGER = NATIVE + "navigation-menu/trigger/NavigationMenuTrigger.native.js"
 
 CONTROLS = {
@@ -30,6 +31,9 @@ CONTROLS = {
     "keep-open-on-focus-out": {ROOT: [("onValueChange?.(next, eventDetails);",
                                        "onValueChange?.(next, eventDetails);\n"
                                        "        if (details.reason === REASONS.focusOut) {\n            return;\n        }")]},
+    # The popup becomes a focus target of its own, so Tab leaves a lone trigger for it.
+    "popup-takes-tab": {POPUP: [("props: [{ id, ...popupFocusProps }, elementProps],",
+                                 "props: [{ id, focusable: true, ...popupFocusProps }, elementProps],")]},
     # The open panel is not registered with the Android Tab order.
     "no-tab-registration": {ROOT: [("return registerTab({ triggerTag, popupTag });", "return undefined;")]},
 }

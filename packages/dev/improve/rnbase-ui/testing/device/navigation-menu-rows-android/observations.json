@@ -388,5 +388,96 @@
         "outside-1520": "the clicked control keeps focus: expected last focused, observed ['trigger-1']"
       }
     }
+  },
+  "loneTrigger": {
+    "sourceCommit": "7e25d5012113908fb73d12343875e7fb70a29dec",
+    "apkSha256": "d851f89d176db43f0e21bb80aced7a658ef881bd3a7aa6edf0367b9243faae96",
+    "fixed": {
+      "packages": {
+        "react": "8c2e69876c1518dabaffca0fa523df65f519ed16966d0617f4785bc0ab2f96ba",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedFixtureSha256": "9c404abcc1097bdb8350b24fef39d4c575429e304870b15e56e04f33c38a92a6",
+      "servedModules": {
+        "navigation-menu/root/NavigationMenuRoot.native.js": "4066053731d8e621b8c6678ad8e3819b224660ae4eea4b0b16ba515d5f3da6cb",
+        "navigation-menu/trigger/NavigationMenuTrigger.native.js": "a2efb461e795450a660a1d104caaf3b17b4b39cb13f93b814615c842f96a610a"
+      },
+      "results": {
+        "tab-2474": "passed"
+      },
+      "cases": {
+        "tab-2474": {
+          "steps": [
+            {
+              "action": "primary mouse press trigger-1 held 0ms",
+              "afterRecord": 4
+            },
+            {
+              "step": "a click opened the menu",
+              "popup-1Present": true
+            },
+            {
+              "step": "the trigger takes focus",
+              "focused": "trigger-1"
+            },
+            {
+              "step": "the trigger is expanded",
+              "node": "trigger-1 expanded=true focused=true enabled=true checkable=false checked=false name=trigger-1 labeledBy= labeledByText= tooltip="
+            },
+            {
+              "action": "key tab",
+              "afterRecord": 4
+            },
+            {
+              "step": "the first Tab leaves focus on the trigger",
+              "focused": "trigger-1"
+            },
+            {
+              "step": "the popup stays after the first Tab",
+              "popup-1Present": true
+            },
+            {
+              "step": "the trigger stays expanded after the first Tab",
+              "node": "trigger-1 expanded=true focused=true enabled=true checkable=false checked=false name=trigger-1 labeledBy= labeledByText= tooltip="
+            },
+            {
+              "action": "key tab",
+              "afterRecord": 4
+            },
+            {
+              "step": "the second Tab leaves focus on the trigger",
+              "focused": "trigger-1"
+            },
+            {
+              "step": "the popup stays after the second Tab",
+              "popup-1Present": true
+            },
+            {
+              "step": "the trigger stays expanded after the second Tab",
+              "node": "trigger-1 expanded=true focused=true enabled=true checkable=false checked=false name=trigger-1 labeledBy= labeledByText= tooltip="
+            },
+            {
+              "step": "no value change beyond the open",
+              "valueChanges": ["item"]
+            }
+          ],
+          "callbacks": [
+            {
+              "event": "value",
+              "value": "item",
+              "reason": "trigger-press"
+            }
+          ]
+        }
+      }
+    },
+    "controls": {
+      "popup-takes-tab": {
+        "reactPackageSha256": "6925cf6163bf066df355ff1a85dc5957cf31043becfcf0c6bfc5a68981cd75e6",
+        "results": {
+          "tab-2474": "the first Tab leaves focus on the trigger: expected trigger-1 focused, observed []"
+        }
+      }
+    }
   }
 }

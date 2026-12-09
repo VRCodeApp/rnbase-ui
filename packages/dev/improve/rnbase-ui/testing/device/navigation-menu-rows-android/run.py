@@ -121,6 +121,18 @@ class MenuReplay(rows.RowsReplay):
         self.present("the popup is gone", "popup-root", False)
         self.expanded("the trigger is collapsed", "trigger-1", False)
 
+    def tab_2474(self):
+        self.tap("trigger-1")
+        self.present("a click opened the menu", "popup-1")
+        self.expect_focus("the trigger takes focus", "trigger-1")
+        self.expanded("the trigger is expanded", "trigger-1", True)
+        for press in ("first", "second"):
+            self.key("tab")
+            self.expect_focus(f"the {press} Tab leaves focus on the trigger", "trigger-1")
+            self.present(f"the popup stays after the {press} Tab", "popup-1")
+            self.expanded(f"the trigger stays expanded after the {press} Tab", "trigger-1", True)
+        self.values("no value change beyond the open", ["item"])
+
     def tab_4216(self):
         self.tap("trigger-1")
         self.present("the nested panel is open", "nested-popup-2")
@@ -132,7 +144,7 @@ class MenuReplay(rows.RowsReplay):
 
 
 keys.ANDROID_KEYS.update({"right": "DPAD_RIGHT", "down": "DPAD_DOWN"})
-SCENES = ["outside-1520", "hover-1545", "keys-1725", "disabled-2031", "exit-2184", "tab-2436", "tab-4216"]
+SCENES = ["outside-1520", "hover-1545", "keys-1725", "disabled-2031", "exit-2184", "tab-2436", "tab-2474", "tab-4216"]
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
