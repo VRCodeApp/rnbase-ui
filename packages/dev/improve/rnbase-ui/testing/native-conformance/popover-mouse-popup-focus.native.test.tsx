@@ -3,6 +3,8 @@ import { Popover } from "@rnbase-ui/react/popover";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { findNodeHandle, Text } from "react-native";
 import {
+  measureNestedFixtureAnchor,
+  nativeLayout,
   nativeBubble,
   nativePublicHost,
   placeNestedFixturePopover,
@@ -10,6 +12,7 @@ import {
 } from "#overlay-fixture";
 
 const mockFocusPopupView = jest.fn<void, [unknown, number, boolean?, boolean?]>();
+const mockFocusPopoverTarget = jest.fn<void, [unknown, number, number]>();
 
 jest.mock("react-native", () => {
   const native = jest.requireActual("react-native");
@@ -28,7 +31,9 @@ jest.mock("react-native", () => {
           ...native.UIManager,
           hasViewManagerConfig: (component: string) => component === name,
           getViewManagerConfig: (component: string) =>
-            component === name ? { NativeProps: { popupViewFocus: "boolean" } } : null,
+            component === name
+              ? { NativeProps: { popupViewFocus: "boolean", popoverFocusTag: "number" } }
+              : null,
         };
       }
       if (key === "requireNativeComponent") {
@@ -43,26 +48,37 @@ jest.mock("react-native", () => {
         };
       }
       if (key === "codegenNativeCommands") {
-        return (options: { supportedCommands: string[] }) =>
-          options.supportedCommands.includes("focusPopupView")
-            ? {
-                // Commands are created on import, before the mock function exists.
-                focusPopupView: (...args: Parameters<typeof mockFocusPopupView>) =>
-                  mockFocusPopupView(...args),
-              }
-            : native.codegenNativeCommands(options);
+        return (options: { supportedCommands: string[] }) => {
+          if (options.supportedCommands.includes("focusPopupView")) {
+            return {
+              // Commands are created on import, before the mock function exists.
+              focusPopupView: (...args: Parameters<typeof mockFocusPopupView>) =>
+                mockFocusPopupView(...args),
+            };
+          }
+          if (options.supportedCommands.includes("focusPopoverTarget")) {
+            return {
+              focusPopoverTarget: (...args: Parameters<typeof mockFocusPopoverTarget>) =>
+                mockFocusPopoverTarget(...args),
+            };
+          }
+          return native.codegenNativeCommands(options);
+        };
       }
       return Reflect.get(target, key, receiver);
     },
   });
 });
 
-afterEach(() => mockFocusPopupView.mockClear());
+afterEach(() => {
+  mockFocusPopupView.mockClear();
+  mockFocusPopoverTarget.mockClear();
+});
 
-async function openWithMouse(popupProps: object = {}) {
+async function openWithMouse(popupProps: object = {}, rootProps: object = {}) {
   const popupRef = React.createRef<React.ComponentRef<typeof Popover.Popup>>();
   await renderUnderPortalHost(
-    <Popover.Root>
+    <Popover.Root {...rootProps}>
       <Popover.Trigger testID="trigger">Toggle</Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner testID="popup-positioner">
@@ -96,6 +112,83 @@ async function openWithMouse(popupProps: object = {}) {
 // The Popover popup stays out of Tab traversal, so it has to ask for focus explicitly.
 it("asks a mouse-opened nonmodal popup to take focus without becoming a Tab stop", async () => {
   expect(await openWithMouse()).toContainEqual({ popup: true, flags: [false, true] });
+});
+
+it("asks a mouse-opened modal popup without Close to take focus without becoming a Tab stop", async () => {
+  expect(await openWithMouse({}, { modal: true })).toContainEqual({
+    popup: true,
+    flags: [false, true],
+  });
+});
+
+it("focuses a keyboard-opened modal popup without Close via the popover focus scope", async () => {
+  const popupRef = React.createRef<React.ComponentRef<typeof Popover.Popup>>();
+  await renderUnderPortalHost(
+    <Popover.Root modal>
+      <Popover.Trigger testID="trigger">Toggle</Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner testID="popup-positioner">
+          <Popover.Popup testID="popup" ref={popupRef}>
+            <Text>Content</Text>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>,
+  );
+  const trigger = screen.getByTestId("trigger");
+  await fireEvent.press(trigger, { nativeEvent: { key: "Enter" } });
+  await placeNestedFixturePopover("Toggle", "popup");
+  const popupTag = findNodeHandle(popupRef.current);
+  await waitFor(() =>
+    expect(mockFocusPopoverTarget).toHaveBeenCalledWith(expect.anything(), popupTag, popupTag),
+  );
+});
+
+it("focuses a keyboard-opened modal popup's Close button and returns to the trigger in the Escape commit", async () => {
+  await renderUnderPortalHost(
+    <Popover.Root modal>
+      <Popover.Trigger testID="trigger">Toggle</Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner testID="popup-positioner">
+          <Popover.Popup testID="popup">
+            <Popover.Close testID="close">Close</Popover.Close>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>,
+  );
+  for (const scope of screen.getAllByTestId("native-keyboard-scope", {
+    includeHiddenElements: true,
+  })) {
+    Object.defineProperty(nativePublicHost(scope), "contains", {
+      configurable: true,
+      value: () => true,
+    });
+  }
+  const trigger = screen.getByTestId("trigger");
+  await fireEvent.press(trigger, { nativeEvent: { key: "Enter" } });
+  measureNestedFixtureAnchor(screen.getByTestId("trigger", { includeHiddenElements: true }));
+  await nativeLayout(screen.getByTestId("popup-positioner"), 160, 64);
+  await waitFor(() => expect(screen.getByTestId("popup")).toBeVisible());
+  const close = screen.getByTestId("close");
+  const closeTag = findNodeHandle(nativePublicHost(close) as never);
+  await waitFor(() =>
+    expect(mockFocusPopupView.mock.calls.map(([, tag]) => tag)).toContain(closeTag),
+  );
+
+  const triggerHost = nativePublicHost(
+    screen.getByTestId("trigger", { includeHiddenElements: true }),
+  );
+  mockFocusPopupView.mockClear();
+  await nativeBubble(close, "onKeyDown", {
+    key: "Escape",
+    nativeEvent: { key: "Escape" },
+  });
+  // Flush microtasks only (before requestAnimationFrame) to prove return focus runs in the closing commit.
+  await act(async () => {});
+  expect(mockFocusPopupView.mock.calls.map(([, tag]) => tag)).toContain(
+    findNodeHandle(triggerHost as never),
+  );
 });
 
 it("leaves a popup with an explicit initial focus on the ordinary command", async () => {

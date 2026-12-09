@@ -175,19 +175,17 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
     );
     addAfter(
       focusManager.field("name")!,
-      ` restorePreviousTrigger restoreProgrammaticKeyboardClose={modal === false} restoreEscapeReference hiddenFocusPopup={popupElement} selectInitiallyOpenFocus={initialFocus === undefined && programmaticFocus} initialFocusCandidates={focusCandidates}
+      ` restorePreviousTrigger restoreProgrammaticKeyboardClose={!focusManagerModal} restoreEscapeReference hiddenFocusPopup={popupElement} selectInitiallyOpenFocus={initialFocus === undefined && programmaticFocus} initialFocusCandidates={focusCandidates}
       initialFocusViaScope={keyboardPopupFocus ? 'popover' : nativeToolbar ? 'descendant' : undefined}
-      focusPopupWithoutTabStop={modal === false && initialFocus === undefined}
-      retainedEscapeStore={modal === false && finalFocus === undefined ? store : undefined}`,
+      focusPopupWithoutTabStop={initialFocus === undefined}
+      retainedEscapeStore={!focusManagerModal && finalFocus === undefined ? store : undefined}`,
     );
     addAfter(
-      one(
-        "const resolvedInitialFocus = initialFocus === undefined ? createDefaultInitialFocus(store.context.popupRef) : initialFocus;",
-      ),
+      one("store.useSyncedValue('focusManagerModal', focusManagerModal);"),
       `
   // A controlled reopen can start after the last trigger has lost Window focus.
   const programmaticFocus = nativeInitiallyOpenPopovers.has(store) ||
-    (Platform.OS === 'android' && modal === false ? 'after-trigger' : false);
+    (Platform.OS === 'android' && !focusManagerModal ? 'after-trigger' : false);
   const defaultKeyboardFocus = initialFocus === undefined && openMethod === 'keyboard';
   // The portal can render outside the Toolbar context. Follow the active trigger's native host.
   let nativeToolbar = defaultKeyboardFocus ? activeTriggerElement?.parentElement : null;
@@ -196,12 +194,12 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
   }
   // An empty Toolbar popup keeps keyboard ownership on its composite trigger.
   const keyboardPopupFocus = Platform.OS === 'android' && !nativeToolbar && defaultKeyboardFocus &&
-    modal === false && elementProps.tabIndex == null;
+    elementProps.tabIndex == null;
   const [focusCandidates] = React.useState(() => new Set<NativeFocusTarget>());
   const popupElement = store.useState('popupElement');
   const tabBoundary = React.useContext(NativePopupTabContext);
   const controlled = store.state.openProp !== undefined;
-  const focusEmptyPopup = keyboardPopupFocus || (modal === false && initialFocus === false && elementProps.tabIndex == null);
+  const focusEmptyPopup = keyboardPopupFocus || (!focusManagerModal && initialFocus === false && elementProps.tabIndex == null);
   const pendingTabReturn = React.useRef<(() => void) | null>(null);
   React.useLayoutEffect(() => {
     function finishIfClosed() {
@@ -225,7 +223,7 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
       triggerTag,
       backwardOnly: false,
       focusEmptyPopup,
-      resolveCommittedOrder: modal === false && controlled,
+      resolveCommittedOrder: !focusManagerModal && controlled,
       onTab(event, moveFocus, controlledExit) {
         const owner = getNativeDismissalStore();
         if (pendingTabReturn.current || !store.select('open') || (owner && owner !== store)) return;
@@ -269,7 +267,7 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
     addAfter(managerElement, "</NativeInitialFocusContext.Provider>");
     addAfter(
       focusManager.field("name")!,
-      " preserveFocusOnFocusOut={Platform.OS === 'android' && (modal === false || finalFocus === undefined)}",
+      " preserveFocusOnFocusOut={Platform.OS === 'android' && (!focusManagerModal || finalFocus === undefined)}",
     );
     replace(
       "isHTMLElement(activeTriggerElement) ? activeTriggerElement : undefined",

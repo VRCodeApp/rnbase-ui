@@ -9,11 +9,11 @@ export default definePatch({
     );
     after(
       importFrom("./useMenuItemCommonProps"),
-      "\nimport { useNativeMenuItemProps } from './useNativeMenuItemProps.native';",
+      "\nimport { useNativeHostFocusRef } from '../../internals/NativeHardwareKeyScope.native';\nimport { useMenuRootContext } from '../root/MenuRootContext';\nimport { useNativeMenuItemProps } from './useNativeMenuItemProps.native';",
     );
     after(
       variable("itemRef"),
-      "\n  const registerItemProps = useNativeMenuItemProps(itemRef, id, disabled, params.nativeDisabled === true, itemMetadata.type === 'submenu-trigger');",
+      "\n  const { virtualFocus } = useMenuRootContext();\n  const hostFocusRef = useNativeHostFocusRef(virtualFocus, true);\n  const registerItemProps = useNativeMenuItemProps(itemRef, id, disabled, params.nativeDisabled === true, itemMetadata.type === 'submenu-trigger');",
     );
     after(
       kind(
@@ -42,6 +42,10 @@ export default definePatch({
     replace(
       "[commonProps, getButtonProps, itemMetadata]",
       "[commonProps, getButtonProps, itemMetadata, registerItemProps]",
+    );
+    replace(
+      "const mergedRef = useMergedRefs(itemRef, buttonRef);",
+      "const mergedRef = useMergedRefs(itemRef, buttonRef, hostFocusRef);",
     );
     return root.commitEdits(edits);
   },

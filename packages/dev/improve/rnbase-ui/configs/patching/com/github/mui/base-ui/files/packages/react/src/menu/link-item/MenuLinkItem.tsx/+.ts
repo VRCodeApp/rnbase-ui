@@ -31,7 +31,15 @@ export default definePatch({
     }
     after(
       importFrom("../../merge-props"),
-      "\nimport { useNativeMenuItemProps } from '../item/useNativeMenuItemProps.native';",
+      "\nimport { useNativeHostFocusRef } from '../../internals/NativeHardwareKeyScope.native';\nimport { useNativeMenuItemProps } from '../item/useNativeMenuItemProps.native';",
+    );
+    replace(
+      "const { store } = useMenuRootContext();",
+      "const { store, virtualFocus } = useMenuRootContext();\n  const hostFocusRef = useNativeHostFocusRef(virtualFocus, true);",
+    );
+    replace(
+      "[linkRef, buttonRef, forwardedRef, listItem.ref]",
+      "[linkRef, buttonRef, forwardedRef, listItem.ref, hostFocusRef]",
     );
     after(
       variable("id"),

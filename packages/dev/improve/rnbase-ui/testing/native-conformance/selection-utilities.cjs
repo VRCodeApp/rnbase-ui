@@ -2026,6 +2026,7 @@ const nativeContracts = {
   "filter-popup-ref-focus.native.test.tsx": {
     "filterable popup ref focus › asks Android for focus on the Menu popup View without making it a Tab stop": 1,
     "filterable popup ref focus › asks Android for focus on the Select popup View without making it a Tab stop": 1,
+    "filterable popup ref focus › asks Android for focus on a filterable Menu.List, Menu.Item, and Menu.LinkItem without making them Tab stops": 1,
   },
   [compositeEditorSuite]: {
     "leaves arrow keys with an unregistered stock editor inside a toolbar": 1,

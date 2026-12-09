@@ -97,4 +97,76 @@ describe("filterable popup ref focus", () => {
       expect(forwarded).toHaveBeenCalledWith(popup.current);
     },
   );
+
+  it("asks Android for focus on a filterable Menu.List, Menu.Item, and Menu.LinkItem without making them Tab stops", async () => {
+    const list = React.createRef<React.ComponentRef<typeof View>>();
+    const item = React.createRef<React.ComponentRef<typeof View>>();
+    const linkItem = React.createRef<React.ComponentRef<typeof View>>();
+    const forwarded = {
+      list: jest.fn(),
+      item: jest.fn(),
+      linkItem: jest.fn(),
+    };
+    await renderUnderPortalHost(
+      <Menu.FilterProvider>
+        <Menu.Root open modal={false}>
+          <Menu.Portal>
+            <Menu.Positioner>
+              <Menu.Popup>
+                <Menu.Input aria-label="Filter" />
+                <Menu.List
+                  ref={(host) => {
+                    list.current = host;
+                    forwarded.list(host);
+                  }}
+                >
+                  <Menu.Item
+                    ref={(host) => {
+                      item.current = host;
+                      forwarded.item(host);
+                    }}
+                  >
+                    Rename
+                  </Menu.Item>
+                  <Menu.LinkItem
+                    ref={(host) => {
+                      linkItem.current = host;
+                      forwarded.linkItem(host);
+                    }}
+                  >
+                    Docs
+                  </Menu.LinkItem>
+                </Menu.List>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      </Menu.FilterProvider>,
+    );
+    await waitFor(() => {
+      expect(list.current).not.toBeNull();
+      expect(item.current).not.toBeNull();
+      expect(linkItem.current).not.toBeNull();
+    });
+    for (const scope of screen.getAllByTestId("native-keyboard-scope", {
+      includeHiddenElements: true,
+    })) {
+      Object.defineProperty(nativePublicHost(scope), "contains", {
+        configurable: true,
+        value: () => true,
+      });
+    }
+    for (const [key, ref] of [
+      ["list", list],
+      ["item", item],
+      ["linkItem", linkItem],
+    ] as const) {
+      mockFocusPopupView.mockClear();
+      await act(async () => ref.current!.focus());
+      expect(mockFocusPopupView.mock.calls.map(([, ...request]) => request)).toEqual([
+        [findNodeHandle(ref.current), false, true],
+      ]);
+      expect(forwarded[key]).toHaveBeenCalledWith(ref.current);
+    }
+  });
 });

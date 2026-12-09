@@ -1149,10 +1149,11 @@ const restoreAfterClose = useStableCallback(
           return;
         }
       }
-      // An Android mouse Close can return to its already mounted trigger in the closing commit.
+      // An Android mouse Close or Escape can return to its already mounted trigger in the closing commit.
       // Waiting for the modal frames allows Android to focus an unrelated editor when the popup unmounts.
       const mouseCloseToTrigger = wasModal.current && focusPopupView && returnFocus === undefined &&
-        mouseClosePress.current && !preferPreviousFocus.current && getNativeFocusTarget(returnTarget.current);
+        (mouseClosePress.current || (restoreEscapeReference && closingFromEscape.current && accessibilityScope != null)) &&
+        !preferPreviousFocus.current && getNativeFocusTarget(returnTarget.current);
       // Native removal can choose an unrelated default View before the modal's deferred
       // return. Submit a private manager's ref or default reference in the closing commit.
       const canReturnOnUnmount = privateModalUnmount && (!inputAtClose || returnPopup.current?.contains?.(inputAtClose));
