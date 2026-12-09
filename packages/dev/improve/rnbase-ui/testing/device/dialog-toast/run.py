@@ -55,8 +55,17 @@ def observe(device):
 
 
 def replay(device, case):
+    # An earlier case, or a busy emulator, can leave the notification shade over the app.
+    device_run.run(*device.adb, "shell", "cmd", "statusbar", "collapse")
     default_focused = case["scene"].startswith(
-        ("dialog-contents-trap", "dialog-remove", "dialog-scroll-trap")
+        (
+            "dialog-contents-trap",
+            "dialog-remove",
+            "dialog-scroll-trap",
+            "floating-restore-removed",
+            "floating-last-connected",
+            "floating-use-focus",
+        )
     )
     if default_focused:
         device.key("TAB")
@@ -137,6 +146,21 @@ def replay(device, case):
                     f"CLASSPATH=/data/local/tmp/contact.jar app_process / Contact hover {' '.join(samples)}",
                 )
                 record["inputs"].append(["mouse hover", [list(sample) for sample in step[1]]])
+            elif kind == "hover-minor":
+                x, y = device.center(step[1])
+                pts = [(0, x, y), (850, x + 0.8, y)]
+                samples = [f"{t},{px * device.scale:.1f},{py * device.scale:.1f}" for t, px, py in pts]
+                device_run.run(
+                    *device.adb,
+                    "shell",
+                    f"CLASSPATH=/data/local/tmp/contact.jar app_process / Contact hover {' '.join(samples)}",
+                )
+                record["inputs"].append(["mouse minor hover", step[1]])
+            elif kind == "hold-move-finger":
+                x, y = device.center(step[1])
+                dist = step[2]
+                device.contact("finger", [(0, x, y), (500, x + dist, y), (950, x + dist, y)])
+                record["inputs"].append(["finger hold move", step[1], dist])
             elif kind == "key":
                 device.key(step[1])
                 record["inputs"].append(["key", step[1]])

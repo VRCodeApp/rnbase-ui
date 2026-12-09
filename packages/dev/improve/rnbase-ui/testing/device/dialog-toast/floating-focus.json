@@ -1,0 +1,441 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "packageCommit": "877c6dfa",
+  "environment": {
+    "android": {
+      "device": "Android API 36 emulator",
+      "fingerprint": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
+      "reactNative": "0.88.1",
+      "fabric": true,
+      "injectorSha256": "64949f262cc502190eb1f809c1b200ba0a8c8f2d5bba17112d60fb0226674de5",
+      "fixtureSha256": "509b38e7a15a9cdf347dd5c8f70d24d1e03dff59fdc1a5f014d7b57cdb21f8b2"
+    }
+  },
+  "android": {
+    "modules": {
+      "tarballs": {
+        "react": "b552c37c741d4ff08426d6bb039e52577ef6678bb17f8270109fc38270bcd8d9",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedModules": 558,
+      "dialogModules": {
+        "@rnbase-ui/react/dist/native/@exports/dialog/index.js": "c77c9aa00ca09b87a189ad26abf9aef8af68a896636c70aec9d6f09d63e737c6",
+        "@rnbase-ui/react/dist/native/dialog/backdrop/DialogBackdrop.native.js": "12f4be63581a76f49fb1ce085af103a9833dc63e28312d5ae51857bd8bc36e75",
+        "@rnbase-ui/react/dist/native/dialog/backdrop/DialogBackdropDataAttributes.js": "c8ce8fcaf01be0bb09c7e10b72bcd2d3e73f03f6c8bdec0646044b4886070194",
+        "@rnbase-ui/react/dist/native/dialog/close/DialogClose.native.js": "9a375758b7a7428a137bb30f4d2710a20ffecf0ef27b278781ce4911d5352573",
+        "@rnbase-ui/react/dist/native/dialog/close/DialogCloseDataAttributes.js": "88414bb5082a186c8431990c18116f9f467b7b535f43d07e8a4ecacc456835a4",
+        "@rnbase-ui/react/dist/native/dialog/description/DialogDescription.native.js": "1956056f1ecfea28f4540b8b57efc24397f48703b70bcabf6d8e81830580eee2",
+        "@rnbase-ui/react/dist/native/dialog/index.js": "992aa2e43be993515102f18f19a8e202a820bd3d752df32ee960648fb7ded137",
+        "@rnbase-ui/react/dist/native/dialog/index.parts.js": "f31483416fcc3e74563dcdd113c83baa6bc0f8eb3715826dfa522af15173e9ee",
+        "@rnbase-ui/react/dist/native/dialog/popup/DialogPopup.native.js": "bf1ec6661052163e09892a42d7808f1bf093b290a2bbe5222ae5824d1d9eac69",
+        "@rnbase-ui/react/dist/native/dialog/popup/DialogPopupCssVars.js": "013e4fb9491762259f31aea2d99350a10f03d315809b69d86f88ef00152543f5",
+        "@rnbase-ui/react/dist/native/dialog/popup/DialogPopupDataAttributes.js": "c71baeedc4cb202a8cadce349547622b5edefbca11682efded51c1f972e15d70",
+        "@rnbase-ui/react/dist/native/dialog/portal/DialogPortal.native.js": "3e4782a00c19baa01bcea6e8e3b1fc74d2fca79efce25a133c6a6083ff8ba6c0",
+        "@rnbase-ui/react/dist/native/dialog/portal/DialogPortalContext.js": "df7434132a8256d4f175ab76e666480daa1d2f4b12db72355c1f7005e6205263",
+        "@rnbase-ui/react/dist/native/dialog/root/DialogRoot.js": "5d430baf5d539752a436d2930dab6bc9b8a7eb92f4b8c61a509c881cd919239d",
+        "@rnbase-ui/react/dist/native/dialog/root/DialogRootContext.js": "dd7d8a6a51de4a55a92b42287df68914bf3263d5ca646581cc9adfc4b48ab575",
+        "@rnbase-ui/react/dist/native/dialog/root/useDialogRoot.native.js": "53d2796e5868c214eae921bcf18c526d0de14373f95b4c71f53bf44ce863ddca",
+        "@rnbase-ui/react/dist/native/dialog/root/useRenderDialogRoot.js": "598d95748c3d28c06219fd40bbdffae5dbe2fdf9d3ec19fd80ce8d763a4832e0",
+        "@rnbase-ui/react/dist/native/dialog/store/DialogHandle.js": "608323ed9cf5bf1d2f30fdf70a2b7c7c5944d290bebe5b8ccdd6e53ccbdf72de",
+        "@rnbase-ui/react/dist/native/dialog/store/DialogStore.native.js": "d01e6ad5c94725dfdf22e2ca650813cfdbd8bbd09f7e149b6777a2d339833771",
+        "@rnbase-ui/react/dist/native/dialog/title/DialogTitle.native.js": "779317fa010c6642e58ed315fc2194dd536c96eff2e91d565ce9c5eb41daf936",
+        "@rnbase-ui/react/dist/native/dialog/trigger/DialogTrigger.native.js": "f632fd0e6f50dfabfc7fa835de99bb0ed17c0fe704fb077546e12793d8017ae9",
+        "@rnbase-ui/react/dist/native/dialog/trigger/DialogTriggerDataAttributes.js": "63bfc5df59ad5aa898a0969b40725c39b59100229a0784120df861ea998641d2",
+        "@rnbase-ui/react/dist/native/dialog/utils/stateAttributesMapping.js": "ddcab5b86e48a27016d114d9d611b6e71401aaa7287058c2abd37e3b59e96da5",
+        "@rnbase-ui/react/dist/native/dialog/utils/useNativeDialogLabel.native.js": "695aea6b0334d592f0d5a00bcf1de4b48f7c4f92a4d240badb9a7e68f40b0827",
+        "@rnbase-ui/react/dist/native/dialog/viewport/DialogViewport.native.js": "c8fe6e030920366f9105d45522967e1d06822c3f9bef481a2dbbea3abb72ccc2",
+        "@rnbase-ui/react/dist/native/dialog/viewport/DialogViewportDataAttributes.js": "c71baeedc4cb202a8cadce349547622b5edefbca11682efded51c1f972e15d70",
+        "@rnbase-ui/react/dist/native/internals/useNativeAnchoredLayout.native.js": "1250aa9c2efb84204538812c05d03fa97fc08dacb2b35e2b5f2ef0a5760ad89e",
+        "@rnbase-ui/react/dist/native/utils/popups/interactions/useDismiss.native.js": "d71eb813072d8c7643037066d74066f2ed2c2b6708c8447a4ba6ec58fa43cb04",
+        "@rnbase-ui/react/dist/native/utils/popups/portal/NativeOverlayLayer.native.js": "baaad3c1ce5e18874f006b4df05cca0a4023ffc4ed76f96afc7767eb35c669ee"
+      }
+    },
+    "cases": {
+      "floating-hover-no-reopen": {
+        "upstream": "src/utils/popups/focus/FloatingFocusManager.test.tsx:2289",
+        "scene": "floating-nav",
+        "inputs": [
+          ["mouse hover", "product"],
+          ["keyboard key", "ESCAPE"]
+        ],
+        "marks": {
+          "hovered": {
+            "focused": [],
+            "present": [
+              "android:id/content",
+              "close",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "link",
+              "outside-spot",
+              "popup",
+              "product"
+            ]
+          },
+          "settled": {
+            "focused": [],
+            "present": [
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "outside-spot",
+              "product"
+            ]
+          }
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          }
+        ],
+        "passed": true
+      },
+      "floating-last-connected": {
+        "upstream": "src/utils/popups/focus/FloatingFocusManager.test.tsx:2671",
+        "scene": "floating-last-connected",
+        "inputs": [
+          ["mouse", "parent-reference"],
+          ["keyboard key", "ENTER"],
+          ["keyboard key", "ESCAPE"]
+        ],
+        "marks": {
+          "popover-open": {
+            "focused": ["parent-floating-reference"],
+            "present": [
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "parent-floating",
+              "parent-floating-reference",
+              "parent-reference"
+            ]
+          },
+          "drawer-open": {
+            "focused": ["child-reference"],
+            "present": [
+              "android:id/content",
+              "child-backdrop",
+              "child-popup",
+              "child-reference",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "parent-reference"
+            ]
+          },
+          "after-escape": {
+            "focused": ["parent-reference"],
+            "present": [
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "parent-reference"
+            ]
+          }
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "parent-reference"
+          },
+          {
+            "n": 3,
+            "type": "blur",
+            "name": "parent-reference"
+          },
+          {
+            "n": 4,
+            "type": "focus",
+            "name": "parent-reference"
+          },
+          {
+            "n": 5,
+            "type": "blur",
+            "name": "parent-reference"
+          },
+          {
+            "n": 6,
+            "type": "focus",
+            "name": "parent-floating-reference"
+          },
+          {
+            "n": 7,
+            "type": "focus",
+            "name": "parent-reference"
+          },
+          {
+            "n": 8,
+            "type": "blur",
+            "name": "parent-reference"
+          },
+          {
+            "n": 9,
+            "type": "focus",
+            "name": "child-reference"
+          },
+          {
+            "n": 10,
+            "type": "focus",
+            "name": "parent-reference"
+          }
+        ],
+        "passed": true
+      }
+    }
+  },
+  "controls": {
+    "unstable-popup-trigger": {
+      "change": "NativeHardwareKeyScope.native.js remounts popup triggers while a modal is open",
+      "tarballs": {
+        "react": "4019a89eee3c74bd95af520ee6c74d848ea7a256ed21181296750c14fcb7ec8b",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "floating-last-connected": {
+          "upstream": "src/utils/popups/focus/FloatingFocusManager.test.tsx:2671",
+          "scene": "floating-last-connected",
+          "inputs": [
+            ["mouse", "parent-reference"],
+            ["keyboard key", "ENTER"],
+            ["keyboard key", "ESCAPE"]
+          ],
+          "marks": {
+            "popover-open": {
+              "focused": ["parent-floating-reference"],
+              "present": [
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "parent-floating",
+                "parent-floating-reference",
+                "parent-reference"
+              ]
+            },
+            "drawer-open": {
+              "focused": ["child-reference"],
+              "present": [
+                "android:id/content",
+                "child-backdrop",
+                "child-popup",
+                "child-reference",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "parent-reference"
+              ]
+            },
+            "after-escape": {
+              "focused": [],
+              "present": [
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "parent-reference"
+              ]
+            }
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "parent-reference"
+            },
+            {
+              "n": 3,
+              "type": "blur",
+              "name": "parent-reference"
+            },
+            {
+              "n": 4,
+              "type": "focus",
+              "name": "parent-reference"
+            },
+            {
+              "n": 5,
+              "type": "blur",
+              "name": "parent-reference"
+            },
+            {
+              "n": 6,
+              "type": "focus",
+              "name": "parent-floating-reference"
+            },
+            {
+              "n": 7,
+              "type": "focus",
+              "name": "parent-reference"
+            },
+            {
+              "n": 8,
+              "type": "blur",
+              "name": "parent-reference"
+            },
+            {
+              "n": 9,
+              "type": "focus",
+              "name": "child-reference"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-escape', 'after': 9, 'focusedInPopup': False, 'focused': [], 'focusedClasses': [], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'parent-reference']}"
+        }
+      }
+    },
+    "no-dialog-focus-scope": {
+      "change": "DialogPopup.native.js moves a programmatic modal Dialog's initial focus without the focus scope",
+      "tarballs": {
+        "react": "7ea3f3426fa36e019d42a4689c390feac00015b569d3b5c6a8489d61ea5f6848",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "floating-last-connected": {
+          "upstream": "src/utils/popups/focus/FloatingFocusManager.test.tsx:2671",
+          "scene": "floating-last-connected",
+          "inputs": [
+            ["mouse", "parent-reference"],
+            ["keyboard key", "ENTER"],
+            ["keyboard key", "ESCAPE"]
+          ],
+          "marks": {
+            "popover-open": {
+              "focused": ["parent-floating-reference"],
+              "present": [
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "parent-floating",
+                "parent-floating-reference",
+                "parent-reference"
+              ]
+            },
+            "drawer-open": {
+              "focused": ["parent-reference"],
+              "present": [
+                "android:id/content",
+                "child-backdrop",
+                "child-popup",
+                "child-reference",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "parent-reference"
+              ]
+            },
+            "after-escape": {
+              "focused": ["parent-reference"],
+              "present": [
+                "android:id/content",
+                "child-backdrop",
+                "child-popup",
+                "child-reference",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "parent-reference"
+              ]
+            }
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "parent-reference"
+            },
+            {
+              "n": 3,
+              "type": "blur",
+              "name": "parent-reference"
+            },
+            {
+              "n": 4,
+              "type": "focus",
+              "name": "parent-reference"
+            },
+            {
+              "n": 5,
+              "type": "blur",
+              "name": "parent-reference"
+            },
+            {
+              "n": 6,
+              "type": "focus",
+              "name": "parent-floating-reference"
+            },
+            {
+              "n": 7,
+              "type": "focus",
+              "name": "parent-reference"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'drawer-open', 'after': 6, 'focusedInPopup': False, 'focused': ['parent-reference'], 'focusedClasses': ['android.widget.Button'], 'present': ['android:id/content', 'child-backdrop', 'child-popup', 'child-reference', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'parent-reference']}"
+        }
+      }
+    },
+    "no-escape-dismiss": {
+      "change": "useDismiss.native.js ignores Escape dismissal",
+      "tarballs": {
+        "react": "f396bb86103d0964b85948490bf834980389c97f8cd21910e22cc4e2db6fc10b",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "floating-hover-no-reopen": {
+          "upstream": "src/utils/popups/focus/FloatingFocusManager.test.tsx:2289",
+          "scene": "floating-nav",
+          "inputs": [
+            ["mouse hover", "product"],
+            ["keyboard key", "ESCAPE"]
+          ],
+          "marks": {
+            "hovered": {
+              "focused": [],
+              "present": [
+                "android:id/content",
+                "close",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "link",
+                "outside-spot",
+                "popup",
+                "product"
+              ]
+            },
+            "settled": {
+              "focused": [],
+              "present": [
+                "android:id/content",
+                "close",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "link",
+                "outside-spot",
+                "popup",
+                "product"
+              ]
+            }
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'settled', 'after': 1, 'focusedInPopup': False, 'focused': [], 'focusedClasses': [], 'present': ['android:id/content', 'close', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'link', 'outside-spot', 'popup', 'product']}"
+        }
+      }
+    }
+  }
+}

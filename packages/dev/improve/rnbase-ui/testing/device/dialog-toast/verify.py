@@ -261,6 +261,84 @@ def check(key, record):
         assert True in plain_swipes, plain_swipes
         return
 
+    if key == "floating-hover-no-focus":
+        hovered = mark(record, "hovered")
+        unhovered = mark(record, "unhovered")
+        assert "popup" in hovered["present"], hovered
+        assert "popup" not in unhovered["present"], unhovered
+        assert not [e for e in record["events"] if e["type"] == "focus" and e.get("name") == "product"], record["events"]
+        return
+
+    if key == "floating-hover-esc-return":
+        hovered = mark(record, "hovered")
+        after = mark(record, "after-escape")
+        assert "popup" in hovered["present"], hovered
+        assert "popup" not in after["present"], after
+        assert "product" in after["focused"], after
+        return
+
+    if key == "floating-hover-close-return":
+        hovered = mark(record, "hovered")
+        close_focused = mark(record, "close-focused")
+        after = mark(record, "after-close")
+        assert "popup" in hovered["present"], hovered
+        assert "close" in close_focused["focused"], close_focused
+        assert "popup" not in after["present"], after
+        assert "product" in after["focused"], after
+        return
+
+    if key == "floating-hover-no-reopen":
+        hovered = mark(record, "hovered")
+        settled = mark(record, "settled")
+        assert "popup" in hovered["present"], hovered
+        assert "popup" not in settled["present"], settled
+        return
+
+    if key == "floating-restore-removed":
+        two = mark(record, "two-focused")
+        after = mark(record, "after-remove")
+        assert "two" in two["focused"], two
+        assert "two" not in after["present"], after
+        assert "three" in after["focused"], after
+        return
+
+    if key == "floating-last-connected":
+        pop = mark(record, "popover-open")
+        drw = mark(record, "drawer-open")
+        after = mark(record, "after-escape")
+        assert "parent-floating-reference" in pop["focused"], pop
+        assert "parent-floating" not in drw["present"], drw
+        assert "child-reference" in drw["focused"], drw
+        assert "child-popup" not in after["present"], after
+        assert "parent-reference" in after["focused"], after
+        return
+
+    if key == "floating-use-focus-17":
+        after_restore = mark(record, "after-restore")
+        after_refocus = mark(record, "after-refocus")
+        assert "preview" not in after_restore["present"], after_restore
+        assert "preview" in after_refocus["present"], after_refocus
+        return
+
+    if key == "floating-use-hover-374":
+        opened = mark(record, "open")
+        after = mark(record, "after-move-to-popup")
+        assert "tip-popup" in opened["present"], opened
+        assert "tip-popup" not in after["present"], after
+        return
+
+    if key == "floating-use-hover-512":
+        after = mark(record, "after-rest")
+        assert "popup" in after["present"], after
+        return
+
+    if key == "floating-use-dismiss-279":
+        old = mark(record, "after-old-touch")
+        fresh = mark(record, "after-fresh-touch")
+        assert "popup" in old["present"], old
+        assert "popup" not in fresh["present"], fresh
+        return
+
     raise AssertionError(f"Unknown case {key}")
 
 

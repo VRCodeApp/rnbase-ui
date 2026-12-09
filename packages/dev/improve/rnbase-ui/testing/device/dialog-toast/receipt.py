@@ -92,6 +92,21 @@ TOAST_SWIPE_CONTROLS = {
     ),
 }
 
+FLOATING_CONTROLS = {
+    "unstable-popup-trigger": (
+        "NativeHardwareKeyScope.native.js remounts popup triggers while a modal is open",
+        ("floating-last-connected",),
+    ),
+    "no-dialog-focus-scope": (
+        "DialogPopup.native.js moves a programmatic modal Dialog's initial focus without the focus scope",
+        ("floating-last-connected",),
+    ),
+    "no-escape-dismiss": (
+        "useDismiss.native.js ignores Escape dismissal",
+        ("floating-hover-no-reopen",),
+    ),
+}
+
 
 def load(path):
     return json.loads(path.read_text())
@@ -171,12 +186,12 @@ def assemble(scratch, fingerprint, commit, main_name, mod_name, rec_prefix, cont
 
 def main():
     args = sys.argv[1:]
-    toast_swipe = False
-    if args and args[0] == "--toast-swipe":
-        toast_swipe = True
+    mode = "default"
+    if args and args[0] in ("--toast-swipe", "--floating"):
+        mode = args[0]
         args = args[1:]
     scratch, fingerprint, commit = pathlib.Path(args[0]), args[1], args[2]
-    if toast_swipe:
+    if mode == "--toast-swipe":
         assemble(
             scratch,
             fingerprint,
@@ -185,6 +200,16 @@ def main():
             "modules-dt-toast-swipe.json",
             "dt-ctl",
             TOAST_SWIPE_CONTROLS,
+        )
+    elif mode == "--floating":
+        assemble(
+            scratch,
+            fingerprint,
+            commit,
+            "dt-floating.json",
+            "modules-dt-floating.json",
+            "dt-flt",
+            FLOATING_CONTROLS,
         )
     else:
         assemble(scratch, fingerprint, commit, "dt.json", "modules-dt.json", "dt", CONTROLS)

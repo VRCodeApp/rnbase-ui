@@ -81,4 +81,22 @@ installedDialogToastRows.push({
   },
 });
 
+// FloatingFocusManager rows that need the installed app's Android focus and Escape key. The
+// package packed for them includes two port fixes the earlier replays could not reach.
+installedDialogToastRows.push(
+  ...[
+    [2289, ["floating-hover-no-reopen"]],
+    [2671, ["floating-last-connected"]],
+  ].map(([line, scenes]) => ({
+    file: "src/utils/popups/focus/FloatingFocusManager.test.tsx",
+    line,
+    platformEvidence: {
+      platform: "androidFabric",
+      status: "passed",
+      receipt: "../device/dialog-toast/floating-focus.json",
+      scenes,
+    },
+  })),
+);
+
 module.exports = { installedDialogToastRows };

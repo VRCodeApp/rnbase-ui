@@ -1,0 +1,75 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "packageCommit": "877c6dfa",
+  "environment": {
+    "device": "Android API 36 emulator",
+    "fingerprint": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
+    "reactNative": "0.88.1",
+    "fabric": true,
+    "fixtureSha256": "58207f364f3391158caf932ef6f9a2bb581d28f54f7a7c059347f7684f9385d1"
+  },
+  "android": {
+    "tarballs": {
+      "react": "b552c37c741d4ff08426d6bb039e52577ef6678bb17f8270109fc38270bcd8d9",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "cases": {
+      "labelled-by": {
+        "file": "src/tabs/list/TabsList.test.tsx",
+        "line": 279,
+        "scene": "labelled-by",
+        "node": {
+          "class": "android.view.View",
+          "roleDescription": "Tab List",
+          "text": "null",
+          "description": "",
+          "labeledBy": "complex name"
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          }
+        ],
+        "passed": true
+      }
+    }
+  },
+  "controls": {
+    "drop-labelledby": {
+      "change": "TabsList.native.js drops aria-labelledby from the list's props",
+      "tarballs": {
+        "react": "8078edd2fb21442f9444490c534365dde3657b1e609779c8a9d583a60f696fef",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "labelled-by": {
+          "file": "src/tabs/list/TabsList.test.tsx",
+          "line": 279,
+          "scene": "labelled-by",
+          "node": {
+            "class": "android.view.View",
+            "roleDescription": "Tab List",
+            "text": "null",
+            "description": "",
+            "labeledBy": "null"
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            }
+          ],
+          "passed": false,
+          "failure": "{'class': 'android.view.View', 'roleDescription': 'Tab List', 'text': 'null', 'description': '', 'labeledBy': 'null'}"
+        }
+      }
+    }
+  }
+}

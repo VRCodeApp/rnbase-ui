@@ -29,4 +29,15 @@ installedScrollAreaTabRows.push(
   })),
 );
 
+installedScrollAreaTabRows.push({
+  file: "src/tabs/list/TabsList.test.tsx",
+  line: 279,
+  platformEvidence: {
+    platform: "androidFabric",
+    status: "passed",
+    receipt: "../device/tabs/labelled-by.json",
+    scenes: ["labelled-by"],
+  },
+});
+
 module.exports = { installedScrollAreaTabRows };

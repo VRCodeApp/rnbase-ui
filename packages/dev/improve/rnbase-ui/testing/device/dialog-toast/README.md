@@ -27,3 +27,15 @@ With nothing focused, F6 into the Toast viewport let Android's default focus lan
 - `dialog-drag-outside-*` covers a mouse on Android; [the touch drag on both platforms](../dialog-completion/README.md) is separate.
 - `dialog-contents-trap` covers the Android half of its row; [the iPhone half](../dialog-tab-trap-ios/README.md) is separate.
 - The `modal-tab-*` cases check a port bug (Tab leaving a modal Dialog for its backdrop) and close no catalog row by themselves.
+
+## Floating focus rows
+
+`floating-focus.json` records `FloatingFocusManager.test.tsx:2289` (Escape closes a hover-opened popup and it stays closed) and `:2671` (the last connected popup keeps its Android focus) with three controls, each failing at the replay step. `no-escape-dismiss` fails 2289 after the Escape. `unstable-popup-trigger` and `no-dialog-focus-scope` fail 2671 at its `after-escape` and `drawer-open` steps.
+
+The replay found three port bugs, each with a test that fails without the fix:
+
+- `RnbaseHardwareKeyScope.focusPopupView` treated the focus Android hands over when it removes a closing popup as a newer owner, so the popup it opened never kept focus (`PopupMouseFocusTest.focusesTheRequestedViewAfterTheFocusedViewIsRemoved`).
+- A popup trigger remounted whenever a modal opened under `PortalHost`, because it counted as hosted only while the host's Tab order was not suspended (`popup-trigger-stable-host.native.test.tsx`).
+- A modal Dialog opened by code with `initialFocus` moved focus without the focus scope, and a popup closing under another modal restored focus into the page behind it (`dialog-popover-handoff-focus.native.test.tsx`).
+
+Cases for `FloatingFocusManager` 2263 and 2278, `useFocus` 17, `useHoverTriggerInteraction` 374 and 512 and `useDismiss` 279 were dropped. Their controls passed the replay (2278, 374, 512) or did not touch the asserted behaviour (2263), the `useFocus` replay failed with and without its control, and `useDismiss` 279 runs each upstream case at two distances where the replay uses one. The Java fix has a JVM regression test and no device control, which needs an APK rebuild.

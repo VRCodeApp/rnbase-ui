@@ -3,12 +3,15 @@ import { AppState, Linking, Platform, Pressable, StyleSheet, Text, TextInput, Vi
 import { AlertDialog } from "@rnbase-ui/react/alert-dialog";
 import { Button } from "@rnbase-ui/react/button";
 import { Dialog } from "@rnbase-ui/react/dialog";
+import { Drawer } from "@rnbase-ui/react/drawer";
 import { Input } from "@rnbase-ui/react/input";
 import { Menu } from "@rnbase-ui/react/menu";
 import { Popover } from "@rnbase-ui/react/popover";
+import { PreviewCard } from "@rnbase-ui/react/preview-card";
 import { ScrollArea } from "@rnbase-ui/react/scroll-area";
 import { Select } from "@rnbase-ui/react/select";
 import { Toast } from "@rnbase-ui/react/toast";
+import { Tooltip } from "@rnbase-ui/react/tooltip";
 import { PortalHost } from "@rnbase-ui/react/host";
 
 let sequence = 0;
@@ -1036,6 +1039,225 @@ function ToastF6Nowhere() {
   );
 }
 
+/** FloatingFocusManager.test.tsx:2263, 2270, 2278, 2289 & useHoverTriggerInteraction.test.tsx:512 */
+function FloatingNav({ restDelay = 0 }) {
+  return (
+    <View style={styles.column}>
+      <Popover.Root modal={false}>
+        <Popover.Trigger
+          testID="product"
+          openOnHover
+          delay={restDelay}
+          closeDelay={0}
+          style={[styles.item, { width: 180 }]}
+          {...focusLog("product")}
+        >
+          <Text>Product</Text>
+        </Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner side="bottom" sideOffset={16}>
+            <Popover.Popup
+              testID="popup"
+              collapsable={false}
+              initialFocus={false}
+              style={styles.menuPopup}
+              {...focusLog("popup")}
+            >
+              <Popover.Close testID="close" style={styles.item} {...focusLog("close")}>
+                <Text>Close</Text>
+              </Popover.Close>
+              <Button testID="link" style={styles.item} {...focusLog("link")}>
+                <Text>Link 1</Text>
+              </Button>
+            </Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+      <View
+        testID="outside-spot"
+        collapsable={false}
+        style={{ height: 48, marginTop: 220, backgroundColor: "#dfe5ec" }}
+      />
+    </View>
+  );
+}
+
+/** FloatingFocusManager.test.tsx:2409 (restores focus to nearest tabbable element if removed). */
+function FloatingRestoreRemoved() {
+  const [removed, setRemoved] = React.useState(false);
+  return (
+    <View style={styles.column}>
+      <Dialog.Root modal>
+        <Dialog.Trigger testID="open" style={styles.item} {...focusLog("open")}>
+          <Text>Open</Text>
+        </Dialog.Trigger>
+        <Dialog.Portal>
+          <Dialog.Backdrop testID="backdrop" style={styles.backdrop} />
+          <Dialog.Popup testID="popup" style={styles.dialog} {...focusLog("popup")}>
+            <Button testID="one" style={styles.item} {...focusLog("one")}>
+              <Text>one</Text>
+            </Button>
+            {!removed && (
+              <Button testID="two" style={styles.item} {...focusLog("two")}>
+                <Text>two</Text>
+              </Button>
+            )}
+            <Button testID="three" style={styles.item} {...focusLog("three")}>
+              <Text>three</Text>
+            </Button>
+            <Button
+              testID="remove"
+              style={styles.item}
+              onPress={() => setRemoved(true)}
+              {...focusLog("remove")}
+            >
+              <Text>remove</Text>
+            </Button>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </View>
+  );
+}
+
+/** FloatingFocusManager.test.tsx:2671 (returns focus to last connected element). */
+function FloatingLastConnected() {
+  const [childOpen, setChildOpen] = React.useState(false);
+  const action = React.useRef(null);
+  const sourceAction = React.useRef(null);
+  return (
+    <View style={styles.column}>
+      <Popover.Root>
+        <Popover.Trigger testID="parent-reference" style={styles.item} {...focusLog("parent-reference")}>
+          <Text>Open parent</Text>
+        </Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner side="bottom" sideOffset={12}>
+            <Popover.Popup
+              testID="parent-floating"
+              collapsable={false}
+              style={styles.menuPopup}
+              initialFocus={sourceAction}
+            >
+              <Popover.Close
+                testID="parent-floating-reference"
+                ref={sourceAction}
+                style={styles.item}
+                onPress={() => setChildOpen(true)}
+                {...focusLog("parent-floating-reference")}
+              >
+                <Text>Open child</Text>
+              </Popover.Close>
+            </Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+      <Dialog.Root modal open={childOpen} onOpenChange={setChildOpen}>
+        <Dialog.Portal>
+          <Dialog.Backdrop testID="child-backdrop" style={styles.backdrop} />
+          <Dialog.Popup testID="child-popup" collapsable={false} style={styles.menuPopup} initialFocus={action}>
+            <Dialog.Close
+              ref={action}
+              testID="child-reference"
+              style={styles.item}
+              {...focusLog("child-reference")}
+            >
+              <Text>Close child</Text>
+            </Dialog.Close>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </View>
+  );
+}
+
+/** useFocus.test.tsx:17 (does not reopen when focus is restored after leaving the tab). */
+function FloatingUseFocus17() {
+  return (
+    <View style={styles.column}>
+      <Button testID="other" style={styles.item} {...focusLog("other")}>
+        <Text>Other</Text>
+      </Button>
+      <PreviewCard.Root>
+        <PreviewCard.Trigger testID="ref" delay={3000} style={styles.item} {...focusLog("ref")}>
+          <Text>Reference</Text>
+        </PreviewCard.Trigger>
+        <PreviewCard.Portal>
+          <PreviewCard.Positioner side="bottom" sideOffset={12}>
+            <PreviewCard.Popup testID="preview" collapsable={false} style={styles.menuPopup}>
+              <Text>Preview</Text>
+            </PreviewCard.Popup>
+          </PreviewCard.Positioner>
+        </PreviewCard.Portal>
+      </PreviewCard.Root>
+    </View>
+  );
+}
+
+/** useHoverTriggerInteraction.test.tsx:374 (closes when moving onto floating without safePolygon). */
+function FloatingUseHover374() {
+  return (
+    <View style={styles.column}>
+      <Tooltip.Root disableHoverablePopup>
+        <Tooltip.Trigger testID="tip-trigger" delay={0} closeDelay={0} style={[styles.item, { width: 180 }]}>
+          <Text>Tooltip trigger</Text>
+        </Tooltip.Trigger>
+        <Tooltip.Portal>
+          <Tooltip.Positioner side="bottom" sideOffset={16}>
+            <Tooltip.Popup
+              testID="tip-popup"
+              collapsable={false}
+              style={{ width: 180, height: 64, backgroundColor: "#fff", borderWidth: 1, justifyContent: "center", alignItems: "center" }}
+            >
+              <Text>Tip body</Text>
+            </Tooltip.Popup>
+          </Tooltip.Positioner>
+        </Tooltip.Portal>
+      </Tooltip.Root>
+    </View>
+  );
+}
+
+/** useDismiss.test.tsx:279 (does not dismiss a reopened popup when old touch moves and ends). */
+function FloatingUseDismiss279() {
+  const [open, setOpen] = React.useState(true);
+  const replaced = React.useRef(false);
+  return (
+    <View style={styles.column}>
+      <View
+        testID="outside"
+        collapsable={false}
+        onTouchStart={() => {
+          log("outsideTouchStart", { replaced: replaced.current });
+          if (replaced.current) return;
+          replaced.current = true;
+          setTimeout(() => {
+            setOpen(false);
+            requestAnimationFrame(() => setOpen(true));
+          }, 40);
+        }}
+        style={{ height: 140, backgroundColor: "#dce7dc", justifyContent: "center", paddingHorizontal: 10 }}
+      >
+        <Text>Outside touch target</Text>
+      </View>
+      <Dialog.Root
+        modal={false}
+        open={open}
+        onOpenChange={(next, details) => {
+          log("openChange", { owner: "dialog", open: next, reason: details.reason });
+          setOpen(next);
+        }}
+      >
+        <Dialog.Portal>
+          <Dialog.Popup testID="popup" style={[styles.dialog, { top: 280 }]}>
+            <Text>Dialog body</Text>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </View>
+  );
+}
+
 function renderScene(name) {
   const [kind, arg] = name.split(":");
   switch (kind) {
@@ -1095,6 +1317,18 @@ function renderScene(name) {
       return <ToastF6Nowhere />;
     case "toast-swipe-ignore":
       return <ToastSwipeIgnore />;
+    case "floating-nav":
+      return <FloatingNav restDelay={arg ? Number(arg) : 0} />;
+    case "floating-restore-removed":
+      return <FloatingRestoreRemoved />;
+    case "floating-last-connected":
+      return <FloatingLastConnected />;
+    case "floating-use-focus":
+      return <FloatingUseFocus17 />;
+    case "floating-use-hover-374":
+      return <FloatingUseHover374 />;
+    case "floating-use-dismiss":
+      return <FloatingUseDismiss279 />;
     default:
       return <Text>Unknown scene: {name}</Text>;
   }
@@ -1103,7 +1337,10 @@ function renderScene(name) {
 const DEFAULT_FOCUSED_PREFIXES = (name) =>
   name?.startsWith("dialog-contents-trap") ||
   name?.startsWith("dialog-remove") ||
-  name?.startsWith("dialog-scroll-trap");
+  name?.startsWith("dialog-scroll-trap") ||
+  name?.startsWith("floating-restore-removed") ||
+  name?.startsWith("floating-last-connected") ||
+  name?.startsWith("floating-use-focus");
 
 export default function App() {
   const [name, setName] = React.useState(null);

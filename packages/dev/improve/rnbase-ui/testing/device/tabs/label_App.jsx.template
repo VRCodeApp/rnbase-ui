@@ -1,0 +1,38 @@
+import * as React from "react";
+import { Linking, Platform, Text, View } from "react-native";
+import { Tabs } from "@rnbase-ui/react/tabs";
+
+let count = 0;
+const log = (type, detail) =>
+  console.log(`TABS_LABEL ${JSON.stringify({ n: ++count, type, ...detail })}`);
+
+/** TabsList.test.tsx:279: the list takes its name from a heading outside it. */
+function LabelledBy() {
+  return (
+    <View style={{ padding: 24, paddingTop: 64, gap: 12 }}>
+      <Text nativeID="label-id" testID="heading">
+        complex name
+      </Text>
+      <Tabs.Root defaultValue={0}>
+        <Tabs.List testID="tablist" aria-labelledby="label-id">
+          <Tabs.Tab testID="tab" value={0} style={{ width: 120, height: 48 }} />
+        </Tabs.List>
+      </Tabs.Root>
+    </View>
+  );
+}
+
+export default function App() {
+  const [name, setName] = React.useState(null);
+  React.useEffect(() => {
+    Linking.getInitialURL().then((url) => {
+      setName(url?.split("scene/")[1] ?? "");
+      log("ready", {
+        platform: Platform.OS,
+        version: Platform.Version,
+        fabric: !!global.nativeFabricUIManager,
+      });
+    });
+  }, []);
+  return name === "labelled-by" ? <LabelledBy /> : null;
+}

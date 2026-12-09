@@ -16,8 +16,14 @@ TOAST_PARTS = NATIVE + "toast/utils/ToastNativeParts.native.js"
 TOAST_VIEWPORT = NATIVE + "toast/viewport/ToastViewport.native.js"
 TOAST_STORE = NATIVE + "toast/store.native.js"
 OVERLAY_LAYER = NATIVE + "utils/popups/portal/NativeOverlayLayer.native.js"
+PORTAL_HOST = NATIVE + "utils/popups/portal/NativePortalHost.native.js"
+HOVER_TRIGGER = NATIVE + "utils/popups/interactions/useHoverTriggerInteraction.native.js"
+USE_DISMISS = NATIVE + "utils/popups/interactions/useDismiss.native.js"
+USE_FOCUS = NATIVE + "utils/popups/interactions/useFocus.native.js"
+TOOLTIP_TRIGGER = NATIVE + "tooltip/trigger/TooltipTrigger.native.js"
 TOAST_LIFECYCLE = NATIVE + "toast/provider/ToastNativeLifecycle.native.js"
 TOAST_ROOT = NATIVE + "toast/root/ToastRoot.native.js"
+HARDWARE_SCOPE = NATIVE + "internals/NativeHardwareKeyScope.native.js"
 LEAKED_FALLBACK = (
     "const fallback = (preferPreviousFocus.current",
     "const fallback = globalThis.rnbaseLeaked ?? (preferPreviousFocus.current",
@@ -177,6 +183,85 @@ CONTROLS = {
             (
                 "export function isToastSwipeIgnored(event, root) {",
                 "export function isToastSwipeIgnored(event, root) { return false;",
+            ),
+        ],
+    ),
+    # A programmatically opened modal Dialog with initialFocus uses only the stock focus command.
+    "no-dialog-focus-scope": (
+        DIALOG_POPUP,
+        [
+            (
+                "(focusProgrammaticModal || (Platform.OS === 'android' && modal === true && openMethod === null && initialFocus !== undefined))",
+                "focusProgrammaticModal",
+            ),
+        ],
+    ),
+    # A popup trigger remounts whenever a modal opens, because the host stops counting as hosting.
+    "unstable-popup-trigger": (
+        HARDWARE_SCOPE,
+        [
+            (
+                "const hosted = React.useContext(NativePopupTabHostContext);",
+                "const hosted = React.useContext(NativePopupTabContext) !== null;",
+            ),
+        ],
+    ),
+    # FloatingFocusManager never restores focus on close for any popup type.
+    "no-any-return-focus": (
+        FOCUS_MANAGER,
+        [
+            (
+                "const restore = useStableCallback((cycle, inputAtClose, interactions, hardwareReturnFocus) => {",
+                "const restore = useStableCallback((cycle, inputAtClose, interactions, hardwareReturnFocus) => { return;",
+            ),
+        ],
+    ),
+    # Hover trigger interactions never open popups.
+    "no-hover-open": (
+        HOVER_TRIGGER,
+        [("const open = useStableCallback((event, wait) => {", "const open = useStableCallback((event, wait) => { return;")],
+    ),
+    # Escape never dismisses overlays.
+    "no-escape-dismiss": (
+        USE_DISMISS,
+        [("if (!escapeKey) {", "if (true) {")],
+    ),
+    # PreviewCard focus does not cancel pending focus timer on Android window blur.
+    "no-use-focus-blur": (
+        USE_FOCUS,
+        [("cancelPendingFocus();", "")],
+    ),
+    # Tooltip ignores disableHoverablePopup and keeps popup open when moving onto popup.
+    "always-hoverable-tooltip": (
+        TOOLTIP_TRIGGER,
+        [
+            (
+                "handleClose: !disableHoverablePopup && trackCursorAxis !== 'both' ? safePolygon() : null,",
+                "handleClose: safePolygon(),",
+            ),
+        ],
+    ),
+    # Rest timer resets on minor (<2dp^2) mouse jitter.
+    "reset-rest-on-move": (
+        HOVER_TRIGGER,
+        [
+            (
+                "(pageX - previous.x) ** 2 + (pageY - previous.y) ** 2 < 2)",
+                "(pageX - previous.x) ** 2 + (pageY - previous.y) ** 2 < 0)",
+            ),
+        ],
+    ),
+    # Held outside touch from an earlier open session still dismisses a reopened popup.
+    "stale-touch-dismiss": (
+        PORTAL_HOST,
+        [
+            (
+                "getNativeDismissalLayer() === start.layer) {\n            touch.current = null;\n            dismissNativeOutside(start.store, nativeEvent);",
+                "getNativeDismissalLayer()) {\n            touch.current = null;\n            dismissNativeOutside(getNativeDismissalLayer().store, nativeEvent);",
+            ),
+            (
+                "getNativeDismissalLayer() === start.layer &&\n                start.anchor === start.store.select(\"anchorElement\")) {\n                dismissAfterPress(start.layer, start.triggerId, nativeEvent, insideStore);",
+                "getNativeDismissalLayer()) {\n                dismissAfterPress(getNativeDismissalLayer(), start.triggerId, nativeEvent, insideStore);",
             ),
         ],
     ),
