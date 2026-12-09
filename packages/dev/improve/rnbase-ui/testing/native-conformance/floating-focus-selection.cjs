@@ -404,8 +404,8 @@ const nativeContracts = {
   "combobox-popup-shown-focus-android.native.test.tsx": {
     "asks Android's scope to focus a popup editor once it is shown": 1,
     "treats Android's bare view click as keyboard opening and focuses the popup": 1,
-    "keeps the popup open when a press inside it follows its blur": 1,
-    "focuses the popup again after a press inside it took its focus": 1,
+    "blur and press focus recovery › keeps the popup open when a press inside it follows its blur": 1,
+    "blur and press focus recovery › focuses the popup again after a press inside it took its focus": 1,
   },
   "combobox-dismiss-traversal-android.native.test.tsx": {
     "orders Android internal dismiss buttons before the popup-hosted input and after the popup": 1,
