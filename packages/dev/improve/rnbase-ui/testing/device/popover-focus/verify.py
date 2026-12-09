@@ -370,6 +370,82 @@ def focus_parent(record):
     assert closes(record) == [(False, "escape-key")], closes(record)
 
 
+def card_lines_reopen_during_close(record):
+    """357: re-anchors to a newly entered line while reopening during close transition."""
+    assert changes(record) == [(True, "trigger-hover"), (False, "trigger-hover"), (True, "trigger-hover")], changes(record)
+    geometries = [e for e in record["events"] if e["type"] == "geometry"]
+    assert len(geometries) >= 2, geometries
+    first_pos = geometries[0]["positioner"]
+    first_lines = [{
+        "left": geometries[0]["trigger"]["x"] + l["x"],
+        "top": geometries[0]["trigger"]["y"] + l["y"],
+        "right": geometries[0]["trigger"]["x"] + l["x"] + l["width"],
+        "bottom": geometries[0]["trigger"]["y"] + l["y"] + l["height"],
+    } for l in geometries[0]["lines"]]
+    last_pos, last_lines = line_geometry(record)
+    assert len(last_lines) > 2, last_lines
+    against_line(first_pos, first_lines[0], first_lines[0]["bottom"] + 5)
+    against_line(last_pos, last_lines[1], last_lines[1]["bottom"] + 5)
+
+
+def card_state_at(record, mark):
+    states = [e for e in record["events"] if e["type"] == "cardState" and e["n"] <= mark["after"]]
+    assert states, record["events"]
+    return states[-1]
+
+
+def card_detached_handoff_during_close(record):
+    """588: opens immediately when entering trigger B during trigger A close transition."""
+    seen = marks(record)
+    s_open = card_state_at(record, seen["opened-a"])
+    s_end = card_state_at(record, seen["ending-a"])
+    s_b = card_state_at(record, seen["after-b"])
+    assert s_open["open"] is True and s_open["payload"] == 1, s_open
+    assert s_end["open"] is False and s_end["ending"] is True, s_end
+    assert s_b["open"] is True and s_b["payload"] == 2, s_b
+
+
+def card_detached_delay_after_close(record):
+    """649: still respects trigger B open delay after trigger A close transition finishes."""
+    seen = marks(record)
+    s_open = card_state_at(record, seen["opened-a"])
+    s_end = card_state_at(record, seen["ending-a"])
+    s_unmount = card_state_at(record, seen["unmounted"])
+    s_early = card_state_at(record, seen["early-b"])
+    s_delay = card_state_at(record, seen["after-delay-b"])
+    assert s_open["open"] is True and s_open["payload"] == 1, s_open
+    assert s_end["open"] is False and s_end["ending"] is True, s_end
+    assert s_unmount["open"] is False and s_unmount["ending"] is False, s_unmount
+    assert s_early["open"] is False, s_early
+    assert s_delay["open"] is True and s_delay["payload"] == 2, s_delay
+
+
+def card_detached_reenter_during_close(record):
+    """726: reopens immediately when re-hovering trigger A during its close transition."""
+    seen = marks(record)
+    s_open = card_state_at(record, seen["opened-a"])
+    s_end = card_state_at(record, seen["ending-a"])
+    s_reopen = card_state_at(record, seen["reopened-a"])
+    assert s_open["open"] is True and s_open["payload"] == 1, s_open
+    assert s_end["open"] is False and s_end["ending"] is True, s_end
+    assert s_reopen["open"] is True and s_reopen["payload"] == 1, s_reopen
+
+
+def card_detached_delay_after_lifecycle(record):
+    """786: respects open delay on later same-trigger hovers after close lifecycle finishes."""
+    seen = marks(record)
+    s_open = card_state_at(record, seen["opened-a"])
+    s_reopen = card_state_at(record, seen["reopened-a"])
+    s_unmount = card_state_at(record, seen["unmounted"])
+    s_early = card_state_at(record, seen["early-a"])
+    s_delay = card_state_at(record, seen["after-delay-a"])
+    assert s_open["open"] is True and s_open["payload"] == 1, s_open
+    assert s_reopen["open"] is True and s_reopen["payload"] == 1, s_reopen
+    assert s_unmount["open"] is False and s_unmount["ending"] is False, s_unmount
+    assert s_early["open"] is False, s_early
+    assert s_delay["open"] is True and s_delay["payload"] == 1, s_delay
+
+
 CHECKS = {
     "trigger-unmount": trigger_unmount,
     "virtual-click": virtual_click,
@@ -411,6 +487,11 @@ CHECKS = {
     "pointer-removal": pointer_removal,
     "toolbar-button": toolbar_button,
     "toolbar-input": toolbar_input,
+    "card-lines-reopen-during-close": card_lines_reopen_during_close,
+    "card-detached-handoff-during-close": card_detached_handoff_during_close,
+    "card-detached-delay-after-close": card_detached_delay_after_close,
+    "card-detached-reenter-during-close": card_detached_reenter_during_close,
+    "card-detached-delay-after-lifecycle": card_detached_delay_after_lifecycle,
 }
 
 

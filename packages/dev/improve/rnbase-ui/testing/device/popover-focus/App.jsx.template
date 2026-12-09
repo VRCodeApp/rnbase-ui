@@ -401,7 +401,7 @@ const LINES = "This is a long text that will wrap across multiple lines in the t
  * PreviewCardPositioner's wrapped trigger. A copy of the same label reports its line boxes, and the
  * window rects of the trigger and the positioner are logged once the card is open.
  */
-function CardLines({ side, scrolled, controlled }) {
+function CardLines({ side, scrolled, controlled, reopenDuringClose = false }) {
   const [open, setOpen] = React.useState(false);
   const [triggerId, setTriggerId] = React.useState(null);
   const trigger = React.useRef(null);
@@ -421,32 +421,40 @@ function CardLines({ side, scrolled, controlled }) {
       });
     }, 800);
   }
-  const root = controlled
+  const root = reopenDuringClose
     ? {
-        open,
-        triggerId,
         onOpenChange(next, details) {
-          log("request", { open: next, reason: details.reason });
-          if (details.reason !== "trigger-focus") return;
+          if (!next) details.preventUnmountOnClose();
           change(next, details);
-          setOpen(next);
-          setTriggerId(details.trigger?.id ?? null);
           if (next) report();
         },
       }
-    : {
-        onOpenChange(next, details) {
-          change(next, details);
-          if (next) report();
-        },
-      };
+    : controlled
+      ? {
+          open,
+          triggerId,
+          onOpenChange(next, details) {
+            log("request", { open: next, reason: details.reason });
+            if (details.reason !== "trigger-focus") return;
+            change(next, details);
+            setOpen(next);
+            setTriggerId(details.trigger?.id ?? null);
+            if (next) report();
+          },
+        }
+      : {
+          onOpenChange(next, details) {
+            change(next, details);
+            if (next) report();
+          },
+        };
   const card = (
     <View style={styles.lines}>
       <PreviewCard.Root {...root}>
-        <PreviewCard.Trigger ref={trigger} id="trigger" testID="trigger" delay={0}>
+        <PreviewCard.Trigger ref={trigger} id="trigger" testID="trigger" delay={0} closeDelay={reopenDuringClose ? 0 : undefined}>
           {LINES}
         </PreviewCard.Trigger>
-        <PreviewCard.Portal keepMounted={controlled}>
+        <PreviewCard.Portal keepMounted={controlled || reopenDuringClose}>
           <PreviewCard.Positioner ref={positioner} testID="positioner" side={side} sideOffset={5}>
             <PreviewCard.Popup testID="popup" style={styles.card}>
               <Text>Preview</Text>
@@ -845,6 +853,12 @@ function render(name) {
       return <CardLines side="top" />;
     case "card-lines-hover-focus":
       return <CardLines side="top" controlled />;
+    case "card-lines-reopen-during-close":
+      return <CardLines side="bottom" reopenDuringClose />;
+    case "card-detached-handoff":
+      return <DetachedCardLifecycle delayA={0} delayB={4000} />;
+    case "card-detached-reenter":
+      return <DetachedCardLifecycle delayA={4000} delayB={4000} />;
     case "trigger-unmount":
       return <TriggerUnmount />;
     case "virtual-click":
@@ -872,6 +886,79 @@ function render(name) {
     default:
       return <Text>Unknown scene</Text>;
   }
+}
+
+function DetachedCardLifecycle({ delayA, delayB }) {
+  const [handle] = React.useState(() => PreviewCard.createHandle());
+  const actionsRef = React.useRef(null);
+  const lastState = React.useRef("");
+  return (
+    <View style={styles.column}>
+      <Action
+        name="unmount"
+        onPress={() => {
+          log("unmountPressed");
+          actionsRef.current?.unmount();
+        }}
+      />
+      <View style={{ flexDirection: "row", gap: 16 }}>
+        <PreviewCard.Trigger
+          id="a"
+          testID="trigger-a"
+          handle={handle}
+          payload={1}
+          delay={delayA}
+          closeDelay={0}
+          style={[styles.item, { flex: 1 }]}
+        >
+          <Text>Trigger 1</Text>
+        </PreviewCard.Trigger>
+        <PreviewCard.Trigger
+          id="b"
+          testID="trigger-b"
+          handle={handle}
+          payload={2}
+          delay={delayB}
+          closeDelay={0}
+          style={[styles.item, { flex: 1 }]}
+        >
+          <Text>Trigger 2</Text>
+        </PreviewCard.Trigger>
+      </View>
+      <PreviewCard.Root
+        handle={handle}
+        actionsRef={actionsRef}
+        onOpenChange={(open, details) => {
+          if (!open) details.preventUnmountOnClose();
+          change(open, details);
+        }}
+      >
+        {({ payload }) => (
+          <PreviewCard.Portal keepMounted>
+            <PreviewCard.Positioner side="bottom" sideOffset={8}>
+              <PreviewCard.Popup
+                testID="popup"
+                style={(state) => {
+                  const key = `${state.open}:${state.transitionStatus}:${payload ?? ""}`;
+                  if (key !== lastState.current) {
+                    lastState.current = key;
+                    log("cardState", {
+                      open: state.open,
+                      ending: state.transitionStatus === "ending",
+                      payload: payload ?? null,
+                    });
+                  }
+                  return styles.popup;
+                }}
+              >
+                <Text testID="payload">{String(payload ?? "")}</Text>
+              </PreviewCard.Popup>
+            </PreviewCard.Positioner>
+          </PreviewCard.Portal>
+        )}
+      </PreviewCard.Root>
+    </View>
+  );
 }
 
 export default function App() {

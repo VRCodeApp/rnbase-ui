@@ -21,6 +21,7 @@ RELEASE = NATIVE + "utils/popups/portal/nativeReleaseLeave.native.js"
 INLINE_ANCHOR = NATIVE + "preview-card/utils/nativeInlineAnchor.native.js"
 INLINE_RECT = NATIVE + "utils/popups/inlineRect.native.js"
 CARD_STORE = NATIVE + "preview-card/store/PreviewCardStore.native.js"
+CARD_TRIGGER = NATIVE + "preview-card/trigger/PreviewCardTrigger.native.js"
 RECOVERY = "package/android/src/main/java/com/rnbaseui/keyboard/RnbasePopoverFocus.java"
 
 CONTROLS = {
@@ -106,6 +107,16 @@ CONTROLS = {
     ]),
     # No popup dismisses on Escape.
     "no-escape": (DISMISS, [("if (!escapeKey) {", "if (true) {")]),
+    # PreviewCardTrigger keeps its normal open delay even during an ending transition.
+    "no-ending-zero-delay": (
+        CARD_TRIGGER,
+        [("open: store.select('transitionStatus') === 'ending' &&", "open: false &&")],
+    ),
+    # PreviewCardTrigger opens with zero delay even after the close transition finishes.
+    "zero-delay-after-ending": (
+        CARD_TRIGGER,
+        [("store.state.openChangeReason === REASONS.triggerHover ? 0 : delayWithDefault,", "store.state.openChangeReason === REASONS.triggerHover ? 0 : 0,")],
+    ),
 }
 
 

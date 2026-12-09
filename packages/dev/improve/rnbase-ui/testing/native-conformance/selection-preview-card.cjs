@@ -56,21 +56,9 @@ const dedicatedCases = {
 };
 
 const residuals = {
-  [positionerFile]: {
-    "re-anchors to a newly entered line while reopening during close transition":
-      "The renderer reverses a caller-retained native exit and checks new line geometry. The browser CSS transition is specific to web.",
-  },
   [detached]: {
     "keeps a default-open root open while a detached trigger migrates after the initial commit":
       "On the retained iPhone, a root-first Fabric commit migrated onto the original detached trigger before the first sampled microtask. The trigger, popup and handle stayed open through the 240 ms checkpoint with zero close requests. The rollback closed the missing-trigger control. The original ReactDOM microtask and passive-subscription order remains unobserved.",
-    "opens immediately when entering trigger B during trigger A close transition":
-      "Uses the supported native retained exit and measures the immediate handoff. Browser CSS animation playback is web-specific.",
-    "still respects trigger B open delay after trigger A close transition finishes":
-      "Completes the caller-retained native exit with actionsRef.unmount and checks both delay boundaries. Browser CSS animation completion is web-specific.",
-    "reopens immediately when re-hovering trigger A during its close transition":
-      "Reverses a caller-retained native exit. The browser CSS animation is web-specific.",
-    "respects open delay on later same-trigger hovers after close lifecycle finishes":
-      "Completes the caller-retained native exit and observes both delay boundaries. The browser CSS animation is web-specific.",
   },
 };
 
@@ -82,20 +70,39 @@ const behaviorResiduals = Object.entries(dedicatedCases).flatMap(([file, mapping
     }),
   ),
 );
-dedicatedCases[detached][lifecycle] = detachedTitles.map((title) =>
-  title ===
-  `${root} › multiple triggers within Root › should open again after escape when focusing another trigger`
-    ? {
-        title,
-        platformEvidence: {
-          platform: "androidFabric",
-          status: "passed",
-          receipt: "../device/popover-focus/popover-focus.json",
-          scene: "card-two-triggers",
-        },
-      }
-    : title,
-);
+const installedCard = (scene) => ({
+  platform: "androidFabric",
+  status: "passed",
+  receipt: "../device/popover-focus/preview-card.json",
+  scene,
+});
+dedicatedCases[detached][lifecycle] = detachedTitles.map((title) => {
+  if (
+    title ===
+    `${root} › multiple triggers within Root › should open again after escape when focusing another trigger`
+  ) {
+    return {
+      title,
+      platformEvidence: {
+        platform: "androidFabric",
+        status: "passed",
+        receipt: "../device/popover-focus/popover-focus.json",
+        scene: "card-two-triggers",
+      },
+    };
+  }
+  const scene = {
+    "opens immediately when entering trigger B during trigger A close transition":
+      "card-detached-handoff-during-close",
+    "still respects trigger B open delay after trigger A close transition finishes":
+      "card-detached-delay-after-close",
+    "reopens immediately when re-hovering trigger A during its close transition":
+      "card-detached-reenter-during-close",
+    "respects open delay on later same-trigger hovers after close lifecycle finishes":
+      "card-detached-delay-after-lifecycle",
+  }[title.split(" › ").at(-1)];
+  return scene ? { title, platformEvidence: installedCard(scene) } : title;
+});
 
 // Replayed on an installed Android app. See ../device/popover-focus/README.md.
 const installedHover = (scene) => ({
@@ -126,10 +133,22 @@ for (const [file, mappings] of Object.entries(dedicatedCases)) {
     for (const [index, entry] of entries.entries()) {
       const title = typeof entry === "string" ? entry : entry.title;
       const scene = {
-        "keeps the popup aligned after page scroll": "card-lines-scroll",
-        "positions the popup relative to the side-aligned rect when opened via focus":
+        "keeps the popup aligned after page scroll": [
+          "../device/popover-focus/lines.json",
+          "card-lines-scroll",
+        ],
+        "positions the popup relative to the side-aligned rect when opened via focus": [
+          "../device/popover-focus/lines.json",
           "card-lines-focus",
-        "clears hovered-line coords when opened via focus": "card-lines-hover-focus",
+        ],
+        "clears hovered-line coords when opened via focus": [
+          "../device/popover-focus/lines.json",
+          "card-lines-hover-focus",
+        ],
+        "re-anchors to a newly entered line while reopening during close transition": [
+          "../device/popover-focus/preview-card.json",
+          "card-lines-reopen-during-close",
+        ],
       }[title.split(" › ").at(-1)];
       if (scene) {
         entries[index] = {
@@ -137,8 +156,8 @@ for (const [file, mappings] of Object.entries(dedicatedCases)) {
           platformEvidence: {
             platform: "androidFabric",
             status: "passed",
-            receipt: "../device/popover-focus/lines.json",
-            scene,
+            receipt: scene[0],
+            scene: scene[1],
           },
         };
       }
