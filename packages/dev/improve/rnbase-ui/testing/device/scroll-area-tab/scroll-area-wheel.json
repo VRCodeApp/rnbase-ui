@@ -1,6 +1,6 @@
 {
   "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
-  "packageCommit": "60e7a46ffd1c30a49189d2b768b2e1a2ec0a84aa",
+  "packageCommit": "663c3c6005eb6a64b5cab5f1c301c30e6b3ef089",
   "environment": {
     "device": "Android API 36 emulator",
     "fingerprint": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
@@ -10,7 +10,7 @@
   "android": {
     "modules": {
       "tarballs": {
-        "react": "82576b10697a7b34bbc1275760e55dca24e9ca2b5c5e9edd34391cad8f4202ee",
+        "react": "543887aa092a8ab263e5d4b7fee022c93b514166691d62a5f699fdad9a90640e",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
       "servedModules": 52,
@@ -211,13 +211,86 @@
           }
         ],
         "passed": true
+      },
+      "wheel-zero-delta": {
+        "file": "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
+        "line": 856,
+        "scene": "wheel-zero-delta",
+        "afterZero": 5,
+        "states": {
+          "init": {
+            "child": 400,
+            "ancestor": 100
+          },
+          "afterZero": {
+            "child": 400,
+            "ancestor": 100
+          },
+          "afterTick": {
+            "child": 464,
+            "ancestor": 100
+          }
+        },
+        "events": [
+          {
+            "n": 1,
+            "scene": "wheel-zero-delta",
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "scene": "wheel-zero-delta",
+            "type": "layout",
+            "height": 200
+          },
+          {
+            "n": 3,
+            "scene": "wheel-zero-delta",
+            "type": "set",
+            "edge": "start"
+          },
+          {
+            "n": 4,
+            "scene": "wheel-zero-delta",
+            "type": "ancestor",
+            "offset": 100.19
+          },
+          {
+            "n": 5,
+            "scene": "wheel-zero-delta",
+            "type": "viewport",
+            "offset": 400
+          },
+          {
+            "n": 6,
+            "scene": "wheel-zero-delta",
+            "type": "viewport",
+            "offset": 464
+          },
+          {
+            "n": 7,
+            "scene": "wheel-zero-delta",
+            "type": "scrolling",
+            "value": true
+          },
+          {
+            "n": 8,
+            "scene": "wheel-zero-delta",
+            "type": "scrolling",
+            "value": false
+          }
+        ],
+        "passed": true
       }
     }
   },
   "controls": {
     "no-wheel-host": {
       "tarballs": {
-        "react": "4f974483ee30d7ba136704474f682afc4563cf748532d774d6f629bff750620d",
+        "react": "a3cbcb11a8b2576cbe29f56cf6b79ad7c6355ba389b212b64ea4fb00a235e695",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
       "cases": {
@@ -394,6 +467,334 @@
           ],
           "passed": false,
           "failure": "{'init': {'child': 0, 'ancestor': 100}, 'afterStartEdge': {'child': 0, 'ancestor': 36}, 'nearEnd': {'child': 790, 'ancestor': 36}, 'afterEndEdge': {'child': 790, 'ancestor': 100}, 'afterChainEnd': {'child': 790, 'ancestor': 164}}"
+        },
+        "wheel-zero-delta": {
+          "file": "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
+          "line": 856,
+          "scene": "wheel-zero-delta",
+          "afterZero": 5,
+          "states": {
+            "init": {
+              "child": 400,
+              "ancestor": 100
+            },
+            "afterZero": {
+              "child": 400,
+              "ancestor": 100
+            },
+            "afterTick": {
+              "child": 400,
+              "ancestor": 164
+            }
+          },
+          "events": [
+            {
+              "n": 1,
+              "scene": "wheel-zero-delta",
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "scene": "wheel-zero-delta",
+              "type": "layout",
+              "height": 200
+            },
+            {
+              "n": 3,
+              "scene": "wheel-zero-delta",
+              "type": "set",
+              "edge": "start"
+            },
+            {
+              "n": 4,
+              "scene": "wheel-zero-delta",
+              "type": "ancestor",
+              "offset": 100.19
+            },
+            {
+              "n": 5,
+              "scene": "wheel-zero-delta",
+              "type": "viewport",
+              "offset": 400
+            },
+            {
+              "n": 6,
+              "scene": "wheel-zero-delta",
+              "type": "ancestor",
+              "offset": 164.19
+            }
+          ],
+          "passed": false,
+          "failure": "{'init': {'child': 400, 'ancestor': 100}, 'afterZero': {'child': 400, 'ancestor': 100}, 'afterTick': {'child': 400, 'ancestor': 164}}"
+        }
+      }
+    },
+    "java-no-zero-wheel-guard": {
+      "tarballs": {
+        "react": "543887aa092a8ab263e5d4b7fee022c93b514166691d62a5f699fdad9a90640e",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "wheel-clamp-ltr": {
+          "file": "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
+          "line": 789,
+          "scene": "wheel-clamp-ltr",
+          "states": {
+            "init": {
+              "child": 0,
+              "ancestor": 100
+            },
+            "afterStartEdge": {
+              "child": 0,
+              "ancestor": 36
+            },
+            "nearEnd": {
+              "child": 790,
+              "ancestor": 36
+            },
+            "afterEndEdge": {
+              "child": 800,
+              "ancestor": 36
+            },
+            "afterChainEnd": {
+              "child": 800,
+              "ancestor": 100
+            }
+          },
+          "events": [
+            {
+              "n": 1,
+              "scene": "wheel-clamp-ltr",
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "scene": "wheel-clamp-ltr",
+              "type": "layout",
+              "height": 200
+            },
+            {
+              "n": 3,
+              "scene": "wheel-clamp-ltr",
+              "type": "set",
+              "edge": "start"
+            },
+            {
+              "n": 4,
+              "scene": "wheel-clamp-ltr",
+              "type": "ancestor",
+              "offset": 100.19
+            },
+            {
+              "n": 5,
+              "scene": "wheel-clamp-ltr",
+              "type": "ancestor",
+              "offset": 36.19
+            },
+            {
+              "n": 6,
+              "scene": "wheel-clamp-ltr",
+              "type": "set",
+              "edge": "near-end"
+            },
+            {
+              "n": 7,
+              "scene": "wheel-clamp-ltr",
+              "type": "viewport",
+              "offset": 790.1
+            },
+            {
+              "n": 8,
+              "scene": "wheel-clamp-ltr",
+              "type": "viewport",
+              "offset": 800
+            },
+            {
+              "n": 9,
+              "scene": "wheel-clamp-ltr",
+              "type": "ancestor",
+              "offset": 100.19
+            }
+          ],
+          "passed": true
+        },
+        "wheel-clamp-vertical": {
+          "file": "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
+          "line": 825,
+          "scene": "wheel-clamp-vertical",
+          "states": {
+            "init": {
+              "child": 0,
+              "ancestor": 100
+            },
+            "afterStartEdge": {
+              "child": 0,
+              "ancestor": 36
+            },
+            "nearEnd": {
+              "child": 790,
+              "ancestor": 36
+            },
+            "afterEndEdge": {
+              "child": 800,
+              "ancestor": 36
+            },
+            "afterChainEnd": {
+              "child": 800,
+              "ancestor": 100
+            }
+          },
+          "events": [
+            {
+              "n": 1,
+              "scene": "wheel-clamp-vertical",
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "scene": "wheel-clamp-vertical",
+              "type": "layout",
+              "height": 200
+            },
+            {
+              "n": 3,
+              "scene": "wheel-clamp-vertical",
+              "type": "set",
+              "edge": "start"
+            },
+            {
+              "n": 4,
+              "scene": "wheel-clamp-vertical",
+              "type": "ancestor",
+              "offset": 100.19
+            },
+            {
+              "n": 5,
+              "scene": "wheel-clamp-vertical",
+              "type": "ancestor",
+              "offset": 36.19
+            },
+            {
+              "n": 6,
+              "scene": "wheel-clamp-vertical",
+              "type": "set",
+              "edge": "near-end"
+            },
+            {
+              "n": 7,
+              "scene": "wheel-clamp-vertical",
+              "type": "viewport",
+              "offset": 790.1
+            },
+            {
+              "n": 8,
+              "scene": "wheel-clamp-vertical",
+              "type": "viewport",
+              "offset": 800
+            },
+            {
+              "n": 9,
+              "scene": "wheel-clamp-vertical",
+              "type": "ancestor",
+              "offset": 100.19
+            }
+          ],
+          "passed": true
+        },
+        "wheel-zero-delta": {
+          "file": "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
+          "line": 856,
+          "scene": "wheel-zero-delta",
+          "afterZero": 7,
+          "states": {
+            "init": {
+              "child": 400,
+              "ancestor": 100
+            },
+            "afterZero": {
+              "child": 400,
+              "ancestor": 100
+            },
+            "afterTick": {
+              "child": 464,
+              "ancestor": 100
+            }
+          },
+          "events": [
+            {
+              "n": 1,
+              "scene": "wheel-zero-delta",
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "scene": "wheel-zero-delta",
+              "type": "layout",
+              "height": 200
+            },
+            {
+              "n": 3,
+              "scene": "wheel-zero-delta",
+              "type": "set",
+              "edge": "start"
+            },
+            {
+              "n": 4,
+              "scene": "wheel-zero-delta",
+              "type": "ancestor",
+              "offset": 100.19
+            },
+            {
+              "n": 5,
+              "scene": "wheel-zero-delta",
+              "type": "viewport",
+              "offset": 400
+            },
+            {
+              "n": 6,
+              "scene": "wheel-zero-delta",
+              "type": "scrolling",
+              "value": true
+            },
+            {
+              "n": 7,
+              "scene": "wheel-zero-delta",
+              "type": "scrolling",
+              "value": false
+            },
+            {
+              "n": 8,
+              "scene": "wheel-zero-delta",
+              "type": "viewport",
+              "offset": 464
+            },
+            {
+              "n": 9,
+              "scene": "wheel-zero-delta",
+              "type": "scrolling",
+              "value": true
+            },
+            {
+              "n": 10,
+              "scene": "wheel-zero-delta",
+              "type": "scrolling",
+              "value": false
+            }
+          ],
+          "passed": false,
+          "failure": "[{'n': 6, 'scene': 'wheel-zero-delta', 'type': 'scrolling', 'value': True}]"
         }
       }
     }

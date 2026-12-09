@@ -58,11 +58,12 @@ function Example({ tabIndex }) {
   );
 }
 
-// ScrollAreaScrollbar.test.tsx:789 (horizontal LTR) & 825 (vertical) clamp wheel at both edges.
-function WheelClamp({ horizontal }) {
+// ScrollAreaScrollbar.test.tsx:789 (horizontal LTR), 825 (vertical), and 856 (zero-delta).
+function WheelClamp({ horizontal, zeroDelta = false }) {
   const ancestorRef = React.useRef(null);
   const viewportRef = React.useRef(null);
   const [pos, setPos] = React.useState({ child: 0, ancestor: 0 });
+  const [scrolling, setScrolling] = React.useState(false);
   const scrollTo = (ref, val) =>
     ref.current?.scrollTo(horizontal ? { x: val, animated: false } : { y: val, animated: false });
   return (
@@ -72,7 +73,7 @@ function WheelClamp({ horizontal }) {
           id="init-edge"
           onPress={() => {
             scrollTo(ancestorRef, 100);
-            scrollTo(viewportRef, 0);
+            scrollTo(viewportRef, zeroDelta ? 400 : 0);
             log("set", { edge: "start" });
           }}
         />
@@ -133,7 +134,15 @@ function WheelClamp({ horizontal }) {
               testID="scrollbar"
               collapsable={false}
               orientation={horizontal ? "horizontal" : "vertical"}
-              style={horizontal ? { width: 200, height: 36, backgroundColor: "#306c82" } : { width: 36, height: 200, backgroundColor: "#306c82" }}
+              style={(state) => {
+                if (zeroDelta && !!state.scrolling !== scrolling) {
+                  queueMicrotask(() => {
+                    setScrolling(!!state.scrolling);
+                    log("scrolling", { value: !!state.scrolling });
+                  });
+                }
+                return horizontal ? { width: 200, height: 36, backgroundColor: "#306c82" } : { width: 36, height: 200, backgroundColor: "#306c82" };
+              }}
             >
               <ScrollArea.Thumb style={{ backgroundColor: "#204451", flex: 1 }} />
             </ScrollArea.Scrollbar>
@@ -157,5 +166,6 @@ export default function App() {
   if (name === "tab-index") return <Example tabIndex={0} />;
   if (name === "wheel-clamp-ltr") return <WheelClamp horizontal />;
   if (name === "wheel-clamp-vertical") return <WheelClamp horizontal={false} />;
+  if (name === "wheel-zero-delta") return <WheelClamp horizontal={false} zeroDelta />;
   return null;
 }

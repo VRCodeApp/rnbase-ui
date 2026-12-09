@@ -22,6 +22,7 @@ CASES = {
 WHEEL_CASES = {
     "wheel-clamp-ltr": ("src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx", 789),
     "wheel-clamp-vertical": ("src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx", 825),
+    "wheel-zero-delta": ("src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx", 856),
 }
 
 
@@ -84,6 +85,21 @@ def wheel_replay(module, device, key):
 
     tap("init-edge")
     s0 = read_status()
+    file, line = WHEEL_CASES[key]
+    if key == "wheel-zero-delta":
+        wheel("VSCROLL,0")
+        s_zero = read_status()
+        after_zero = (device.events() or [{"n": 0}])[-1]["n"]
+        wheel("VSCROLL,-1")
+        s_tick = read_status()
+        return {
+            "file": file,
+            "line": line,
+            "scene": key,
+            "afterZero": after_zero,
+            "states": {"init": s0, "afterZero": s_zero, "afterTick": s_tick},
+            "events": device.events(),
+        }
     wheel(start_axis)
     s_start = read_status()
     tap("near-end")
@@ -93,7 +109,6 @@ def wheel_replay(module, device, key):
     wheel(end_axis)
     s_chain = read_status()
 
-    file, line = WHEEL_CASES[key]
     return {
         "file": file,
         "line": line,
@@ -141,6 +156,17 @@ def check(key, record):
     assert "error" not in record, record["error"]
     if key in WHEEL_CASES:
         st = record["states"]
+        if key == "wheel-zero-delta":
+            events = record["events"]
+            after_zero = record["afterZero"]
+            assert st["init"]["child"] == 400 and st["init"]["ancestor"] == 100, st
+            assert st["afterZero"] == st["init"], st
+            early_scroll = [e for e in events if e["type"] == "scrolling" and e["value"] and e["n"] <= after_zero]
+            assert not early_scroll, early_scroll
+            assert st["afterTick"]["child"] > 400 and st["afterTick"]["ancestor"] == 100, st
+            late_scroll = [e for e in events if e["type"] == "scrolling" and e["value"] and e["n"] > after_zero]
+            assert late_scroll, events
+            return
         # Clamps at start (0) while ancestor scrolls backward from 100.
         assert st["init"]["child"] == 0 and st["init"]["ancestor"] == 100, st
         assert st["afterStartEdge"]["child"] == 0 and st["afterStartEdge"]["ancestor"] < 100, st

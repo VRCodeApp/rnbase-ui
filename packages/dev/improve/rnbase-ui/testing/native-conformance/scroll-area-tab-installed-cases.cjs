@@ -17,6 +17,7 @@ installedScrollAreaTabRows.push(
   ...[
     ["src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx", 789, ["wheel-clamp-ltr"]],
     ["src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx", 825, ["wheel-clamp-vertical"]],
+    ["src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx", 856, ["wheel-zero-delta"]],
   ].map(([file, line, scenes]) => ({
     file,
     line,

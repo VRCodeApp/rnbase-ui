@@ -18,6 +18,7 @@ CONTROLS = {
 
 WHEEL_CONTROLS = {
     "no-wheel-host": ("wheel-clamp-ltr", "wheel-clamp-vertical"),
+    "java-no-zero-wheel-guard": ("wheel-zero-delta",),
 }
 
 
