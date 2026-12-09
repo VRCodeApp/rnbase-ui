@@ -38,4 +38,13 @@ The replay found three port bugs, each with a test that fails without the fix:
 - A popup trigger remounted whenever a modal opened under `PortalHost`, because it counted as hosted only while the host's Tab order was not suspended (`popup-trigger-stable-host.native.test.tsx`).
 - A modal Dialog opened by code with `initialFocus` moved focus without the focus scope, and a popup closing under another modal restored focus into the page behind it (`dialog-popover-handoff-focus.native.test.tsx`).
 
-Cases for `FloatingFocusManager` 2263 and 2278, `useFocus` 17, `useHoverTriggerInteraction` 374 and 512 and `useDismiss` 279 were dropped. Their controls passed the replay (2278, 374, 512) or did not touch the asserted behaviour (2263), the `useFocus` replay failed with and without its control, and `useDismiss` 279 runs each upstream case at two distances where the replay uses one. The Java fix has a JVM regression test and no device control, which needs an APK rebuild.
+`floating-focus.json` was recorded again for the seven rows below. Each has a control that fails at the step that measures it: `FloatingFocusManager` 2270 (`no-any-return-focus` fails the focused reference after Escape) and 2409 (`no-nearest-restore` fails the nearest tabbable control after the focused one is removed), `useFocus` 17 (`no-use-focus-blur` fails `after-restore`), and `useHoverTriggerInteraction` 365 (`no-hover-close` leaves the popup open after leave), 475 (`no-reset-rest-on-large-move` opens before the reset timer expires), 512 (`reset-rest-on-move` fails `after-rest`) and 541 (`wrong-hover-reason` reports reason `none`).
+
+Dropped, with the reason:
+
+- `FloatingFocusManager` 2263: `hover-focuses-reference` passed. Calling `focus()` on the reference host does not give an Android View focus, so the case cannot fail.
+- `FloatingFocusManager` 2278: the replay found a port bug, where the popup's own close control removed the View Android had focused, so focus moved to the window's first control instead of the reference. The attempted fix (kept in `~/Library/Caches/rnbase-ui/ffm-inside-close.patch`) had no JavaScript test that failed without it, so it is not in the tree.
+- `useHoverTriggerInteraction` 374: `always-hoverable-tooltip` passed. The popup closes on the move onto it with or without `safePolygon`, so the control cannot isolate the row.
+- `useDismiss` 279: `stale-touch-dismiss` failed the 12 px case and passed the 6 px case, so one of the two distances has no control.
+
+The Java fix has a JVM regression test and no device control, which needs an APK rebuild.

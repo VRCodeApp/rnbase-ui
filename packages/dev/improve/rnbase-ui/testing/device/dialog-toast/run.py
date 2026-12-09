@@ -160,16 +160,18 @@ def replay(device, case):
                     f"CLASSPATH=/data/local/tmp/contact.jar app_process / Contact hover {' '.join(samples)}",
                 )
                 record["inputs"].append(["mouse hover", [list(sample) for sample in step[1]]])
-            elif kind == "hover-minor":
+            elif kind in ("hover-minor", "hover-major"):
                 x, y = device.center(step[1])
-                pts = [(0, x, y), (850, x + 0.8, y)]
+                delay_ms = step[2] if len(step) > 2 else 850
+                dx, dy = (0.8, 0.0) if kind == "hover-minor" else (12.0, 12.0)
+                pts = [(0, x, y), (delay_ms, x + dx, y + dy)]
                 samples = [f"{t},{px * device.scale:.1f},{py * device.scale:.1f}" for t, px, py in pts]
                 device_run.run(
                     *device.adb,
                     "shell",
                     f"CLASSPATH=/data/local/tmp/contact.jar app_process / Contact hover {' '.join(samples)}",
                 )
-                record["inputs"].append(["mouse minor hover", step[1]])
+                record["inputs"].append([f"mouse {kind}", step[1], delay_ms])
             elif kind == "hold-move-finger":
                 x, y = device.center(step[1])
                 dist = step[2]

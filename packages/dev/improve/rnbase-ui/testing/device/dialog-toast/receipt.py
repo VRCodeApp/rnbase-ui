@@ -105,6 +105,37 @@ FLOATING_CONTROLS = {
         "useDismiss.native.js ignores Escape dismissal",
         ("floating-hover-no-reopen",),
     ),
+
+    "no-any-return-focus": (
+        "FloatingFocusManager.native.js never restores focus on close",
+        ("floating-hover-esc-return",),
+    ),
+    "no-nearest-restore": (
+        "FloatingFocusManager.native.js restores a removed focused control to the popup, not the nearest tabbable control",
+        ("floating-restore-removed",),
+    ),
+    "no-use-focus-blur": (
+        "useFocus.native.js does not cancel its pending focus open on window blur",
+        ("floating-use-focus-17",),
+    ),
+    "no-hover-close": (
+        "useHoverTriggerInteraction.native.js and useHoverPopupInteraction.native.js never close on pointer leave",
+        ("floating-use-hover-365",),
+    ),
+    "wrong-hover-reason": (
+        "useHoverTriggerInteraction.native.js reports a hover close with reason none",
+        ("floating-use-hover-541",),
+    ),
+
+    "no-reset-rest-on-large-move": (
+        "useHoverTriggerInteraction.native.js keeps the rest timer through a large pointer move",
+        ("floating-use-hover-475",),
+    ),
+    "reset-rest-on-move": (
+        "useHoverTriggerInteraction.native.js resets the rest timer on minor pointer movement",
+        ("floating-use-hover-512",),
+    ),
+
 }
 
 TOAST_EXTRA_CONTROLS = {

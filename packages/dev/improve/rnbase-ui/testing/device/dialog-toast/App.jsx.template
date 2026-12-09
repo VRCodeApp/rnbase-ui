@@ -13,6 +13,13 @@ import { Select } from "@rnbase-ui/react/select";
 import { Toast } from "@rnbase-ui/react/toast";
 import { Tooltip } from "@rnbase-ui/react/tooltip";
 import { PortalHost } from "@rnbase-ui/react/host";
+import { useFloatingRootStore } from "./node_modules/@rnbase-ui/react/dist/native/utils/popups/floating-root/useFloatingRootStore.js";
+import { useClick } from "./node_modules/@rnbase-ui/react/dist/native/utils/popups/interactions/useClick.native.js";
+import { useDismiss } from "./node_modules/@rnbase-ui/react/dist/native/utils/popups/interactions/useDismiss.native.js";
+import { useHoverTriggerInteraction } from "./node_modules/@rnbase-ui/react/dist/native/utils/popups/interactions/useHoverTriggerInteraction.native.js";
+import { useHoverPopupInteraction } from "./node_modules/@rnbase-ui/react/dist/native/utils/popups/interactions/useHoverPopupInteraction.native.js";
+import { FloatingPortal } from "./node_modules/@rnbase-ui/react/dist/native/utils/popups/portal/FloatingPortal.native.js";
+import { FloatingFocusManager } from "./node_modules/@rnbase-ui/react/dist/native/utils/popups/focus/FloatingFocusManager.native.js";
 
 let sequence = 0;
 let scene = "";
@@ -1039,11 +1046,14 @@ function ToastF6Nowhere() {
   );
 }
 
-/** FloatingFocusManager.test.tsx:2263, 2270, 2278, 2289 & useHoverTriggerInteraction.test.tsx:512 */
+/** FloatingFocusManager.test.tsx:2263, 2270, 2278, 2289 & useHoverTriggerInteraction.test.tsx:475, 512 */
 function FloatingNav({ restDelay = 0 }) {
   return (
     <View style={styles.column}>
-      <Popover.Root modal={false}>
+      <Button testID="decoy" style={styles.item} {...focusLog("decoy")}>
+        <Text>Decoy</Text>
+      </Button>
+      <Popover.Root modal={false} onOpenChange={(open, details) => log("openChange", { open, reason: details.reason })}>
         <Popover.Trigger
           testID="product"
           openOnHover
@@ -1059,7 +1069,6 @@ function FloatingNav({ restDelay = 0 }) {
             <Popover.Popup
               testID="popup"
               collapsable={false}
-              initialFocus={false}
               style={styles.menuPopup}
               {...focusLog("popup")}
             >
@@ -1082,40 +1091,136 @@ function FloatingNav({ restDelay = 0 }) {
   );
 }
 
-/** FloatingFocusManager.test.tsx:2409 (restores focus to nearest tabbable element if removed). */
-function FloatingRestoreRemoved() {
-  const [removed, setRemoved] = React.useState(false);
+/** FloatingFocusManager.test.tsx:2263, 2270, 2278 */
+function FloatingNavManager() {
+  const [open, setOpen] = React.useState(false);
+  const trigger = React.useRef(null);
+  const store = useFloatingRootStore({
+    open,
+    onOpenChange(next, details) {
+      log("openChange", { open: next, reason: details.reason });
+      setOpen(next);
+    },
+  });
+  const hover = useHoverTriggerInteraction(store, { triggerElementRef: trigger });
+  const popupHover = useHoverPopupInteraction(store);
+  const dismiss = useDismiss(store);
+  const anchor = React.useCallback(
+    (host) => {
+      trigger.current = host;
+      store.update({ anchorElement: host });
+    },
+    [store],
+  );
+  const floating = React.useCallback(
+    (host) => store.update({ positionerElement: host }),
+    [store],
+  );
   return (
     <View style={styles.column}>
-      <Dialog.Root modal>
-        <Dialog.Trigger testID="open" style={styles.item} {...focusLog("open")}>
-          <Text>Open</Text>
-        </Dialog.Trigger>
-        <Dialog.Portal>
-          <Dialog.Backdrop testID="backdrop" style={styles.backdrop} />
-          <Dialog.Popup testID="popup" style={styles.dialog} {...focusLog("popup")}>
-            <Button testID="one" style={styles.item} {...focusLog("one")}>
-              <Text>one</Text>
-            </Button>
-            {!removed && (
-              <Button testID="two" style={styles.item} {...focusLog("two")}>
-                <Text>two</Text>
-              </Button>
-            )}
-            <Button testID="three" style={styles.item} {...focusLog("three")}>
-              <Text>three</Text>
-            </Button>
-            <Button
-              testID="remove"
-              style={styles.item}
-              onPress={() => setRemoved(true)}
-              {...focusLog("remove")}
+      <Button testID="decoy" style={styles.item} {...focusLog("decoy")}>
+        <Text>Decoy</Text>
+      </Button>
+      <Pressable
+        testID="product"
+        ref={anchor}
+        focusable
+        accessibilityRole="link"
+        style={[styles.item, { width: 180 }]}
+        {...hover}
+        {...dismiss.reference}
+        {...focusLog("product")}
+      >
+        <Text>Product</Text>
+      </Pressable>
+      <FloatingPortal>
+        <FloatingFocusManager store={store} modal={false} initialFocus={false}>
+          {open && (
+            <View
+              testID="popup"
+              ref={floating}
+              collapsable={false}
+              style={[styles.menuPopup, { position: "absolute", top: 240, left: 16 }]}
+              {...popupHover}
+              {...dismiss.floating}
+              {...focusLog("popup")}
             >
-              <Text>remove</Text>
-            </Button>
-          </Dialog.Popup>
-        </Dialog.Portal>
-      </Dialog.Root>
+              <Button testID="close" style={styles.item} onPress={() => setOpen(false)} {...focusLog("close")}>
+                <Text>Close</Text>
+              </Button>
+              <Button testID="link" style={styles.item} {...focusLog("link")}>
+                <Text>Link 1</Text>
+              </Button>
+            </View>
+          )}
+        </FloatingFocusManager>
+      </FloatingPortal>
+      <View
+        testID="outside-spot"
+        collapsable={false}
+        style={{ height: 48, marginTop: 220, backgroundColor: "#dfe5ec" }}
+      />
+    </View>
+  );
+}
+
+/** FloatingFocusManager.test.tsx:2409 (restores focus to nearest tabbable element if removed). */
+function FloatingRestoreRemoved() {
+  const [open, setOpen] = React.useState(false);
+  const [removed, setRemoved] = React.useState(false);
+  const trigger = React.useRef(null);
+  const store = useFloatingRootStore({
+    open,
+    onOpenChange(next, details) {
+      log("openChange", { open: next, reason: details.reason });
+      setOpen(next);
+    },
+  });
+  const click = useClick(store);
+  const dismiss = useDismiss(store);
+  const anchor = React.useCallback(
+    (host) => {
+      trigger.current = host;
+      store.update({ anchorElement: host });
+    },
+    [store],
+  );
+  const floating = React.useCallback(
+    (host) => store.update({ positionerElement: host }),
+    [store],
+  );
+  return (
+    <View style={styles.column}>
+      <Button testID="open" ref={anchor} style={styles.item} {...click.reference} {...focusLog("open")}>
+        <Text>Open</Text>
+      </Button>
+      <FloatingPortal>
+        {open && (
+          <FloatingFocusManager store={store} modal restoreFocus>
+            <View testID="popup" ref={floating} collapsable={false} style={styles.dialog} {...dismiss.floating} {...focusLog("popup")}>
+              <Button testID="one" style={styles.item} {...focusLog("one")}>
+                <Text>one</Text>
+              </Button>
+              {!removed && (
+                <Button testID="two" style={styles.item} {...focusLog("two")}>
+                  <Text>two</Text>
+                </Button>
+              )}
+              <Button testID="three" style={styles.item} {...focusLog("three")}>
+                <Text>three</Text>
+              </Button>
+              <Button
+                testID="remove"
+                style={styles.item}
+                onPress={() => setRemoved(true)}
+                {...focusLog("remove")}
+              >
+                <Text>remove</Text>
+              </Button>
+            </View>
+          </FloatingFocusManager>
+        )}
+      </FloatingPortal>
     </View>
   );
 }
@@ -1179,7 +1284,7 @@ function FloatingUseFocus17() {
         <Text>Other</Text>
       </Button>
       <PreviewCard.Root>
-        <PreviewCard.Trigger testID="ref" delay={3000} style={styles.item} {...focusLog("ref")}>
+        <PreviewCard.Trigger testID="ref" delay={8000} style={styles.item} {...focusLog("ref")}>
           <Text>Reference</Text>
         </PreviewCard.Trigger>
         <PreviewCard.Portal>
@@ -1194,16 +1299,16 @@ function FloatingUseFocus17() {
   );
 }
 
-/** useHoverTriggerInteraction.test.tsx:374 (closes when moving onto floating without safePolygon). */
+/** useHoverTriggerInteraction.test.tsx:365, 374, 541 */
 function FloatingUseHover374() {
   return (
     <View style={styles.column}>
-      <Tooltip.Root disableHoverablePopup>
+      <Tooltip.Root disableHoverablePopup onOpenChange={(open, details) => log("openChange", { open, reason: details.reason })}>
         <Tooltip.Trigger testID="tip-trigger" delay={0} closeDelay={0} style={[styles.item, { width: 180 }]}>
           <Text>Tooltip trigger</Text>
         </Tooltip.Trigger>
         <Tooltip.Portal>
-          <Tooltip.Positioner side="bottom" sideOffset={16}>
+          <Tooltip.Positioner side="bottom" sideOffset={0}>
             <Tooltip.Popup
               testID="tip-popup"
               collapsable={false}
@@ -1214,6 +1319,11 @@ function FloatingUseHover374() {
           </Tooltip.Positioner>
         </Tooltip.Portal>
       </Tooltip.Root>
+      <View
+        testID="outside-spot"
+        collapsable={false}
+        style={{ height: 48, marginTop: 200, backgroundColor: "#dfe5ec" }}
+      />
     </View>
   );
 }
@@ -1676,6 +1786,8 @@ function renderScene(name) {
       return <ToastEscapeStack mode="add-replacement" />;
     case "floating-nav":
       return <FloatingNav restDelay={arg ? Number(arg) : 0} />;
+    case "floating-nav-manager":
+      return <FloatingNavManager />;
     case "floating-restore-removed":
       return <FloatingRestoreRemoved />;
     case "floating-last-connected":

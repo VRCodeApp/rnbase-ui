@@ -85,10 +85,17 @@ installedDialogToastRows.push({
 // package packed for them includes two port fixes the earlier replays could not reach.
 installedDialogToastRows.push(
   ...[
-    [2289, ["floating-hover-no-reopen"]],
-    [2671, ["floating-last-connected"]],
-  ].map(([line, scenes]) => ({
-    file: "src/utils/popups/focus/FloatingFocusManager.test.tsx",
+    ["focus/FloatingFocusManager", 2270, ["floating-hover-esc-return"]],
+    ["focus/FloatingFocusManager", 2289, ["floating-hover-no-reopen"]],
+    ["focus/FloatingFocusManager", 2409, ["floating-restore-removed"]],
+    ["focus/FloatingFocusManager", 2671, ["floating-last-connected"]],
+    ["interactions/useFocus", 17, ["floating-use-focus-17"]],
+    ["interactions/useHoverTriggerInteraction", 365, ["floating-use-hover-365"]],
+    ["interactions/useHoverTriggerInteraction", 475, ["floating-use-hover-475"]],
+    ["interactions/useHoverTriggerInteraction", 512, ["floating-use-hover-512"]],
+    ["interactions/useHoverTriggerInteraction", 541, ["floating-use-hover-541"]],
+  ].map(([name, line, scenes]) => ({
+    file: `src/utils/popups/${name}.test.tsx`,
     line,
     platformEvidence: {
       platform: "androidFabric",

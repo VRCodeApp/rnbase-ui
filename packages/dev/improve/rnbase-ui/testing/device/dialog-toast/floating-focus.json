@@ -1,20 +1,20 @@
 {
   "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
-  "packageCommit": "877c6dfa",
+  "packageCommit": "6b7f002f9",
   "environment": {
     "android": {
       "device": "Android API 36 emulator",
       "fingerprint": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
       "reactNative": "0.88.1",
       "fabric": true,
-      "injectorSha256": "64949f262cc502190eb1f809c1b200ba0a8c8f2d5bba17112d60fb0226674de5",
-      "fixtureSha256": "509b38e7a15a9cdf347dd5c8f70d24d1e03dff59fdc1a5f014d7b57cdb21f8b2"
+      "injectorSha256": "85f558a3f5137df6eb854095731fa1530be0526ad6e060cee8da40d2613aa2ec",
+      "fixtureSha256": "7f2a67cc3343d5cc5736532a63cf18c1fca5d64f7c3e03fcd9aed40ad598af01"
     }
   },
   "android": {
     "modules": {
       "tarballs": {
-        "react": "b552c37c741d4ff08426d6bb039e52577ef6678bb17f8270109fc38270bcd8d9",
+        "react": "543887aa092a8ab263e5d4b7fee022c93b514166691d62a5f699fdad9a90640e",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
       "servedModules": 558,
@@ -51,6 +51,66 @@
       }
     },
     "cases": {
+      "floating-hover-esc-return": {
+        "upstream": "src/utils/popups/focus/FloatingFocusManager.test.tsx:2270",
+        "scene": "floating-nav-manager",
+        "inputs": [
+          ["mouse hover", "product"],
+          ["keyboard key", "ESCAPE"]
+        ],
+        "marks": {
+          "hovered": {
+            "focused": [],
+            "present": [
+              "android:id/content",
+              "close",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "decoy",
+              "link",
+              "outside-spot",
+              "popup",
+              "product"
+            ]
+          },
+          "after-escape": {
+            "focused": ["product"],
+            "present": [
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "decoy",
+              "outside-spot",
+              "product"
+            ]
+          }
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "openChange",
+            "open": true,
+            "reason": "trigger-hover"
+          },
+          {
+            "n": 3,
+            "type": "openChange",
+            "open": false,
+            "reason": "escape-key"
+          },
+          {
+            "n": 4,
+            "type": "focus",
+            "name": "product"
+          }
+        ],
+        "passed": true
+      },
       "floating-hover-no-reopen": {
         "upstream": "src/utils/popups/focus/FloatingFocusManager.test.tsx:2289",
         "scene": "floating-nav",
@@ -65,6 +125,7 @@
               "android:id/content",
               "close",
               "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "decoy",
               "link",
               "outside-spot",
               "popup",
@@ -76,6 +137,7 @@
             "present": [
               "android:id/content",
               "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "decoy",
               "outside-spot",
               "product"
             ]
@@ -88,6 +150,18 @@
             "platform": "android",
             "version": 36,
             "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "openChange",
+            "open": true,
+            "reason": "trigger-hover"
+          },
+          {
+            "n": 3,
+            "type": "openChange",
+            "open": false,
+            "reason": "escape-key"
           }
         ],
         "passed": true
@@ -186,6 +260,389 @@
           }
         ],
         "passed": true
+      },
+      "floating-restore-removed": {
+        "upstream": "src/utils/popups/focus/FloatingFocusManager.test.tsx:2409",
+        "scene": "floating-restore-removed",
+        "inputs": [
+          ["mouse", "open"],
+          ["key", "TAB x1 to two"],
+          ["mouse", "remove"]
+        ],
+        "marks": {
+          "two-focused": {
+            "focused": ["two"],
+            "present": [
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "one",
+              "open",
+              "popup",
+              "remove",
+              "three",
+              "two"
+            ]
+          },
+          "after-remove": {
+            "focused": ["three"],
+            "present": [
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "one",
+              "open",
+              "popup",
+              "remove",
+              "three"
+            ]
+          }
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "open"
+          },
+          {
+            "n": 3,
+            "type": "blur",
+            "name": "open"
+          },
+          {
+            "n": 4,
+            "type": "openChange",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "n": 5,
+            "type": "focus",
+            "name": "one"
+          },
+          {
+            "n": 6,
+            "type": "focus",
+            "name": "popup"
+          },
+          {
+            "n": 7,
+            "type": "blur",
+            "name": "one"
+          },
+          {
+            "n": 8,
+            "type": "blur",
+            "name": "popup"
+          },
+          {
+            "n": 9,
+            "type": "focus",
+            "name": "two"
+          },
+          {
+            "n": 10,
+            "type": "focus",
+            "name": "popup"
+          },
+          {
+            "n": 11,
+            "type": "blur",
+            "name": "two"
+          },
+          {
+            "n": 12,
+            "type": "blur",
+            "name": "popup"
+          },
+          {
+            "n": 13,
+            "type": "focus",
+            "name": "three"
+          },
+          {
+            "n": 14,
+            "type": "focus",
+            "name": "popup"
+          }
+        ],
+        "passed": true
+      },
+      "floating-use-focus-17": {
+        "upstream": "src/utils/popups/interactions/useFocus.test.tsx:17",
+        "scene": "floating-use-focus",
+        "inputs": [
+          ["key", "TAB x1 to ref"],
+          ["shell", "expand notification shade"],
+          ["shell", "collapse notification shade"],
+          ["key", "TAB x1 to other"],
+          ["key", "TAB x1 to ref"]
+        ],
+        "marks": {
+          "after-restore": {
+            "focused": ["ref"],
+            "present": [
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "other",
+              "ref"
+            ]
+          },
+          "after-refocus": {
+            "focused": ["ref"],
+            "present": [
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "other",
+              "preview",
+              "ref"
+            ]
+          }
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "other"
+          },
+          {
+            "n": 3,
+            "type": "blur",
+            "name": "other"
+          },
+          {
+            "n": 4,
+            "type": "focus",
+            "name": "ref"
+          },
+          {
+            "n": 5,
+            "type": "window",
+            "state": "blur"
+          },
+          {
+            "n": 6,
+            "type": "window",
+            "state": "focus"
+          },
+          {
+            "n": 7,
+            "type": "blur",
+            "name": "ref"
+          },
+          {
+            "n": 8,
+            "type": "focus",
+            "name": "other"
+          },
+          {
+            "n": 9,
+            "type": "blur",
+            "name": "other"
+          },
+          {
+            "n": 10,
+            "type": "focus",
+            "name": "ref"
+          }
+        ],
+        "passed": true
+      },
+      "floating-use-hover-365": {
+        "upstream": "src/utils/popups/interactions/useHoverTriggerInteraction.test.tsx:365",
+        "scene": "floating-use-hover-374",
+        "inputs": [
+          ["mouse hover", "tip-trigger"],
+          ["mouse hover", "outside-spot"]
+        ],
+        "marks": {
+          "open": {
+            "focused": [],
+            "present": [
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "outside-spot",
+              "tip-popup",
+              "tip-trigger"
+            ]
+          },
+          "after-leave": {
+            "focused": [],
+            "present": [
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "outside-spot",
+              "tip-trigger"
+            ]
+          }
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "openChange",
+            "open": true,
+            "reason": "trigger-hover"
+          },
+          {
+            "n": 3,
+            "type": "openChange",
+            "open": false,
+            "reason": "trigger-hover"
+          }
+        ],
+        "passed": true
+      },
+      "floating-use-hover-475": {
+        "upstream": "src/utils/popups/interactions/useHoverTriggerInteraction.test.tsx:475",
+        "scene": "floating-nav:4500",
+        "inputs": [["mouse hover-major", "product", 3500]],
+        "marks": {
+          "before-reset-expires": {
+            "focused": [],
+            "present": [
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "decoy",
+              "outside-spot",
+              "product"
+            ]
+          },
+          "after-reset-expires": {
+            "focused": [],
+            "present": [
+              "android:id/content",
+              "close",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "decoy",
+              "link",
+              "outside-spot",
+              "popup",
+              "product"
+            ]
+          }
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "openChange",
+            "open": true,
+            "reason": "trigger-hover"
+          }
+        ],
+        "passed": true
+      },
+      "floating-use-hover-512": {
+        "upstream": "src/utils/popups/interactions/useHoverTriggerInteraction.test.tsx:512",
+        "scene": "floating-nav:4500",
+        "inputs": [["mouse hover-minor", "product", 3500]],
+        "marks": {
+          "after-rest": {
+            "focused": [],
+            "present": [
+              "android:id/content",
+              "close",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "decoy",
+              "link",
+              "outside-spot",
+              "popup",
+              "product"
+            ]
+          }
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "openChange",
+            "open": true,
+            "reason": "trigger-hover"
+          }
+        ],
+        "passed": true
+      },
+      "floating-use-hover-541": {
+        "upstream": "src/utils/popups/interactions/useHoverTriggerInteraction.test.tsx:541",
+        "scene": "floating-use-hover-374",
+        "inputs": [
+          ["mouse hover", "tip-trigger"],
+          ["mouse hover", "outside-spot"]
+        ],
+        "marks": {
+          "open": {
+            "focused": [],
+            "present": [
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "outside-spot",
+              "tip-popup",
+              "tip-trigger"
+            ]
+          },
+          "after-leave": {
+            "focused": [],
+            "present": [
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "outside-spot",
+              "tip-trigger"
+            ]
+          }
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "openChange",
+            "open": true,
+            "reason": "trigger-hover"
+          },
+          {
+            "n": 3,
+            "type": "openChange",
+            "open": false,
+            "reason": "trigger-hover"
+          }
+        ],
+        "passed": true
       }
     }
   },
@@ -193,7 +650,7 @@
     "unstable-popup-trigger": {
       "change": "NativeHardwareKeyScope.native.js remounts popup triggers while a modal is open",
       "tarballs": {
-        "react": "4019a89eee3c74bd95af520ee6c74d848ea7a256ed21181296750c14fcb7ec8b",
+        "react": "b795888f6721f441714d6aba1cb31ca6c21af327ed002864027b846130682efc",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
       "cases": {
@@ -293,7 +750,7 @@
     "no-dialog-focus-scope": {
       "change": "DialogPopup.native.js moves a programmatic modal Dialog's initial focus without the focus scope",
       "tarballs": {
-        "react": "7ea3f3426fa36e019d42a4689c390feac00015b569d3b5c6a8489d61ea5f6848",
+        "react": "dd77ca3dd61270d3cb6b79539a51e47d913004cba64313e6032469266bdabfc2",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
       "cases": {
@@ -379,14 +836,14 @@
             }
           ],
           "passed": false,
-          "failure": "{'name': 'drawer-open', 'after': 6, 'focusedInPopup': False, 'focused': ['parent-reference'], 'focusedClasses': ['android.widget.Button'], 'present': ['android:id/content', 'child-backdrop', 'child-popup', 'child-reference', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'parent-reference']}"
+          "failure": "{'name': 'drawer-open', 'after': 7, 'focusedInPopup': False, 'focused': ['parent-reference'], 'focusedClasses': ['android.widget.Button'], 'present': ['android:id/content', 'child-backdrop', 'child-popup', 'child-reference', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'parent-reference']}"
         }
       }
     },
     "no-escape-dismiss": {
       "change": "useDismiss.native.js ignores Escape dismissal",
       "tarballs": {
-        "react": "f396bb86103d0964b85948490bf834980389c97f8cd21910e22cc4e2db6fc10b",
+        "react": "091625e285f6f54657ee604718253c5d1699800c37ea9b7ec77880a07f548458",
         "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
       },
       "cases": {
@@ -404,6 +861,7 @@
                 "android:id/content",
                 "close",
                 "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "decoy",
                 "link",
                 "outside-spot",
                 "popup",
@@ -416,6 +874,7 @@
                 "android:id/content",
                 "close",
                 "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "decoy",
                 "link",
                 "outside-spot",
                 "popup",
@@ -430,10 +889,510 @@
               "platform": "android",
               "version": 36,
               "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "openChange",
+              "open": true,
+              "reason": "trigger-hover"
             }
           ],
           "passed": false,
-          "failure": "{'name': 'settled', 'after': 1, 'focusedInPopup': False, 'focused': [], 'focusedClasses': [], 'present': ['android:id/content', 'close', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'link', 'outside-spot', 'popup', 'product']}"
+          "failure": "{'name': 'settled', 'after': 2, 'focusedInPopup': False, 'focused': [], 'focusedClasses': [], 'present': ['android:id/content', 'close', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'decoy', 'link', 'outside-spot', 'popup', 'product']}"
+        }
+      }
+    },
+    "no-any-return-focus": {
+      "change": "FloatingFocusManager.native.js never restores focus on close",
+      "tarballs": {
+        "react": "af96c8974fa03d62e53fe315051bcf6d43afecf6bdb9924fecd14ef13ac7ea85",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "floating-hover-esc-return": {
+          "upstream": "src/utils/popups/focus/FloatingFocusManager.test.tsx:2270",
+          "scene": "floating-nav-manager",
+          "inputs": [
+            ["mouse hover", "product"],
+            ["keyboard key", "ESCAPE"]
+          ],
+          "marks": {
+            "hovered": {
+              "focused": [],
+              "present": [
+                "android:id/content",
+                "close",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "decoy",
+                "link",
+                "outside-spot",
+                "popup",
+                "product"
+              ]
+            },
+            "after-escape": {
+              "focused": [],
+              "present": [
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "decoy",
+                "outside-spot",
+                "product"
+              ]
+            }
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "openChange",
+              "open": true,
+              "reason": "trigger-hover"
+            },
+            {
+              "n": 3,
+              "type": "openChange",
+              "open": false,
+              "reason": "escape-key"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-escape', 'after': 3, 'focusedInPopup': False, 'focused': [], 'focusedClasses': [], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'decoy', 'outside-spot', 'product']}"
+        }
+      }
+    },
+    "no-nearest-restore": {
+      "change": "FloatingFocusManager.native.js restores a removed focused control to the popup, not the nearest tabbable control",
+      "tarballs": {
+        "react": "4e4212ba9f3d69cae5406179c6a9d3dfce2802137c2b68af711c960041d691b1",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "floating-restore-removed": {
+          "upstream": "src/utils/popups/focus/FloatingFocusManager.test.tsx:2409",
+          "scene": "floating-restore-removed",
+          "inputs": [
+            ["mouse", "open"],
+            ["key", "TAB x1 to two"],
+            ["mouse", "remove"]
+          ],
+          "marks": {
+            "two-focused": {
+              "focused": ["two"],
+              "present": [
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "one",
+                "open",
+                "popup",
+                "remove",
+                "three",
+                "two"
+              ]
+            },
+            "after-remove": {
+              "focused": [],
+              "present": [
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "one",
+                "open",
+                "popup",
+                "remove",
+                "three"
+              ]
+            }
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "open"
+            },
+            {
+              "n": 3,
+              "type": "blur",
+              "name": "open"
+            },
+            {
+              "n": 4,
+              "type": "openChange",
+              "open": true,
+              "reason": "trigger-press"
+            },
+            {
+              "n": 5,
+              "type": "focus",
+              "name": "one"
+            },
+            {
+              "n": 6,
+              "type": "focus",
+              "name": "popup"
+            },
+            {
+              "n": 7,
+              "type": "blur",
+              "name": "one"
+            },
+            {
+              "n": 8,
+              "type": "blur",
+              "name": "popup"
+            },
+            {
+              "n": 9,
+              "type": "focus",
+              "name": "two"
+            },
+            {
+              "n": 10,
+              "type": "focus",
+              "name": "popup"
+            },
+            {
+              "n": 11,
+              "type": "blur",
+              "name": "two"
+            },
+            {
+              "n": 12,
+              "type": "blur",
+              "name": "popup"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-remove', 'after': 12, 'focusedInPopup': False, 'focused': [], 'focusedClasses': [], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'one', 'open', 'popup', 'remove', 'three']}"
+        }
+      }
+    },
+    "no-use-focus-blur": {
+      "change": "useFocus.native.js does not cancel its pending focus open on window blur",
+      "tarballs": {
+        "react": "4544a6f12ce3f4172845a157d3fdcd82efa4662abdf90fa29b723e6a71cead72",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "floating-use-focus-17": {
+          "upstream": "src/utils/popups/interactions/useFocus.test.tsx:17",
+          "scene": "floating-use-focus",
+          "inputs": [
+            ["key", "TAB x1 to ref"],
+            ["shell", "expand notification shade"],
+            ["shell", "collapse notification shade"],
+            ["key", "TAB x1 to other"],
+            ["key", "TAB x1 to ref"]
+          ],
+          "marks": {
+            "after-restore": {
+              "focused": ["ref"],
+              "present": [
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "other",
+                "preview",
+                "ref"
+              ]
+            },
+            "after-refocus": {
+              "focused": ["ref"],
+              "present": [
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "other",
+                "preview",
+                "ref"
+              ]
+            }
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "other"
+            },
+            {
+              "n": 3,
+              "type": "blur",
+              "name": "other"
+            },
+            {
+              "n": 4,
+              "type": "focus",
+              "name": "ref"
+            },
+            {
+              "n": 5,
+              "type": "window",
+              "state": "blur"
+            },
+            {
+              "n": 6,
+              "type": "window",
+              "state": "focus"
+            },
+            {
+              "n": 7,
+              "type": "blur",
+              "name": "ref"
+            },
+            {
+              "n": 8,
+              "type": "focus",
+              "name": "other"
+            },
+            {
+              "n": 9,
+              "type": "blur",
+              "name": "other"
+            },
+            {
+              "n": 10,
+              "type": "focus",
+              "name": "ref"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-restore', 'after': 6, 'focusedInPopup': False, 'focused': ['ref'], 'focusedClasses': ['android.view.View'], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'other', 'preview', 'ref']}"
+        }
+      }
+    },
+    "no-hover-close": {
+      "change": "useHoverTriggerInteraction.native.js and useHoverPopupInteraction.native.js never close on pointer leave",
+      "tarballs": {
+        "react": "9e4b211013193a12cf51176443157cd5f77e317c354e198ddd78067bb5b132f2",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "floating-use-hover-365": {
+          "upstream": "src/utils/popups/interactions/useHoverTriggerInteraction.test.tsx:365",
+          "scene": "floating-use-hover-374",
+          "inputs": [
+            ["mouse hover", "tip-trigger"],
+            ["mouse hover", "outside-spot"]
+          ],
+          "marks": {
+            "open": {
+              "focused": [],
+              "present": [
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "outside-spot",
+                "tip-popup",
+                "tip-trigger"
+              ]
+            },
+            "after-leave": {
+              "focused": [],
+              "present": [
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "outside-spot",
+                "tip-popup",
+                "tip-trigger"
+              ]
+            }
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "openChange",
+              "open": true,
+              "reason": "trigger-hover"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-leave', 'after': 2, 'focusedInPopup': False, 'focused': [], 'focusedClasses': [], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'outside-spot', 'tip-popup', 'tip-trigger']}"
+        }
+      }
+    },
+    "wrong-hover-reason": {
+      "change": "useHoverTriggerInteraction.native.js reports a hover close with reason none",
+      "tarballs": {
+        "react": "14cc1e89b4f749ffa52b75de2feab060db97478ef13a66e70d5dc414e2d93c1c",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "floating-use-hover-541": {
+          "upstream": "src/utils/popups/interactions/useHoverTriggerInteraction.test.tsx:541",
+          "scene": "floating-use-hover-374",
+          "inputs": [
+            ["mouse hover", "tip-trigger"],
+            ["mouse hover", "outside-spot"]
+          ],
+          "marks": {
+            "open": {
+              "focused": [],
+              "present": [
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "outside-spot",
+                "tip-popup",
+                "tip-trigger"
+              ]
+            },
+            "after-leave": {
+              "focused": [],
+              "present": [
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "outside-spot",
+                "tip-trigger"
+              ]
+            }
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "openChange",
+              "open": true,
+              "reason": "none"
+            },
+            {
+              "n": 3,
+              "type": "openChange",
+              "open": false,
+              "reason": "trigger-hover"
+            }
+          ],
+          "passed": false,
+          "failure": "[(True, 'none'), (False, 'trigger-hover')]"
+        }
+      }
+    },
+    "no-reset-rest-on-large-move": {
+      "change": "useHoverTriggerInteraction.native.js keeps the rest timer through a large pointer move",
+      "tarballs": {
+        "react": "b6fa1a3117bdf9e29b60f7ecc93a9718d578f26ded65843837732927368ebb43",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "floating-use-hover-475": {
+          "upstream": "src/utils/popups/interactions/useHoverTriggerInteraction.test.tsx:475",
+          "scene": "floating-nav:4500",
+          "inputs": [["mouse hover-major", "product", 3500]],
+          "marks": {
+            "before-reset-expires": {
+              "focused": [],
+              "present": [
+                "android:id/content",
+                "close",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "decoy",
+                "link",
+                "outside-spot",
+                "popup",
+                "product"
+              ]
+            },
+            "after-reset-expires": {
+              "focused": [],
+              "present": [
+                "android:id/content",
+                "close",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "decoy",
+                "link",
+                "outside-spot",
+                "popup",
+                "product"
+              ]
+            }
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "openChange",
+              "open": true,
+              "reason": "trigger-hover"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'before-reset-expires', 'after': 2, 'focusedInPopup': False, 'focused': [], 'focusedClasses': [], 'present': ['android:id/content', 'close', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'decoy', 'link', 'outside-spot', 'popup', 'product']}"
+        }
+      }
+    },
+    "reset-rest-on-move": {
+      "change": "useHoverTriggerInteraction.native.js resets the rest timer on minor pointer movement",
+      "tarballs": {
+        "react": "7de8d9f5cf29f594dd19967e79800d1e6bdc73c966a71e4f407d14031dcedbc0",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "floating-use-hover-512": {
+          "upstream": "src/utils/popups/interactions/useHoverTriggerInteraction.test.tsx:512",
+          "scene": "floating-nav:4500",
+          "inputs": [["mouse hover-minor", "product", 3500]],
+          "marks": {
+            "after-rest": {
+              "focused": [],
+              "present": [
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "decoy",
+                "outside-spot",
+                "product"
+              ]
+            }
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "openChange",
+              "open": true,
+              "reason": "trigger-hover"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-rest', 'after': 1, 'focusedInPopup': False, 'focused': [], 'focusedClasses': [], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'decoy', 'outside-spot', 'product']}"
         }
       }
     }

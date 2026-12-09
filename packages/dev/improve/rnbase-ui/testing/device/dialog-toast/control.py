@@ -25,6 +25,7 @@ TOAST_LIFECYCLE = NATIVE + "toast/provider/ToastNativeLifecycle.native.js"
 TOAST_ROOT = NATIVE + "toast/root/ToastRoot.native.js"
 TOAST_SWIPE = NATIVE + "toast/root/useToastSwipe.native.js"
 HARDWARE_SCOPE = NATIVE + "internals/NativeHardwareKeyScope.native.js"
+HOVER_POPUP = NATIVE + "utils/popups/interactions/useHoverPopupInteraction.native.js"
 LEAKED_FALLBACK = (
     "const fallback = (preferPreviousFocus.current",
     "const fallback = globalThis.rnbaseLeaked ?? (preferPreviousFocus.current",
@@ -286,6 +287,34 @@ CONTROLS = {
         [(
             'else if (!store.select("expandedOrOutOfFocus")) {\n                store.resumeTimers();',
             "else {\n                store.resumeTimers();",
+        )],
+    ),
+    "no-hover-close": [
+        (
+            HOVER_TRIGGER,
+            [("        restPoint.current = null;\n        clearPendingOpen(true);", "        restPoint.current = null;\n        clearPendingOpen(true);\n        return;")],
+        ),
+        (
+            HOVER_POPUP,
+            [("        const openEvent = store.context.openEvent;\n        if (event.nativeEvent.pointerType === \"touch\" ||", "        const openEvent = store.context.openEvent;\n        if (true ||")],
+        ),
+    ],
+    "no-reset-rest-on-large-move": (
+        HOVER_TRIGGER,
+        [(
+            "(pageX - previous.x) ** 2 + (pageY - previous.y) ** 2 < 2)",
+            "(pageX - previous.x) ** 2 + (pageY - previous.y) ** 2 < 1000)",
+        )],
+    ),
+    "wrong-hover-reason": (
+        HOVER_TRIGGER,
+        [("createChangeEventDetails(REASONS.triggerHover,", "createChangeEventDetails(REASONS.none,")],
+    ),
+    "no-nearest-restore": (
+        FOCUS_MANAGER,
+        [(
+            "focusNativeOverlayTarget(target ?? eligible[0] ?? popup);",
+            "focusNativeOverlayTarget(popup);",
         )],
     ),
 }

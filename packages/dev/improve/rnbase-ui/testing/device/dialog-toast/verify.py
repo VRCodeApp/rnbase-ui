@@ -261,28 +261,10 @@ def check(key, record):
         assert True in plain_swipes, plain_swipes
         return
 
-    if key == "floating-hover-no-focus":
-        hovered = mark(record, "hovered")
-        unhovered = mark(record, "unhovered")
-        assert "popup" in hovered["present"], hovered
-        assert "popup" not in unhovered["present"], unhovered
-        assert not [e for e in record["events"] if e["type"] == "focus" and e.get("name") == "product"], record["events"]
-        return
-
     if key == "floating-hover-esc-return":
         hovered = mark(record, "hovered")
         after = mark(record, "after-escape")
         assert "popup" in hovered["present"], hovered
-        assert "popup" not in after["present"], after
-        assert "product" in after["focused"], after
-        return
-
-    if key == "floating-hover-close-return":
-        hovered = mark(record, "hovered")
-        close_focused = mark(record, "close-focused")
-        after = mark(record, "after-close")
-        assert "popup" in hovered["present"], hovered
-        assert "close" in close_focused["focused"], close_focused
         assert "popup" not in after["present"], after
         assert "product" in after["focused"], after
         return
@@ -320,11 +302,18 @@ def check(key, record):
         assert "preview" in after_refocus["present"], after_refocus
         return
 
-    if key == "floating-use-hover-374":
+    if key == "floating-use-hover-365":
         opened = mark(record, "open")
-        after = mark(record, "after-move-to-popup")
+        after = mark(record, "after-leave")
         assert "tip-popup" in opened["present"], opened
         assert "tip-popup" not in after["present"], after
+        return
+
+    if key == "floating-use-hover-475":
+        before = mark(record, "before-reset-expires")
+        after = mark(record, "after-reset-expires")
+        assert "popup" not in before["present"], before
+        assert "popup" in after["present"], after
         return
 
     if key == "floating-use-hover-512":
@@ -332,11 +321,13 @@ def check(key, record):
         assert "popup" in after["present"], after
         return
 
-    if key == "floating-use-dismiss-279":
-        old = mark(record, "after-old-touch")
-        fresh = mark(record, "after-fresh-touch")
-        assert "popup" in old["present"], old
-        assert "popup" not in fresh["present"], fresh
+    if key == "floating-use-hover-541":
+        opened = mark(record, "open")
+        after = mark(record, "after-leave")
+        assert "tip-popup" in opened["present"], opened
+        assert "tip-popup" not in after["present"], after
+        changes = [(e["open"], e["reason"]) for e in record["events"] if e["type"] == "openChange"]
+        assert changes == [(True, "trigger-hover"), (False, "trigger-hover")], changes
         return
 
     def expanded_at(after):
