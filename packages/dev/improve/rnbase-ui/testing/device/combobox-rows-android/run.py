@@ -32,6 +32,7 @@ keys.MODULES = ["combobox/utils/nativeCombobox.native.js", "combobox/utils/Combo
                 "radio/root/RadioRoot.native.js", "radio-group/RadioGroup.native.js",
                 "internals/labelable-provider/resolveNativeChoiceLabel.native.js",
                 "internals/composite/root/useCompositeRoot.native.js",
+                "internals/composite/item/useCompositeItem.native.js",
                 "form/Form.native.js", "form/useNativeFormSubmit.native.js",
                 "field/label/FieldLabel.native.js"]
 
@@ -598,12 +599,15 @@ class RowsReplay(number.InputReplay):
             except subprocess.CalledProcessError:
                 text = ""
             found = re.search(
-                re.escape(identifier) + r" .*?checkable=(\w+) checked=(\w+) name=(.*?) labeledBy=(.*?) labeledByText=(.*)",
+                re.escape(identifier)
+                + r" .*?focused=(\w+) enabled=(\w+) checkable=(\w+) checked=(\w+) name=(.*?) labeledBy=(.*?) labeledByText=(.*?) tooltip=(.*)",
                 text)
             if found:
-                checkable, checked, name, label, label_text = found.groups()
-                return {"checkable": checkable == "true", "checked": checked == "true", "name": name,
-                        "labeledBy": label, "labeledByText": label_text.strip()}
+                focused, enabled, checkable, checked, name, label, label_text, tooltip = found.groups()
+                return {"focused": focused == "true", "enabled": enabled == "true",
+                        "checkable": checkable == "true", "checked": checked == "true",
+                        "name": name, "labeledBy": label, "labeledByText": label_text.strip(),
+                        "tooltip": tooltip.strip()}
             require(time.monotonic() < deadline, f"No node state for {identifier}: {text!r}")
             time.sleep(.5)
 
@@ -831,6 +835,72 @@ class RowsReplay(number.InputReplay):
         self.key_combo("TAB")
         self.expect_focus(step, target)
 
+    def choice_radio_233(self):
+        self.expect_node("a is disabled", "radio-a", checkable=True, enabled=False)
+        self.expect_node("b is disabled", "radio-b", checkable=True, enabled=False)
+        self.focus_via_tab_from("before", "Tab skips disabled RadioGroup -> after", "after")
+        self.key_combo("TAB", "shift")
+        self.expect_focus("Shift+Tab skips disabled RadioGroup -> before", "before")
+        self.tap("radio-a")
+        self.value("value", None, "tap does not select disabled radio")
+
+    def choice_radio_255(self):
+        self.expect_node("a is disabled", "radio-a", checkable=True, enabled=False)
+        self.focus_via_tab_from("before", "Tab stops on disabled radio with tabIndex=0", "a")
+        for key_name in ("SPACE", "ENTER"):
+            self.key_combo(key_name)
+            self.value("value", None, f"{key_name} keeps disabled radio unchecked")
+        self.key_combo("TAB")
+        self.expect_focus("Tab moves to after", "after")
+        self.key_combo("TAB", "shift")
+        self.expect_focus("Shift+Tab returns to disabled radio a", "a")
+        self.check_calls("no value change", "value", [])
+
+    def choice_radio_277(self):
+        self.expect_node("a is checked and disabled", "radio-a", checkable=True, checked=True, enabled=False)
+        self.expect_node("b is unchecked and enabled", "radio-b", checkable=True, checked=False, enabled=True)
+        self.focus_via_tab_from("before", "Tab stops on disabled checked radio a", "a")
+        for key_name in ("SPACE", "ENTER"):
+            self.key_combo(key_name)
+            self.value("value", "a", f"{key_name} preserves selection a")
+        self.key_combo("TAB")
+        self.expect_focus("Tab skips enabled unchecked sibling b -> after", "after")
+        self.key_combo("TAB", "shift")
+        self.expect_focus("Shift+Tab returns to disabled checked radio a", "a")
+        self.check_calls("no value change", "value", [])
+
+    def choice_radio_1307(self):
+        self.focus_via_tab_from("before", "Tab focuses radio a", "a")
+        self.value("fieldActive", True, "Field is focused while a is enabled")
+        self.expect_node("a is focused and enabled", "radio-a", focused=True, enabled=True)
+        self.value("firstDisabled", True, "first radio disabled")
+        self.value("fieldActive", False, "Field releases focus when a becomes disabled")
+        self.expect_node("a keeps focus while disabled", "radio-a", focused=True, enabled=False)
+        before_enable_trace = list(self.records("focusTrace"))
+        self.value("firstDisabled", False, "first radio re-enabled")
+        self.value("fieldActive", True, "Field reacquires focus on re-enable")
+        self.expect_node("a is focused and enabled after re-enable", "radio-a", focused=True, enabled=True)
+        after_enable_trace = list(self.records("focusTrace"))
+        new_trace = [{"target": item["target"], "kind": item["kind"]}
+                     for item in after_enable_trace[len(before_enable_trace):]]
+        require(not any(item["target"] == "a" for item in new_trace),
+                f"re-enable emitted unexpected focus trace on a: {new_trace}")
+        self.steps.append({"step": "focusTrace across disable/re-enable",
+                           "beforeEnable": before_enable_trace,
+                           "afterEnable": after_enable_trace})
+
+    def choice_radio_1548(self):
+        self.expect_node("group exposes Group description", "group", tooltip="Group description")
+        self.expect_node("radio exposes Group description", "radio-fuji", checkable=True, tooltip="Group description")
+        self.tap("update-desc")
+        self.value("description", "Updated description", "description updated")
+        self.expect_node("group updates tooltip", "group", tooltip="Updated description")
+        self.expect_node("radio updates tooltip", "radio-fuji", checkable=True, tooltip="Updated description")
+        self.tap("clear-desc")
+        self.value("description", None, "description cleared")
+        self.expect_node("group clears tooltip", "group", tooltip="")
+        self.expect_node("radio clears tooltip", "radio-fuji", checkable=True, tooltip="")
+
 keys.ANDROID_KEYS.update({"home": "MOVE_HOME", "end": "MOVE_END", "left": "DPAD_LEFT"})
 SCENES = ["scroll-5195", "scroll-5224",
           "scroll-select-wide", "scroll-select-narrow",
@@ -842,7 +912,9 @@ SCENES = ["scroll-5195", "scroll-5224",
           "choice-label-959", "choice-name-prop", "choice-name-render", "choice-name-blank", "choice-name-attribute",
           "choice-name-label", "choice-766", "choice-895", "choice-1010",
           "choice-1936", "choice-1343", "choice-radio-819-meta", "choice-radio-819-ctrl", "choice-radio-819-alt", "choice-radio-819-single", "choice-radio-866",
-          "choice-radio-941", "choice-radio-973-1061"]
+          "choice-radio-941", "choice-radio-973-1061",
+          "choice-radio-233", "choice-radio-255", "choice-radio-277",
+          "choice-radio-1307", "choice-radio-1548"]
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)

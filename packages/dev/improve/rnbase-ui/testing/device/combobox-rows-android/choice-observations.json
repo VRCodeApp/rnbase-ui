@@ -1856,5 +1856,610 @@
         "choice-radio-973-1061": "Tab after the removal focuses checked b, not a (973): expected b focused, observed ['a']"
       }
     }
+  },
+  "radioRows": {
+    "matched": {
+      "packages": {
+        "react": "8c2e69876c1518dabaffca0fa523df65f519ed16966d0617f4785bc0ab2f96ba",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedFixtureSha256": "a221f96dcc8dfedd8a9f7e373e6fa8faf6e81422b09bf637c8488be5baeddbe4",
+      "servedModules": {
+        "combobox/utils/nativeCombobox.native.js": "454855ca52d46e7744e99c5fec21275526e981e095e8d1e2581674cb27a46651",
+        "combobox/utils/ComboboxInternalDismissButton.native.js": "14b21e044b6d899929b4a06664f0f4d90f491f279d41d1a4e53d4ee767556049",
+        "combobox/root/AriaCombobox.native.js": "0de8da7af7f4c8ec3226ce2f9ec94341e7382e4341d1162f447bf55f24ffc8ae",
+        "combobox/item/ComboboxItem.native.js": "8ac33e11d3c8ffe29ca50dc9091b18a6a73177b178fe5345797ce70744d54cb5",
+        "autocomplete/root/AutocompleteRoot.native.js": "07b4a0ecd72a87a70e41e503ccccb87d94cbe7df93cb9abad2a0530a22b54288",
+        "combobox/input/ComboboxInput.native.js": "ea04d9009d6a79bc570c867e1710a2abf1c25111a3dd4e520e7e080889bea666",
+        "combobox/popup/ComboboxPopup.native.js": "0bcc0ffb5e7217953256d9ccaa0f749bfa5f8cfa533bf3a5afe881ee7c83dafe",
+        "combobox/chip-remove/ComboboxChipRemove.native.js": "3d00b11cd47fc06617b7f841560c86c957f4dd7e6653897e0d7f5b2e44a46614",
+        "internals/NativeHardwareKeyScope.native.js": "1797efcaa3a5751e83fbb74054b778e9ac2af2afb707ee538cf53a72a9aef4cf",
+        "utils/popups/portal/NativePortalHost.native.js": "0f7cb0581124a79e1b61060072af63af70cca315aeb299b6c5453064a159ed4f",
+        "select/trigger/SelectTrigger.native.js": "13f24deb080646fd8eec1b7df8abba2ce15d893148299ac4cb2bcf4295e6dc7f",
+        "menu/trigger/MenuTrigger.native.js": "3ffc4a17afe86aa8f79aa18e2657fd5b462be16fd86c0c057180d45c6278c6b9",
+        "popover/trigger/PopoverTrigger.native.js": "a734f7284ae36e57753339ca6f2341c97edf24514afea9815a2783a8ccecc90f",
+        "menubar/Menubar.native.js": "8746750f1a29bc06ffeeadebe82fd9d60bb6b4df4f2e5e5227105bbb2b407079",
+        "checkbox/root/CheckboxRoot.native.js": "39c93e6ff3e65fa7350984e79ef7817c6f2d1ced5af1547cad2fcb449b913f32",
+        "switch/root/SwitchRoot.native.js": "5ead571157c7e5d10d69ff9950768b935c9f84e51ae1a15b05dd3a7a7fa4ac2e",
+        "radio/root/RadioRoot.native.js": "61fc1443d94921135ad7ae98d185524ea2f0d3de665425384e35fe3c2a9a19c7",
+        "radio-group/RadioGroup.native.js": "524f64f591ccc527e9c4816c62fbe94c3224a2dae8ec05f62f7b0d8dd917cf1c",
+        "internals/labelable-provider/resolveNativeChoiceLabel.native.js": "24e1631353dc8bff18617617518e6f2e10db3f89eae11f1e68bf343702bb6aff",
+        "internals/composite/root/useCompositeRoot.native.js": "889355cdb41078aa54f5db1205125bf95217599424fb3974a1190413977fd65d",
+        "internals/composite/item/useCompositeItem.native.js": "ab29817b47fc4fdf20c6a76b74a72fe00c2083735e005f376dfb4629726896c3",
+        "form/Form.native.js": "2c819bd918befa8bd306c1d87c35a260dd0648234117b03f8326ec6cbe35bc11",
+        "form/useNativeFormSubmit.native.js": "b0adfd2c25a5ab9b5a3cbb663abeeaa766aa999857672e9f1d3cedd3c6f1765c",
+        "field/label/FieldLabel.native.js": "e0fea840f88da5b415b4830e6622ef4fe050839678c798b20e7244b159dde710"
+      },
+      "results": {
+        "choice-radio-233": "passed",
+        "choice-radio-255": "passed",
+        "choice-radio-277": "passed",
+        "choice-radio-1307": "passed",
+        "choice-radio-1548": "passed"
+      },
+      "cases": {
+        "choice-radio-233": {
+          "steps": [
+            {
+              "step": "a is disabled",
+              "radio-a": {
+                "focused": false,
+                "enabled": false,
+                "checkable": true,
+                "checked": false,
+                "name": "Radio a",
+                "labeledBy": "",
+                "labeledByText": "",
+                "tooltip": ""
+              }
+            },
+            {
+              "step": "b is disabled",
+              "radio-b": {
+                "focused": false,
+                "enabled": false,
+                "checkable": true,
+                "checked": false,
+                "name": "Radio b",
+                "labeledBy": "",
+                "labeledByText": "",
+                "tooltip": ""
+              }
+            },
+            {
+              "action": "primary mouse press before held 0ms",
+              "afterRecord": 4
+            },
+            {
+              "step": "before",
+              "focused": "before"
+            },
+            {
+              "action": "key_combo TAB",
+              "afterRecord": 6
+            },
+            {
+              "step": "Tab skips disabled RadioGroup -> after",
+              "focused": "after"
+            },
+            {
+              "action": "key_combo TAB shift",
+              "afterRecord": 8
+            },
+            {
+              "step": "Shift+Tab skips disabled RadioGroup -> before",
+              "focused": "before"
+            },
+            {
+              "action": "primary mouse press radio-a held 0ms",
+              "afterRecord": 8
+            },
+            {
+              "step": "tap does not select disabled radio",
+              "value": null
+            }
+          ],
+          "callbacks": []
+        },
+        "choice-radio-255": {
+          "steps": [
+            {
+              "step": "a is disabled",
+              "radio-a": {
+                "focused": false,
+                "enabled": false,
+                "checkable": true,
+                "checked": false,
+                "name": "Radio a",
+                "labeledBy": "",
+                "labeledByText": "",
+                "tooltip": ""
+              }
+            },
+            {
+              "action": "primary mouse press before held 0ms",
+              "afterRecord": 4
+            },
+            {
+              "step": "before",
+              "focused": "before"
+            },
+            {
+              "action": "key_combo TAB",
+              "afterRecord": 6
+            },
+            {
+              "step": "Tab stops on disabled radio with tabIndex=0",
+              "focused": "a"
+            },
+            {
+              "action": "key_combo SPACE",
+              "afterRecord": 6
+            },
+            {
+              "step": "SPACE keeps disabled radio unchecked",
+              "value": null
+            },
+            {
+              "action": "key_combo ENTER",
+              "afterRecord": 6
+            },
+            {
+              "step": "ENTER keeps disabled radio unchecked",
+              "value": null
+            },
+            {
+              "action": "key_combo TAB",
+              "afterRecord": 8
+            },
+            {
+              "step": "Tab moves to after",
+              "focused": "after"
+            },
+            {
+              "action": "key_combo TAB shift",
+              "afterRecord": 10
+            },
+            {
+              "step": "Shift+Tab returns to disabled radio a",
+              "focused": "a"
+            },
+            {
+              "step": "no value change",
+              "valueCalls": []
+            }
+          ],
+          "callbacks": []
+        },
+        "choice-radio-277": {
+          "steps": [
+            {
+              "step": "a is checked and disabled",
+              "radio-a": {
+                "focused": false,
+                "enabled": false,
+                "checkable": true,
+                "checked": true,
+                "name": "Radio a",
+                "labeledBy": "",
+                "labeledByText": "",
+                "tooltip": ""
+              }
+            },
+            {
+              "step": "b is unchecked and enabled",
+              "radio-b": {
+                "focused": false,
+                "enabled": true,
+                "checkable": true,
+                "checked": false,
+                "name": "Radio b",
+                "labeledBy": "",
+                "labeledByText": "",
+                "tooltip": ""
+              }
+            },
+            {
+              "action": "primary mouse press before held 0ms",
+              "afterRecord": 4
+            },
+            {
+              "step": "before",
+              "focused": "before"
+            },
+            {
+              "action": "key_combo TAB",
+              "afterRecord": 6
+            },
+            {
+              "step": "Tab stops on disabled checked radio a",
+              "focused": "a"
+            },
+            {
+              "action": "key_combo SPACE",
+              "afterRecord": 6
+            },
+            {
+              "step": "SPACE preserves selection a",
+              "value": "a"
+            },
+            {
+              "action": "key_combo ENTER",
+              "afterRecord": 6
+            },
+            {
+              "step": "ENTER preserves selection a",
+              "value": "a"
+            },
+            {
+              "action": "key_combo TAB",
+              "afterRecord": 8
+            },
+            {
+              "step": "Tab skips enabled unchecked sibling b -> after",
+              "focused": "after"
+            },
+            {
+              "action": "key_combo TAB shift",
+              "afterRecord": 10
+            },
+            {
+              "step": "Shift+Tab returns to disabled checked radio a",
+              "focused": "a"
+            },
+            {
+              "step": "no value change",
+              "valueCalls": []
+            }
+          ],
+          "callbacks": []
+        },
+        "choice-radio-1307": {
+          "steps": [
+            {
+              "action": "primary mouse press before held 0ms",
+              "afterRecord": 7
+            },
+            {
+              "step": "before",
+              "focused": "before"
+            },
+            {
+              "action": "key_combo TAB",
+              "afterRecord": 12
+            },
+            {
+              "step": "Tab focuses radio a",
+              "focused": "a"
+            },
+            {
+              "step": "Field is focused while a is enabled",
+              "fieldActive": true
+            },
+            {
+              "step": "a is focused and enabled",
+              "radio-a": {
+                "focused": true,
+                "enabled": true,
+                "checkable": true,
+                "checked": false,
+                "name": "Radio a",
+                "labeledBy": "",
+                "labeledByText": "",
+                "tooltip": ""
+              }
+            },
+            {
+              "step": "first radio disabled",
+              "firstDisabled": true
+            },
+            {
+              "step": "Field releases focus when a becomes disabled",
+              "fieldActive": false
+            },
+            {
+              "step": "a keeps focus while disabled",
+              "radio-a": {
+                "focused": true,
+                "enabled": false,
+                "checkable": true,
+                "checked": false,
+                "name": "Radio a",
+                "labeledBy": "",
+                "labeledByText": "",
+                "tooltip": ""
+              }
+            },
+            {
+              "step": "first radio re-enabled",
+              "firstDisabled": false
+            },
+            {
+              "step": "Field reacquires focus on re-enable",
+              "fieldActive": true
+            },
+            {
+              "step": "a is focused and enabled after re-enable",
+              "radio-a": {
+                "focused": true,
+                "enabled": true,
+                "checkable": true,
+                "checked": false,
+                "name": "Radio a",
+                "labeledBy": "",
+                "labeledByText": "",
+                "tooltip": ""
+              }
+            },
+            {
+              "step": "focusTrace across disable/re-enable",
+              "beforeEnable": [
+                {
+                  "runtime": "mxfwev0mpsii",
+                  "seq": 4,
+                  "scene": "choice-radio-1307",
+                  "event": "focusTrace",
+                  "target": "field",
+                  "kind": "idle"
+                },
+                {
+                  "runtime": "mxfwev0mpsii",
+                  "seq": 6,
+                  "scene": "choice-radio-1307",
+                  "event": "focusTrace",
+                  "target": "before",
+                  "kind": "pressIn"
+                },
+                {
+                  "runtime": "mxfwev0mpsii",
+                  "seq": 10,
+                  "scene": "choice-radio-1307",
+                  "event": "focusTrace",
+                  "target": "a",
+                  "kind": "focus"
+                },
+                {
+                  "runtime": "mxfwev0mpsii",
+                  "seq": 12,
+                  "scene": "choice-radio-1307",
+                  "event": "focusTrace",
+                  "target": "field",
+                  "kind": "focused"
+                },
+                {
+                  "runtime": "mxfwev0mpsii",
+                  "seq": 15,
+                  "scene": "choice-radio-1307",
+                  "event": "focusTrace",
+                  "target": "field",
+                  "kind": "idle"
+                },
+                {
+                  "runtime": "mxfwev0mpsii",
+                  "seq": 17,
+                  "scene": "choice-radio-1307",
+                  "event": "focusTrace",
+                  "target": "a",
+                  "kind": "blur"
+                },
+                {
+                  "runtime": "mxfwev0mpsii",
+                  "seq": 21,
+                  "scene": "choice-radio-1307",
+                  "event": "focusTrace",
+                  "target": "a",
+                  "kind": "focus"
+                }
+              ],
+              "afterEnable": [
+                {
+                  "runtime": "mxfwev0mpsii",
+                  "seq": 4,
+                  "scene": "choice-radio-1307",
+                  "event": "focusTrace",
+                  "target": "field",
+                  "kind": "idle"
+                },
+                {
+                  "runtime": "mxfwev0mpsii",
+                  "seq": 6,
+                  "scene": "choice-radio-1307",
+                  "event": "focusTrace",
+                  "target": "before",
+                  "kind": "pressIn"
+                },
+                {
+                  "runtime": "mxfwev0mpsii",
+                  "seq": 10,
+                  "scene": "choice-radio-1307",
+                  "event": "focusTrace",
+                  "target": "a",
+                  "kind": "focus"
+                },
+                {
+                  "runtime": "mxfwev0mpsii",
+                  "seq": 12,
+                  "scene": "choice-radio-1307",
+                  "event": "focusTrace",
+                  "target": "field",
+                  "kind": "focused"
+                },
+                {
+                  "runtime": "mxfwev0mpsii",
+                  "seq": 15,
+                  "scene": "choice-radio-1307",
+                  "event": "focusTrace",
+                  "target": "field",
+                  "kind": "idle"
+                },
+                {
+                  "runtime": "mxfwev0mpsii",
+                  "seq": 17,
+                  "scene": "choice-radio-1307",
+                  "event": "focusTrace",
+                  "target": "a",
+                  "kind": "blur"
+                },
+                {
+                  "runtime": "mxfwev0mpsii",
+                  "seq": 21,
+                  "scene": "choice-radio-1307",
+                  "event": "focusTrace",
+                  "target": "a",
+                  "kind": "focus"
+                },
+                {
+                  "runtime": "mxfwev0mpsii",
+                  "seq": 24,
+                  "scene": "choice-radio-1307",
+                  "event": "focusTrace",
+                  "target": "field",
+                  "kind": "focused"
+                }
+              ]
+            }
+          ],
+          "callbacks": []
+        },
+        "choice-radio-1548": {
+          "steps": [
+            {
+              "step": "group exposes Group description",
+              "group": {
+                "focused": false,
+                "enabled": true,
+                "checkable": false,
+                "checked": false,
+                "name": "Group description",
+                "labeledBy": "",
+                "labeledByText": "",
+                "tooltip": "Group description"
+              }
+            },
+            {
+              "step": "radio exposes Group description",
+              "radio-fuji": {
+                "focused": false,
+                "enabled": true,
+                "checkable": true,
+                "checked": false,
+                "name": "Fuji",
+                "labeledBy": "null",
+                "labeledByText": "￼￼￼Fuji",
+                "tooltip": "Group description"
+              }
+            },
+            {
+              "action": "primary mouse press update-desc held 0ms",
+              "afterRecord": 4
+            },
+            {
+              "step": "description updated",
+              "description": "Updated description"
+            },
+            {
+              "step": "group updates tooltip",
+              "group": {
+                "focused": false,
+                "enabled": true,
+                "checkable": false,
+                "checked": false,
+                "name": "Updated description",
+                "labeledBy": "",
+                "labeledByText": "",
+                "tooltip": "Updated description"
+              }
+            },
+            {
+              "step": "radio updates tooltip",
+              "radio-fuji": {
+                "focused": false,
+                "enabled": true,
+                "checkable": true,
+                "checked": false,
+                "name": "Fuji",
+                "labeledBy": "null",
+                "labeledByText": "￼￼￼Fuji",
+                "tooltip": "Updated description"
+              }
+            },
+            {
+              "action": "primary mouse press clear-desc held 0ms",
+              "afterRecord": 5
+            },
+            {
+              "step": "description cleared",
+              "description": null
+            },
+            {
+              "step": "group clears tooltip",
+              "group": {
+                "focused": false,
+                "enabled": true,
+                "checkable": false,
+                "checked": false,
+                "name": "",
+                "labeledBy": "",
+                "labeledByText": "",
+                "tooltip": ""
+              }
+            },
+            {
+              "step": "radio clears tooltip",
+              "radio-fuji": {
+                "focused": false,
+                "enabled": true,
+                "checkable": true,
+                "checked": false,
+                "name": "Fuji",
+                "labeledBy": "null",
+                "labeledByText": "￼￼￼Fuji",
+                "tooltip": ""
+              }
+            }
+          ],
+          "callbacks": []
+        }
+      },
+      "sourceCommit": "7e25d5012113908fb73d12343875e7fb70a29dec"
+    },
+    "controls": {
+      "disabled-group-tabbable": {
+        "reactPackageSha256": "bb95ab5810615de41671ecf02be66e8b01c5f3f16c8a6e83ec11d0f34f82ce2a",
+        "results": {
+          "choice-radio-233": "Tab skips disabled RadioGroup -> after: expected after focused, observed ['a']"
+        }
+      },
+      "ignore-disabled-tabindex": {
+        "reactPackageSha256": "12fab3edfa074b7b95cffaa6599412262a7d397cb7b1108ec4154c3cd8273de8",
+        "results": {
+          "choice-radio-255": "Tab stops on disabled radio with tabIndex=0: expected a focused, observed ['after']"
+        }
+      },
+      "skip-disabled-checked-stop": {
+        "reactPackageSha256": "a3f7d66bc1e74ce0876997be0c561c01d8542108b54bab7104886f84b712d259",
+        "results": {
+          "choice-radio-277": "Tab stops on disabled checked radio a: expected a focused, observed ['b']"
+        }
+      },
+      "no-reenable-field-focus": {
+        "reactPackageSha256": "80bfbba279910e4308baf1d514102ad47c0748225684bfad7d7688b37cc1fcbc",
+        "results": {
+          "choice-radio-1307": "Field reacquires focus on re-enable: expected fieldActive True, observed False"
+        }
+      },
+      "no-group-description-hint": {
+        "reactPackageSha256": "342890c7f7666a475d87abf08bf1025ccfdd5e82dcc6c552288060eac8b8e5c1",
+        "results": {
+          "choice-radio-1548": "group exposes Group description: expected group {'tooltip': 'Group description'}, observed {'focused': False, 'enabled': True, 'checkable': False, 'checked': False, 'name': 'Group description', 'labeledBy': '', 'labeledB"
+        }
+      },
+      "no-radio-description-hint": {
+        "reactPackageSha256": "f63268ee1829cd224457a461a877275913a963d768af75dad1be539eaa7627a6",
+        "results": {
+          "choice-radio-1548": "radio exposes Group description: expected radio-fuji {'checkable': True, 'tooltip': 'Group description'}, observed {'focused': False, 'enabled': True, 'checkable': True, 'checked': False, 'name': 'Fuji', 'labeledBy': 'nu"
+        }
+      }
+    }
   }
 }

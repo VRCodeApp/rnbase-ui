@@ -20,7 +20,9 @@ PORTAL = NATIVE + "utils/popups/portal/NativePortalHost.native.js"
 CHECKBOX = NATIVE + "checkbox/root/CheckboxRoot.native.js"
 SWITCH = NATIVE + "switch/root/SwitchRoot.native.js"
 RADIO = NATIVE + "radio/root/RadioRoot.native.js"
+GROUP = NATIVE + "radio-group/RadioGroup.native.js"
 COMPOSITE = NATIVE + "internals/composite/root/useCompositeRoot.native.js"
+COMPOSITE_ITEM = NATIVE + "internals/composite/item/useCompositeItem.native.js"
 DIALOG = "package/android/src/main/java/com/rnbaseui/keyboard/RnbaseDialogKeyboard.java"
 
 CONTROLS = {
@@ -142,6 +144,33 @@ CONTROLS = {
         'accessibilityLabel: associatedLabel ?? (Platform.OS === "android" ? "" : undefined),',
         "accessibilityLabel: associatedLabel,",
     )]},
+    # Disabled group items remain focusable on Tab traversal.
+    "disabled-group-tabbable": {COMPOSITE_ITEM: [(
+        "(!metadata?.disabled || metadata.focusableWhenDisabled === true ||",
+        "(true || metadata.focusableWhenDisabled === true ||",
+    )]},
+    # Disabled radio excludes explicit tabIndex from Tab traversal.
+    "ignore-disabled-tabindex": {RADIO: [(
+        ": componentProps.tabIndex < 0)",
+        ": true)",
+    )]},
+    # Disabled checked radio does not keep focusableWhenActive.
+    "skip-disabled-checked-stop": {RADIO: [(
+        "const focusableWhenActive = Boolean(checked && group && !group.disabled);",
+        "const focusableWhenActive = false;",
+    )]},
+    # Re-enabling a focused disabled radio no longer restores Field focus.
+    "no-reenable-field-focus": {RADIO: [(
+        "if (!disabled && control && isFocusedControl?.(control)) {\n            setFocused(true);\n        }",
+        "if (false) {\n            setFocused(true);\n        }",
+    )]},
+    # The radio group stops taking Field.Description text as its hint.
+    "no-group-description-hint": {GROUP: [(
+        "field.validation.getValidationProps(disabled, props)", "props")]},
+    # A radio stops taking Field.Description text as its hint, from both of its sources.
+    "no-radio-description-hint": {RADIO: [
+        ("...(hint && { accessibilityHint: hint }),", ""),
+        ("(props) => field.validation.getValidationProps(disabled, props)", "(props) => props")]},
 }
 
 parser = argparse.ArgumentParser(description=__doc__)

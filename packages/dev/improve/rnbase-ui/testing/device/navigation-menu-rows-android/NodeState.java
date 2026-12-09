@@ -51,13 +51,15 @@ public final class NodeState {
           ? "true" : actions.contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_EXPAND)
           ? "false" : "none";
       AccessibilityNodeInfo label = node.getLabeledBy();
+      CharSequence tooltip = node.getTooltipText();
       CharSequence name = node.getContentDescription() != null
           ? node.getContentDescription() : node.getText();
       System.out.println(id + " expanded=" + expanded + " focused=" + node.isFocused()
           + " enabled=" + node.isEnabled() + " checkable=" + node.isCheckable()
           + " checked=" + node.isChecked() + " name=" + (name == null ? "" : name)
           + " labeledBy=" + (label == null ? "" : label.getViewIdResourceName())
-          + " labeledByText=" + (label == null ? "" : text(label)));
+          + " labeledByText=" + (label == null ? "" : text(label))
+          + " tooltip=" + (tooltip == null ? "" : tooltip));
     }
     for (int index = 0; index < node.getChildCount(); index++) print(node.getChild(index), id);
   }

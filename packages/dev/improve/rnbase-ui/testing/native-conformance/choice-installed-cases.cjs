@@ -11,6 +11,13 @@ const labelNote =
 const keyNote =
   "Android hardware keys were verified on an installed app; iPhone hardware keys were not run.";
 
+const tabNote =
+  "The Android Tab key was injected on an installed app; the tab stop is the focused node. iPhone hardware keys were not run.";
+const focusNote =
+  "Field focus is read from the Field render state and the radio's focused node. iPhone was not run.";
+const descriptionNote =
+  "A native Field.Description is exposed as the accessibility tooltip of the group and radio nodes, which stands in for aria-describedby. The renderer test keeps the exact ID strings. Spoken output and iPhone were not run.";
+
 const installedChoiceRows = [
   [checkbox, 895, ["choice-895"], keyNote],
   [checkbox, 1010, ["choice-1010"], keyNote],
@@ -26,6 +33,11 @@ const installedChoiceRows = [
   [radio, 146, ["choice-name-prop"], labelNote],
   [radio, 161, ["choice-name-render"], labelNote],
   ["src/checkbox-group/CheckboxGroup.test.tsx", 959, ["choice-label-959"], labelNote],
+  [group, 233, ["choice-radio-233"], tabNote],
+  [group, 255, ["choice-radio-255"], tabNote],
+  [radio, 277, ["choice-radio-277"], tabNote],
+  [group, 1307, ["choice-radio-1307"], focusNote],
+  [group, 1548, ["choice-radio-1548"], descriptionNote],
   [group, 866, ["choice-radio-866"], keyNote],
   [group, 941, ["choice-radio-941"], keyNote],
   [group, 973, ["choice-radio-973-1061"], keyNote],

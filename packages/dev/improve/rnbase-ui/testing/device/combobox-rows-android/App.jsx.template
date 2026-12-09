@@ -876,6 +876,139 @@ function ChoiceRadio973() {
   );
 }
 
+// RadioGroup 233, 255 and RadioRoot 277
+function ChoiceRadioDisabledTab({ mode }) {
+  const checked = mode === "radio-277";
+  const override = mode === "group-255";
+  const [value, setValue] = React.useState(checked ? "a" : undefined);
+  observe("value", value ?? null);
+  return (
+    <View>
+      <FocusingButton id="before" />
+      <RadioGroup
+        disabled={!checked}
+        value={value}
+        onValueChange={(next) => {
+          record("value", { value: next });
+          setValue(next);
+        }}
+      >
+        <Radio.Root
+          value="a"
+          testID="radio-a"
+          disabled={checked}
+          tabIndex={override ? 0 : undefined}
+          onFocus={() => state("aFocused", true)}
+          onBlur={() => state("aFocused", false)}
+          style={choiceStyle(value === "a")}
+        >
+          <Text>Radio a</Text>
+        </Radio.Root>
+        {!override && (
+          <Radio.Root
+            value="b"
+            testID="radio-b"
+            onFocus={() => state("bFocused", true)}
+            onBlur={() => state("bFocused", false)}
+            style={choiceStyle(value === "b")}
+          >
+            <Text>Radio b</Text>
+          </Radio.Root>
+        )}
+      </RadioGroup>
+      <Button id="after" />
+    </View>
+  );
+}
+
+// RadioGroup 1307
+function ChoiceRadio1307() {
+  const [firstDisabled, setFirstDisabled] = React.useState(false);
+  const started = React.useRef(false);
+  const lastFieldFocus = React.useRef(null);
+  observe("firstDisabled", firstDisabled);
+  return (
+    <View>
+      <FocusingButton
+        id="before"
+        onPress={() => record("focusTrace", { target: "before", kind: "pressIn" })}
+      />
+      <Field.Root
+        render={(props, fieldState) => {
+          if (lastFieldFocus.current !== fieldState.focused) {
+            lastFieldFocus.current = fieldState.focused;
+            record("state", { name: "fieldActive", value: fieldState.focused });
+            record("focusTrace", { target: "field", kind: fieldState.focused ? "focused" : "idle" });
+          }
+          return <View {...props} testID={fieldState.focused ? "field-focused" : "field-idle"} />;
+        }}
+      >
+        <RadioGroup testID="group">
+          <Radio.Root
+            value="a"
+            testID="radio-a"
+            disabled={firstDisabled}
+            onFocus={() => {
+              state("aFocused", true);
+              record("focusTrace", { target: "a", kind: "focus" });
+              if (!started.current) {
+                started.current = true;
+                setTimeout(() => setFirstDisabled(true), 5000);
+                setTimeout(() => setFirstDisabled(false), 12000);
+              }
+            }}
+            onBlur={() => {
+              state("aFocused", false);
+              record("focusTrace", { target: "a", kind: "blur" });
+            }}
+            style={choiceStyle(false)}
+          >
+            <Text>Radio a</Text>
+          </Radio.Root>
+          <Radio.Root
+            value="b"
+            testID="radio-b"
+            onFocus={() => {
+              state("bFocused", true);
+              record("focusTrace", { target: "b", kind: "focus" });
+            }}
+            onBlur={() => {
+              state("bFocused", false);
+              record("focusTrace", { target: "b", kind: "blur" });
+            }}
+            style={choiceStyle(false)}
+          >
+            <Text>Radio b</Text>
+          </Radio.Root>
+        </RadioGroup>
+      </Field.Root>
+    </View>
+  );
+}
+
+// RadioGroup 1548
+function ChoiceRadio1548() {
+  const [description, setDescription] = React.useState("Group description");
+  observe("description", description);
+  return (
+    <Field.Root name="apple">
+      <RadioGroup testID="group" defaultValue={[]} aria-describedby="external-description">
+        {description !== null && (
+          <Field.Description testID="group-description">{description}</Field.Description>
+        )}
+        <Field.Item>
+          <Field.Label>
+            <Radio.Root value="fuji-apple" testID="radio-fuji" aria-describedby="radio-description" style={choiceStyle(false)} />
+            <Text>Fuji</Text>
+          </Field.Label>
+        </Field.Item>
+      </RadioGroup>
+      <Button id="update-desc" onPress={() => setDescription("Updated description")} />
+      <Button id="clear-desc" onPress={() => setDescription(null)} />
+    </Field.Root>
+  );
+}
+
 const nameStyle = { width: 120, height: 40, borderWidth: 1 };
 
 // CheckboxRoot 1799/1822, SwitchRoot 187/210 and RadioRoot 146/161. The associated label differs
@@ -1023,6 +1156,11 @@ const scenes = {
   "choice-radio-866": () => <ChoiceRadio866 />,
   "choice-radio-941": () => <ChoiceRadio941 />,
   "choice-radio-973-1061": () => <ChoiceRadio973 />,
+  "choice-radio-233": () => <ChoiceRadioDisabledTab mode="group-233" />,
+  "choice-radio-255": () => <ChoiceRadioDisabledTab mode="group-255" />,
+  "choice-radio-277": () => <ChoiceRadioDisabledTab mode="radio-277" />,
+  "choice-radio-1307": () => <ChoiceRadio1307 />,
+  "choice-radio-1548": () => <ChoiceRadio1548 />,
 };
 
 export default function App() {
