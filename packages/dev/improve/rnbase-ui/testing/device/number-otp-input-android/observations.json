@@ -2703,5 +2703,114 @@
         }
       }
     }
+  },
+  "horizontalWheel": {
+    "sourceCommit": "7e25d5012113908fb73d12343875e7fb70a29dec",
+    "androidAppSha256": "d851f89d176db43f0e21bb80aced7a658ef881bd3a7aa6edf0367b9243faae96",
+    "android": {
+      "packages": {
+        "react": "8c2e69876c1518dabaffca0fa523df65f519ed16966d0617f4785bc0ab2f96ba",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedFixtureSha256": "b84d82dee934bdd5a2911eadd8e3d4b844a1ea023cc59c2fecb7ed5926c6d02d",
+      "servedModules": {
+        "number-field/input/NumberFieldInput.native.js": "3c74b6310ba8f4b9f9a364fa1ee752657f300bc68bf3581376c408c4e78c2da5",
+        "number-field/input/useNativeNumberFieldInput.native.js": "3125bf801943c6f342e041041fccf51fc18ba80cec14f394caa4a1f0f0930e34",
+        "number-field/root/NumberFieldRoot.native.js": "481a3c9ed8ec968f0126795cc738c77d6a285cd29a7dad0d637f17d90057c844",
+        "number-field/root/useNumberFieldStepperButton.native.js": "4c4bb02eb5be9a6e45f88cdea69b6ca2072d3a5536a73e5d81cb266439ff6d81",
+        "number-field/scrub-area/NumberFieldScrubArea.native.js": "a637801003c59e90e46edfef437d51ade7e6e2f539ee05c46e614a43f9f9f7db",
+        "otp-field/root/OTPFieldRoot.native.js": "765c10b28edc1645ecec160a541cdcca1253e689cde553d5aab649c5bb4d2068",
+        "otp-field/input/OTPFieldInput.native.js": "fc4dc387a4677cb4cf6624df64c646bb0590491661fba7b9e50cd033853b570b",
+        "otp-field/root/nativeOTPFocus.native.js": "e2cd9be6d0a51a8332dc5f6ebb3c2626c509236baf3a10c732e8fdb24ec39651",
+        "internals/NativeHardwareKeyScope.native.js": "1797efcaa3a5751e83fbb74054b778e9ac2af2afb707ee538cf53a72a9aef4cf"
+      },
+      "results": {
+        "wheel-1474": "passed"
+      },
+      "cases": {
+        "wheel-1474": {
+          "steps": [
+            {
+              "action": "primary mouse press focus-target held 0ms",
+              "afterRecord": 5
+            },
+            {
+              "step": "editor",
+              "focused": "target"
+            },
+            {
+              "step": "initial",
+              "targetValue": "5"
+            },
+            {
+              "action": "inject wheel 355 338 0 1 0",
+              "afterRecord": 6
+            },
+            {
+              "step": "sideways right",
+              "targetValue": "5"
+            },
+            {
+              "step": "sideways right scrolled the page",
+              "scrollX": 64
+            },
+            {
+              "action": "inject wheel 270 338 0 -1 0",
+              "afterRecord": 7
+            },
+            {
+              "step": "sideways left",
+              "targetValue": "5"
+            },
+            {
+              "step": "sideways left scrolled the page",
+              "scrollX": 0
+            },
+            {
+              "action": "inject wheel 355 338 -0.5 1 0",
+              "afterRecord": 8
+            },
+            {
+              "step": "right with vertical noise",
+              "targetValue": "5"
+            },
+            {
+              "step": "right with vertical noise scrolled the page",
+              "scrollX": 64
+            },
+            {
+              "action": "inject wheel 270 338 0.5 -1 0",
+              "afterRecord": 9
+            },
+            {
+              "step": "left with vertical noise",
+              "targetValue": "5"
+            },
+            {
+              "step": "left with vertical noise scrolled the page",
+              "scrollX": 0
+            },
+            {
+              "step": "no value change",
+              "valueCalls": []
+            },
+            {
+              "step": "no commit",
+              "committedCalls": []
+            }
+          ],
+          "callbacks": []
+        }
+      }
+    },
+    "negativeControls": {
+      "scrub-horizontal": {
+        "androidAppSha256": "ebb9d63681f6f746cc973bf09861a13df25f5c90f8787ec4ff8cc68605827df4",
+        "reactPackageSha256": "6a33890e6b579474c31ebfd9442f6ca408a702f5fd3a4cbe61971b6e22ab0af8",
+        "results": {
+          "wheel-1474": "sideways right: expected {'targetValue': '5'}, observed {'targetValue': '6'}"
+        }
+      }
+    }
   }
 }

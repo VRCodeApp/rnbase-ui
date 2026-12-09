@@ -15,9 +15,14 @@ STEPPER = NATIVE + "number-field/root/useNumberFieldStepperButton.native.js"
 SCRUB = NATIVE + "number-field/scrub-area/NumberFieldScrubArea.native.js"
 HOST = NATIVE + "rn-host.native.js"
 SCOPE = NATIVE + "internals/NativeHardwareKeyScope.native.js"
+WHEEL = "package/android/src/main/java/com/rnbaseui/keyboard/RnbaseNumberFieldWheelManager.java"
 CARET = "nativeInput?.setSelection?.(length, length);\n    nativeInput?.focus();"
 
 CONTROLS = {
+    # A sideways wheel scrubs the value, and the page no longer receives it.
+    "scrub-horizontal": {WHEEL: [
+        ("float delta = shift && horizontal ? deltaX : deltaY;", "float delta = horizontal ? deltaX : deltaY;"),
+        ("delta == 0 || (!shift && horizontal)) {", "delta == 0) {")]},
     # A later empty slot keeps the focus it received.
     "no-focus-redirect": {OTP_ROOT: [("if (index > valueRef.current.length) {", "if (false) {")]},
     # The slot gets a caret after its character instead of a selection.

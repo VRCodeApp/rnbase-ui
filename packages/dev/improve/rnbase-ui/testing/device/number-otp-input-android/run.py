@@ -336,6 +336,23 @@ class InputReplay(field.FieldReplay):
         self.wheel("shift right with opposing noise", "target", 1, -.5, True, "0")
         self.page_scrolls()
 
+    def wheel_1474(self):
+        """Android's positive horizontal axis scrolls right, a DOM deltaX of the opposite sign."""
+        self.focus_wheel("5")
+        offset = 0
+        for step, vertical, horizontal, moves in (("sideways right", 0, 1, 1), ("sideways left", 0, -1, -1),
+                                                  ("right with vertical noise", -.5, 1, 1),
+                                                  ("left with vertical noise", .5, -1, -1)):
+            x, y = self.center("target")
+            self.inject("wheel", x, y, vertical, horizontal, 0)
+            self.settled(step, targetValue="5")
+            now = self.state().get("scrollX", 0)
+            require((now - offset) * moves > 0, f"{step}: the page moved from {offset} to {now}")
+            self.steps.append({"step": step + " scrolled the page", "scrollX": now})
+            offset = now
+        self.check_calls("no value change", "value", [])
+        self.check_calls("no commit", "committed", [])
+
     # Touch
 
     def drag(self, identifier, fingers, dx, dy):
@@ -390,7 +407,7 @@ class InputReplay(field.FieldReplay):
 
 SCENES = ["otp-93", "otp-298", "otp-309", "otp-309-accept", "otp-309-later", "otp-672", "stock-keys", "number-keys", "stock-ends", "number-ends",
           "inc-34", "inc-133", "inc-133-digit", "scrub-128", "step-438", "cursor-64", "cursor-94",
-          "wheel-1502", "wheel-1519",
+          "wheel-1502", "wheel-1519", "wheel-1474",
           "click-641", "click-667", "touch-75", "touch-83", "paste-readonly", "paste-editable"]
 
 if __name__ == "__main__":

@@ -281,6 +281,38 @@ function Wheel({ defaultValue }) {
   );
 }
 
+// NumberFieldRoot 1474: a horizontal wheel leaves the value alone and scrolls the page sideways
+function WheelHorizontal() {
+  const ref = React.useRef(null);
+  return (
+    <View>
+      <Button id="focus-target" onPress={() => ref.current?.focus()} />
+      <ScrollView
+        horizontal
+        style={{ height: 120, width: 300, borderWidth: 1 }}
+        onScroll={(event) => state("scrollX", Math.round(event.nativeEvent.contentOffset.x))}
+        scrollEventThrottle={1}
+      >
+        <View style={{ flexDirection: "row", alignItems: "flex-start" }}>
+          <NumberField.Root defaultValue={5} largeStep={10} allowWheelScrub {...callbacks}>
+            <NumberField.Input
+              ref={ref}
+              {...editorProps("target")}
+              style={control}
+              render={(props) => {
+                state("targetValue", props.value);
+                return <TextInput {...props} />;
+              }}
+            />
+          </NumberField.Root>
+          <View testID="peer" style={{ height: 80, width: 220, backgroundColor: "#ddd" }} />
+          <View style={{ width: 900 }} />
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
 // NumberFieldScrubArea 641 and 667
 function Click({ label }) {
   return (
@@ -371,6 +403,7 @@ const scenes = {
   "cursor-94": () => <Cursors areas={[1, 2]} />,
   "wheel-1502": () => <Wheel defaultValue={5} />,
   "wheel-1519": () => <Wheel defaultValue={0} />,
+  "wheel-1474": () => <WheelHorizontal />,
   "click-641": () => <Click />,
   "click-667": () => <Click label />,
   "touch-75": () => <Scroll />,

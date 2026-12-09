@@ -13,6 +13,7 @@ A React Native 0.88.1 Fabric app replays these upstream cases on an API 36 emula
 | NumberFieldIncrement 133        | `inc-133`, `inc-133-digit` | While the button is held, the editor is focused with its caret at the end, also when `9` becomes `10`.            |
 | NumberFieldScrubArea 128        | `scrub-128`                | The selection set in `onFocus` stays while the button is held on the scrub area.                                  |
 | NumberFieldRoot 1502            | `wheel-1502`               | Wheels with horizontal noise step 5 → 4 → 5 → 4 and the page stays; the same wheel beside the editor scrolls it.  |
+| NumberFieldRoot 1474            | `wheel-1474`               | A sideways wheel on the focused editor, also with vertical noise, leaves 5 and moves a horizontal `ScrollView`.   |
 | NumberFieldRoot 1519            | `wheel-1519`               | Shift with a horizontal wheel steps by 10 in each direction, also against opposing vertical noise.                |
 | NumberFieldScrubArea 641        | `click-641`                | One mouse click calls `onClick` once.                                                                             |
 | NumberFieldScrubArea 667        | `click-667`                | One mouse click on a child label calls the label and the area once each.                                          |
@@ -55,23 +56,24 @@ UIKit focuses a touched text field itself, so an unfocused slot with an `onPress
 - With every slot a tab stop (`no-roving-stop`), Tab still moved from the second slot to the next button. The replay does not show that the roving tab stop matters on Android.
 - A release ends the hold by more than one route, so `keep-hold` breaks all of them.
 
-| Control             | Change                                       | Failed scenes            |
-| ------------------- | -------------------------------------------- | ------------------------ |
-| `no-focus-redirect` | A later empty slot keeps focus               | otp-93                   |
-| `slot-caret`        | The slot gets a caret, not a selection       | otp-298                  |
-| `trap-focus`        | Focus leaving the field is pulled back       | otp-672                  |
-| `capture-keys`      | The key scope claims the navigation keys     | number-keys, number-ends |
-| `keep-hold`         | A release does not end the hold              | inc-34                   |
-| `caret-at-start`    | Focusing puts the caret at the start         | inc-133, inc-133-digit   |
-| `reapply-caret`     | The field restores its caret after `onFocus` | scrub-128                |
-| `no-wheel`          | The editor does not register for the wheel   | wheel-1502, wheel-1519   |
-| `double-click`      | The area calls `onClick` twice               | click-641, click-667     |
-| `click-steps`       | The click ending a press steps again         | step-438                 |
-| `no-cursor`         | The scrub never places a cursor              | cursor-64, cursor-94     |
-| `all-cursors`       | Every area shows a cursor                    | cursor-94                |
-| `no-block`          | The scrub leaves the contact to the scroller | touch-75                 |
-| `no-handoff`        | A second finger keeps the scrub              | touch-83                 |
-| `unlock-number`     | Read-only editors stay editable              | paste-readonly           |
+| Control             | Change                                                                     | Failed scenes                |
+| ------------------- | -------------------------------------------------------------------------- | ---------------------------- |
+| `no-focus-redirect` | A later empty slot keeps focus                                             | otp-93                       |
+| `slot-caret`        | The slot gets a caret, not a selection                                     | otp-298                      |
+| `trap-focus`        | Focus leaving the field is pulled back                                     | otp-672                      |
+| `capture-keys`      | The key scope claims the navigation keys                                   | number-keys, number-ends     |
+| `keep-hold`         | A release does not end the hold                                            | inc-34                       |
+| `caret-at-start`    | Focusing puts the caret at the start                                       | inc-133, inc-133-digit       |
+| `reapply-caret`     | The field restores its caret after `onFocus`                               | scrub-128                    |
+| `no-wheel`          | The editor does not register for the wheel                                 | wheel-1502, wheel-1519       |
+| `scrub-horizontal`  | A sideways wheel scrubs and the page misses it (Java, needs a rebuilt app) | wheel-1474 at the first step |
+| `double-click`      | The area calls `onClick` twice                                             | click-641, click-667         |
+| `click-steps`       | The click ending a press steps again                                       | step-438                     |
+| `no-cursor`         | The scrub never places a cursor                                            | cursor-64, cursor-94         |
+| `all-cursors`       | Every area shows a cursor                                                  | cursor-94                    |
+| `no-block`          | The scrub leaves the contact to the scroller                               | touch-75                     |
+| `no-handoff`        | A second finger keeps the scrub                                            | touch-83                     |
+| `unlock-number`     | Read-only editors stay editable                                            | paste-readonly               |
 
 ## Replay
 
