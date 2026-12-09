@@ -76,7 +76,12 @@ export function prepareDocsFixture(directory, source, state) {
   );
   const versions = { ...state.versions, ...docsVersions };
   mkdirSync(directory);
-  for (const file of ["rnbase-ui.tgz", "pnpm-lock.yaml", "pnpm-workspace.yaml"]) {
+  for (const file of [
+    "rnbase-ui.tgz",
+    "rnbase-ui-utils.tgz",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+  ]) {
     if (existsSync(join(source, file))) copyFileSync(join(source, file), join(directory, file));
   }
   writeFileSync(
@@ -155,6 +160,15 @@ export function projectRuntime(project, base, artifact, generated, upstreamCompi
     compiledUtilities: upstreamCompiler?.utils.artifact,
     compiledReact: upstreamCompiler?.react.artifact,
     packedModules: generated ? join(artifact, "dist/web") : undefined,
+    // The utilities install as their own package beside the components.
+    packedUtilities: generated
+      ? join(
+          dirname(
+            createRequire(join(artifact, "package.json")).resolve("@rnbase-ui/utils/package.json"),
+          ),
+          "dist/web",
+        )
+      : undefined,
   };
   const routes = Object.entries(roots).filter(([, root]) => root);
   const observed = Object.fromEntries(routes.map(([name]) => [name, new Set()]));
@@ -203,7 +217,8 @@ export function projectRuntime(project, base, artifact, generated, upstreamCompi
     },
     verify() {
       if (generated) {
-        assert.ok(observed.packedModules.size, "The project did not load packed web modules.");
+        const packed = project === "utils" ? observed.packedUtilities : observed.packedModules;
+        assert.ok(packed.size, `The ${project} project did not load packed web modules.`);
         assert.equal(
           observed.sourceUtilities.size,
           0,
