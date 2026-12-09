@@ -1002,6 +1002,8 @@ const restore = useStableCallback(
         if (
           activeOwner &&
           activeOwner !== store &&
+          // A plain FloatingRootStore has no modal selector.
+          typeof (activeOwner as { selectors?: Record<string, unknown> }).selectors?.modal === "function" &&
           (activeOwner as { select(key: string): unknown }).select("modal") === true &&
           !nativeOverlayDescendantContains(activeOwner, (host) => {
             const descendant = getNativeFocusTarget(host);
