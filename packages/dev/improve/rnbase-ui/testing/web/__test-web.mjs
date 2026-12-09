@@ -240,6 +240,14 @@ if (!existsSync(reportFile)) {
   const vitestOutcome = existsSync(outcomeFile)
     ? JSON.parse(readFileSync(outcomeFile, "utf8"))
     : undefined;
+  if (vitestOutcome && reference && lane === "browser") {
+    // Upstream calls setPointerCapture with the synthetic pointer ids its tests
+    // fire. Firefox rejects an id no active pointer uses, so the unmodified
+    // baseline raises this from upstream source. The generated code guards it.
+    const baseline = "Unhandled Vitest error: Element.setPointerCapture: Invalid pointer id";
+    vitestOutcome.baselineErrors = vitestOutcome.errors.filter((error) => error === baseline);
+    vitestOutcome.errors = vitestOutcome.errors.filter((error) => error !== baseline);
+  }
   if (vitestOutcome) {
     infrastructureFailures.push(...vitestOutcome.errors);
     if (vitestOutcome.errors.length) process.exitCode ||= 1;
