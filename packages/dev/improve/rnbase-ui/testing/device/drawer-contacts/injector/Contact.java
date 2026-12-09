@@ -7,9 +7,9 @@ import java.lang.reflect.Method;
 /**
  * Injects one primary contact with exact sample times through Android's input pipeline.
  *
- * <p>Usage: Contact finger|mouse|stylus t,x,y [t,x,y ...] where t is milliseconds from the down
- * sample and x and y are screen pixels. The first sample is the down, the last the up, and every
- * sample between them is a move.
+ * <p>Usage: Contact finger|mouse|secondary-mouse|stylus t,x,y [t,x,y ...] where t is milliseconds
+ * from the down sample and x and y are screen pixels. The first sample is the down, the last the up,
+ * and every sample between them is a move.
  *
  * <p>{@code Contact hover t,x,y [t,x,y ...]} moves a mouse with no button held: every sample is a
  * hover move, so the pointer stays at the last position afterwards. A hover sample may end in
@@ -21,6 +21,7 @@ public final class Contact {
     int source;
     int tool;
     boolean hover = args[0].equals("hover");
+    boolean secondary = args[0].equals("secondary-mouse");
     switch (args[0]) {
       case "finger":
         source = InputDevice.SOURCE_TOUCHSCREEN;
@@ -28,6 +29,7 @@ public final class Contact {
         break;
       case "hover":
       case "mouse":
+      case "secondary-mouse":
         source = InputDevice.SOURCE_MOUSE;
         tool = MotionEvent.TOOL_TYPE_MOUSE;
         break;
@@ -59,9 +61,10 @@ public final class Contact {
               : button.equals("u") ? MotionEvent.ACTION_UP
               : hover ? MotionEvent.ACTION_HOVER_MOVE
               : down ? MotionEvent.ACTION_DOWN : up ? MotionEvent.ACTION_UP : MotionEvent.ACTION_MOVE;
+      int pressedButton = secondary ? MotionEvent.BUTTON_SECONDARY : MotionEvent.BUTTON_PRIMARY;
       int buttons =
           button.equals("d") || source == InputDevice.SOURCE_MOUSE && !up && !hover
-              ? MotionEvent.BUTTON_PRIMARY
+              ? pressedButton
               : 0;
       MotionEvent.PointerProperties properties = new MotionEvent.PointerProperties();
       properties.id = 0;

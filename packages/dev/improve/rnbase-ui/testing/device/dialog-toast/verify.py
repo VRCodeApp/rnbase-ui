@@ -339,6 +339,102 @@ def check(key, record):
         assert "popup" not in fresh["present"], fresh
         return
 
+    def expanded_at(after):
+        states = [e["expanded"] for e in record["events"] if e["type"] == "viewportExpanded" and e["n"] <= after]
+        assert states, record["events"]
+        return states[-1]
+
+    if key == "toast-secondary-swipe":
+        after_sec = mark(record, "after-secondary-drag")
+        assert "root" in after_sec["present"], after_sec
+        sec_swipes = [
+            e["swiping"] for e in record["events"] if e["type"] == "toastSwipe" and e["n"] <= after_sec["after"]
+        ]
+        assert True not in sec_swipes, sec_swipes
+        after_pri = mark(record, "after-primary-drag")
+        assert "root" not in after_pri["present"], after_pri
+        pri_swipes = [
+            e["swiping"] for e in record["events"] if e["type"] == "toastSwipe" and e["n"] > after_sec["after"]
+        ]
+        assert True in pri_swipes, pri_swipes
+        return
+
+    if key == "toast-hover-leave-focused":
+        after_hover = mark(record, "after-hover")
+        after_leave = mark(record, "after-leave")
+        after_blur = mark(record, "after-blur")
+        assert expanded_at(after_hover["after"]) is True and "root" in after_hover["focused"], after_hover
+        assert expanded_at(after_leave["after"]) is True and "root" in after_leave["focused"], after_leave
+        assert expanded_at(after_blur["after"]) is False, after_blur
+        return
+
+    if key == "toast-onfocus-redirect":
+        after_f6 = mark(record, "after-f6")
+        after_timeout = mark(record, "after-timeout")
+        assert any(e["type"] == "viewportOnFocus" for e in record["events"]), record["events"]
+        assert "origin" in after_f6["focused"], after_f6
+        assert expanded_at(after_f6["after"]) is False, after_f6
+        assert "root" in after_f6["present"], after_f6
+        assert "root" not in after_timeout["present"], after_timeout
+        return
+
+    if key == "toast-onfocus-closes-last":
+        after_f6 = mark(record, "after-f6")
+        second_added = mark(record, "second-added")
+        hovered_wait = mark(record, "after-hovered-wait")
+        unhover_wait = mark(record, "after-unhover-wait")
+        assert "root" not in after_f6["present"] and "origin" in after_f6["focused"], after_f6
+        assert "root" in second_added["present"] and expanded_at(second_added["after"]) is False, second_added
+        assert "root" in hovered_wait["present"] and expanded_at(hovered_wait["after"]) is True, hovered_wait
+        assert "root" not in unhover_wait["present"], unhover_wait
+        return
+
+    if key == "toast-tab-disabled-origin":
+        in_toast = mark(record, "in-toast")
+        tab_out = mark(record, "after-tab-out")
+        after_timeout = mark(record, "after-timeout")
+        assert "close" in in_toast["focused"] and expanded_at(in_toast["after"]) is True, in_toast
+        assert "other" in tab_out["focused"] and expanded_at(tab_out["after"]) is False, tab_out
+        assert "root" not in after_timeout["present"], after_timeout
+        return
+
+    if key == "toast-hover-window-regain":
+        hovered = mark(record, "hovered")
+        regain = mark(record, "after-regain-wait")
+        unhover = mark(record, "after-unhover")
+        assert "root" in hovered["present"] and expanded_at(hovered["after"]) is True, hovered
+        win = [
+            e["state"] for e in record["events"]
+            if e["type"] == "window" and hovered["after"] < e["n"] <= regain["after"]
+        ]
+        assert "blur" in win and "focus" in win, win
+        assert "root" in regain["present"] and expanded_at(regain["after"]) is True, regain
+        assert "root" not in unhover["present"], unhover
+        return
+
+    if key == "toast-escape-limited-next":
+        on_middle = mark(record, "on-middle")
+        after = mark(record, "after-escape")
+        assert "middle" in on_middle["focused"], on_middle
+        assert "middle" not in after["present"] and "newest" in after["focused"], after
+        return
+
+    if key == "toast-escape-onclose-closes":
+        on_middle = mark(record, "on-middle")
+        after = mark(record, "after-escape")
+        assert "middle" in on_middle["focused"], on_middle
+        assert "middle" not in after["present"] and "oldest" not in after["present"], after
+        assert "newest" in after["focused"], after
+        return
+
+    if key == "toast-escape-onclose-adds":
+        on_middle = mark(record, "on-middle")
+        after = mark(record, "after-escape")
+        assert "middle" in on_middle["focused"], on_middle
+        assert "middle" not in after["present"] and "added" in after["present"], after
+        assert "oldest" in after["focused"], after
+        return
+
     raise AssertionError(f"Unknown case {key}")
 
 

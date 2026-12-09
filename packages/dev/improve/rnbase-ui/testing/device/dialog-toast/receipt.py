@@ -107,6 +107,29 @@ FLOATING_CONTROLS = {
     ),
 }
 
+TOAST_EXTRA_CONTROLS = {
+    "allow-secondary-toast-swipe": (
+        "useToastSwipe.native.js treats secondary mouse buttons like primary",
+        ("toast-secondary-swipe",),
+    ),
+    "no-focus-expanded-on-leave": (
+        "ToastViewport.native.js clears focused state on pointer leave",
+        ("toast-hover-leave-focused",),
+    ),
+    "keep-toast-focused-on-exit": (
+        "ToastNativeParts.native.js keeps focused true when viewport keyboard focus leaves",
+        ("toast-onfocus-redirect", "toast-onfocus-closes-last", "toast-tab-disabled-origin"),
+    ),
+    "toast-regain-resumes-hovered": (
+        "ToastNativeLifecycle.native.js resumes timers on window focus regain even while hovered",
+        ("toast-hover-window-regain",),
+    ),
+    "no-toast-handoff": (
+        "ToastNativeParts.native.js hands no focus on when a focused toast closes",
+        ("toast-escape-limited-next", "toast-escape-onclose-closes", "toast-escape-onclose-adds"),
+    ),
+}
+
 
 def load(path):
     return json.loads(path.read_text())
@@ -187,7 +210,7 @@ def assemble(scratch, fingerprint, commit, main_name, mod_name, rec_prefix, cont
 def main():
     args = sys.argv[1:]
     mode = "default"
-    if args and args[0] in ("--toast-swipe", "--floating"):
+    if args and args[0] in ("--toast-swipe", "--floating", "--toast-extra"):
         mode = args[0]
         args = args[1:]
     scratch, fingerprint, commit = pathlib.Path(args[0]), args[1], args[2]
@@ -210,6 +233,16 @@ def main():
             "modules-dt-floating.json",
             "dt-flt",
             FLOATING_CONTROLS,
+        )
+    elif mode == "--toast-extra":
+        assemble(
+            scratch,
+            fingerprint,
+            commit,
+            "dt-toast-extra.json",
+            "modules-dt-toast-extra.json",
+            "dt-te",
+            TOAST_EXTRA_CONTROLS,
         )
     else:
         assemble(scratch, fingerprint, commit, "dt.json", "modules-dt.json", "dt", CONTROLS)

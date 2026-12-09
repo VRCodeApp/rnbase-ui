@@ -1,0 +1,2176 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "packageCommit": "01113baeb6ded00e0a8edecc891e9a656aa7e12f",
+  "environment": {
+    "android": {
+      "device": "Android API 36 emulator",
+      "fingerprint": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
+      "reactNative": "0.88.1",
+      "fabric": true,
+      "injectorSha256": "85f558a3f5137df6eb854095731fa1530be0526ad6e060cee8da40d2613aa2ec",
+      "fixtureSha256": "1670c2e0ac970d6f97e9976255d211328b5de31e29b0729c2b1c5b0f6e00a75e"
+    }
+  },
+  "android": {
+    "modules": {
+      "tarballs": {
+        "react": "543887aa092a8ab263e5d4b7fee022c93b514166691d62a5f699fdad9a90640e",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "servedModules": 558,
+      "toastModules": {
+        "@rnbase-ui/react/dist/native/@exports/toast/index.js": "4f4cc9de2571f7139505e96dfd64add8043b438da0c2158b91306a9bd7fa77fa",
+        "@rnbase-ui/react/dist/native/internals/useNativeAnchoredLayout.native.js": "1250aa9c2efb84204538812c05d03fa97fc08dacb2b35e2b5f2ef0a5760ad89e",
+        "@rnbase-ui/react/dist/native/toast/action/ToastAction.native.js": "d963d773f012a5b2752920c2fb37011cfb7265d7ba2a7a0148647dcd0a5d61aa",
+        "@rnbase-ui/react/dist/native/toast/action/ToastActionDataAttributes.js": "8c75cc187bc716f0e030e291986f1463c69df0a864569e96544fa2d754ccd511",
+        "@rnbase-ui/react/dist/native/toast/arrow/ToastArrow.js": "1069f5723cf60d4a2c1ea2b5dde36771c02d3848acd99400ae14ebcaba9e8a22",
+        "@rnbase-ui/react/dist/native/toast/arrow/ToastArrowDataAttributes.js": "8420a8a469ff85a847f3549070f61f2d07df087ba6cc7952dcc1d1c3a706e30c",
+        "@rnbase-ui/react/dist/native/toast/close/ToastClose.native.js": "ada1ff8fe396580efcb095b2be221205b25580df0d8d96bad57178baf230e5b8",
+        "@rnbase-ui/react/dist/native/toast/close/ToastCloseDataAttributes.js": "8c75cc187bc716f0e030e291986f1463c69df0a864569e96544fa2d754ccd511",
+        "@rnbase-ui/react/dist/native/toast/content/ToastContent.js": "7fc589263d06be30f25622774b63f3b273f73ae4a774b8c0108aae14679d4ecd",
+        "@rnbase-ui/react/dist/native/toast/content/ToastContentDataAttributes.js": "edeb47802f19022f499728946395a4d315259bc284712c3d268c65f049ddf849",
+        "@rnbase-ui/react/dist/native/toast/createToastManager.js": "3b29479ddb119dc9c60bc5501d3b1ba5c2389634eb5870c41a26258fed48b26d",
+        "@rnbase-ui/react/dist/native/toast/description/ToastDescription.js": "4305813fb28a09bf3f07a2b1713337d51a95e1b0a7849f431b6d9651764d0a3f",
+        "@rnbase-ui/react/dist/native/toast/description/ToastDescriptionDataAttributes.js": "8c75cc187bc716f0e030e291986f1463c69df0a864569e96544fa2d754ccd511",
+        "@rnbase-ui/react/dist/native/toast/index.js": "8b373ace978d737658ffb4e1e69c3cd52fca9eb023a8fb1942746c9aa54e0b0a",
+        "@rnbase-ui/react/dist/native/toast/index.parts.js": "d5cab8812db8d82b4cc3b6d9f43acc9a716662d158fae6530c9021f468967479",
+        "@rnbase-ui/react/dist/native/toast/portal/ToastPortal.native.js": "2ef562fc32f77e7391d06dca40274c5a0dbf6d98e9d6bc466560d24c50e80aa2",
+        "@rnbase-ui/react/dist/native/toast/positioner/ToastPositioner.native.js": "bfedf1d8a2d56fe90977541f57e3dfd206bb87df1fdbac15aaf46cdb4d7b4679",
+        "@rnbase-ui/react/dist/native/toast/positioner/ToastPositionerContext.js": "19263a1051f1652003e8941f2eb740962161111d9d3ed3d4af8778e70dd8b74f",
+        "@rnbase-ui/react/dist/native/toast/positioner/ToastPositionerCssVars.js": "1807138e10dd8e26c84dfc099f9fb5c0e485638b9d54f3ae35375cca434e7904",
+        "@rnbase-ui/react/dist/native/toast/positioner/ToastPositionerDataAttributes.js": "538809f05a5473e8b6acbeb7c5a9bf027487b6f050fcbbfc38edab127a0d6c19",
+        "@rnbase-ui/react/dist/native/toast/provider/ToastNativeLifecycle.native.js": "be6428e1ee02381bc029d6cc36e2843f98ab55f2b93050b4eea799fb5e10be32",
+        "@rnbase-ui/react/dist/native/toast/provider/ToastProvider.native.js": "f37f6bde831af6738391da8e34f36ed3157d802b02fe15346603b26db244d50e",
+        "@rnbase-ui/react/dist/native/toast/provider/ToastProviderContext.js": "5cf8bb3c004003191c65fc946d238f5f4344fa58155e01cb616a5d4f2d4e348c",
+        "@rnbase-ui/react/dist/native/toast/root/ToastRoot.native.js": "6d7a537c0863505b984662754684eacfc43b8bb7556efe7ca08059521519e64d",
+        "@rnbase-ui/react/dist/native/toast/root/ToastRootContext.js": "d829723fc224a9bf06c4c3002d9c65017102fdc576dbcf656cc0b14c500e3340",
+        "@rnbase-ui/react/dist/native/toast/root/ToastRootCssVars.js": "14494ea787cb89f506fd86038ea2475fa95ffc1e1ca576828c782efa819dc492",
+        "@rnbase-ui/react/dist/native/toast/root/ToastRootDataAttributes.js": "6c1359f4dc5da8965219f603289d2d7ba45c52d73d4b64a64375e88a1d73d569",
+        "@rnbase-ui/react/dist/native/toast/root/useToastSwipe.native.js": "feb70aaef7d09a71eed36c76399c9dae1bf8715d1b83d4c8bdeb3e1d8b22126f",
+        "@rnbase-ui/react/dist/native/toast/store.native.js": "2f4256d955212e9509a64a1236268429ba842f75af912ba1b23ceb0ecaf4fd7a",
+        "@rnbase-ui/react/dist/native/toast/title/ToastTitle.js": "4c43e3e2bbe9886dfb309f0a99c3b1f7005005eb740abd2ab8f1cfec285c222e",
+        "@rnbase-ui/react/dist/native/toast/title/ToastTitleDataAttributes.js": "8c75cc187bc716f0e030e291986f1463c69df0a864569e96544fa2d754ccd511",
+        "@rnbase-ui/react/dist/native/toast/useToastManager.native.js": "ae1ac584039448ed24d980cc3d2a04a874fd6bd4bdbae1a2597168f88b73b766",
+        "@rnbase-ui/react/dist/native/toast/utils/ToastNativeParts.native.js": "c1c881366d26f09aced29fbfb2f67ff1e2e2cca0738bef94971dfd286558a8bc",
+        "@rnbase-ui/react/dist/native/toast/utils/isRenderableNode.js": "dcce60f3e81834262ea5d32d5b1fce434e8cbbdbc41c835aa3e87840ea68e38a",
+        "@rnbase-ui/react/dist/native/toast/utils/resolvePromiseOptions.js": "1af6c6a3c094df7927880cd5588c57bc020b67da9a59d53a4d95284376dd17c9",
+        "@rnbase-ui/react/dist/native/toast/utils/useToastLabelPart.native.js": "d9403a8b69ed94722a6077ea32f34b6af414a3b154ac943268fc43c0ce889956",
+        "@rnbase-ui/react/dist/native/toast/viewport/ToastViewport.native.js": "b1702432e2e49d15fd4e3c75c793d32fb853aa6eaaa7e7a39d4c898e682db0e8",
+        "@rnbase-ui/react/dist/native/toast/viewport/ToastViewportCssVars.js": "40a8a7e4425f15546740f687404e584025010ec0a9d11b48096c89f1dc44f948",
+        "@rnbase-ui/react/dist/native/toast/viewport/ToastViewportDataAttributes.js": "3f355c1890134ec234e73f943001e769c69dbd1aa211030c737f67a79e964630",
+        "@rnbase-ui/react/dist/native/utils/popups/interactions/useDismiss.native.js": "d71eb813072d8c7643037066d74066f2ed2c2b6708c8447a4ba6ec58fa43cb04",
+        "@rnbase-ui/react/dist/native/utils/popups/portal/NativeOverlayLayer.native.js": "baaad3c1ce5e18874f006b4df05cca0a4023ffc4ed76f96afc7767eb35c669ee"
+      }
+    },
+    "cases": {
+      "toast-secondary-swipe": {
+        "upstream": "src/toast/root/ToastRoot.test.tsx:1245",
+        "scene": "toast-secondary-swipe",
+        "inputs": [
+          ["secondary-mouse drag up", "plain-target", 65],
+          ["mouse drag up", "plain-target", 65]
+        ],
+        "marks": {
+          "initial": {
+            "focused": [],
+            "present": [
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "ignore-target",
+              "plain-target",
+              "root",
+              "viewport"
+            ]
+          },
+          "after-secondary-drag": {
+            "focused": [],
+            "present": [
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "ignore-target",
+              "plain-target",
+              "root",
+              "viewport"
+            ]
+          },
+          "after-primary-drag": {
+            "focused": [],
+            "present": [
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "viewport"
+            ]
+          }
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "toastSwipe",
+            "swiping": false
+          },
+          {
+            "n": 3,
+            "type": "toastSwipe",
+            "swiping": false
+          },
+          {
+            "n": 4,
+            "type": "toastSwipe",
+            "swiping": false
+          },
+          {
+            "n": 5,
+            "type": "toastSwipe",
+            "swiping": false
+          },
+          {
+            "n": 6,
+            "type": "toastSwipe",
+            "swiping": false
+          },
+          {
+            "n": 7,
+            "type": "toastSwipe",
+            "swiping": true
+          },
+          {
+            "n": 8,
+            "type": "toastSwipe",
+            "swiping": true
+          },
+          {
+            "n": 9,
+            "type": "toastSwipe",
+            "swiping": true
+          },
+          {
+            "n": 10,
+            "type": "toastSwipe",
+            "swiping": false
+          }
+        ],
+        "passed": true
+      },
+      "toast-hover-leave-focused": {
+        "upstream": "src/toast/viewport/ToastViewport.test.tsx:641",
+        "scene": "toast-hover-leave-focused",
+        "inputs": [
+          ["key", "TAB x2 to add"],
+          ["keyboard key", "ENTER"],
+          ["keyboard key", "F6"],
+          ["key", "TAB"],
+          ["mouse hover", "root"],
+          ["mouse hover", "outside-spot"],
+          ["mouse", "outside"]
+        ],
+        "marks": {
+          "after-hover": {
+            "focused": ["root"],
+            "present": [
+              "add",
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "decoy",
+              "outside",
+              "outside-spot",
+              "root",
+              "viewport"
+            ]
+          },
+          "after-leave": {
+            "focused": ["root"],
+            "present": [
+              "add",
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "decoy",
+              "outside",
+              "outside-spot",
+              "root",
+              "viewport"
+            ]
+          },
+          "after-blur": {
+            "focused": [],
+            "present": [
+              "add",
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "decoy",
+              "outside",
+              "outside-spot",
+              "root",
+              "viewport"
+            ]
+          }
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "viewportExpanded",
+            "expanded": false
+          },
+          {
+            "n": 3,
+            "type": "focus",
+            "name": "decoy"
+          },
+          {
+            "n": 4,
+            "type": "blur",
+            "name": "decoy"
+          },
+          {
+            "n": 5,
+            "type": "focus",
+            "name": "add"
+          },
+          {
+            "n": 6,
+            "type": "blur",
+            "name": "add"
+          },
+          {
+            "n": 7,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 8,
+            "type": "viewportExpanded",
+            "expanded": true
+          },
+          {
+            "n": 9,
+            "type": "blur",
+            "name": "viewport"
+          },
+          {
+            "n": 10,
+            "type": "focus",
+            "name": "root"
+          },
+          {
+            "n": 11,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 12,
+            "type": "blur",
+            "name": "root"
+          },
+          {
+            "n": 13,
+            "type": "blur",
+            "name": "viewport"
+          },
+          {
+            "n": 14,
+            "type": "viewportExpanded",
+            "expanded": false
+          }
+        ],
+        "passed": true
+      },
+      "toast-onfocus-redirect": {
+        "upstream": "src/toast/viewport/ToastViewport.test.tsx:905",
+        "scene": "toast-onfocus-redirect",
+        "inputs": [
+          ["key", "TAB x2 to add"],
+          ["keyboard key", "ENTER"],
+          ["key", "TAB"],
+          ["keyboard key", "F6"]
+        ],
+        "marks": {
+          "after-f6": {
+            "focused": ["origin"],
+            "present": [
+              "add",
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "decoy",
+              "origin",
+              "root",
+              "viewport"
+            ]
+          },
+          "after-timeout": {
+            "focused": ["origin"],
+            "present": [
+              "add",
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "decoy",
+              "origin",
+              "viewport"
+            ]
+          }
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "viewportExpanded",
+            "expanded": false
+          },
+          {
+            "n": 3,
+            "type": "focus",
+            "name": "decoy"
+          },
+          {
+            "n": 4,
+            "type": "blur",
+            "name": "decoy"
+          },
+          {
+            "n": 5,
+            "type": "focus",
+            "name": "add"
+          },
+          {
+            "n": 6,
+            "type": "blur",
+            "name": "add"
+          },
+          {
+            "n": 7,
+            "type": "focus",
+            "name": "origin"
+          },
+          {
+            "n": 8,
+            "type": "blur",
+            "name": "origin"
+          },
+          {
+            "n": 9,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 10,
+            "type": "viewportOnFocus"
+          },
+          {
+            "n": 11,
+            "type": "viewportExpanded",
+            "expanded": true
+          },
+          {
+            "n": 12,
+            "type": "blur",
+            "name": "viewport"
+          },
+          {
+            "n": 13,
+            "type": "focus",
+            "name": "origin"
+          },
+          {
+            "n": 14,
+            "type": "viewportExpanded",
+            "expanded": false
+          },
+          {
+            "n": 15,
+            "type": "toastClosed",
+            "id": "t1"
+          }
+        ],
+        "passed": true
+      },
+      "toast-onfocus-closes-last": {
+        "upstream": "src/toast/viewport/ToastViewport.test.tsx:934",
+        "scene": "toast-onfocus-closes-last",
+        "inputs": [
+          ["key", "TAB x2 to origin"],
+          ["keyboard key", "F6"],
+          ["mouse", "add"],
+          ["mouse hover", "root"],
+          ["mouse hover", "outside-spot"]
+        ],
+        "marks": {
+          "after-f6": {
+            "focused": ["origin"],
+            "present": [
+              "add",
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "decoy",
+              "origin",
+              "outside-spot",
+              "viewport"
+            ]
+          },
+          "second-added": {
+            "focused": [],
+            "present": [
+              "add",
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "decoy",
+              "origin",
+              "outside-spot",
+              "root",
+              "viewport"
+            ]
+          },
+          "after-hovered-wait": {
+            "focused": [],
+            "present": [
+              "add",
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "decoy",
+              "origin",
+              "outside-spot",
+              "root",
+              "viewport"
+            ]
+          },
+          "after-unhover-wait": {
+            "focused": [],
+            "present": [
+              "add",
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "decoy",
+              "origin",
+              "outside-spot",
+              "viewport"
+            ]
+          }
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "viewportExpanded",
+            "expanded": false
+          },
+          {
+            "n": 3,
+            "type": "focus",
+            "name": "decoy"
+          },
+          {
+            "n": 4,
+            "type": "blur",
+            "name": "decoy"
+          },
+          {
+            "n": 5,
+            "type": "focus",
+            "name": "origin"
+          },
+          {
+            "n": 6,
+            "type": "blur",
+            "name": "origin"
+          },
+          {
+            "n": 7,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 8,
+            "type": "viewportOnFocusClose"
+          },
+          {
+            "n": 9,
+            "type": "toastClosed",
+            "id": "first"
+          },
+          {
+            "n": 10,
+            "type": "blur",
+            "name": "viewport"
+          },
+          {
+            "n": 11,
+            "type": "focus",
+            "name": "origin"
+          },
+          {
+            "n": 12,
+            "type": "blur",
+            "name": "origin"
+          },
+          {
+            "n": 13,
+            "type": "viewportExpanded",
+            "expanded": true
+          },
+          {
+            "n": 14,
+            "type": "viewportExpanded",
+            "expanded": false
+          },
+          {
+            "n": 15,
+            "type": "toastClosed",
+            "id": "second"
+          }
+        ],
+        "passed": true
+      },
+      "toast-tab-disabled-origin": {
+        "upstream": "src/toast/viewport/ToastViewport.test.tsx:1355",
+        "scene": "toast-tab-disabled-origin",
+        "inputs": [
+          ["key", "TAB x2 to add"],
+          ["keyboard key", "ENTER"],
+          ["key", "TAB"],
+          ["keyboard key", "F6"],
+          ["key", "TAB"],
+          ["key", "TAB"],
+          ["key", "TAB"]
+        ],
+        "marks": {
+          "in-toast": {
+            "focused": ["close"],
+            "present": [
+              "add",
+              "android:id/content",
+              "close",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "decoy",
+              "origin",
+              "other",
+              "root",
+              "viewport"
+            ]
+          },
+          "after-tab-out": {
+            "focused": ["other"],
+            "present": [
+              "add",
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "decoy",
+              "origin",
+              "other",
+              "viewport"
+            ]
+          },
+          "after-timeout": {
+            "focused": ["other"],
+            "present": [
+              "add",
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "decoy",
+              "origin",
+              "other",
+              "viewport"
+            ]
+          }
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "viewportExpanded",
+            "expanded": false
+          },
+          {
+            "n": 3,
+            "type": "focus",
+            "name": "decoy"
+          },
+          {
+            "n": 4,
+            "type": "blur",
+            "name": "decoy"
+          },
+          {
+            "n": 5,
+            "type": "focus",
+            "name": "add"
+          },
+          {
+            "n": 6,
+            "type": "blur",
+            "name": "add"
+          },
+          {
+            "n": 7,
+            "type": "focus",
+            "name": "origin"
+          },
+          {
+            "n": 8,
+            "type": "blur",
+            "name": "origin"
+          },
+          {
+            "n": 9,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 10,
+            "type": "viewportExpanded",
+            "expanded": true
+          },
+          {
+            "n": 11,
+            "type": "blur",
+            "name": "viewport"
+          },
+          {
+            "n": 12,
+            "type": "focus",
+            "name": "root"
+          },
+          {
+            "n": 13,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 14,
+            "type": "blur",
+            "name": "viewport"
+          },
+          {
+            "n": 15,
+            "type": "focus",
+            "name": "close"
+          },
+          {
+            "n": 16,
+            "type": "focus",
+            "name": "root"
+          },
+          {
+            "n": 17,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 18,
+            "type": "blur",
+            "name": "close"
+          },
+          {
+            "n": 19,
+            "type": "blur",
+            "name": "viewport"
+          },
+          {
+            "n": 20,
+            "type": "focus",
+            "name": "other"
+          },
+          {
+            "n": 21,
+            "type": "viewportExpanded",
+            "expanded": false
+          },
+          {
+            "n": 22,
+            "type": "toastClosed",
+            "id": "t1"
+          }
+        ],
+        "passed": true
+      },
+      "toast-hover-window-regain": {
+        "upstream": "src/toast/viewport/ToastViewport.test.tsx:1923",
+        "scene": "toast-hover-window-regain",
+        "inputs": [
+          ["mouse", "add"],
+          ["mouse hover", "root"],
+          ["shell", "expand notification shade"],
+          ["shell", "collapse notification shade"],
+          ["mouse hover", "outside-spot"]
+        ],
+        "marks": {
+          "hovered": {
+            "focused": [],
+            "present": [
+              "add",
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "outside-spot",
+              "root",
+              "viewport"
+            ]
+          },
+          "after-regain-wait": {
+            "focused": [],
+            "present": [
+              "add",
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "outside-spot",
+              "root",
+              "viewport"
+            ]
+          },
+          "after-unhover": {
+            "focused": [],
+            "present": [
+              "add",
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "outside-spot",
+              "viewport"
+            ]
+          }
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "viewportExpanded",
+            "expanded": false
+          },
+          {
+            "n": 3,
+            "type": "viewportExpanded",
+            "expanded": true
+          },
+          {
+            "n": 4,
+            "type": "window",
+            "state": "blur"
+          },
+          {
+            "n": 5,
+            "type": "window",
+            "state": "focus"
+          },
+          {
+            "n": 6,
+            "type": "viewportExpanded",
+            "expanded": false
+          },
+          {
+            "n": 7,
+            "type": "toastClosed",
+            "id": "t1"
+          }
+        ],
+        "passed": true
+      },
+      "toast-escape-limited-next": {
+        "upstream": "src/toast/viewport/ToastViewport.test.tsx:1975",
+        "scene": "toast-escape-limited-next",
+        "inputs": [
+          ["key", "TAB x1 to decoy"],
+          ["keyboard key", "F6"],
+          ["key", "TAB"],
+          ["key", "TAB"],
+          ["keyboard key", "ESCAPE"]
+        ],
+        "marks": {
+          "on-middle": {
+            "focused": ["middle"],
+            "present": [
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "decoy",
+              "middle",
+              "newest",
+              "viewport"
+            ]
+          },
+          "after-escape": {
+            "focused": ["newest"],
+            "present": [
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "decoy",
+              "newest",
+              "oldest",
+              "viewport"
+            ]
+          }
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "decoy"
+          },
+          {
+            "n": 3,
+            "type": "blur",
+            "name": "decoy"
+          },
+          {
+            "n": 4,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 5,
+            "type": "blur",
+            "name": "viewport"
+          },
+          {
+            "n": 6,
+            "type": "focus",
+            "name": "newest"
+          },
+          {
+            "n": 7,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 8,
+            "type": "blur",
+            "name": "newest"
+          },
+          {
+            "n": 9,
+            "type": "blur",
+            "name": "viewport"
+          },
+          {
+            "n": 10,
+            "type": "focus",
+            "name": "middle"
+          },
+          {
+            "n": 11,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 12,
+            "type": "focus",
+            "name": "newest"
+          },
+          {
+            "n": 13,
+            "type": "focus",
+            "name": "viewport"
+          }
+        ],
+        "passed": true
+      },
+      "toast-escape-onclose-closes": {
+        "upstream": "src/toast/viewport/ToastViewport.test.tsx:2017",
+        "scene": "toast-escape-onclose-closes",
+        "inputs": [
+          ["key", "TAB x1 to decoy"],
+          ["keyboard key", "F6"],
+          ["key", "TAB"],
+          ["key", "TAB"],
+          ["keyboard key", "ESCAPE"]
+        ],
+        "marks": {
+          "on-middle": {
+            "focused": ["middle"],
+            "present": [
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "decoy",
+              "middle",
+              "newest",
+              "oldest",
+              "viewport"
+            ]
+          },
+          "after-escape": {
+            "focused": ["newest"],
+            "present": [
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "decoy",
+              "newest",
+              "viewport"
+            ]
+          }
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "decoy"
+          },
+          {
+            "n": 3,
+            "type": "blur",
+            "name": "decoy"
+          },
+          {
+            "n": 4,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 5,
+            "type": "blur",
+            "name": "viewport"
+          },
+          {
+            "n": 6,
+            "type": "focus",
+            "name": "newest"
+          },
+          {
+            "n": 7,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 8,
+            "type": "blur",
+            "name": "newest"
+          },
+          {
+            "n": 9,
+            "type": "blur",
+            "name": "viewport"
+          },
+          {
+            "n": 10,
+            "type": "focus",
+            "name": "middle"
+          },
+          {
+            "n": 11,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 12,
+            "type": "focus",
+            "name": "newest"
+          },
+          {
+            "n": 13,
+            "type": "focus",
+            "name": "viewport"
+          }
+        ],
+        "passed": true
+      },
+      "toast-escape-onclose-adds": {
+        "upstream": "src/toast/viewport/ToastViewport.test.tsx:2063",
+        "scene": "toast-escape-onclose-adds",
+        "inputs": [
+          ["key", "TAB x1 to decoy"],
+          ["keyboard key", "F6"],
+          ["key", "TAB"],
+          ["key", "TAB"],
+          ["keyboard key", "ESCAPE"]
+        ],
+        "marks": {
+          "on-middle": {
+            "focused": ["middle"],
+            "present": [
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "decoy",
+              "middle",
+              "newest",
+              "oldest",
+              "viewport"
+            ]
+          },
+          "after-escape": {
+            "focused": ["oldest"],
+            "present": [
+              "added",
+              "android:id/content",
+              "com.rnbaseui.hoveraudit:id/action_bar_root",
+              "decoy",
+              "newest",
+              "oldest",
+              "viewport"
+            ]
+          }
+        },
+        "events": [
+          {
+            "n": 1,
+            "type": "ready",
+            "platform": "android",
+            "version": 36,
+            "fabric": true
+          },
+          {
+            "n": 2,
+            "type": "focus",
+            "name": "decoy"
+          },
+          {
+            "n": 3,
+            "type": "blur",
+            "name": "decoy"
+          },
+          {
+            "n": 4,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 5,
+            "type": "blur",
+            "name": "viewport"
+          },
+          {
+            "n": 6,
+            "type": "focus",
+            "name": "newest"
+          },
+          {
+            "n": 7,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 8,
+            "type": "blur",
+            "name": "newest"
+          },
+          {
+            "n": 9,
+            "type": "blur",
+            "name": "viewport"
+          },
+          {
+            "n": 10,
+            "type": "focus",
+            "name": "middle"
+          },
+          {
+            "n": 11,
+            "type": "focus",
+            "name": "viewport"
+          },
+          {
+            "n": 12,
+            "type": "focus",
+            "name": "oldest"
+          },
+          {
+            "n": 13,
+            "type": "focus",
+            "name": "viewport"
+          }
+        ],
+        "passed": true
+      }
+    }
+  },
+  "controls": {
+    "allow-secondary-toast-swipe": {
+      "change": "useToastSwipe.native.js treats secondary mouse buttons like primary",
+      "tarballs": {
+        "react": "34b49cfdc4f87f946108c4cef68f16a5987e89a52a09e8e2da940d46d912aa6e",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "toast-secondary-swipe": {
+          "upstream": "src/toast/root/ToastRoot.test.tsx:1245",
+          "scene": "toast-secondary-swipe",
+          "inputs": [
+            ["secondary-mouse drag up", "plain-target", 65],
+            ["missing", "plain-target"]
+          ],
+          "marks": {
+            "initial": {
+              "focused": [],
+              "present": [
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "ignore-target",
+                "plain-target",
+                "root",
+                "viewport"
+              ]
+            },
+            "after-secondary-drag": {
+              "focused": [],
+              "present": [
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "viewport"
+              ]
+            },
+            "after-primary-drag": {
+              "focused": [],
+              "present": [
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "viewport"
+              ]
+            }
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "toastSwipe",
+              "swiping": false
+            },
+            {
+              "n": 3,
+              "type": "toastSwipe",
+              "swiping": false
+            },
+            {
+              "n": 4,
+              "type": "toastSwipe",
+              "swiping": false
+            },
+            {
+              "n": 5,
+              "type": "toastSwipe",
+              "swiping": false
+            },
+            {
+              "n": 6,
+              "type": "toastSwipe",
+              "swiping": true
+            },
+            {
+              "n": 7,
+              "type": "toastSwipe",
+              "swiping": true
+            },
+            {
+              "n": 8,
+              "type": "toastSwipe",
+              "swiping": true
+            },
+            {
+              "n": 9,
+              "type": "toastSwipe",
+              "swiping": false
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-secondary-drag', 'after': 9, 'focusedInPopup': False, 'focused': [], 'focusedClasses': [], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'viewport']}"
+        }
+      }
+    },
+    "no-focus-expanded-on-leave": {
+      "change": "ToastViewport.native.js clears focused state on pointer leave",
+      "tarballs": {
+        "react": "d2ffffaf2fe642ab60dccea18739696670383445b514dd6b2ba5657c463dd227",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "toast-hover-leave-focused": {
+          "upstream": "src/toast/viewport/ToastViewport.test.tsx:641",
+          "scene": "toast-hover-leave-focused",
+          "inputs": [
+            ["key", "TAB x2 to add"],
+            ["keyboard key", "ENTER"],
+            ["keyboard key", "F6"],
+            ["key", "TAB"],
+            ["mouse hover", "root"],
+            ["mouse hover", "outside-spot"],
+            ["mouse", "outside"]
+          ],
+          "marks": {
+            "after-hover": {
+              "focused": ["root"],
+              "present": [
+                "add",
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "decoy",
+                "outside",
+                "outside-spot",
+                "root",
+                "viewport"
+              ]
+            },
+            "after-leave": {
+              "focused": ["root"],
+              "present": [
+                "add",
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "decoy",
+                "outside",
+                "outside-spot",
+                "root",
+                "viewport"
+              ]
+            },
+            "after-blur": {
+              "focused": [],
+              "present": [
+                "add",
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "decoy",
+                "outside",
+                "outside-spot",
+                "root",
+                "viewport"
+              ]
+            }
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "viewportExpanded",
+              "expanded": false
+            },
+            {
+              "n": 3,
+              "type": "focus",
+              "name": "decoy"
+            },
+            {
+              "n": 4,
+              "type": "blur",
+              "name": "decoy"
+            },
+            {
+              "n": 5,
+              "type": "focus",
+              "name": "add"
+            },
+            {
+              "n": 6,
+              "type": "blur",
+              "name": "add"
+            },
+            {
+              "n": 7,
+              "type": "focus",
+              "name": "viewport"
+            },
+            {
+              "n": 8,
+              "type": "viewportExpanded",
+              "expanded": true
+            },
+            {
+              "n": 9,
+              "type": "blur",
+              "name": "viewport"
+            },
+            {
+              "n": 10,
+              "type": "focus",
+              "name": "root"
+            },
+            {
+              "n": 11,
+              "type": "focus",
+              "name": "viewport"
+            },
+            {
+              "n": 12,
+              "type": "viewportExpanded",
+              "expanded": false
+            },
+            {
+              "n": 13,
+              "type": "blur",
+              "name": "root"
+            },
+            {
+              "n": 14,
+              "type": "blur",
+              "name": "viewport"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-leave', 'after': 12, 'focusedInPopup': False, 'focused': ['root'], 'focusedClasses': ['android.view.ViewGroup'], 'present': ['add', 'android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'decoy', 'outside', 'outside-spot', 'root', 'viewport']}"
+        }
+      }
+    },
+    "keep-toast-focused-on-exit": {
+      "change": "ToastNativeParts.native.js keeps focused true when viewport keyboard focus leaves",
+      "tarballs": {
+        "react": "1b7e6f4a315573b6ea0641cdb93f14ef3217149ccc5d2f93ed56c0ba239181be",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "toast-onfocus-redirect": {
+          "upstream": "src/toast/viewport/ToastViewport.test.tsx:905",
+          "scene": "toast-onfocus-redirect",
+          "inputs": [
+            ["key", "TAB x2 to add"],
+            ["keyboard key", "ENTER"],
+            ["key", "TAB"],
+            ["keyboard key", "F6"]
+          ],
+          "marks": {
+            "after-f6": {
+              "focused": ["origin"],
+              "present": [
+                "add",
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "decoy",
+                "origin",
+                "root",
+                "viewport"
+              ]
+            },
+            "after-timeout": {
+              "focused": ["origin"],
+              "present": [
+                "add",
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "decoy",
+                "origin",
+                "root",
+                "viewport"
+              ]
+            }
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "viewportExpanded",
+              "expanded": false
+            },
+            {
+              "n": 3,
+              "type": "focus",
+              "name": "decoy"
+            },
+            {
+              "n": 4,
+              "type": "blur",
+              "name": "decoy"
+            },
+            {
+              "n": 5,
+              "type": "focus",
+              "name": "add"
+            },
+            {
+              "n": 6,
+              "type": "blur",
+              "name": "add"
+            },
+            {
+              "n": 7,
+              "type": "focus",
+              "name": "origin"
+            },
+            {
+              "n": 8,
+              "type": "blur",
+              "name": "origin"
+            },
+            {
+              "n": 9,
+              "type": "focus",
+              "name": "viewport"
+            },
+            {
+              "n": 10,
+              "type": "viewportOnFocus"
+            },
+            {
+              "n": 11,
+              "type": "viewportExpanded",
+              "expanded": true
+            },
+            {
+              "n": 12,
+              "type": "blur",
+              "name": "viewport"
+            },
+            {
+              "n": 13,
+              "type": "focus",
+              "name": "origin"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-f6', 'after': 13, 'focusedInPopup': False, 'focused': ['origin'], 'focusedClasses': ['android.widget.Button'], 'present': ['add', 'android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'decoy', 'origin', 'root', 'viewport']}"
+        },
+        "toast-onfocus-closes-last": {
+          "upstream": "src/toast/viewport/ToastViewport.test.tsx:934",
+          "scene": "toast-onfocus-closes-last",
+          "inputs": [
+            ["key", "TAB x2 to origin"],
+            ["keyboard key", "F6"],
+            ["mouse", "add"],
+            ["mouse hover", "root"],
+            ["mouse hover", "outside-spot"]
+          ],
+          "marks": {
+            "after-f6": {
+              "focused": ["origin"],
+              "present": [
+                "add",
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "decoy",
+                "origin",
+                "outside-spot",
+                "viewport"
+              ]
+            },
+            "second-added": {
+              "focused": [],
+              "present": [
+                "add",
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "decoy",
+                "origin",
+                "outside-spot",
+                "root",
+                "viewport"
+              ]
+            },
+            "after-hovered-wait": {
+              "focused": [],
+              "present": [
+                "add",
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "decoy",
+                "origin",
+                "outside-spot",
+                "root",
+                "viewport"
+              ]
+            },
+            "after-unhover-wait": {
+              "focused": [],
+              "present": [
+                "add",
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "decoy",
+                "origin",
+                "outside-spot",
+                "root",
+                "viewport"
+              ]
+            }
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "viewportExpanded",
+              "expanded": false
+            },
+            {
+              "n": 3,
+              "type": "focus",
+              "name": "decoy"
+            },
+            {
+              "n": 4,
+              "type": "blur",
+              "name": "decoy"
+            },
+            {
+              "n": 5,
+              "type": "focus",
+              "name": "origin"
+            },
+            {
+              "n": 6,
+              "type": "blur",
+              "name": "origin"
+            },
+            {
+              "n": 7,
+              "type": "focus",
+              "name": "viewport"
+            },
+            {
+              "n": 8,
+              "type": "viewportOnFocusClose"
+            },
+            {
+              "n": 9,
+              "type": "toastClosed",
+              "id": "first"
+            },
+            {
+              "n": 10,
+              "type": "blur",
+              "name": "viewport"
+            },
+            {
+              "n": 11,
+              "type": "focus",
+              "name": "origin"
+            },
+            {
+              "n": 12,
+              "type": "viewportExpanded",
+              "expanded": true
+            },
+            {
+              "n": 13,
+              "type": "blur",
+              "name": "origin"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'second-added', 'after': 13, 'focusedInPopup': False, 'focused': [], 'focusedClasses': [], 'present': ['add', 'android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'decoy', 'origin', 'outside-spot', 'root', 'viewport']}"
+        },
+        "toast-tab-disabled-origin": {
+          "upstream": "src/toast/viewport/ToastViewport.test.tsx:1355",
+          "scene": "toast-tab-disabled-origin",
+          "inputs": [
+            ["key", "TAB x2 to add"],
+            ["keyboard key", "ENTER"],
+            ["key", "TAB"],
+            ["keyboard key", "F6"],
+            ["key", "TAB"],
+            ["key", "TAB"],
+            ["key", "TAB"]
+          ],
+          "marks": {
+            "in-toast": {
+              "focused": ["close"],
+              "present": [
+                "add",
+                "android:id/content",
+                "close",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "decoy",
+                "origin",
+                "other",
+                "root",
+                "viewport"
+              ]
+            },
+            "after-tab-out": {
+              "focused": ["other"],
+              "present": [
+                "add",
+                "android:id/content",
+                "close",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "decoy",
+                "origin",
+                "other",
+                "root",
+                "viewport"
+              ]
+            },
+            "after-timeout": {
+              "focused": ["other"],
+              "present": [
+                "add",
+                "android:id/content",
+                "close",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "decoy",
+                "origin",
+                "other",
+                "root",
+                "viewport"
+              ]
+            }
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "viewportExpanded",
+              "expanded": false
+            },
+            {
+              "n": 3,
+              "type": "focus",
+              "name": "decoy"
+            },
+            {
+              "n": 4,
+              "type": "blur",
+              "name": "decoy"
+            },
+            {
+              "n": 5,
+              "type": "focus",
+              "name": "add"
+            },
+            {
+              "n": 6,
+              "type": "blur",
+              "name": "add"
+            },
+            {
+              "n": 7,
+              "type": "focus",
+              "name": "origin"
+            },
+            {
+              "n": 8,
+              "type": "blur",
+              "name": "origin"
+            },
+            {
+              "n": 9,
+              "type": "focus",
+              "name": "viewport"
+            },
+            {
+              "n": 10,
+              "type": "viewportExpanded",
+              "expanded": true
+            },
+            {
+              "n": 11,
+              "type": "blur",
+              "name": "viewport"
+            },
+            {
+              "n": 12,
+              "type": "focus",
+              "name": "root"
+            },
+            {
+              "n": 13,
+              "type": "focus",
+              "name": "viewport"
+            },
+            {
+              "n": 14,
+              "type": "blur",
+              "name": "viewport"
+            },
+            {
+              "n": 15,
+              "type": "focus",
+              "name": "close"
+            },
+            {
+              "n": 16,
+              "type": "focus",
+              "name": "root"
+            },
+            {
+              "n": 17,
+              "type": "focus",
+              "name": "viewport"
+            },
+            {
+              "n": 18,
+              "type": "blur",
+              "name": "close"
+            },
+            {
+              "n": 19,
+              "type": "blur",
+              "name": "viewport"
+            },
+            {
+              "n": 20,
+              "type": "focus",
+              "name": "other"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-tab-out', 'after': 20, 'focusedInPopup': False, 'focused': ['other'], 'focusedClasses': ['android.widget.Button'], 'present': ['add', 'android:id/content', 'close', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'decoy', 'origin', 'other', 'root', 'viewport']}"
+        }
+      }
+    },
+    "toast-regain-resumes-hovered": {
+      "change": "ToastNativeLifecycle.native.js resumes timers on window focus regain even while hovered",
+      "tarballs": {
+        "react": "ab94f8a3bc979407f0242368184ccf30e5b97479d7170cc775276bf90337a1f5",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "toast-hover-window-regain": {
+          "upstream": "src/toast/viewport/ToastViewport.test.tsx:1923",
+          "scene": "toast-hover-window-regain",
+          "inputs": [
+            ["mouse", "add"],
+            ["mouse hover", "root"],
+            ["shell", "expand notification shade"],
+            ["shell", "collapse notification shade"],
+            ["mouse hover", "outside-spot"]
+          ],
+          "marks": {
+            "hovered": {
+              "focused": [],
+              "present": [
+                "add",
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "outside-spot",
+                "root",
+                "viewport"
+              ]
+            },
+            "after-regain-wait": {
+              "focused": [],
+              "present": [
+                "add",
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "outside-spot",
+                "viewport"
+              ]
+            },
+            "after-unhover": {
+              "focused": [],
+              "present": [
+                "add",
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "outside-spot",
+                "viewport"
+              ]
+            }
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "viewportExpanded",
+              "expanded": false
+            },
+            {
+              "n": 3,
+              "type": "viewportExpanded",
+              "expanded": true
+            },
+            {
+              "n": 4,
+              "type": "window",
+              "state": "blur"
+            },
+            {
+              "n": 5,
+              "type": "window",
+              "state": "focus"
+            },
+            {
+              "n": 6,
+              "type": "toastClosed",
+              "id": "t1"
+            },
+            {
+              "n": 7,
+              "type": "viewportExpanded",
+              "expanded": false
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-regain-wait', 'after': 7, 'focusedInPopup': False, 'focused': [], 'focusedClasses': [], 'present': ['add', 'android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'outside-spot', 'viewport']}"
+        }
+      }
+    },
+    "no-toast-handoff": {
+      "change": "ToastNativeParts.native.js hands no focus on when a focused toast closes",
+      "tarballs": {
+        "react": "ff166d93216399942664320301ca0da2891ea0bb23c949b49bfa0a75628eaa62",
+        "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+      },
+      "cases": {
+        "toast-escape-limited-next": {
+          "upstream": "src/toast/viewport/ToastViewport.test.tsx:1975",
+          "scene": "toast-escape-limited-next",
+          "inputs": [
+            ["key", "TAB x1 to decoy"],
+            ["keyboard key", "F6"],
+            ["key", "TAB"],
+            ["key", "TAB"],
+            ["keyboard key", "ESCAPE"]
+          ],
+          "marks": {
+            "on-middle": {
+              "focused": ["middle"],
+              "present": [
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "decoy",
+                "middle",
+                "newest",
+                "viewport"
+              ]
+            },
+            "after-escape": {
+              "focused": ["decoy"],
+              "present": [
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "decoy",
+                "newest",
+                "oldest",
+                "viewport"
+              ]
+            }
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "decoy"
+            },
+            {
+              "n": 3,
+              "type": "blur",
+              "name": "decoy"
+            },
+            {
+              "n": 4,
+              "type": "focus",
+              "name": "viewport"
+            },
+            {
+              "n": 5,
+              "type": "blur",
+              "name": "viewport"
+            },
+            {
+              "n": 6,
+              "type": "focus",
+              "name": "newest"
+            },
+            {
+              "n": 7,
+              "type": "focus",
+              "name": "viewport"
+            },
+            {
+              "n": 8,
+              "type": "blur",
+              "name": "newest"
+            },
+            {
+              "n": 9,
+              "type": "blur",
+              "name": "viewport"
+            },
+            {
+              "n": 10,
+              "type": "focus",
+              "name": "middle"
+            },
+            {
+              "n": 11,
+              "type": "focus",
+              "name": "viewport"
+            },
+            {
+              "n": 12,
+              "type": "focus",
+              "name": "decoy"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-escape', 'after': 12, 'focusedInPopup': False, 'focused': ['decoy'], 'focusedClasses': ['android.widget.Button'], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'decoy', 'newest', 'oldest', 'viewport']}"
+        },
+        "toast-escape-onclose-closes": {
+          "upstream": "src/toast/viewport/ToastViewport.test.tsx:2017",
+          "scene": "toast-escape-onclose-closes",
+          "inputs": [
+            ["key", "TAB x1 to decoy"],
+            ["keyboard key", "F6"],
+            ["key", "TAB"],
+            ["key", "TAB"],
+            ["keyboard key", "ESCAPE"]
+          ],
+          "marks": {
+            "on-middle": {
+              "focused": ["middle"],
+              "present": [
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "decoy",
+                "middle",
+                "newest",
+                "oldest",
+                "viewport"
+              ]
+            },
+            "after-escape": {
+              "focused": ["decoy"],
+              "present": [
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "decoy",
+                "newest",
+                "viewport"
+              ]
+            }
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "decoy"
+            },
+            {
+              "n": 3,
+              "type": "blur",
+              "name": "decoy"
+            },
+            {
+              "n": 4,
+              "type": "focus",
+              "name": "viewport"
+            },
+            {
+              "n": 5,
+              "type": "blur",
+              "name": "viewport"
+            },
+            {
+              "n": 6,
+              "type": "focus",
+              "name": "newest"
+            },
+            {
+              "n": 7,
+              "type": "focus",
+              "name": "viewport"
+            },
+            {
+              "n": 8,
+              "type": "blur",
+              "name": "newest"
+            },
+            {
+              "n": 9,
+              "type": "blur",
+              "name": "viewport"
+            },
+            {
+              "n": 10,
+              "type": "focus",
+              "name": "middle"
+            },
+            {
+              "n": 11,
+              "type": "focus",
+              "name": "viewport"
+            },
+            {
+              "n": 12,
+              "type": "focus",
+              "name": "decoy"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-escape', 'after': 12, 'focusedInPopup': False, 'focused': ['decoy'], 'focusedClasses': ['android.widget.Button'], 'present': ['android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'decoy', 'newest', 'viewport']}"
+        },
+        "toast-escape-onclose-adds": {
+          "upstream": "src/toast/viewport/ToastViewport.test.tsx:2063",
+          "scene": "toast-escape-onclose-adds",
+          "inputs": [
+            ["key", "TAB x1 to decoy"],
+            ["keyboard key", "F6"],
+            ["key", "TAB"],
+            ["key", "TAB"],
+            ["keyboard key", "ESCAPE"]
+          ],
+          "marks": {
+            "on-middle": {
+              "focused": ["middle"],
+              "present": [
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "decoy",
+                "middle",
+                "newest",
+                "oldest",
+                "viewport"
+              ]
+            },
+            "after-escape": {
+              "focused": ["decoy"],
+              "present": [
+                "added",
+                "android:id/content",
+                "com.rnbaseui.hoveraudit:id/action_bar_root",
+                "decoy",
+                "newest",
+                "oldest",
+                "viewport"
+              ]
+            }
+          },
+          "events": [
+            {
+              "n": 1,
+              "type": "ready",
+              "platform": "android",
+              "version": 36,
+              "fabric": true
+            },
+            {
+              "n": 2,
+              "type": "focus",
+              "name": "decoy"
+            },
+            {
+              "n": 3,
+              "type": "blur",
+              "name": "decoy"
+            },
+            {
+              "n": 4,
+              "type": "focus",
+              "name": "viewport"
+            },
+            {
+              "n": 5,
+              "type": "blur",
+              "name": "viewport"
+            },
+            {
+              "n": 6,
+              "type": "focus",
+              "name": "newest"
+            },
+            {
+              "n": 7,
+              "type": "focus",
+              "name": "viewport"
+            },
+            {
+              "n": 8,
+              "type": "blur",
+              "name": "newest"
+            },
+            {
+              "n": 9,
+              "type": "blur",
+              "name": "viewport"
+            },
+            {
+              "n": 10,
+              "type": "focus",
+              "name": "middle"
+            },
+            {
+              "n": 11,
+              "type": "focus",
+              "name": "viewport"
+            },
+            {
+              "n": 12,
+              "type": "focus",
+              "name": "decoy"
+            }
+          ],
+          "passed": false,
+          "failure": "{'name': 'after-escape', 'after': 12, 'focusedInPopup': False, 'focused': ['decoy'], 'focusedClasses': ['android.widget.Button'], 'present': ['added', 'android:id/content', 'com.rnbaseui.hoveraudit:id/action_bar_root', 'decoy', 'newest', 'oldest', 'viewport']}"
+        }
+      }
+    }
+  }
+}

@@ -860,7 +860,7 @@ function ToastOnCloseInner() {
   );
 }
 
-/** ToastRoot.test.tsx:1454 (does not start mouse swiping from data-base-ui-swipe-ignore). */
+/** ToastRoot.test.tsx:1454 (does not start mouse swiping from data-base-ui-swipe-ignore) & 1245 (secondary button). */
 function ToastSwipeIgnore() {
   const [manager] = React.useState(() => Toast.createToastManager());
   React.useEffect(() => {
@@ -1218,6 +1218,346 @@ function FloatingUseHover374() {
   );
 }
 
+function ExpandedViewport({ children, onFocus, testID = "viewport" }) {
+  const lastExpanded = React.useRef(null);
+  const focusProps = focusLog(testID);
+  return (
+    <Toast.Viewport
+      testID={testID}
+      style={(state) => {
+        if (state.expanded !== lastExpanded.current) {
+          lastExpanded.current = state.expanded;
+          log("viewportExpanded", { expanded: state.expanded });
+        }
+        return styles.viewport;
+      }}
+      {...focusProps}
+      onFocus={(event) => {
+        focusProps.onFocus(event);
+        onFocus?.(event);
+      }}
+    >
+      {children}
+    </Toast.Viewport>
+  );
+}
+
+/** ToastViewport.test.tsx:641 (keeps expanded on mouseleave when focus-visible is inside). */
+function ToastHoverLeaveFocused() {
+  const [manager] = React.useState(() => Toast.createToastManager());
+  return (
+    <Toast.Provider toastManager={manager} timeout={0}>
+      <ToastHoverLeaveFocusedInner />
+    </Toast.Provider>
+  );
+}
+function ToastHoverLeaveFocusedInner() {
+  const { add, toasts } = Toast.useToastManager();
+  return (
+    <View style={styles.column}>
+      <Button testID="decoy" style={styles.item} {...focusLog("decoy")}>
+        <Text>decoy</Text>
+      </Button>
+      <Button
+        testID="add"
+        style={styles.item}
+        onPress={() => add({ id: "t1", title: "Toast 1", timeout: 0 })}
+        {...focusLog("add")}
+      >
+        <Text>add</Text>
+      </Button>
+      <Button testID="outside" style={styles.item} {...focusLog("outside")}>
+        <Text>outside</Text>
+      </Button>
+      <ExpandedViewport>
+        {toasts.map((toastItem) => (
+          <Toast.Root key={toastItem.id} toast={toastItem} testID="root" style={styles.toast} {...focusLog("root")}>
+            <Toast.Title />
+          </Toast.Root>
+        ))}
+      </ExpandedViewport>
+      <View
+        testID="outside-spot"
+        collapsable={false}
+        style={{ height: 48, marginTop: 140, backgroundColor: "#dfe5ec" }}
+      />
+    </View>
+  );
+}
+
+/** ToastViewport.test.tsx:905 (runs timers when onFocus redirects focus outside the viewport). */
+function ToastOnFocusRedirect() {
+  const [manager] = React.useState(() => Toast.createToastManager());
+  const originRef = React.useRef(null);
+  return (
+    <Toast.Provider toastManager={manager} timeout={5000}>
+      <ToastOnFocusRedirectInner originRef={originRef} />
+    </Toast.Provider>
+  );
+}
+function ToastOnFocusRedirectInner({ originRef }) {
+  const { add, toasts } = Toast.useToastManager();
+  return (
+    <View style={styles.column}>
+      <Button testID="decoy" style={styles.item} {...focusLog("decoy")}>
+        <Text>decoy</Text>
+      </Button>
+      <Button
+        testID="add"
+        style={styles.item}
+        onPress={() =>
+          add({
+            id: "t1",
+            title: "Redirect toast",
+            timeout: 5000,
+            onClose: () => log("toastClosed", { id: "t1" }),
+          })
+        }
+        {...focusLog("add")}
+      >
+        <Text>add</Text>
+      </Button>
+      <Button ref={originRef} testID="origin" style={styles.item} {...focusLog("origin")}>
+        <Text>origin</Text>
+      </Button>
+      <ExpandedViewport
+        onFocus={() => {
+          log("viewportOnFocus");
+          originRef.current?.focus();
+        }}
+      >
+        {toasts.map((toastItem) => (
+          <Toast.Root key={toastItem.id} toast={toastItem} testID="root" style={styles.toast} {...focusLog("root")}>
+            <Toast.Title />
+          </Toast.Root>
+        ))}
+      </ExpandedViewport>
+    </View>
+  );
+}
+
+/** ToastViewport.test.tsx:934 (runs new toast timers after onFocus closes the last toast). */
+function ToastOnFocusClosesLast() {
+  const [manager] = React.useState(() => Toast.createToastManager());
+  React.useEffect(() => {
+    manager.add({
+      id: "first",
+      title: "First",
+      timeout: 0,
+      onClose: () => log("toastClosed", { id: "first" }),
+    });
+  }, [manager]);
+  return (
+    <Toast.Provider toastManager={manager} timeout={8000}>
+      <ToastOnFocusClosesLastInner manager={manager} />
+    </Toast.Provider>
+  );
+}
+function ToastOnFocusClosesLastInner({ manager }) {
+  const { add, toasts } = Toast.useToastManager();
+  return (
+    <View style={styles.column}>
+      <Button testID="decoy" style={styles.item} {...focusLog("decoy")}>
+        <Text>decoy</Text>
+      </Button>
+      <Button testID="origin" style={styles.item} {...focusLog("origin")}>
+        <Text>origin</Text>
+      </Button>
+      <Button
+        testID="add"
+        style={styles.item}
+        onPress={() =>
+          add({
+            id: "second",
+            title: "Second",
+            timeout: 8000,
+            onClose: () => log("toastClosed", { id: "second" }),
+          })
+        }
+        {...focusLog("add")}
+      >
+        <Text>add</Text>
+      </Button>
+      <ExpandedViewport
+        onFocus={() => {
+          log("viewportOnFocusClose");
+          manager.close();
+        }}
+      >
+        {toasts.map((toastItem) => (
+          <Toast.Root key={toastItem.id} toast={toastItem} testID="root" style={styles.toast} {...focusLog("root")}>
+            <Toast.Title />
+          </Toast.Root>
+        ))}
+      </ExpandedViewport>
+      <View
+        testID="outside-spot"
+        collapsable={false}
+        style={{ height: 48, marginTop: 140, backgroundColor: "#dfe5ec" }}
+      />
+    </View>
+  );
+}
+
+/** ToastViewport.test.tsx:1355 (resumes timers after tabbing past the last toast when the F6 origin was disabled). */
+function ToastTabDisabledOrigin() {
+  const [manager] = React.useState(() => Toast.createToastManager());
+  return (
+    <Toast.Provider toastManager={manager} timeout={3000}>
+      <ToastTabDisabledOriginInner />
+    </Toast.Provider>
+  );
+}
+function ToastTabDisabledOriginInner() {
+  const { add, toasts } = Toast.useToastManager();
+  const [originDisabled, setOriginDisabled] = React.useState(false);
+  return (
+    <View style={styles.column}>
+      <Button testID="decoy" style={styles.item} {...focusLog("decoy")}>
+        <Text>decoy</Text>
+      </Button>
+      <Button
+        testID="add"
+        style={styles.item}
+        onPress={() =>
+          add({
+            id: "t1",
+            title: "Disabled origin toast",
+            timeout: 3000,
+            onClose: () => log("toastClosed", { id: "t1" }),
+          })
+        }
+        {...focusLog("add")}
+      >
+        <Text>add</Text>
+      </Button>
+      <Button
+        testID="origin"
+        disabled={originDisabled}
+        focusable={!originDisabled}
+        style={styles.item}
+        {...focusLog("origin")}
+      >
+        <Text>origin</Text>
+      </Button>
+      <ExpandedViewport>
+        {toasts.map((toastItem) => (
+          <Toast.Root
+            key={toastItem.id}
+            toast={toastItem}
+            testID="root"
+            style={styles.toast}
+            onFocus={() => {
+              log("focus", { name: "root" });
+              setOriginDisabled(true);
+            }}
+          >
+            <Toast.Title />
+            <Toast.Close testID="close" style={styles.item} {...focusLog("close")}>
+              <Text>close</Text>
+            </Toast.Close>
+          </Toast.Root>
+        ))}
+      </ExpandedViewport>
+      <Button testID="other" style={styles.item} {...focusLog("other")}>
+        <Text>other</Text>
+      </Button>
+    </View>
+  );
+}
+
+/** ToastViewport.test.tsx:1923 (keeps timers paused when window regains focus while hovered). */
+function ToastHoverWindowRegain() {
+  const [manager] = React.useState(() => Toast.createToastManager());
+  return (
+    <Toast.Provider toastManager={manager} timeout={5000}>
+      <ToastHoverWindowRegainInner />
+    </Toast.Provider>
+  );
+}
+function ToastHoverWindowRegainInner() {
+  const { add, toasts } = Toast.useToastManager();
+  return (
+    <View style={styles.column}>
+      <Button
+        testID="add"
+        style={styles.item}
+        onPress={() =>
+          add({
+            id: "t1",
+            title: "Hovered toast",
+            timeout: 5000,
+            onClose: () => log("toastClosed", { id: "t1" }),
+          })
+        }
+        {...focusLog("add")}
+      >
+        <Text>add</Text>
+      </Button>
+      <ExpandedViewport>
+        {toasts.map((toastItem) => (
+          <Toast.Root key={toastItem.id} toast={toastItem} testID="root" style={styles.toast} {...focusLog("root")}>
+            <Toast.Title />
+          </Toast.Root>
+        ))}
+      </ExpandedViewport>
+      <View
+        testID="outside-spot"
+        collapsable={false}
+        style={{ height: 48, marginTop: 140, backgroundColor: "#dfe5ec" }}
+      />
+    </View>
+  );
+}
+
+/** ToastViewport.test.tsx:1975, 2017, 2063 (Escape handoff across limited / onClose stacks). */
+function ToastEscapeStack({ mode }) {
+  const [manager] = React.useState(() => Toast.createToastManager());
+  React.useEffect(() => {
+    manager.add({ id: "oldest", title: "oldest", timeout: 0 });
+    manager.add({
+      id: "middle",
+      title: "middle",
+      timeout: 0,
+      onClose:
+        mode === "close-oldest"
+          ? () => manager.close("oldest")
+          : mode === "add-replacement"
+            ? () => manager.add({ id: "added", title: "added", timeout: 0 })
+            : undefined,
+    });
+    manager.add({ id: "newest", title: "newest", timeout: 0 });
+  }, [manager, mode]);
+  return (
+    <Toast.Provider toastManager={manager} limit={mode === "limited" ? 2 : 3} timeout={0}>
+      <ToastEscapeStackInner />
+    </Toast.Provider>
+  );
+}
+function ToastEscapeStackInner() {
+  const { toasts } = Toast.useToastManager();
+  return (
+    <View style={styles.column}>
+      <Button testID="decoy" style={styles.item} {...focusLog("decoy")}>
+        <Text>decoy</Text>
+      </Button>
+      <Toast.Viewport testID="viewport" style={styles.viewport} {...focusLog("viewport")}>
+        {toasts.map((toastItem) => (
+          <Toast.Root
+            key={toastItem.id}
+            toast={toastItem}
+            testID={toastItem.id}
+            style={styles.toast}
+            {...focusLog(toastItem.id)}
+          >
+            <Toast.Title />
+          </Toast.Root>
+        ))}
+      </Toast.Viewport>
+    </View>
+  );
+}
+
 /** useDismiss.test.tsx:279 (does not dismiss a reopened popup when old touch moves and ends). */
 function FloatingUseDismiss279() {
   const [open, setOpen] = React.useState(true);
@@ -1316,7 +1656,24 @@ function renderScene(name) {
     case "toast-f6-nowhere":
       return <ToastF6Nowhere />;
     case "toast-swipe-ignore":
+    case "toast-secondary-swipe":
       return <ToastSwipeIgnore />;
+    case "toast-hover-leave-focused":
+      return <ToastHoverLeaveFocused />;
+    case "toast-onfocus-redirect":
+      return <ToastOnFocusRedirect />;
+    case "toast-onfocus-closes-last":
+      return <ToastOnFocusClosesLast />;
+    case "toast-tab-disabled-origin":
+      return <ToastTabDisabledOrigin />;
+    case "toast-hover-window-regain":
+      return <ToastHoverWindowRegain />;
+    case "toast-escape-limited-next":
+      return <ToastEscapeStack mode="limited" />;
+    case "toast-escape-onclose-closes":
+      return <ToastEscapeStack mode="close-oldest" />;
+    case "toast-escape-onclose-adds":
+      return <ToastEscapeStack mode="add-replacement" />;
     case "floating-nav":
       return <FloatingNav restDelay={arg ? Number(arg) : 0} />;
     case "floating-restore-removed":

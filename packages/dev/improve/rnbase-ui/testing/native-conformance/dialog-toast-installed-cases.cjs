@@ -99,4 +99,27 @@ installedDialogToastRows.push(
   })),
 );
 
+installedDialogToastRows.push(
+  ...[
+    [toastRoot, 1245, ["toast-secondary-swipe"]],
+    [viewport, 641, ["toast-hover-leave-focused"]],
+    [viewport, 905, ["toast-onfocus-redirect"]],
+    [viewport, 934, ["toast-onfocus-closes-last"]],
+    [viewport, 1355, ["toast-tab-disabled-origin"]],
+    [viewport, 1923, ["toast-hover-window-regain"]],
+    [viewport, 1975, ["toast-escape-limited-next"]],
+    [viewport, 2017, ["toast-escape-onclose-closes"]],
+    [viewport, 2063, ["toast-escape-onclose-adds"]],
+  ].map(([file, line, scenes]) => ({
+    file,
+    line,
+    platformEvidence: {
+      platform: "androidFabric",
+      status: "passed",
+      receipt: "../device/dialog-toast/toast-extra.json",
+      scenes,
+    },
+  })),
+);
+
 module.exports = { installedDialogToastRows };

@@ -23,6 +23,7 @@ USE_FOCUS = NATIVE + "utils/popups/interactions/useFocus.native.js"
 TOOLTIP_TRIGGER = NATIVE + "tooltip/trigger/TooltipTrigger.native.js"
 TOAST_LIFECYCLE = NATIVE + "toast/provider/ToastNativeLifecycle.native.js"
 TOAST_ROOT = NATIVE + "toast/root/ToastRoot.native.js"
+TOAST_SWIPE = NATIVE + "toast/root/useToastSwipe.native.js"
 HARDWARE_SCOPE = NATIVE + "internals/NativeHardwareKeyScope.native.js"
 LEAKED_FALLBACK = (
     "const fallback = (preferPreviousFocus.current",
@@ -264,6 +265,28 @@ CONTROLS = {
                 "getNativeDismissalLayer()) {\n                dismissAfterPress(getNativeDismissalLayer(), start.triggerId, nativeEvent, insideStore);",
             ),
         ],
+    ),
+    "allow-secondary-toast-swipe": (
+        TOAST_SWIPE,
+        [("const point = primary && !skip ? { x: clientX, y: clientY } : null;", "const point = !skip ? { x: clientX, y: clientY } : null;")],
+    ),
+    "no-focus-expanded-on-leave": (
+        TOAST_VIEWPORT,
+        [("hover.current = false;\n        updateHovering();", 'hover.current = false;\n        store.set("focused", false);\n        updateHovering();')],
+    ),
+    "keep-toast-focused-on-exit": (
+        TOAST_PARTS,
+        [(
+            'const focused = tag !== 0 && store.state.toasts.some((toast) => toast.transitionStatus !== "ending");',
+            'const focused = tag !== 0 || store.state.focused || !store.state.toasts.some((toast) => toast.transitionStatus !== "ending");',
+        )],
+    ),
+    "toast-regain-resumes-hovered": (
+        TOAST_LIFECYCLE,
+        [(
+            'else if (!store.select("expandedOrOutOfFocus")) {\n                store.resumeTimers();',
+            "else {\n                store.resumeTimers();",
+        )],
     ),
 }
 
