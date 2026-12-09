@@ -104,4 +104,24 @@ const installedRows = [...keyboardAndPointer, ...autofill, ...comboboxRows, ...n
 );
 installedRows.push(...comboboxScrollLockRows);
 
-module.exports = { installedRows };
+// Rows an earlier replay left partial and these scenes now close, each with a failing control.
+const installedPartialRows = [
+  ["number-field/root/NumberFieldRoot.test.tsx", 1474, "wheel-1474", "number-otp-input-android"],
+  [
+    "navigation-menu/root/NavigationMenuRoot.test.tsx",
+    2474,
+    "tab-2474",
+    "navigation-menu-rows-android",
+  ],
+].map(([file, line, scene, replay]) => ({
+  file: `src/${file}`,
+  line,
+  platformEvidence: {
+    platform: "android-fabric-api-36",
+    status: "passed",
+    receipt: `../device/${replay}/observations.json`,
+    scene,
+  },
+}));
+
+module.exports = { installedRows, installedPartialRows };
