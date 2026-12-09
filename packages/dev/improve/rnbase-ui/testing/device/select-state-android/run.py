@@ -111,9 +111,10 @@ class Replay(keys.Replay):
         visible = [n for n in names
                    if before[n][1] + before[n][3] > popup[1] + .5 and before[n][1] < popup[1] + popup[3] - .5]
         require(len(visible) >= 3, f"Visible items {visible}")
-        require(abs(rect["height"] - popup[3] * scale) < 3, f"The popup is clipped: {rect} {popup}")
-        # Upstream keeps 10 points from the window edge, here below the 24 point status bar.
+        # Upstream keeps 10 points from the window edge, here below the 24 point status bar. Checked first:
+        # without the margin the popup also loses height under the bar, which would fail the next check instead.
         require(popup[1] >= self.status_bar_pixels() / scale + 10 - .5, f"The popup is under the margin: {popup}")
+        require(abs(rect["height"] - popup[3] * scale) < 3, f"The popup is clipped: {rect} {popup}")
         record = {"before": {"popup": popup, "selected": before["option-Item 15"]}, "visible": visible,
                   "statusBar": self.status_bar_pixels() / scale}
         x = round(rect["x"] + rect["width"] / 2)

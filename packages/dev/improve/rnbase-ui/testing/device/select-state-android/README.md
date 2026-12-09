@@ -36,7 +36,7 @@ The `pointer` host is the same app built with `dispatchPointerEvents`. `receipt.
 
 An aligned popup taller than the space above its trigger stops 10 points below the status bar (`root_7326`, at upstream's trigger position). Without the margin it lands at y=0 and the case fails. Not ported: a bottom safe-area inset.
 
-The `no-viewport-margin` control did not fail when rerun against the alignment fallback package: the broken build measured after the list had scrolled and landed at y=129.9, below the margin, so the check could not tell the two apart. `receipt.json` keeps the earlier failing record, marked `recordedAgainst`. The packed Jest margin tests fail without the margin. `root_7326`'s own control, `hover-scrolls`, fails as before.
+The `no-viewport-margin` control fails at the margin check, with the popup at y=0 against a minimum of 34. The margin check runs before the clipped-height check, because without the margin the popup also loses height under the status bar and the earlier run failed there instead. The packed Jest margin tests also fail without the margin. `root_7326`'s own control, `hover-scrolls`, fails as before.
 
 ## Alignment fallback
 

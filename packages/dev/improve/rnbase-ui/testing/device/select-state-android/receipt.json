@@ -2058,11 +2058,11 @@
     "no-viewport-margin": {
       "host": "pointer",
       "members": ["select/utils/useNativeSelectAlignment.native.js"],
-      "reactSha256": "4d403263de67971f43470beb75e822d1a5647d28c85cdb561b8b811694197bee",
+      "reactSha256": "76662277d1d9f6c78ccac1620cc05064d223a71110ee9c0cae2d97dd1a6126d7",
       "failures": {
-        "root_7326": "The popup is clipped: {'x': 104, 'y': 63, 'width': 578, 'height': 462} [39.62, 0, 220.19, 200]"
+        "root_7326": "The popup is under the margin: [39.62, 0, 220.19, 200]"
       },
-      "recordedAgainst": "b82827fc with this task's label, filter popup focus and alignment margin changes"
+      "recordedAgainst": "7e25d501 with the Slider elevation change; the margin check now runs before the clipped-height check"
     },
     "label-no-open": {
       "host": "stock",
