@@ -273,6 +273,26 @@ const installedMenuSharedRows = sharedRows.map(([title, scenes]) => ({
   platformEvidence: evidence(scenes),
 }));
 
+// Partial rows of other families that these replays complete. A row's residual is replaced by the
+// recording, so each entry names the pinned title only where one line registers several rows.
+/** @type {[file: string, line: number, title: string | undefined, scenes: string[]][]} */
+const partialRows = [
+  [
+    "popover/close/PopoverClose.test.tsx",
+    180,
+    undefined,
+    ["pm-close-mouse", "pm-close-keyboard", "pm-trap-mouse", "pm-trap-keyboard"],
+  ],
+  ["popover/close/PopoverClose.test.tsx", 205, undefined, ["pm-empty-mouse", "pm-empty-keyboard"]],
+];
+
+const installedMenuPartialRows = partialRows.map(([file, line, title, scenes]) => ({
+  file: `src/${file}`,
+  line,
+  ...(title === undefined ? {} : { title }),
+  platformEvidence: evidence(scenes),
+}));
+
 const installedMenuRows = rows.map(([file, line, title, scenes]) => ({
   file: `src/${file}`,
   line,
@@ -280,4 +300,4 @@ const installedMenuRows = rows.map(([file, line, title, scenes]) => ({
   platformEvidence: evidence(scenes),
 }));
 
-module.exports = { installedMenuRows, installedMenuSharedRows };
+module.exports = { installedMenuPartialRows, installedMenuRows, installedMenuSharedRows };

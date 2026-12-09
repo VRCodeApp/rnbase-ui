@@ -7,6 +7,9 @@ import { Popover } from "@rnbase-ui/react/popover";
 import { Dialog } from "@rnbase-ui/react/dialog";
 import { AlertDialog } from "@rnbase-ui/react/alert-dialog";
 import { PortalHost } from "@rnbase-ui/react/host";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { Select } from "@rnbase-ui/react/select";
+import { Toolbar } from "@rnbase-ui/react/toolbar";
 
 const { getMenuTreeEvents } = require("./node_modules/@rnbase-ui/react/dist/native/menu/utils/menuTreeEvents.js");
 const { useMenuRootContext } = require("./node_modules/@rnbase-ui/react/dist/native/menu/root/MenuRootContext.js");
@@ -471,6 +474,35 @@ function FilterConformance({ mode }) {
   );
 }
 
+// A filterable list whose host is focused from script, as the pinned conformance cases do with list.focus().
+function FilterListFocus({ trigger }) {
+  const list = React.useRef(null);
+  const focusList = (how) => () => { log("script", { id: "focus-list", how }); list.current?.focus(); };
+  const afterPress = (how, delay) => () => { setTimeout(focusList(how), delay); };
+  return (
+    <Menu.FilterProvider>
+      <Menu.Root modal={false} onOpenChange={change("root")}>
+        <Menu.Trigger {...part("trigger", buttonStyle)}><Text>Open</Text></Menu.Trigger>
+        <Popup id="menu">
+          <Menu.Input {...input("parent-input")} />
+          <Pressable testID="focus-list" focusable={false} style={buttonStyle} onPress={focusList("press")}>
+            <Text>Focus list</Text>
+          </Pressable>
+          <Menu.List ref={list} testID="list" style={{ minHeight: 120 }}
+            onFocus={() => log("focus", { id: "list" })} onBlur={() => log("blur", { id: "list" })}
+            onPointerDown={trigger === "down" ? afterPress("down", 0) : undefined}
+            onPointerUp={trigger === "touch" ? afterPress("after-touch", 20) : undefined}>
+            <Menu.Group>
+              <Menu.GroupLabel testID="label" style={{ height: 44 }}><Text>Group</Text></Menu.GroupLabel>
+              <Item id="Alpha" />
+            </Menu.Group>
+          </Menu.List>
+        </Popup>
+      </Menu.Root>
+    </Menu.FilterProvider>
+  );
+}
+
 function FilterTabOut() {
   return (
     <View>
@@ -681,7 +713,250 @@ function KeepMountedSubmenu() {
   );
 }
 
+
+const inputStyle = { borderWidth: 1, borderColor: "#999", padding: 6, minHeight: 36, minWidth: 120, backgroundColor: "white" };
+
+function TestPopoverHelper({ arrangement = "contained", rootProps, triggerProps, portalProps, popupProps, beforeTrigger, afterTrigger }) {
+  const [handle] = React.useState(() => Popover.createHandle());
+  const makeTrigger = (id, label = "Toggle", extra) => (
+    <Popover.Trigger
+      key={id}
+      id={id}
+      handle={arrangement === "contained" ? undefined : handle}
+      {...part(id === "trigger" ? "trigger" : id, buttonStyle)}
+      {...triggerProps}
+      {...extra}
+    >
+      <Text>{label}</Text>
+    </Popover.Trigger>
+  );
+  const triggers = arrangement === "multiple" ? (
+    <>
+      {makeTrigger("trigger", "Toggle")}
+      {makeTrigger("trigger-2", "Toggle 2")}
+    </>
+  ) : makeTrigger("trigger", "Toggle");
+  return (
+    <View style={{ gap: 8 }}>
+      {beforeTrigger}
+      {arrangement === "contained" ? (
+        <Popover.Root onOpenChange={change("popover")} {...rootProps}>
+          {triggers}
+          {afterTrigger}
+          <Popover.Portal {...portalProps}>
+            <Popover.Positioner>
+              <Popover.Popup {...part("popover-popup", popupStyle)} {...popupProps} />
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+      ) : (
+        <>
+          {triggers}
+          {afterTrigger}
+          <Popover.Root handle={handle} onOpenChange={change("popover")} {...rootProps}>
+            <Popover.Portal {...portalProps}>
+              <Popover.Positioner>
+                <Popover.Popup {...part("popover-popup", popupStyle)} {...popupProps} />
+              </Popover.Positioner>
+            </Popover.Portal>
+          </Popover.Root>
+        </>
+      )}
+    </View>
+  );
+}
+
+function ModalPopoverScene({ modal = true, hasClose = false }) {
+  return (
+    <View style={{ gap: 8 }}>
+      <Pressable testID="before" focusable style={buttonStyle} onFocus={() => log("focus", { id: "before" })}><Text>Before</Text></Pressable>
+      <Pressable testID="outside" focusable style={buttonStyle} onFocus={() => log("focus", { id: "outside" })}><Text>Outside</Text></Pressable>
+      <Popover.Root modal={modal} onOpenChange={change("popover")}>
+        <Popover.Trigger {...part("popover-trigger", buttonStyle)}><Text>Trigger</Text></Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner>
+            <Popover.Popup {...part("popover-popup", popupStyle)}>
+              <Text>Content</Text>
+              {hasClose ? <Popover.Close {...part("popover-close", buttonStyle)}><Text>Close</Text></Popover.Close> : null}
+            </Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    </View>
+  );
+}
+
+function PopoverNestedMenuScene({ arrangement }) {
+  return (
+    <TestPopoverHelper
+      arrangement={arrangement}
+      beforeTrigger={<Pressable testID="before" focusable style={buttonStyle} onFocus={() => log("focus", { id: "before" })}><Text>Before</Text></Pressable>}
+      afterTrigger={<Pressable testID="save" focusable style={buttonStyle} onFocus={() => log("focus", { id: "save" })}><Text>Save</Text></Pressable>}
+      popupProps={{
+        children: (
+          <Menu.Root onOpenChange={change("menu")}>
+            <Menu.Trigger {...part("nested-trigger", buttonStyle)}><Text>Open nested</Text></Menu.Trigger>
+            <Menu.Portal>
+              <Menu.Positioner>
+                <Menu.Popup {...part("menu-popup", popupStyle)}>
+                  <Menu.Item {...part("menu-item")}><Text>Item</Text></Menu.Item>
+                </Menu.Popup>
+              </Menu.Positioner>
+            </Menu.Portal>
+          </Menu.Root>
+        ),
+      }}
+    />
+  );
+}
+
+function PopoverKeepMountedScene({ arrangement }) {
+  return (
+    <TestPopoverHelper
+      arrangement={arrangement}
+      portalProps={{ keepMounted: true }}
+      beforeTrigger={<TextInput testID="before" style={inputStyle} onFocus={() => log("focus", { id: "before" })} />}
+      afterTrigger={<TextInput testID="after" style={inputStyle} onFocus={() => log("focus", { id: "after" })} />}
+      popupProps={{
+        children: <Pressable testID="inside" focusable style={buttonStyle} onFocus={() => log("focus", { id: "inside" })}><Text>Inside</Text></Pressable>,
+      }}
+    />
+  );
+}
+
+function PopoverNestedComboboxScene({ arrangement, hasAfter = true }) {
+  return (
+    <TestPopoverHelper
+      arrangement={arrangement}
+      rootProps={{ defaultOpen: true }}
+      portalProps={{ keepMounted: true }}
+      afterTrigger={hasAfter ? <TextInput testID="focus-target" style={inputStyle} onFocus={() => log("focus", { id: "focus-target" })} /> : null}
+      popupProps={{
+        children: (
+          <Combobox.Root items={["a", "b"]} onOpenChange={change("combobox")}>
+            <Combobox.Input testID="combobox-input" style={inputStyle} onFocus={() => log("focus", { id: "combobox-input" })} />
+            <Combobox.Portal>
+              <Combobox.Positioner>
+                <Combobox.Popup {...part("listbox", popupStyle)}>
+                  <Combobox.List>
+                    <Combobox.Item value="a" {...part("opt-a")}><Text>a</Text></Combobox.Item>
+                    <Combobox.Item value="b" {...part("opt-b")}><Text>b</Text></Combobox.Item>
+                  </Combobox.List>
+                </Combobox.Popup>
+              </Combobox.Positioner>
+            </Combobox.Portal>
+          </Combobox.Root>
+        ),
+      }}
+    />
+  );
+}
+
+function PopoverHoverTabScene({ tabIndex = 0 }) {
+  return (
+    <View style={{ gap: 8 }}>
+      <Pressable testID="before" focusable style={buttonStyle} onFocus={() => log("focus", { id: "before" })}><Text>Before</Text></Pressable>
+      <Popover.Root onOpenChange={change("popover")}>
+        <Popover.Trigger openOnHover delay={0} tabIndex={tabIndex} {...part("trigger", buttonStyle)}><Text>Toggle</Text></Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner>
+            <Popover.Popup {...part("popover-popup", popupStyle)}>
+              <Popover.Close {...part("close", buttonStyle)}><Text>Close</Text></Popover.Close>
+            </Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+      <Pressable testID="after" focusable style={buttonStyle} onFocus={() => log("focus", { id: "after" })}><Text>After</Text></Pressable>
+    </View>
+  );
+}
+
+function PopoverBackdropEscapeScene() {
+  return (
+    <Popover.Root defaultOpen onOpenChange={change("popover")}>
+      <Popover.Trigger {...part("popover-trigger", buttonStyle)}><Text>Popover trigger</Text></Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner>
+          <Popover.Popup {...part("popover", popupStyle)}>
+            <Dialog.Root disablePointerDismissal onOpenChange={change("dialog")}>
+              <Dialog.Trigger {...part("dialog-trigger", buttonStyle)}><Text>Open dialog</Text></Dialog.Trigger>
+              <Dialog.Portal>
+                <Dialog.Backdrop testID="backdrop" style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.2)" }} />
+                <Dialog.Popup {...part("dialog", popupStyle)}>
+                  <TextInput testID="dialog-input" style={inputStyle} onFocus={() => log("focus", { id: "dialog-input" })} />
+                </Dialog.Popup>
+              </Dialog.Portal>
+            </Dialog.Root>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
+function ToolbarPartScene({ kind }) {
+  return (
+    <Toolbar.Root testID="toolbar">
+      {kind === "menu" ? (
+        <Menu.Root onOpenChange={change("menu")}>
+          <Toolbar.Button {...part("button", buttonStyle)} onPress={() => log("click")} render={<Menu.Trigger />}><Text>Toggle</Text></Toolbar.Button>
+          <Menu.Portal><Menu.Positioner><Menu.Popup {...part("menu-popup", popupStyle)}>
+            <Menu.Item {...part("item-1")}><Text>1</Text></Menu.Item>
+            <Menu.Item {...part("item-2")}><Text>2</Text></Menu.Item>
+            <Menu.Item {...part("item-3")}><Text>3</Text></Menu.Item>
+          </Menu.Popup></Menu.Positioner></Menu.Portal>
+        </Menu.Root>
+      ) : kind === "select" ? (
+        <Select.Root defaultValue="a" onValueChange={(v) => log("value", { value: v })} onOpenChange={change("select")}>
+          <Toolbar.Button {...part("button", buttonStyle)} render={<Select.Trigger />}><Text>Select</Text></Toolbar.Button>
+          <Select.Portal><Select.Positioner><Select.Popup {...part("select-popup", popupStyle)}>
+            <Select.Item value="a" {...part("item-a")}><Text>a</Text></Select.Item>
+            <Select.Item value="b" {...part("item-b")}><Text>b</Text></Select.Item>
+          </Select.Popup></Select.Positioner></Select.Portal>
+        </Select.Root>
+      ) : kind === "dialog" ? (
+        <Dialog.Root modal={false} onOpenChange={change("dialog")}>
+          <Toolbar.Button {...part("button", buttonStyle)} render={<Dialog.Trigger />}><Text>Open</Text></Toolbar.Button>
+          <Dialog.Portal><Dialog.Backdrop /><Dialog.Popup {...part("dialog-popup", popupStyle)}>
+            <Dialog.Title testID="dialog-title">title text</Dialog.Title>
+          </Dialog.Popup></Dialog.Portal>
+        </Dialog.Root>
+      ) : (
+        <Popover.Root onOpenChange={change("popover")}>
+          <Toolbar.Button {...part("button", buttonStyle)} render={<Popover.Trigger />}><Text>Open</Text></Toolbar.Button>
+          <Popover.Portal><Popover.Positioner><Popover.Popup {...part("popover-popup", popupStyle)}>
+            <Text>Content</Text>
+          </Popover.Popup></Popover.Positioner></Popover.Portal>
+        </Popover.Root>
+      )}
+    </Toolbar.Root>
+  );
+}
+
 const scenes = {
+  "pm-empty": () => <ModalPopoverScene modal={true} hasClose={false} />,
+  "pm-close": () => <ModalPopoverScene modal={true} hasClose={true} />,
+  "pm-trap": () => <ModalPopoverScene modal="trap-focus" hasClose={true} />,
+  "pnm-c": () => <PopoverNestedMenuScene arrangement="contained" />,
+  "pnm-d": () => <PopoverNestedMenuScene arrangement="detached" />,
+  "pnm-m": () => <PopoverNestedMenuScene arrangement="multiple" />,
+  "pkm-c": () => <PopoverKeepMountedScene arrangement="contained" />,
+  "pkm-d": () => <PopoverKeepMountedScene arrangement="detached" />,
+  "pkm-m": () => <PopoverKeepMountedScene arrangement="multiple" />,
+  "pnc-c": () => <PopoverNestedComboboxScene arrangement="contained" />,
+  "pnc-d": () => <PopoverNestedComboboxScene arrangement="detached" />,
+  "pnc-m": () => <PopoverNestedComboboxScene arrangement="multiple" />,
+  "pncb-c": () => <PopoverNestedComboboxScene arrangement="contained" hasAfter={false} />,
+  "pncb-d": () => <PopoverNestedComboboxScene arrangement="detached" hasAfter={false} />,
+  "pncb-m": () => <PopoverNestedComboboxScene arrangement="multiple" hasAfter={false} />,
+  "pht-0": () => <PopoverHoverTabScene tabIndex={0} />,
+  "pht-m1": () => <PopoverHoverTabScene tabIndex={-1} />,
+  "pbe": () => <PopoverBackdropEscapeScene />,
+  "tb-menu": () => <ToolbarPartScene kind="menu" />,
+  "tb-select": () => <ToolbarPartScene kind="select" />,
+  "tb-dialog": () => <ToolbarPartScene kind="dialog" />,
+  "tb-popover": () => <ToolbarPartScene kind="popover" />,
+
   "hover-trigger": () => <TestMenu triggerProps={{ openOnHover: true, delay: 100 }} />,
   "drag-checkbox": () => <DragCheckbox />,
   "drag-disabled": () => <DragDisabled />,
@@ -701,6 +976,9 @@ const scenes = {
   "fc-ignored": () => <FilterConformance mode="ignored" />,
   "fc-reopen": () => <FilterConformance mode="reopen" />,
   "fc-tab": () => <FilterTabOut />,
+  "fl-down": () => <FilterListFocus trigger="down" />,
+  "fl-touch": () => <FilterListFocus trigger="touch" />,
+  "fl-script": () => <FilterListFocus />,
   "menubar-contained": () => <MenubarScene arrangement="contained" />,
   "menubar-detached": () => <MenubarScene arrangement="detached" />,
   "menubar-multiple": () => <MenubarScene arrangement="multiple" />,
@@ -749,7 +1027,7 @@ export default function App() {
         ) : (
           <ScrollView contentContainerStyle={{ flexDirection: "row", flexWrap: "wrap" }}>
             {Object.keys(scenes).map((name) => (
-              <Pressable key={name} testID={"scene-" + name} focusable={false} style={{ width: "33%", height: 32 }}
+              <Pressable key={name} testID={"scene-" + name} focusable={false} style={{ width: "25%", height: 24 }}
                 onPress={() => { seen = new Map(); setScene(name); }}>
                 <Text numberOfLines={1} style={{ fontSize: 11 }}>{name}</Text>
               </Pressable>

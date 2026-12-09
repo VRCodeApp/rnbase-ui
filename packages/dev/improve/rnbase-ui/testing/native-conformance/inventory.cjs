@@ -23,7 +23,11 @@ const { privatePointerDisposition } = require("#selection-private-pointer");
 const { focusTestHelperDisposition } = require("#selection-focus-test-helpers");
 const { sharedCases, sharedGaps } = require("#shared-selection");
 const { temporalRows } = require("#temporal-cases");
-const { installedMenuRows, installedMenuSharedRows } = require("#menu-installed-android-catalog");
+const {
+  installedMenuPartialRows,
+  installedMenuRows,
+  installedMenuSharedRows,
+} = require("#menu-installed-android-catalog");
 const { installedRows: installedComboboxRows } = require("#combobox-keys-cases");
 const { installedRows: installedNumberOtpRows } = require("#number-otp-installed-cases");
 const { installedChoiceRows } = require("#choice-installed-cases");
@@ -878,6 +882,7 @@ function inventory() {
     ...installedDialogToastRows,
     ...installedScrollAreaTabRows,
     ...installedMenuSharedRows,
+    ...installedMenuPartialRows,
     ...installedChoiceRows,
   ]);
   for (const { file, title, nativeFile, nativeTitle, remaining } of familyCases) {

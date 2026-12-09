@@ -282,6 +282,159 @@ class Menus:
         require(after_menu == [(True, None, True), (False, None, True)], f"Unexpected changes {after_menu}")
         return {"focusInPopover": inside, "focusAfterFirstEscape": returned, "nodeChanges": after_menu}
 
+    def popover_modal(self, how, close):
+        """A modal Popover takes focus from a keyboard or mouse open, hides the page, and Escape returns to the trigger."""
+        d = self.d
+        rounds = []
+        for _ in range(3 if how == "mouse" else 1):
+            if how == "mouse":
+                d.click("popover-trigger")
+            else:
+                for _ in range(4):
+                    if d.focused() == ["popover-trigger"]:
+                        break
+                    d.key("TAB")
+                require(d.focused() == ["popover-trigger"], f"Tab did not reach the trigger: {d.focused()}")
+                d.key("ENTER")
+            self.expect(popover__popup=True)
+            inside = "popover-close" if close else "popover-popup"
+            focused = d.wait_focus(inside)
+            exposed = d.nodes(exposed_only=True)
+            # The page counts as inert when assistive technology can no longer reach it.
+            require(("outside" not in exposed) == close,
+                    f"Expected outside {'hidden' if close else 'exposed'} with Close {'' if close else 'not '}rendered: {sorted(exposed)}")
+            d.key("ESCAPE")
+            self.expect(popover__popup=False)
+            returned = d.wait_focus("popover-trigger")
+            rounds.append({"focusInPopup": focused, "outsideExposed": "outside" in exposed, "focusAfterEscape": returned})
+        return {"rounds": rounds, "popoverOpenChanges": opens(d.events(), "popover")}
+
+    def filter_list_focus(self, kind):
+        """list.focus() on a filterable Menu.List: a press returns focus to the editor, a script request does not."""
+        d = self.d
+        def focus_events():
+            return [(e["event"], e["id"]) for e in d.events() if e["event"] in ("focus", "blur") and e["id"] in ("list", "parent-input")]
+        if kind in ("down", "touch"):
+            d.click("trigger")
+            self.expect(menu=True)
+            d.wait_focus("parent-input")
+            mark = len(focus_events())
+            if kind == "down":
+                self.press_label()
+            else:
+                d.tap("label")
+            until(lambda: any(e["event"] == "script" and e["how"] in ("down", "after-touch") for e in d.events()),
+                  "The scene never asked the list to take focus")
+            if kind == "down":
+                d.release()
+            # The list must have taken focus before the component returned it, or nothing was measured.
+            until(lambda: ("focus", "list") in focus_events()[mark:], "The list never took focus")
+            returned = d.wait_focus("parent-input")
+            time.sleep(1)
+            require("parent-input" in d.focused() and "list" not in d.focused(),
+                    f"Focus did not stay on the editor: {d.focused()}")
+            return {"focusEvents": focus_events()[mark:], "focusAfter": returned}
+        if kind == "script":
+            d.click("trigger")
+            self.expect(menu=True)
+            d.wait_focus("parent-input")
+            d.tap("focus-list")
+            held = d.wait_focus("list")
+            time.sleep(1)
+            require(d.focused() == ["list"], f"The list lost focus: {d.focused()}")
+            return {"focusAfter": held}
+        # An open by touch leaves the editor unfocused.
+        d.tap("trigger")
+        self.expect(menu=True)
+        time.sleep(1)
+        require("parent-input" not in d.focused(), f"A touch open focused the editor: {d.focused()}")
+        d.tap("focus-list")
+        held = d.wait_focus("list")
+        time.sleep(1)
+        require(d.focused() == ["list"], f"The list lost focus: {d.focused()}")
+        return {"focusAfter": held}
+
+    def press_label(self):
+        self.d.move("label")
+        self.d.press()
+
+    def toolbar_part(self, kind):
+        """Toolbar.Button rendering a Menu, Select, Dialog or Popover trigger opens from Enter and returns focus on close."""
+        d = self.d
+        for _ in range(4):
+            if d.focused() == ["button"]:
+                break
+            d.key("TAB")
+        require(d.focused() == ["button"], f"Tab did not reach the Toolbar button: {d.focused()}")
+        calls = lambda name: [e for e in d.events() if e["event"] == name]
+        popup = {"menu": "menu-popup", "select": "select-popup", "dialog": "dialog-popup", "popover": "popover-popup"}[kind]
+        require(popup not in d.nodes(), f"{popup} was mounted before the press")
+        require(not calls("open"), "An open request ran before the press")
+        focus_steps = []
+        if kind == "select":
+            d.key("DPAD_DOWN")
+        else:
+            d.key("ENTER")
+        self.expect(**{popup: True})
+        require([(e["target"], e["open"]) for e in calls("open")] == [(kind, True)], f"Unexpected open calls {calls('open')}")
+        if kind == "menu":
+            require(len(calls("click")) == 1, f"Expected one click, saw {calls('click')}")
+            focus_steps.append(d.wait_focus("item-1"))
+            for key, item in (("DPAD_DOWN", "item-2"), ("DPAD_DOWN", "item-3"), ("DPAD_UP", "item-2")):
+                d.key(key)
+                focus_steps.append(d.wait_focus(item))
+            d.key("ESCAPE")
+        elif kind == "select":
+            focus_steps.append(d.wait_focus("item-a"))
+            d.key("DPAD_DOWN")
+            focus_steps.append(d.wait_focus("item-b"))
+            d.key("ENTER")
+        else:
+            d.key("ESCAPE")
+        self.expect(**{popup: False})
+        returned = d.wait_focus("button")
+        shown = [(e["target"], e["open"]) for e in calls("open")]
+        require(shown == [(kind, True), (kind, False)], f"Expected one open and one close request, saw {shown}")
+        observed = {"focusSteps": focus_steps, "focusAfterClose": returned, "openRequests": shown}
+        if kind == "select":
+            observed["values"] = [e["value"] for e in calls("value")]
+            require(observed["values"] == ["b"], f"Expected one value change to b, saw {observed['values']}")
+        return observed
+
+    def popover_state(self, name="popover-popup"):
+        return last_state(self.d.events(), name)
+
+    def popover_keepmounted(self):
+        """A kept-mounted Popover restores focus into itself after Tab closed it."""
+        d = self.d
+        d.click("trigger")
+        first = d.wait_focus("inside")
+        require(self.popover_state().get("open") is True, "The popup did not report open")
+        d.key("TAB")
+        moved = d.wait_focus("after")
+        until(lambda: self.popover_state().get("open") is False, "The kept-mounted popup never reported closed")
+        d.click("trigger")
+        again = d.wait_focus("inside")
+        require(self.popover_state().get("open") is True, "The reopened popup did not report open")
+        return {"firstFocus": first, "afterTab": moved, "afterReopen": again}
+
+    def popover_combobox(self, back):
+        """Tab or Shift+Tab out of a Combobox inside a kept-mounted Popover closes the option list."""
+        d = self.d
+        d.wait_focus("combobox-input")
+        d.click("combobox-input")
+        self.expect(listbox=True)
+        if back:
+            require("trigger" in d.nodes(exposed_only=True), "The trigger is hidden from assistive technology")
+            d.key("SHIFT_LEFT", "TAB")
+            moved = d.wait_focus("trigger")
+        else:
+            d.key("TAB")
+            moved = d.wait_focus("focus-target")
+            until(lambda: self.popover_state().get("open") is False, "The kept-mounted popup never reported closed")
+        self.expect(listbox=False)
+        return {"focusAfter": moved, "popupState": self.popover_state()}
+
     def hover_gap(self):
         d = self.d
         d.move("trigger")
@@ -807,6 +960,18 @@ CASES = {
            ("hover-escape", "esc", "hover_escape", 1166), ("shift-tab", "esc", "shift_tab", 1307),
            ("hover-submenu", "hover", "hover_submenu", 2671), ("third-level", "hover", "third_level", 2721),
            ("pending-open", "pending", "pending_open", 3019))},
+    **{f"pm-{kind}-{how}": (f"pm-{kind}", "popover_modal", [how, kind != "empty"],
+                            ["popover/close/PopoverClose.test.tsx:" + ("205" if kind == "empty" else "180")])
+       for kind in ("empty", "close", "trap") for how in ("mouse", "keyboard")},
+    "fl-down": ("fl-down", "filter_list_focus", ["down"], [F + "90"]),
+    "fl-touch": ("fl-touch", "filter_list_focus", ["touch"], [F + "90"]),
+    "fl-script": ("fl-script", "filter_list_focus", ["script"], [F + "90"]),
+    "fl-blurred": ("fl-script", "filter_list_focus", ["blurred"], [F + "90"]),
+    **{f"tb-{kind}": (f"tb-{kind}", "toolbar_part", [kind], ["toolbar/button/ToolbarButton.test.tsx:" + str(line)])
+       for kind, line in (("menu", 336), ("select", 472), ("dialog", 597), ("popover", 794))},
+    **{f"pkm-{a}": (f"pkm-{a}", "popover_keepmounted", [], ["popover/root/PopoverRoot.test.tsx:1058"]) for a in "cdm"},
+    **{f"pnc-{a}": (f"pnc-{a}", "popover_combobox", [False], ["popover/root/PopoverRoot.test.tsx:1187"]) for a in "cdm"},
+    **{f"pncb-{a}": (f"pncb-{a}", "popover_combobox", [True], ["popover/root/PopoverRoot.test.tsx:1238"]) for a in "cdm"},
     "filter-sweep": ("filter-hover", "filter_hover", ["sweep"], [F + "4384"]),
     "filter-leave": ("filter-hover", "filter_hover", ["leave"], [F + "4395"]),
     "filter-reset": ("filter-hover", "filter_hover", ["reset"], [F + "4407"]),
