@@ -181,7 +181,7 @@
     ".": "./+.ts"
   },
   "scripts": {
-    "test": "node --test ./autocomplete-scroll-metrics.node-test.cjs && node ./__run.cjs",
+    "test": "node --test ./autocomplete-scroll-metrics.node-test.cjs ./class-membership.node-test.cjs ./device-evidence.node-test.cjs ./exact-catalog.node-test.cjs ./fabric-api-coverage.node-test.cjs ./parameter-audit.node-test.cjs ./utility-source.node-test.cjs && node ./__run.cjs",
     "test:drawer-selection": "node ./__run-drawer-selection.cjs",
     "test:e2e": "node ./__e2e.cjs",
     "inventory": "node ./__inventory.cjs",

@@ -161,7 +161,7 @@ void test("accounts for renderer and device evidence for both Drawer selection d
     "inside-blur",
     "inside-keep",
   ]);
-  assert.match(inlineBlur.remaining, /CSS viewport inset/);
+  assert.match(inlineBlur.remaining, /--drawer-keyboard-inset CSS custom property/);
   const avatar = cases.find(
     ({ deviceFixture }) => deviceFixture?.id === "avatar-cached-src-immediate-image",
   );
