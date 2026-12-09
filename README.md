@@ -149,6 +149,6 @@ vp run ready
 | `vp run test:rn:browser`                                    | Upstream web runtime suite in headless Camoufox                                    |
 | `vp run @-/dev.improve.rnbase-ui.testing.web#test:chromium` | Upstream web runtime suite in headless Chromium                                    |
 
-The [native conformance guide](packages/dev/improve/rnbase-ui/testing/native-conformance/README.md) links the source mappings and explains how to run one family. The runner generates the mapped upstream cases from the pinned submodule for each run. Dedicated native fixtures are checked in alongside the generator.
+The [native conformance guide](packages/dev/improve/rnbase-ui/testing/native-conformance/README.md) links the source mappings and explains how to run one family. The runner generates the mapped upstream cases from the pinned submodule for each run. Dedicated native fixtures are checked in alongside the generator. [PARITY.md](PARITY.md) lists what remains partial and why.
 
 See the [testing guide](packages/dev/improve/rnbase-ui/testing/README.md) and [build notes](packages/dev/improve/rnbase-ui/build/README.md).
