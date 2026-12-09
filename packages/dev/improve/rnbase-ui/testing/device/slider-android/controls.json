@@ -195,5 +195,127 @@
         "{ zIndex: 1 }"
       ]
     ]
+  },
+  "other-finger-ends-drag": {
+    "host": "stock",
+    "cases": ["control_353"],
+    "edits": [
+      [
+        "slider/control/SliderControl.native.js",
+        "getChangedContact(event.nativeEvent, gesture.input.event.identifier)) {",
+        "true) {"
+      ]
+    ]
+  },
+  "touch-cancel-ignored": {
+    "host": "stock",
+    "cases": ["control_452"],
+    "edits": [
+      [
+        "slider/control/SliderControl.native.js",
+        "if (gestureRef.current?.input.type === \"responder\")\n                finish(event.nativeEvent);",
+        "void 0;"
+      ],
+      [
+        "slider/control/SliderControl.native.js",
+        "onResponderEnd: finishContact,",
+        "onResponderEnd: () => {},"
+      ],
+      [
+        "slider/control/SliderControl.native.js",
+        "onResponderRelease: finishContact,",
+        "onResponderRelease: () => {},"
+      ]
+    ]
+  },
+  "pointer-cancel-ignored": {
+    "host": "pointer",
+    "cases": ["control_425", "control_387"],
+    "edits": [
+      [
+        "slider/control/SliderControl.native.js",
+        "onPointerCancel: finishPointer,",
+        "onPointerCancel: () => {},"
+      ],
+      [
+        "slider/control/SliderControl.native.js",
+        "onLostPointerCapture: finishPointer,",
+        "onLostPointerCapture: () => {},"
+      ]
+    ]
+  },
+  "no-length-guard": {
+    "host": "pointer",
+    "cases": ["control_493", "control_619"],
+    "edits": [
+      [
+        "slider/control/SliderControl.native.js",
+        "gesture.previous.length === root.values.length) {",
+        "true) {"
+      ],
+      [
+        "slider/control/SliderControl.native.js",
+        "|| gesture.previous.length !== root.values.length) {",
+        ") {"
+      ],
+      [
+        "slider/control/SliderControl.native.js",
+        "if (gesture && gesture.previous.length !== root.values.length)",
+        "if (false)"
+      ]
+    ]
+  },
+  "disabled-keeps-dragging": {
+    "host": "stock",
+    "cases": ["root_303"],
+    "edits": [
+      [
+        "slider/control/SliderControl.native.js",
+        "if (root.disabled)\n            finish();",
+        "void 0;"
+      ],
+      [
+        "slider/control/SliderControl.native.js",
+        "if (root.disabled || gesture.index < 0",
+        "if (gesture.index < 0"
+      ],
+      [
+        "slider/control/SliderControl.native.js",
+        "gesture?.input.type !== \"responder\" || root.disabled || isNativeEventPrevented(event))",
+        "gesture?.input.type !== \"responder\" || isNativeEventPrevented(event))"
+      ],
+      [
+        "slider/control/SliderControl.native.js",
+        "if (travel <= 0 || thumb?.disabled)",
+        "if (travel <= 0)"
+      ],
+      [
+        "slider/control/SliderControl.native.js",
+        "nextValues.some((value, index) => thumbs.get(index)?.disabled && value !== gesture.previous[index])",
+        "false"
+      ],
+      [
+        "slider/control/SliderControl.native.js",
+        "if (event &&\n            !root.disabled &&\n            gesture.change != null",
+        "if (event &&\n            gesture.change != null"
+      ],
+      ["slider/control/SliderControl.native.js", "return () => finish();", "return () => {};"]
+    ]
+  },
+  "tab-index-ignored": {
+    "host": "stock",
+    "cases": ["thumb_529"],
+    "edits": [
+      [
+        "slider/thumb/SliderThumb.native.js",
+        "props: [props, elementProps],",
+        "props: [props, { ...elementProps, tabIndex: 0 }],"
+      ],
+      [
+        "slider/thumb/SliderThumb.native.js",
+        "(elementProps.tabIndex != null && elementProps.tabIndex < 0)",
+        "false"
+      ]
+    ]
   }
 }

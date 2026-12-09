@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Dimensions, PixelRatio, Pressable, StyleSheet, Text, TurboModuleRegistry, View } from "react-native";
+import { Dimensions, PixelRatio, Pressable, Text, TurboModuleRegistry, View } from "react-native";
 import { Button } from "@rnbase-ui/react/button";
 import { Field } from "@rnbase-ui/react/field";
 import { PortalHost } from "@rnbase-ui/react/host";
@@ -84,9 +84,9 @@ function Thumb({ name = "thumb", ...props }) {
       aria-label={name}
       style={{ width: 20, height: 20, backgroundColor: name === "thumb" ? "#ff0000" : "#0000ff" }}
       {...focusEvents(name)}
-      // The style the thumb's host receives: the native equivalent of its inline style.
+      // The props the thumb's host receives, for the identifier that a label points at.
       render={(rendered) => {
-        note("z-" + name, { z: StyleSheet.flatten(rendered.style)?.zIndex ?? null });
+        note("host-" + name, { id: rendered.id ?? rendered.nativeID ?? null });
         return <View {...rendered} />;
       }}
       {...props}
@@ -188,6 +188,97 @@ function Cancelled() {
   );
 }
 
+// The contacts of a touch event: those that changed and how many remain down.
+function touch(phase, event) {
+  const { changedTouches, touches } = event.nativeEvent;
+  record("touch", { phase, changed: changedTouches.map((t) => t.identifier), down: touches.length });
+}
+
+// A control, a touch target beside it, and an optional disable timer that starts with the first touch.
+function Gestures({ disableAfter, enableAfter, value = 20 }) {
+  const [disabled, setDisabled] = React.useState(false);
+  const armed = React.useRef(false);
+  const arm = () => {
+    if (armed.current || !disableAfter) return;
+    armed.current = true;
+    setTimeout(() => {
+      record("command", { disabled: true });
+      setDisabled(true);
+    }, disableAfter);
+    if (enableAfter)
+      setTimeout(() => {
+        record("command", { disabled: false });
+        setDisabled(false);
+      }, enableAfter);
+  };
+  return (
+    <View
+      style={{ paddingTop: 160, paddingLeft: 40 }}
+      onTouchStart={(event) => {
+        arm();
+        touch("start", event);
+      }}
+      onTouchEnd={(event) => touch("end", event)}
+      onTouchCancel={(event) => touch("cancel", event)}
+    >
+      <Probe names={["control", "thumb", "elsewhere"]} />
+      <Slider.Root disabled={disabled} defaultValue={value} {...handlers}>
+        <Slider.Control
+          testID="control"
+          ref={track("control")}
+          style={(state) => note("dragging", { dragging: Boolean(state.dragging) }, track300)}
+        >
+          <Thumb />
+        </Slider.Control>
+      </Slider.Root>
+      <View
+        testID="elsewhere"
+        ref={track("elsewhere")}
+        style={{ marginTop: 60, width: 260, height: 80, borderWidth: 1 }}
+        onPointerDown={() => record("elsewhere", { phase: "pointer-down" })}
+      />
+    </View>
+  );
+}
+
+// A controlled range whose length changes one second after its first accepted change.
+function Resize({ grow }) {
+  const [value, setValue] = React.useState(grow ? [10, 20] : [10, 20, 30]);
+  const resized = React.useRef(false);
+  return (
+    <View style={{ paddingTop: 160, paddingLeft: 40 }}>
+      <Probe names={["control", "thumb", "thumb-1", "thumb-2"]} />
+      <Slider.Root
+        value={value}
+        min={0}
+        max={100}
+        {...handlers}
+        onValueChange={(next, details) => {
+          handlers.onValueChange(next, details);
+          if (grow) setValue(next);
+          if (!resized.current) {
+            resized.current = true;
+            setTimeout(() => {
+              record("resize", { to: grow ? 3 : 2 });
+              setValue(grow ? [10, 20, 30] : [10, 20]);
+            }, 1000);
+          }
+        }}
+      >
+        <Slider.Control
+          testID="control"
+          ref={track("control")}
+          style={(state) => note("dragging", { dragging: Boolean(state.dragging) }, track300)}
+        >
+          {value.map((_, index) => (
+            <Thumb key={index} name={["thumb", "thumb-1", "thumb-2"][index]} index={index} />
+          ))}
+        </Slider.Control>
+      </Slider.Root>
+    </View>
+  );
+}
+
 const scenes = {
   "focus-disable": () => <Focused steps={[{ firstDisabled: true }]} />,
   "focus-unmount": () => <Focused steps={[{ firstMounted: false }]} />,
@@ -226,6 +317,12 @@ const scenes = {
   ),
   events: () => <Basic root={{ defaultValue: 40 }} />,
   stack: () => <Basic range root={{ defaultValue: [20, 20] }} />,
+  gestures: () => <Gestures />,
+  "gestures-disable": () => <Gestures disableAfter={700} enableAfter={3500} />,
+  "gestures-disabled": () => <Gestures value={0} disableAfter={700} />,
+  shrink: () => <Resize />,
+  grow: () => <Resize grow />,
+  "tab-out": () => <Basic root={{ defaultValue: 50 }} first={{ tabIndex: -1 }} />,
 };
 
 export default function App() {

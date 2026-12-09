@@ -308,6 +308,161 @@ class Replay(keys.Replay):
         self.expect_focus("thumb")
         return {"press": pressed, "key": key}
 
+    def script(self, tool, *steps, settle=1.5):
+        """Several contacts at once; see Contact.java for the steps."""
+        self.d.actions.append({"contact": tool, "script": list(steps)})
+        self.d.adb("shell", f"CLASSPATH={DEVICE_JAR}", "app_process", "/system/bin", "Contact", "script", tool, *steps)
+        self.d.settle(settle)
+        return self.new()
+
+    def beside(self):
+        """The centre of the box beside the control, in pixels."""
+        density = self.d.events("ready")[-1]["density"]
+        x, y, width, height = self.d.events("measure")[-1]["bounds"]["elsewhere"]
+        return round((x + width / 2) * density), round((y + height / 2) * density)
+
+    def dragging(self, events):
+        return [e["dragging"] for e in events if e["event"] == "state" and e["target"] == "dragging"]
+
+    def wait_commands(self, count):
+        deadline = time.monotonic() + 25
+        while len(self.d.events("command")) < count:
+            require(time.monotonic() < deadline, f"No command {count}")
+            time.sleep(.5)
+        self.d.settle(1)
+        return self.new()
+
+    def after(self, events, name):
+        """The records that follow the first one of that name."""
+        names = [e["event"] for e in events]
+        require(name in names, f"No {name} record in {events}")
+        return events[names.index(name) + 1:]
+
+    # Contacts that end or overlap.
+
+    def control_353(self):
+        record = {}
+        for end in ("u", "c"):
+            self.open_scene("gestures")
+            first, second, last = self.point(.4), self.point(.7), self.point(.8)
+            other = self.beside()
+            events = self.script("finger", f"d1@{first[0]},{first[1]}", f"m1@{second[0]},{second[1]}",
+                                 f"d2@{other[0]},{other[1]}", f"{end}2", f"m1@{last[0]},{last[1]}", "x")
+            touches = [(i, e) for i, e in enumerate(events) if e["event"] == "touch"]
+            landed = [i for i, e in touches if e["phase"] == "start" and e["down"] == 2]
+            require(landed, f"The second finger never landed: {events}")
+            changes = self.changes(events)
+            require(changes and changes[-1][0] == 80, f"Changes {changes}")
+            require(self.commits(events) == [[80, "drag"]], f"Commits {self.commits(events)}")
+            moved = max(i for i, e in enumerate(events) if e["event"] == "change")
+            commit = [i for i, e in enumerate(events) if e["event"] == "commit"][0]
+            lifts = [i for i, e in touches if e["phase"] in ("end", "cancel") and landed[0] < i < moved]
+            require(lifts, f"The second finger never lifted before the last move: {events}")
+            require(lifts[-1] < moved < commit, f"The drag ended with the other finger: {events}")
+            require(self.dragging(events) == [True, False], f"Dragging {self.dragging(events)}")
+            record["touchEnd" if end == "u" else "touchCancel"] = events
+        return record
+
+    def cancelled(self, tool, scene="gestures"):
+        self.open_scene(scene)
+        first, second = self.point(.4), self.point(.7)
+        return first, second
+
+    def control_425(self):
+        record = {}
+        for tool in ("mouse", "stylus"):
+            first, second = self.cancelled(tool)
+            events = self.script(tool, f"d1@{first[0]},{first[1]}", f"m1@{second[0]},{second[1]}", "x")
+            require(self.changes(events) and self.changes(events)[-1][0] == 70, f"{tool}: {events}")
+            require(self.commits(events) == [[70, "drag"]], f"{tool}: commits {self.commits(events)}")
+            require(self.dragging(events) == [True, False], f"{tool}: dragging {self.dragging(events)}")
+            other = self.beside()
+            outside = self.script(tool, f"d1@{other[0]},{other[1]}", f"m1@{other[0] + 40},{other[1]}",
+                                  f"u1")
+            require(not self.changes(outside) and not self.commits(outside), f"{tool}: {outside}")
+            record[tool] = {"cancelled": events, "outside": outside}
+        return record
+
+    def control_387(self):
+        record = {}
+        for tool in ("mouse", "stylus"):
+            self.open_scene("gestures-disable")
+            first = self.point(.4)
+            touch = self.script("finger", f"d1@{first[0]},{first[1]}", "w1500", "x", settle=.5)
+            require(not self.commits(touch), f"The disabled touch committed: {touch}")
+            self.wait_commands(2)
+            start, end = self.point(.5), self.point(.7)
+            events = self.script(tool, f"d1@{start[0]},{start[1]}", f"m1@{end[0]},{end[1]}", "x")
+            require(self.changes(events) and self.changes(events)[-1][0] == 70, f"{tool}: {events}")
+            require(self.commits(events) == [[70, "drag"]], f"{tool}: commits {self.commits(events)}")
+            require(self.dragging(events)[-1:] == [False], f"{tool}: dragging {self.dragging(events)}")
+            other = self.beside()
+            outside = self.script(tool, f"d1@{other[0]},{other[1]}", f"m1@{other[0] + 40},{other[1]}", "u1")
+            require(not self.changes(outside) and not self.commits(outside), f"{tool}: {outside}")
+            record[tool] = {"touch": touch, "cancelled": events, "outside": outside}
+        return record
+
+    def control_452(self):
+        first, second = self.cancelled("finger")
+        events = self.script("finger", f"d1@{first[0]},{first[1]}", f"m1@{second[0]},{second[1]}", "x")
+        require(self.changes(events) and self.changes(events)[-1][0] == 70, f"{events}")
+        require(self.commits(events) == [[70, "drag"]], f"Commits {self.commits(events)}")
+        require(self.dragging(events) == [True, False], f"Dragging {self.dragging(events)}")
+        other = self.beside()
+        outside = self.script("finger", f"d1@{other[0]},{other[1]}", f"m1@{other[0] + 40},{other[1]}", "u1")
+        require(not self.changes(outside) and not self.commits(outside), f"{outside}")
+        return {"cancelled": events, "outside": outside}
+
+    def control_493(self):
+        self.open_scene("shrink")
+        thumb, move = self.point(.3), self.point(.5)
+        events = self.script("mouse", f"d1@{thumb[0]},{thumb[1]}", f"m1@{move[0]},{move[1]}", "w2500",
+                             f"m1@{move[0] + 20},{move[1]}", "u1", settle=2)
+        before = events[:[e["event"] for e in events].index("resize")]
+        require(self.changes(before) and self.changes(before)[-1][0] == [10, 20, 50], f"Changes {self.changes(before)}")
+        later = self.after(events, "resize")
+        require(not self.changes(later) and not self.commits(later), f"After the shrink: {later}")
+        require(self.d.find("thumb-2") is None and self.d.find("thumb-1"), "The range did not shrink")
+        return {"events": events}
+
+    def control_619(self):
+        self.open_scene("grow")
+        thumb, move = self.point(.2), self.point(.4)
+        events = self.script("mouse", f"d1@{thumb[0]},{thumb[1]}", f"m1@{move[0]},{move[1]}", "w2500", "u1",
+                             settle=2)
+        before = events[:[e["event"] for e in events].index("resize")]
+        require(self.changes(before) and self.changes(before)[-1][0] == [10, 40], f"Changes {self.changes(before)}")
+        later = self.after(events, "resize")
+        require(not self.commits(later), f"A stale value committed: {later}")
+        require(self.d.find("thumb-2"), "The range did not grow")
+        third, end = self.point(.3), self.point(.8)
+        fresh = self.script("mouse", f"d1@{third[0]},{third[1]}", f"m1@{end[0]},{end[1]}", "u1")
+        require(self.changes(fresh) and self.changes(fresh)[-1][0] == [10, 20, 80], f"Changes {self.changes(fresh)}")
+        require(self.commits(fresh) == [[[10, 20, 80], "drag"]], f"Commits {self.commits(fresh)}")
+        return {"grown": events, "fresh": fresh}
+
+    def root_303(self):
+        self.open_scene("gestures-disabled")
+        down, move = self.point(.21), self.point(.3)
+        events = self.script("finger", f"d1@{down[0]},{down[1]}", "w1500", f"m1@{move[0]},{move[1]}", "u1")
+        require(self.changes(events) == [[21, "track-press", 0]], f"Changes {self.changes(events)}")
+        require(("blur", "thumb") in self.focus_of(self.after(events, "command")), f"No blur: {events}")
+        require("thumb" not in self.focused(), f"The thumb kept focus: {self.focused()}")
+        require(not self.commits(events), f"Commits {self.commits(events)}")
+        return {"events": events}
+
+    # Tab sequence and labels.
+
+    def thumb_529(self):
+        self.launch("events", 2)
+        self.key("tab")
+        self.expect_focus("thumb")
+        self.launch("tab-out", 2)
+        events = self.key("tab")
+        self.expect_focus("outside")
+        require(("focus", "thumb") not in self.focus_of(events), f"The thumb took focus: {events}")
+        return {"tab": events}
+
     def thumb_666(self):
         self.launch("stack", 2)
 
@@ -342,8 +497,8 @@ class Replay(keys.Replay):
 
 
 STOCK = ["root_3462", "root_3476", "root_3492", "root_3511", "root_287", "root_866", "root_1061", "root_1765",
-         "root_146", "control_258", "thumb_666"]
-POINTER = ["root_990", "root_1780", "root_1959", "root_2119", "root_2181", "root_1734", "thumb_300"]
+         "root_146", "control_258", "thumb_666", "control_353", "control_452", "root_303", "thumb_529"]
+POINTER = ["control_387", "control_425", "control_493", "control_619", "root_990", "root_1780", "root_1959", "root_2119", "root_2181", "root_1734", "thumb_300"]
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
